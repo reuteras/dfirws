@@ -2301,7 +2301,7 @@ $TOOL_DEFINITIONS += @{
 }
 
 # Microsoft OpenJDK 21 - installed during start (required by Neo4j 2025.x)
-$MicrosoftJDKUrl = get-downloadUrlFromPage -url "https://learn.microsoft.com/en-us/java/openjdk/download" -RegEx 'https://aka.ms/download-jdk/microsoft-jdk-21.[.0-9]+-windows-x64.msi'
+$MicrosoftJDKUrl = get-downloadUrlFromPage -url "https://learn.microsoft.com/en-us/java/openjdk/download" -RegEx 'https://aka.ms/download-jdk/microsoft-jdk-21\.[.0-9]+(-[0-9]+)?-windows-x64\.msi'
 $status = Get-FileFromUri -uri "${MicrosoftJDKUrl}" -FilePath ".\downloads\microsoft-jdk-21.msi" -CheckURL "Yes" -check "Composite Document File V2 Document"
 
 $TOOL_DEFINITIONS += @{
