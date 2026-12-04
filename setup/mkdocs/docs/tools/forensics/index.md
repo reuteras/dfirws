@@ -16,6 +16,8 @@
 | [dissect](dissect.md) | Python | target-query -f users <image> | forensics, incident-response, data-extraction | `.dd`, `.raw`, `.tar` |  |
 | [dissect.target](dissect-target.md) | Python | target-shell <image> | forensics, incident-response, artifact-extraction | `.dd`, `.raw`, `.tar`, `.vmdk`, `.E01` |  |
 | [flow.record](flow-record.md) | Python | rdump records.rec -w out.csv | forensics, data-processing | `.rec` |  |
+| [juntei](juntei.md) | GitHub Release | Juntei is a Windows forensic artifact parser from Yamato Security, a sibling of Hayabusa for artifacts that are not event logs. It supports 42 artifacts (registry, Prefetch, SRUM, MFT and more) and has an auto-parse mode and a persistence hunter. The project is new (first commits in October 2026). | forensics, artifact-extraction, parsing, timeline, triage, windows |  |  |
 | [msticpy](msticpy.md) | Python | import msticpy | threat-intelligence, incident-response, python | `.json`, `.csv` |  |
 | [one-extract](one-extract.md) | Git | Python library for extracting objects from OneNote files. | forensics, office, data-extraction |  |  |
 | [pathlab](pathlab.md) | Python | import pathlab | forensics, filesystem |  |  |
+| [usbhawk](usbhawk.md) | GitHub Release | USBHawk analyses a Windows triage collection (KAPE, Velociraptor, a mounted image or a live machine) for USB activity. It scores sessions that look like data exfiltration, detects wiped USB evidence, generates detection rules (Sigma, Elastic, Microsoft Sentinel) and builds a device graph across hosts. The project is new (first commits in November 2026). | forensics, artifact-extraction, detection-rules, sigma, incident-response, windows |  |  |

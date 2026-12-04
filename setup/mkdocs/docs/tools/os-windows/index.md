@@ -12,6 +12,7 @@
 | [ProcDOT](procdot.md) | HTTP | ProcDOT is a visual malware analysis tool for process, file, and network activity. | malware-analysis, visualization, dynamic-analysis | `.csv`, `.log` | Full only |
 | [Thumbcacheviewer](thumbcacheviewer.md) | GitHub Release | Thumbcache Viewer - Extract Windows Vista, Windows 7, Windows 8, Windows 8.1, and Windows 10 thumbcache database files. | windows, forensics, metadata | `.db` |  |
 | [TotalRecall](totalrecall.md) | Git | This tool extracts and displays data from the Recall feature in Windows 11, providing an easy way to access information about your PC's activity snapshots. | windows, forensics |  |  |
+| [mpenginedb_parser](mpenginedb-parser.md) | Git | Forensic parser for Microsoft Defender's MpEngineDb (mpenginedb.db). The database is SQLite with every page RC4 encrypted, so normal SQLite tools can't open it. The parser decrypts it, replays the WAL, carves deleted rows and writes a timeline. The project is new (first commits in November 2026). | forensics, windows, sqlite, decryption, timeline | `.db` |  |
 | [psexposed](psexposed.md) | Git | Community-driven PowerShell detection indicators | windows, forensics | `.ps1` |  |
 | [recbin](recbin.md) | HTTP | recbin parses Windows Recycle Bin files. | binary-analysis, carving | `.bin` |  |
 | [sidr](sidr.md) | GitHub Release | Search Index Database Reporter | browser-forensics, forensics | `.db`, `.sqlite` |  |
