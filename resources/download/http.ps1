@@ -3483,6 +3483,99 @@ $TOOL_DEFINITIONS += @{
     PythonVersion = ""
 }
 
+# Wireshark - available for installation via dfirws-install.ps1
+# The version comes from the release tags on GitLab since winget is slow to update.
+# Release candidates are skipped.
+Write-SynchronizedLog "http: Downloading Wireshark."
+$WiresharkVersion = Get-GitLabLatestTagVersion -Project "wireshark/wireshark" -TagRegEx '^v(\d+\.\d+\.\d+)$'
+if ("$WiresharkVersion" -ne "") {
+    $status = Get-FileFromUri -uri "https://www.wireshark.org/download/win64/Wireshark-${WiresharkVersion}-x64.msi" -FilePath ".\downloads\wireshark.msi" -CheckURL "Yes" -check "Composite Document File V2 Document"
+} else {
+    Write-DateLog "ERROR: Could not get latest Wireshark version from GitLab."
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "Wireshark"
+    Category = "Network"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Network\Wireshark (runs dfirws-install -Wireshark).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command dfirws-install.ps1 -Wireshark"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = "dfirws-install.ps1 -Wireshark"
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "Wireshark"
+            Expect = "PE32"
+        }
+    )
+    FileExtensions = @(".pcap", ".pcapng", ".cap")
+    Tags = @("network-analysis", "pcap", "protocol-analysis")
+    Notes = "Wireshark is a widely used network protocol analyzer that allows you to capture and analyze network traffic. It can be used for troubleshooting network issues, analyzing security incidents, and learning about network protocols. Wireshark provides a graphical interface for viewing and filtering captured packets, making it easier to analyze complex network traffic."
+    Tips = "Install on demand. tshark is added to PATH too so you can script extraction (tshark -r file.pcap -Y http -T fields -e http.host). Add the PacketCircle plugin for a traffic matrix view."
+    Usage = "dfirws-install.ps1 -Wireshark"
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @()
+    Homepage = "https://www.wireshark.org/"
+    Vendor = "The Wireshark developer community, https://www.wireshark.org"
+    License = "GPL-2.0"
+    LicenseUrl = "https://gitlab.com/wireshark/wireshark/-/blob/HEAD/COPYING"
+    PythonVersion = ""
+}
+
+# Stratoshark - available for installation via dfirws-install.ps1
+# Stratoshark is released from the Wireshark repository with tags named ssv<version>.
+if (Test-ToolIncluded -ToolName "Stratoshark") {
+    Write-SynchronizedLog "http: Downloading Stratoshark."
+    $StratosharkVersion = Get-GitLabLatestTagVersion -Project "wireshark/wireshark" -TagRegEx '^ssv(\d+\.\d+\.\d+)$'
+    if ("$StratosharkVersion" -ne "") {
+        $status = Get-FileFromUri -uri "https://www.wireshark.org/download/win64/Stratoshark-${StratosharkVersion}-x64.msi" -FilePath ".\downloads\stratoshark.msi" -CheckURL "Yes" -check "Composite Document File V2 Document"
+    } else {
+        Write-DateLog "ERROR: Could not get latest Stratoshark version from GitLab."
+    }
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "Stratoshark"
+    Category = "OS\Linux"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\OS\Linux\Stratoshark (runs dfirws-install -Stratoshark).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command dfirws-install.ps1 -Stratoshark"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = "dfirws-install.ps1 -Stratoshark"
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "Stratoshark"
+            Expect = "PE32"
+        }
+    )
+    FileExtensions = @(".scap")
+    Tags = @("linux", "log-analysis", "monitoring")
+    Notes = "Stratoshark is a sibling of Wireshark from the Wireshark Foundation for system call and log analysis. It reads system call captures made with sysdig or Falco and logs such as AWS CloudTrail, and shows them with the Wireshark interface and display filters."
+    Tips = "Install on demand. Open .scap captures from sysdig or Falco on Linux hosts and filter them like packets, for example with evt.type == execve or proc.name == ""sshd"". Live capture needs a Linux host and is not available in the sandbox. The command line version, like tshark, is C:\Program Files\Stratoshark\strato.exe. It is not added to PATH since its capinfos, editcap and mergecap would conflict with the ones from Wireshark."
+    Usage = "dfirws-install.ps1 -Stratoshark"
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @()
+    Homepage = "https://stratoshark.org/"
+    Vendor = "The Wireshark developer community, https://www.wireshark.org"
+    License = "GPL-2.0"
+    LicenseUrl = "https://gitlab.com/wireshark/wireshark/-/blob/HEAD/COPYING"
+    PythonVersion = ""
+}
+
 # Remove unused files and directories
 if (Test-Path -Path "${TOOLS}\win32") {
     Remove-Item -Recurse -Force "${TOOLS}\win32" | Out-Null 2>&1

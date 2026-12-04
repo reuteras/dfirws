@@ -38,6 +38,7 @@ param (
     [switch]$Qemu,
     [switch]$Ruby,
     [switch]$Rust,
+    [switch]$Stratoshark,
     [switch]$Tor,
     [switch]$Veracrypt,
     [switch]$VisualStudioBuildTools,
@@ -200,6 +201,10 @@ if ($Ruby.IsPresent) {
 
 if ($Rust.IsPresent) {
     Install-Rust
+}
+
+if ($Stratoshark.IsPresent) {
+    Install-Stratoshark
 }
 
 if ($Tor.IsPresent) {

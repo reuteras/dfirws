@@ -1424,11 +1424,33 @@ function Install-Wireshark {
         Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Network\Wireshark.lnk" -DestinationPath "${env:ProgramFiles}\Wireshark\Wireshark.exe" -WorkingDirectory "${HOME}\Desktop" -Iconlocation "${env:ProgramFiles}\Wireshark\Wireshark.exe"
         Add-Shortcut -SourceLnk "${HOME}\Desktop\Wireshark.lnk" -DestinationPath "${env:ProgramFiles}\Wireshark\Wireshark.exe" -WorkingDirectory "${HOME}\Desktop" -Iconlocation "${env:ProgramFiles}\Wireshark\Wireshark.exe"
         Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\Network\Wireshark (runs dfirws-install -Wireshark).lnk"
-        New-Item -ItemType Directory -Path "${env:APPDATA}\Wireshark\plugins\4.6\epan\" 2>&1 | Out-Null
-        Copy-Item "${GIT_PATH}\PacketCircle\installer\windows-x86_64\v.0.4.*\packetcircle.dll" "${env:APPDATA}\Wireshark\plugins\4.6\epan"
+        # Plugins are built for one major.minor version of Wireshark and are loaded from plugins\<major>.<minor>.
+        # PacketCircle supports Wireshark 4.0 to 4.6, so only copy it for those versions.
+        $wiresharkVersion = [version](Get-Item "${env:ProgramFiles}\Wireshark\Wireshark.exe").VersionInfo.ProductVersion.Split(" ")[0]
+        $packetCircle = Get-ChildItem "${GIT_PATH}\PacketCircle\installer\windows-x86_64\v.*\packetcircle.dll" -ErrorAction SilentlyContinue |
+            Sort-Object { [version]($_.Directory.Name -replace '^v\.', '') } | Select-Object -Last 1
+        if ($null -ne $packetCircle -and $wiresharkVersion -lt [version]"4.7") {
+            $pluginDir = "${env:APPDATA}\Wireshark\plugins\$($wiresharkVersion.Major).$($wiresharkVersion.Minor)\epan"
+            New-Item -ItemType Directory -Force -Path "${pluginDir}" | Out-Null
+            Copy-Item $packetCircle.FullName "${pluginDir}"
+        } else {
+            Write-Output "PacketCircle is not available for Wireshark ${wiresharkVersion}"
+        }
         New-Item -ItemType File -Path "${env:ProgramFiles}\dfirws" -Name "installed-wireshark.txt" | Out-Null
     } else {
         Write-Output "Wireshark is already installed"
+    }
+}
+
+function Install-Stratoshark {
+    if (!(Test-Path "${env:ProgramFiles}\dfirws\installed-stratoshark.txt")) {
+        Write-Output "Installing Stratoshark"
+        Start-Process -Wait msiexec -ArgumentList "/i ${SETUP_PATH}\stratoshark.msi /qn REBOOT=ReallySuppress"
+        Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\OS\Linux\Stratoshark.lnk" -DestinationPath "${env:ProgramFiles}\Stratoshark\Stratoshark.exe" -WorkingDirectory "${HOME}\Desktop" -Iconlocation "${env:ProgramFiles}\Stratoshark\Stratoshark.exe"
+        Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\OS\Linux\Stratoshark (runs dfirws-install -Stratoshark).lnk"
+        New-Item -ItemType File -Path "${env:ProgramFiles}\dfirws" -Name "installed-stratoshark.txt" | Out-Null
+    } else {
+        Write-Output "Stratoshark is already installed"
     }
 }
 

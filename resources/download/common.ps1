@@ -554,6 +554,43 @@ function Get-DownloadUrlFromPage {
     return ""
 }
 
+# Returns the highest release version among the tags of a GitLab project.
+# Release candidates and other tags not matching TagRegEx are ignored. TagRegEx
+# must capture the version (for example '^v(\d+\.\d+\.\d+)$').
+function Get-GitLabLatestTagVersion {
+    param (
+        [Parameter(Mandatory=$True)] [string]$Project,
+        [Parameter(Mandatory=$True)] [regex]$TagRegEx
+    )
+
+    $encodedProject = [uri]::EscapeDataString($Project)
+    $url = "https://gitlab.com/api/v4/projects/${encodedProject}/repository/tags?per_page=100&order_by=updated"
+
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+        try {
+            $tags = curl.exe --silent -L "$url" | ConvertFrom-Json
+            $versions = foreach ($tag in $tags) {
+                $match = $TagRegEx.Match($tag.name)
+                if ($match.Success) {
+                    [version]$match.Groups[1].Value
+                }
+            }
+            $latest = $versions | Sort-Object -Descending | Select-Object -First 1
+            if ($null -ne $latest) {
+                return $latest.ToString()
+            }
+        } catch {
+            Write-SynchronizedLog "Failed to parse tags from ${url}: $($_.Exception.Message)"
+        }
+        if ($attempt -lt 3) {
+            Start-Sleep 60
+        }
+    }
+
+    Write-SynchronizedLog "Failed to get latest tag version for GitLab project $Project."
+    return ""
+}
+
 function Write-SynchronizedLog {
     param (
         [Parameter(Mandatory=$True)] [string]$Message,
