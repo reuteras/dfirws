@@ -500,45 +500,6 @@ $TOOL_DEFINITIONS += @{
     PythonVersion = ""
 }
 
-# Wireshark - available for installation via dfirws-install.ps1
-Write-SynchronizedLog "winget: Downloading Wireshark."
-$status = Get-WinGet "WiresharkFoundation.Wireshark" "Wireshark*.msi" "wireshark.msi" -check "Composite Document File V2 Document"
-
-$TOOL_DEFINITIONS += @{
-    Name = "Wireshark"
-    Category = "Network"
-    Shortcuts = @(
-        @{
-            Lnk      = "`${HOME}\Desktop\dfirws\Network\Wireshark (runs dfirws-install -Wireshark).lnk"
-            Target   = "`${CLI_TOOL}"
-            Args     = "`${CLI_TOOL_ARGS} -command dfirws-install.ps1 -Wireshark"
-            Icon     = ""
-            WorkDir  = "`${HOME}\Desktop"
-        }
-    )
-    InstallVerifyCommand = "dfirws-install.ps1 -Wireshark"
-    Verify = @(
-        @{
-            Type = "command"
-            Name = "Wireshark"
-            Expect = "PE32"
-        }
-    )
-    FileExtensions = @(".pcap", ".pcapng", ".cap")
-    Tags = @("network-analysis", "pcap", "protocol-analysis")
-    Notes = "Wireshark is a widely used network protocol analyzer that allows you to capture and analyze network traffic. It can be used for troubleshooting network issues, analyzing security incidents, and learning about network protocols. Wireshark provides a graphical interface for viewing and filtering captured packets, making it easier to analyze complex network traffic."
-    Tips = "Install on demand. tshark is added to PATH too so you can script extraction (tshark -r file.pcap -Y http -T fields -e http.host). Add the PacketCircle plugin for a traffic matrix view."
-    Usage = "dfirws-install.ps1 -Wireshark"
-    SampleCommands = @()
-    SampleFiles = @()
-    Dependencies = @()
-    Homepage = "https://www.wireshark.org/"
-    Vendor = "The Wireshark developer community, https://www.wireshark.org"
-    License = "GPL-2.0"
-    LicenseUrl = "https://gitlab.com/wireshark/wireshark/-/blob/HEAD/COPYING"
-    PythonVersion = ""
-}
-
 # tailscale - available for installation via dfirws-install.ps1
 if (Test-ToolIncluded -ToolName "Tailscale") {
     Write-SynchronizedLog "winget: Downloading Tailscale."

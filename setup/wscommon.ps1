@@ -41,6 +41,29 @@ function Install-SevenZip {
 $SEVENZIP = Get-SevenZip
 $null = $SEVENZIP
 
+# Install an MSI silently with a verbose log in ${WSDFIR_TEMP}. Retries while another
+# installation is in progress (1618), which happens when several MSIs are installed
+# right after each other. Returns $true on success (0 or 3010).
+function Invoke-MsiInstall {
+    param (
+        [Parameter(Mandatory=$true)] [string]$MsiPath,
+        [string]$Arguments = "/qn /norestart"
+    )
+    $logFile = "${WSDFIR_TEMP}\$([System.IO.Path]::GetFileNameWithoutExtension($MsiPath))_install_log.txt"
+    for ($attempt = 1; $attempt -le 10; $attempt++) {
+        $proc = Start-Process -Wait -PassThru msiexec -ArgumentList "/i `"$MsiPath`" $Arguments /l*v `"$logFile`""
+        if ($proc.ExitCode -ne 1618) {
+            break
+        }
+        Start-Sleep -Seconds 5
+    }
+    if ($proc.ExitCode -ne 0 -and $proc.ExitCode -ne 3010) {
+        Write-Output "ERROR: Installing $MsiPath failed with exit code $($proc.ExitCode). See $logFile"
+        return $false
+    }
+    return $true
+}
+
 # Check if C:\log exists, indicating running downloadFiles.ps1
 # Fix DNS servers if needed - guarded to run at most once per sandbox session.
 # wscommon.ps1 is dot-sourced on every dfirws-install.ps1 invocation (once per
@@ -1415,7 +1438,10 @@ function Install-WinMerge {
 function Install-Wireshark {
     if (!(Test-Path "${env:ProgramFiles}\dfirws\installed-wireshark.txt")) {
         Write-Output "Installing Wireshark"
-        Start-Process -Wait msiexec -ArgumentList "/i ${SETUP_PATH}\wireshark.msi /qn REBOOT=ReallySuppress"
+        if (!(Invoke-MsiInstall -MsiPath "${SETUP_PATH}\wireshark.msi" -Arguments "/qn REBOOT=ReallySuppress") -or !(Test-Path "${env:ProgramFiles}\Wireshark\Wireshark.exe")) {
+            Write-Output "ERROR: Wireshark was not installed."
+            return
+        }
         New-Item -Path "${env:USERPROFILE}\AppData\Roaming\Wireshark" -Force -Type Directory | Out-Null
         if (Test-Path "${ENRICHMENT}\maxmind_current") {
             Set-Content '"C:/enrichment/maxmind_current"' -Encoding Ascii -Path "${env:USERPROFILE}\AppData\Roaming\Wireshark\maxmind_db_paths"
@@ -1424,11 +1450,36 @@ function Install-Wireshark {
         Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Network\Wireshark.lnk" -DestinationPath "${env:ProgramFiles}\Wireshark\Wireshark.exe" -WorkingDirectory "${HOME}\Desktop" -Iconlocation "${env:ProgramFiles}\Wireshark\Wireshark.exe"
         Add-Shortcut -SourceLnk "${HOME}\Desktop\Wireshark.lnk" -DestinationPath "${env:ProgramFiles}\Wireshark\Wireshark.exe" -WorkingDirectory "${HOME}\Desktop" -Iconlocation "${env:ProgramFiles}\Wireshark\Wireshark.exe"
         Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\Network\Wireshark (runs dfirws-install -Wireshark).lnk"
-        New-Item -ItemType Directory -Path "${env:APPDATA}\Wireshark\plugins\4.6\epan\" 2>&1 | Out-Null
-        Copy-Item "${GIT_PATH}\PacketCircle\installer\windows-x86_64\v.0.4.*\packetcircle.dll" "${env:APPDATA}\Wireshark\plugins\4.6\epan"
+        # Plugins are built for one major.minor version of Wireshark and are loaded from plugins\<major>.<minor>.
+        # PacketCircle supports Wireshark 4.0 to 4.6, so only copy it for those versions.
+        $wiresharkVersion = [version](Get-Item "${env:ProgramFiles}\Wireshark\Wireshark.exe").VersionInfo.ProductVersion.Split(" ")[0]
+        $packetCircle = Get-ChildItem "${GIT_PATH}\PacketCircle\installer\windows-x86_64\v.*\packetcircle.dll" -ErrorAction SilentlyContinue |
+            Sort-Object { [version]($_.Directory.Name -replace '^v\.', '') } | Select-Object -Last 1
+        if ($null -ne $packetCircle -and $wiresharkVersion -lt [version]"4.7") {
+            $pluginDir = "${env:APPDATA}\Wireshark\plugins\$($wiresharkVersion.Major).$($wiresharkVersion.Minor)\epan"
+            New-Item -ItemType Directory -Force -Path "${pluginDir}" | Out-Null
+            Copy-Item $packetCircle.FullName "${pluginDir}"
+        } else {
+            Write-Output "PacketCircle is not available for Wireshark ${wiresharkVersion}"
+        }
         New-Item -ItemType File -Path "${env:ProgramFiles}\dfirws" -Name "installed-wireshark.txt" | Out-Null
     } else {
         Write-Output "Wireshark is already installed"
+    }
+}
+
+function Install-Stratoshark {
+    if (!(Test-Path "${env:ProgramFiles}\dfirws\installed-stratoshark.txt")) {
+        Write-Output "Installing Stratoshark"
+        if (!(Invoke-MsiInstall -MsiPath "${SETUP_PATH}\stratoshark.msi" -Arguments "/qn REBOOT=ReallySuppress") -or !(Test-Path "${env:ProgramFiles}\Stratoshark\Stratoshark.exe")) {
+            Write-Output "ERROR: Stratoshark was not installed."
+            return
+        }
+        Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\OS\Linux\Stratoshark.lnk" -DestinationPath "${env:ProgramFiles}\Stratoshark\Stratoshark.exe" -WorkingDirectory "${HOME}\Desktop" -Iconlocation "${env:ProgramFiles}\Stratoshark\Stratoshark.exe"
+        Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\OS\Linux\Stratoshark (runs dfirws-install -Stratoshark).lnk"
+        New-Item -ItemType File -Path "${env:ProgramFiles}\dfirws" -Name "installed-stratoshark.txt" | Out-Null
+    } else {
+        Write-Output "Stratoshark is already installed"
     }
 }
 
