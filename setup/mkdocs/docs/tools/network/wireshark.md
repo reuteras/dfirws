@@ -8,7 +8,7 @@
 
 **License:** [GPL-2.0](https://gitlab.com/wireshark/wireshark/-/blob/HEAD/COPYING)
 
-**Source:** Winget
+**Source:** HTTP
 
 **Profiles:** Full, Basic
 
