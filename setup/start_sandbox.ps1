@@ -100,7 +100,7 @@ if (Test-Path "${SETUP_PATH}\python3.13.exe") {
 
 # Install Visual C++ Redistributable 17
 Update-SandboxProgress "Installing Visual C++ Redistributable..."
-$procVcredist = Start-Process -Wait -PassThru "${SETUP_PATH}\vcredist_17_x64.exe" -ArgumentList "/passive /norestart"
+$procVcredist = Start-Process -Wait -PassThru "${SETUP_PATH}\vcredist_18_x64.exe" -ArgumentList "/passive /norestart"
 if ($procVcredist.ExitCode -ne 0) {
     Write-DateLog "WARNING: Visual C++ Redistributable installer exited with code $($procVcredist.ExitCode)" | Write-SetupLog
 }

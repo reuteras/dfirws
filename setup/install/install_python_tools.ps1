@@ -127,7 +127,7 @@ reg add "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\CI\Policy" /v Verif
 "`n" | CiTool.exe -r
 
 # Install Visual C++ Redistributable 16 and 17
-Start-Process -Wait "${SETUP_PATH}\vcredist_17_x64.exe" -ArgumentList "/passive /norestart"
+Start-Process -Wait "${SETUP_PATH}\vcredist_18_x64.exe" -ArgumentList "/passive /norestart"
 Write-DateLog "Visual C++ Redistributable installed" | Tee-Object -FilePath "${WSDFIR_TEMP}\start_sandbox.log" -Append
 
 Write-DateLog "Install Git." >> "C:\log\python.txt"

@@ -1679,7 +1679,9 @@ $status = Get-FileFromUri -uri "https://raw.githubusercontent.com/yossizap/x64db
 $status = Get-FileFromUri -uri "https://raw.githubusercontent.com/malware-kitten/cutter_scripts/master/scripts/cutter_stackstrings.py" -FilePath ".\downloads\cutter_stackstrings.py" -check "ASCII text"
 
 # Dependence different tools
-$status = Get-FileFromUri -uri "https://aka.ms/vs/17/release/vc_redist.x64.exe" -FilePath ".\downloads\vcredist_17_x64.exe" -check "PE32"
+# Visual Studio 2026 build. Wireshark 5.0 and Stratoshark need 14.52 or later, which the
+# Visual Studio 2022 link (vs/17) doesn't have. The 14.x runtime is backward compatible.
+$status = Get-FileFromUri -uri "https://aka.ms/vs/18/release/vc_redist.x64.exe" -FilePath ".\downloads\vcredist_18_x64.exe" -check "PE32"
 $status = Get-FileFromUri -uri "https://aka.ms/vs/16/release/vc_redist.x86.exe" -FilePath ".\downloads\vcredist_16_x64.exe" -check "PE32"
 
 # Artifacts Exchange for Velociraptor

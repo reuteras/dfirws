@@ -6,6 +6,7 @@ This changelog is for changes affecting the usage of the **dfirws** sandbox. Mos
 
 - Wireshark is now downloaded from wireshark.org with the version from the release tags on [GitLab](https://gitlab.com/wireshark/wireshark) instead of from winget, so new versions are available sooner. This updates Wireshark to 5.0. The PacketCircle plugin only supports Wireshark up to 4.6 and is not installed for 5.0.
 - Added [Stratoshark](https://stratoshark.org/), the Wireshark sibling for system call captures from sysdig and Falco and logs such as AWS CloudTrail. Install it with `dfirws-install.ps1 -Stratoshark` or the shortcut in `OS\Linux`.
+- The Visual C++ Redistributable is now the Visual Studio 2026 version (14.52), which Wireshark 5.0 and Stratoshark need. Run `.\downloadFiles.ps1 -Http` to download it as `downloadscredist_18_x64.exe`.
 
 ## 2026-11-27
 
