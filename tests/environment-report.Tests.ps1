@@ -1,0 +1,131 @@
+# Pester tests for the environment report generator in setup/utils/environment-report.ps1.
+# The script is dot-sourced (which only defines the functions) and exercised
+# with fixture files instead of real sandbox paths.
+# Run with: pwsh -Command "Invoke-Pester tests"
+
+BeforeAll {
+    . (Join-Path $PSScriptRoot "../setup/utils/environment-report.ps1")
+
+    # Fixture tool metadata with HTML that must be escaped and a tool without
+    # SourceType (derived from the tools_*.json file name).
+    $script:fixtureToolJson = @'
+[
+  {
+    "Name": "capa",
+    "Category": "File Analysis\\Malware",
+    "Tags": ["malware-analysis", "pe-analysis"],
+    "Notes": "Detects capabilities. <script>alert(1)</script> & \"quotes\"",
+    "SampleCommands": ["capa.exe suspicious.exe"],
+    "SourceType": "release"
+  },
+  {
+    "Name": "regshot",
+    "Category": "OS\\Windows\\Registry",
+    "Tags": ["registry"],
+    "Notes": "Registry compare tool"
+  }
+]
+'@
+
+    $script:fixtureLog = @'
+2026-01-01 10:00:00 - Start Sandbox configuration
+2026-01-01 10:01:00 - WARNING: Python installation may have failed after 3 attempts
+2026-01-01 10:02:00 - Setup done.
+'@
+
+    # Creates a fixture tree with a tools_*.json metadata file and a start_sandbox log.
+    function Initialize-ReportFixture {
+        param(
+            [string]$ToolJson,
+            [string]$LogContent
+        )
+        $root = Join-Path ([System.IO.Path]::GetTempPath()) "dfirws-report-test-$([guid]::NewGuid())"
+        $toolsDir = Join-Path $root "downloads/dfirws"
+        New-Item -ItemType Directory -Force -Path $toolsDir | Out-Null
+        if ($ToolJson) {
+            Set-Content -Path (Join-Path $toolsDir "tools_http.json") -Value $ToolJson
+        }
+        if ($LogContent) {
+            Set-Content -Path (Join-Path $root "start_sandbox.log") -Value $LogContent
+        }
+        return $root
+    }
+
+    # Runs New-DfirwsReport against a fixture tree and returns the HTML.
+    function Get-ReportHtml {
+        param(
+            [string]$Root,
+            [string]$LogName = "start_sandbox.log",
+            [string]$ToolsSub = "downloads/dfirws"
+        )
+        $output = Join-Path $Root "report.html"
+        New-DfirwsReport -ToolsJsonPath (Join-Path $Root $ToolsSub) `
+            -LogPath (Join-Path $Root $LogName) `
+            -EnrichmentPath (Join-Path $Root "missing") -VenvPath (Join-Path $Root "missing") `
+            -InstalledMarkersPath (Join-Path $Root "missing") `
+            -OutputPath $output -Environment "Sandbox" -NetworkStatus "Offline" | Out-Null
+        return (Get-Content -Path $output -Raw)
+    }
+}
+
+Describe "New-DfirwsReport" {
+    It "writes a self-contained HTML report with the tool inventory" {
+        $root = Initialize-ReportFixture -ToolJson $script:fixtureToolJson -LogContent $script:fixtureLog
+        $output = Join-Path $root "report.html"
+        $result = Get-ReportHtml -Root $root
+        $result | Should -BeLike "<!DOCTYPE html>*"
+        $result | Should -Match "capa"
+        $result | Should -Match "regshot"
+        $result | Should -Match "File Analysis"
+        $result | Should -Match "Environment: Sandbox"
+        $result | Should -Match "Network: Offline"
+        Test-Path $output | Should -BeTrue
+    }
+
+    It "escapes HTML in tool metadata" {
+        $root = Initialize-ReportFixture -ToolJson $script:fixtureToolJson
+        $html = Get-ReportHtml -Root $root
+        $html | Should -Not -Match "<script>alert"
+        $html | Should -Match "&lt;script&gt;"
+        $html | Should -Match "&amp;"
+    }
+
+    It "derives SourceType from the tools_*.json file name when missing" {
+        $root = Initialize-ReportFixture -ToolJson $script:fixtureToolJson
+        $html = Get-ReportHtml -Root $root
+        $html | Should -Match "release"
+        $html | Should -Match ">http<"
+    }
+
+    It "summarizes boot warnings and boot duration from the log" {
+        $root = Initialize-ReportFixture -ToolJson $script:fixtureToolJson -LogContent $script:fixtureLog
+        $html = Get-ReportHtml -Root $root
+        $html | Should -Match "1 warning\(s\)"
+        $html | Should -Match "Python installation may have failed"
+        $html | Should -Match "Boot time: 2m 0s"
+    }
+
+    It "reports a clean boot when the log has no warnings" {
+        $root = Initialize-ReportFixture -ToolJson $script:fixtureToolJson -LogContent "2026-01-01 10:00:00 - Setup done."
+        $html = Get-ReportHtml -Root $root
+        $html | Should -Match "No warnings or errors during boot"
+    }
+
+    It "survives missing input paths" {
+        $root = Initialize-ReportFixture
+        $html = Get-ReportHtml -Root $root -LogName "missing.log" -ToolsSub "missing-tools"
+        $html | Should -Match "No tool metadata found"
+        $html | Should -Match "No enrichment data synced"
+        $html | Should -Match "No Python environments found"
+        $html | Should -Match "No optional installs recorded yet"
+    }
+
+    It "deduplicates tools delivered via multiple channels" {
+        $root = Initialize-ReportFixture
+        $toolsDir = Join-Path $root "downloads/dfirws"
+        Set-Content -Path (Join-Path $toolsDir "tools_release.json") -Value '[{ "Name": "yara", "Category": "File Analysis", "Notes": "from release" }]'
+        Set-Content -Path (Join-Path $toolsDir "tools_git.json") -Value '[{ "Name": "yara", "Category": "File Analysis", "Notes": "from git" }]'
+        $html = Get-ReportHtml -Root $root -LogName "missing.log"
+        ($html | Select-String -Pattern "<td>yara</td>" -AllMatches).Matches.Count | Should -Be 1
+    }
+}
