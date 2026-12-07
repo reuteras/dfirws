@@ -89,7 +89,7 @@ Describe "New-CreateToolFiles context menu generation" {
         )
         $reg = Get-GeneratedContextMenuReg -Root $root -ToolDefinitions $defs
 
-        Get-RegValueLine -RegLines $reg -Prefix '@="' | Should -Be '@="\\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command tool.exe ''%1''"'
+        Get-RegValueLine -RegLines $reg -Prefix '@="' | Should -Be '@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command tool.exe ''%1''"'
     }
 
     It "emits an Icon value when provided" {
