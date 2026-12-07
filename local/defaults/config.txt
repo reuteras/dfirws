@@ -37,6 +37,11 @@ $WSDFIR_SYSMON_CONF="C:\downloads\sysmonconfig-export.xml"
 # Old school right-click expanded by default
 $WSDFIR_RIGHTCLICK="Yes"
 
+# Restore the classic (Windows 10 style) right-click menu instead of the
+# Windows 11 menu. Set to No to keep the modern menu; the dfirws menu entries
+# are then shown under "Show more options".
+$WSDFIR_CLASSIC_MENU="Yes"
+
 # Dark mode
 $WSDFIR_DARK="Yes"
 

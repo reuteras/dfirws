@@ -103,6 +103,18 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".pyc", ".pyo")
+    ContextMenu = @(
+        @{
+            Extension = ".pyc"
+            Name      = "pycdc (decompile)"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -Command pycdc '%1'"
+        }
+        @{
+            Extension = ".pyc"
+            Name      = "pycdas (disassemble)"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -Command pycdas '%1'"
+        }
+    )
     Tags = @("decompiler", "reverse-engineering", "python")
     Notes = "pycdc (Decompyle++) is a C++ decompiler and disassembler for Python bytecode covering Python 1.0 through 3.13. pycdc produces Python source, pycdas a bytecode listing."
     Tips = "Use pycdc on the .pyc files produced by pyinstxtractor-ng. When decompilation of newer bytecode fails, pycdas still gives a readable disassembly. Only available when the MSYS2 build sandbox is enabled in the profile."

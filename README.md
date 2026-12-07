@@ -339,6 +339,7 @@ dfirws.wsb  (or network_dfirws.wsb)
         │        ├── WSDFIR_SYSMON         Yes/No
         │        ├── WSDFIR_SYSMON_CONF    path to sysmonconfig.xml
         │        ├── WSDFIR_RIGHTCLICK     Yes/No
+        │        ├── WSDFIR_CLASSIC_MENU   Yes/No
         │        ├── WSDFIR_DARK           Yes/No
         │        ├── WSDFIR_HIDE_TASKBAR   Yes/No
         │        ├── WSDFIR_START_MENU     Yes/No

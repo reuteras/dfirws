@@ -373,6 +373,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".evtx", ".json", ".xml", ".jsonl")
+    ContextMenu = @(
+        @{
+            Extension = ".evtx"
+            Name      = "Zircolite (SIGMA detection)"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -Command C:\Tools\zircolite\Zircolite.exe --events '%1' --ruleset C:\Tools\zircolite\rules\rules_windows_generic.json"
+        }
+    )
     Tags = @("log-analysis", "sigma", "detection", "incident-response")
     Notes = "Zircolite is a standalone SIGMA-based detection tool for EVTX, Auditd, Sysmon for linux, XML or JSONL,NDJSON Logs"
     Tips = "Run Zircolite.exe from Desktop\readwrite. The rulesets in C:\Tools\zircolite\rules are from the release. C:\Tools is read-only, so Zircolite.exe -U writes updated rules to .\rules in the current folder, which needs network access. The binary only includes the sysmon, windows-logsources and windows-audit pySigma pipelines (list them with -pl)."
