@@ -82,7 +82,13 @@ function Get-EnvironmentReportData {
             if ($null -eq $json) {
                 continue
             }
-            foreach ($tool in @($json)) {
+            # New-CreateToolFiles exports a wrapper object with a Tools array;
+            # fall back to a bare array for hand-written fixtures.
+            $toolList = $json
+            if ($json.PSObject.Properties["Tools"]) {
+                $toolList = $json.Tools
+            }
+            foreach ($tool in @($toolList)) {
                 if ($null -eq $tool -or -not $tool.PSObject.Properties["Name"] -or -not $tool.Name) {
                     continue
                 }

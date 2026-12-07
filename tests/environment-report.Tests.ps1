@@ -6,25 +6,30 @@
 BeforeAll {
     . (Join-Path $PSScriptRoot "../setup/utils/environment-report.ps1")
 
-    # Fixture tool metadata with HTML that must be escaped and a tool without
-    # SourceType (derived from the tools_*.json file name).
+    # Fixture tool metadata in the wrapper format written by New-CreateToolFiles,
+    # including HTML that must be escaped and a tool without SourceType (derived
+    # from the tools_*.json file name).
     $script:fixtureToolJson = @'
-[
-  {
-    "Name": "capa",
-    "Category": "File Analysis\\Malware",
-    "Tags": ["malware-analysis", "pe-analysis"],
-    "Notes": "Detects capabilities. <script>alert(1)</script> & \"quotes\"",
-    "SampleCommands": ["capa.exe suspicious.exe"],
-    "SourceType": "release"
-  },
-  {
-    "Name": "regshot",
-    "Category": "OS\\Windows\\Registry",
-    "Tags": ["registry"],
-    "Notes": "Registry compare tool"
-  }
-]
+{
+  "GeneratedAt": "2026-01-01T10:00:00",
+  "SourceScript": "resources/download/http.ps1",
+  "Tools": [
+    {
+      "Name": "capa",
+      "Category": "File Analysis\\Malware",
+      "Tags": ["malware-analysis", "pe-analysis"],
+      "Notes": "Detects capabilities. <script>alert(1)</script> & \"quotes\"",
+      "SampleCommands": ["capa.exe suspicious.exe"],
+      "SourceType": "release"
+    },
+    {
+      "Name": "regshot",
+      "Category": "OS\\Windows\\Registry",
+      "Tags": ["registry"],
+      "Notes": "Registry compare tool"
+    }
+  ]
+}
 '@
 
     $script:fixtureLog = @'
@@ -123,8 +128,8 @@ Describe "New-DfirwsReport" {
     It "deduplicates tools delivered via multiple channels" {
         $root = Initialize-ReportFixture
         $toolsDir = Join-Path $root "downloads/dfirws"
-        Set-Content -Path (Join-Path $toolsDir "tools_release.json") -Value '[{ "Name": "yara", "Category": "File Analysis", "Notes": "from release" }]'
-        Set-Content -Path (Join-Path $toolsDir "tools_git.json") -Value '[{ "Name": "yara", "Category": "File Analysis", "Notes": "from git" }]'
+        Set-Content -Path (Join-Path $toolsDir "tools_release.json") -Value '{ "Tools": [{ "Name": "yara", "Category": "File Analysis", "Notes": "from release" }] }'
+        Set-Content -Path (Join-Path $toolsDir "tools_git.json") -Value '{ "Tools": [{ "Name": "yara", "Category": "File Analysis", "Notes": "from git" }] }'
         $html = Get-ReportHtml -Root $root -LogName "missing.log"
         ($html | Select-String -Pattern "<td>yara</td>" -AllMatches).Matches.Count | Should -Be 1
     }
