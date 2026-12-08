@@ -344,7 +344,6 @@ Categories generated from dfirws shortcuts.
 | [peepdf-3](./files-and-apps-pdf/peepdf-3.md) | Python | A Python 3 tool to explore, analyse, and disassemble PDF files | pdf, malware-analysis, javascript | `.pdf` |  |
 | [pefile](./files-and-apps-pe/pefile.md) | Python | import pefile; pe = pefile.PE('file.exe') | pe-analysis, reverse-engineering | `.exe`, `.dll`, `.sys` |  |
 | [pestudio](./files-and-apps-pe/pestudio.md) | HTTP | pestudio is a tool for analyzing PE files. | pe-analysis, malware-analysis, static-analysis | `.exe`, `.dll`, `.sys` |  |
-| [peutils](./files-and-apps-pe/peutils.md) | Python | import peutils | pe-analysis, packer-detection | `.exe`, `.dll` |  |
 | [pfp](./files-and-apps-pe/pfp.md) | Python | import pfp | binary-analysis, file-analysis | `.bin` |  |
 | [PHP](./programming/php.md) | HTTP | PHP is a scripting language widely used for web development. | scripting, web | `.php` |  |
 | [PolarProxy](./network-proxies/polarproxy.md) | HTTP | PolarProxy is a transparent TLS and SSL inspection proxy created for incident responders, malware analysts and security researchers. | network-analysis, proxy | `.pcap`, `.pcapng` | Full only |

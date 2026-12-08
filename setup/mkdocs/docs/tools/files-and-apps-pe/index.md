@@ -19,6 +19,5 @@
 | [lief](lief.md) | Python | import lief; b = lief.parse('file.exe') | pe-analysis, elf-analysis, binary-analysis | `.exe`, `.dll`, `.elf`, `.mach-o` |  |
 | [pefile](pefile.md) | Python | import pefile; pe = pefile.PE('file.exe') | pe-analysis, reverse-engineering | `.exe`, `.dll`, `.sys` |  |
 | [pestudio](pestudio.md) | HTTP | pestudio is a tool for analyzing PE files. | pe-analysis, malware-analysis, static-analysis | `.exe`, `.dll`, `.sys` |  |
-| [peutils](peutils.md) | Python | import peutils | pe-analysis, packer-detection | `.exe`, `.dll` |  |
 | [pfp](pfp.md) | Python | import pfp | binary-analysis, file-analysis | `.bin` |  |
 | [readpe](readpe.md) | GitHub Release | The PE file analysis toolkit | pe-analysis, reverse-engineering | `.exe`, `.dll`, `.sys` |  |

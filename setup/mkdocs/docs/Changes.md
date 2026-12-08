@@ -8,6 +8,7 @@ This changelog is for changes affecting the usage of the **dfirws** sandbox. Mos
 - `dfirws-install.ps1 -List` (or `dfirws-install.ps1` without options) lists all tools that can be installed with a description and whether they are already installed.
 - Added [MaldocTrace](https://github.com/debugactiveprocess/MaldocTrace), which analyzes malicious Office documents, RTF, OneNote and emails without running them. It emulates VBA and Excel 4.0 macros and gives a verdict and IOCs. Run `maldocTrace analyze <file>` or use the right-click menu on Office files, `.rtf`, `.one`, `.eml` and `.msg`.
 - Added [IRMind](https://github.com/ns2switch/irmind), a terminal assistant for incident investigations with a signed chain of custody, and the [irmind-skills](https://github.com/ns2switch/irmind-skills) methods in `C:\git\irmind-skills`. Run `irmind demo` for an offline walkthrough. Asking a model needs the network sandbox and an API key.
+- Removed the unrelated `peutils` package from PyPI from the default Python environment. It replaced the `peutils` module that comes with pefile, so `import peutils` now gives pefile's PEiD signature matching (`peutils.SignatureDatabase`) again.
 
 ## 2026-12-04
 
