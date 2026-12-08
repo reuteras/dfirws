@@ -60,7 +60,8 @@ dfirws/
 │   │   ├── install_node.ps1          # Runs inside Node build sandbox
 │   │   └── install_zimmerman.ps1     # Runs inside Zimmerman sandbox
 │   └── utils/
-│       └── dfirws-install.ps1     # On-demand installer (40+ switches)
+│       ├── dfirws-install.ps1     # On-demand installer (40+ switches, -List shows them)
+│       └── findtool.ps1           # Searches tools_*.json by keyword, tag or extension
 │
 ├── mount/                         # Mapped into sandbox as read-only
 │   ├── Tools/                     # Extracted tool binaries
@@ -173,9 +174,14 @@ Context menu fragments group verbs under
 (or `...\Classes\*\shell\dfirws_all` for `*`) and are imported by
 `start_sandbox.ps1` when `WSDFIR_RIGHTCLICK` is `Yes`.
 
-Context menu commands use full paths (the menu's shell does not get the
-sandbox PATH) and start in `Desktop\readwrite`, where tools that write files
-put their output.
+**New tools should set `ContextMenu` whenever they can take a file on the
+command line**, with one entry per extension they handle (see
+`docs/tool-inclusion-guidelines.md`, section 8). Context menu commands use
+full paths (the menu's shell does not get the sandbox PATH) and start in
+`Desktop\readwrite`, where tools that write files put their output. Do not use
+`;` in commands, because Windows Terminal (`wt.exe`) treats it as a command
+separator. Generic menus for all files and folders (Hash, Investigate, Folder,
+pwsh) stay in `setup/reg/right-click.reg`.
 
 Entries for tools that are installed on demand set `RequiresInstall` to the
 `dfirws-install.ps1` switch name. They are written to

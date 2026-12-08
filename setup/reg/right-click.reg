@@ -56,6 +56,13 @@ Windows Registry Editor Version 5.00
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\08menu\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command C:\\Tools\\bin\\ssdeep.py '%1'"
 
+; SHA256 to clipboard
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\09menu]
+"MUIVerb"="SHA256 to clipboard"
+
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\09menu\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command (Get-FileHash -LiteralPath '%1' -Algorithm SHA256).Hash | Set-Clipboard -PassThru"
+
 ;
 ; Add "dfirws investigate" to the context menu of all files
 ;
@@ -155,6 +162,13 @@ Windows Registry Editor Version 5.00
 [HKEY_CLASSES_ROOT\*\shell\investigate\shell\vd\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command C:\\venv\\bin\\vd.exe '%1'"
 
+; YARA with the YARA Forge core rules from the enrichment data
+[HKEY_CLASSES_ROOT\*\shell\investigate\shell\yara]
+"MUIVerb"="YARA (YARA Forge core rules)"
+
+[HKEY_CLASSES_ROOT\*\shell\investigate\shell\yara\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -Command C:\\Tools\\bin\\yara.exe -w C:\\enrichment\\yara\\packages\\core\\yara-rules-core.yar '%1'"
+
 ;
 ; File type specific menus (js, lnk, msg, PDF, PST and more) are generated from
 ; the ContextMenu entries in TOOL_DEFINITIONS (downloads\dfirws\right_click_*.reg)
@@ -172,3 +186,35 @@ Windows Registry Editor Version 5.00
 
 [HKEY_CLASSES_ROOT\Directory\shell\pwsh\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command pwsh -WorkingDirectory '%1'"
+
+; pwsh when right-clicking the empty space in an open folder
+[HKEY_CLASSES_ROOT\Directory\Background\shell\pwsh]
+"MUIVerb"="dfirws - pwsh here"
+"Position"="Top"
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\pwsh\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command Set-Location -LiteralPath '%V'"
+
+;
+; Add "dfirws - Folder" to the context menu of folders. Output is saved in
+; Desktop\readwrite with a timestamp in the file name.
+;
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder]
+"MUIVerb"="dfirws - Folder"
+"Position"="Top"
+"SubCommands"=""
+
+; SHA256 of all files in the folder and its subfolders
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\01hash]
+"MUIVerb"="SHA256 all files (CSV to readwrite)"
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\01hash\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -Command Get-ChildItem -LiteralPath '%1' -Recurse -File | Get-FileHash -Algorithm SHA256 | Select-Object Hash,Path | ConvertTo-Csv | Tee-Object -FilePath C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite\\sha256-$(Get-Date -Format yyyyMMdd-HHmmss).csv"
+
+; YARA scan of the folder and its subfolders
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\02yara]
+"MUIVerb"="YARA recursive (YARA Forge core rules, to readwrite)"
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\02yara\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -Command C:\\Tools\\bin\\yara.exe -w -r C:\\enrichment\\yara\\packages\\core\\yara-rules-core.yar '%1' | Tee-Object -FilePath C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite\\yara-$(Get-Date -Format yyyyMMdd-HHmmss).txt"

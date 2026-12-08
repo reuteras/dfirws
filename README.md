@@ -298,7 +298,9 @@ By default the sandbox will have clipboard redirection off as well as secure def
 
 To customize the sandbox you can copy *local\defaults\config.txt* to *local\config.txt* and change the settings to your liking. The file *local\config.txt* is used by the scripts to specify which tools to install when the sandbox starts. This configuration is only for the sandbox and does not affect the download process by *downloadFiles.ps1*. The difference will be the time it takes to start the sandbox, i.e. running an installer for a program on every start.
 
-Extra tools can be installed in a running **dfirws** sandbox with the script **dfirws-install.ps1**. To list tools that are available to install run **Get-Help dfirws-install.ps1**. To install a tool run **dfirws-install.ps1 -<tool>**.
+Extra tools can be installed in a running **dfirws** sandbox with the script **dfirws-install.ps1**. To list tools that are available to install, with a description and whether they are already installed, run **dfirws-install.ps1 -List** (or **dfirws-install.ps1** without options). To install a tool run **dfirws-install.ps1 -<tool>**.
+
+To find a tool for a task or a file type run **findtool <keyword>**, for example **findtool evtx**, **findtool -Extension .pcap** or **findtool -Tag sigma**. Add **-Detailed** for tips, tags and the homepage.
 
 If you like to run your own PowerShell code to customize the **dfirws** sandbox you can copy *local\defaults\customize-sandbox.ps1* to *local\customize.ps1* and modify it. Observe that the latest version of PowerShell will be installed when you start **dfirws** and that version will be used to run the script. Currently this is PowerShell 7.x (the latest release) and some things are different from earlier versions of PowerShell.
 

@@ -4,6 +4,8 @@ This changelog is for changes affecting the usage of the **dfirws** sandbox. Mos
 
 ## 2026-12-08
 
+- New command **findtool** to search the tool metadata by keyword, tag or file extension, for example `findtool evtx`, `findtool -Extension .pcap` or `findtool -Tag sigma`. It shows a short description, how to run or install the tool and which right-click menus it has.
+- `dfirws-install.ps1 -List` (or `dfirws-install.ps1` without options) lists all tools that can be installed with a description and whether they are already installed.
 - Added [MaldocTrace](https://github.com/debugactiveprocess/MaldocTrace), which analyzes malicious Office documents, RTF, OneNote and emails without running them. It emulates VBA and Excel 4.0 macros and gives a verdict and IOCs. Run `maldocTrace analyze <file>` or use the right-click menu on Office files, `.rtf`, `.one`, `.eml` and `.msg`.
 - Added [IRMind](https://github.com/ns2switch/irmind), a terminal assistant for incident investigations with a signed chain of custody, and the [irmind-skills](https://github.com/ns2switch/irmind-skills) methods in `C:\git\irmind-skills`. Run `irmind demo` for an offline walkthrough. Asking a model needs the network sandbox and an API key.
 
