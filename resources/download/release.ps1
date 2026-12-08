@@ -914,7 +914,18 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\bin\recaf.bat"
+            Expect = "DOS batch"
+        }
+        @{
+            Type = "command"
+            Name = "C:\Tools\lib\recaf.jar"
+            Expect = "Java archive"
+        }
+    )
     FileExtensions = @(".class", ".jar")
     Tags = @("reverse-engineering", "java", "decompiler", "deobfuscation")
     Notes = "Recaf is a modern Java bytecode editor."
@@ -1288,7 +1299,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\CyberChef\CyberChef.html"
+            Expect = "HTML"
+        }
+    )
     FileExtensions = @(".bin", ".txt", ".json", ".hex")
     Tags = @("data-processing", "encoding", "decoding", "deobfuscation", "encryption", "hashing")
     Notes = "CyberChef is a web app for data processing and analysis. It provides a wide range of operations for encoding, decoding, encrypting, decrypting, and analyzing data."
@@ -1312,7 +1329,13 @@ $TOOL_DEFINITIONS += @{
     Category = "Utilities"
     Shortcuts = @()
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\downloads\mcp-server-elasticsearch.exe"
+            Expect = "PE32"
+        }
+    )
     FileExtensions = @("")
     Tags = @("mcp", "ai", "log-analysis")
     Notes = "MCP server to connect to elastic 8.X"
@@ -2084,7 +2107,18 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\lib\BCV.jar"
+            Expect = "Java archive"
+        }
+        @{
+            Type = "command"
+            Name = "C:\Tools\bin\bcv.bat"
+            Expect = "text"
+        }
+    )
     FileExtensions = @(".class", ".jar", ".apk", ".dex")
     Tags = @("reverse-engineering", "java", "decompiler", "deobfuscation")
     Notes = "A Java 8+ Jar & Android APK Reverse Engineering Suite (Decompiler, Editor, Debugger & More)"
@@ -2203,7 +2237,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\lib\msgviewer.jar"
+            Expect = "Java archive"
+        }
+    )
     FileExtensions = @(".msg")
     ContextMenu = @(
         @{
@@ -2351,7 +2391,13 @@ $TOOL_DEFINITIONS += @{
     Category = "Programming\PowerShell"
     Shortcuts = @()
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\pwsh\pwsh.exe"
+            Expect = "PE32"
+        }
+    )
     FileExtensions = @(".ps1", ".psm1", ".psd1")
     Tags = @("scripting", "shell", "automation")
     Notes = "PowerShell is a task automation and configuration management framework from Microsoft."
@@ -2731,7 +2777,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\DitExplorer\DitExplorer.UI.WpfApp.exe"
+            Expect = "PE32"
+        }
+    )
     FileExtensions = @(".dit")
     Tags = @("windows", "network-analysis", "forensics")
     Notes = "Tool for viewing NTDS.dit Active Directory database files."
@@ -2803,7 +2855,13 @@ $TOOL_DEFINITIONS += @{
     Category = "Programming\Java"
     Shortcuts = @()
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "jwt"
+            Expect = "PE32"
+        }
+    )
     FileExtensions = @()
     Tags = @("web", "security-testing", "decoding")
     Notes = "A super fast CLI tool to decode and encode JWTs built in Rust"
@@ -2975,10 +3033,10 @@ $TOOL_DEFINITIONS += @{
     SampleCommands = @()
     SampleFiles = @()
     Dependencies = @()
-    Homepage = "https://github.com/Predelnik/DSpellCheck"
-    Vendor = "Predelnik"
-    License = "GPL-2.0"
-    LicenseUrl = "https://github.com/Predelnik/DSpellCheck/blob/master/License.txt"
+    Homepage = "https://notepad-plus-plus.org/"
+    Vendor = "Don Ho"
+    License = "GPL-3.0"
+    LicenseUrl = "https://github.com/notepad-plus-plus/notepad-plus-plus/blob/master/LICENSE"
     PythonVersion = ""
 }
 
@@ -3002,9 +3060,9 @@ $TOOL_DEFINITIONS += @{
     SampleCommands = @()
     SampleFiles = @()
     Dependencies = @()
-    Homepage = "https://github.com/Predelnik/DSpellCheck"
-    Vendor = "Predelnik"
-    License = "GPL-2.0"
+    Homepage = "https://github.com/pnedev/comparePlus"
+    Vendor = "pnedev"
+    License = "GPL-3.0"
     LicenseUrl = "https://github.com/pnedev/comparePlus/blob/main/license.txt"
     PythonVersion = ""
 }
@@ -3406,7 +3464,13 @@ $TOOL_DEFINITIONS += @{
     Category = "Reverse Engineering"
     Shortcuts = @()
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\radare2\bin\r2mcp.exe"
+            Expect = "PE32"
+        }
+    )
     FileExtensions = @(".exe", ".dll", ".elf", ".bin", ".so")
     Tags = @("reverse-engineering", "mcp", "ai")
     Notes = "MCP stdio server for radare2. Enables AI assistants to interact with radare2 for binary analysis. Known issue: Windows binary may crash with stack overflow (GitHub issue #24)."
@@ -3634,7 +3698,13 @@ $TOOL_DEFINITIONS += @{
     Category = "Programming"
     Shortcuts = @()
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\perl\perl\bin\perl.exe"
+            Expect = "PE32"
+        }
+    )
     FileExtensions = @(".pl", ".pm")
     Tags = @("scripting")
     Notes = "Strawberry Perl is a Perl distribution for Windows that includes a complete Perl environment."
@@ -4081,7 +4151,13 @@ $TOOL_DEFINITIONS += @{
     Category = "Incident Response"
     Shortcuts = @()
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "witr"
+            Expect = "PE32"
+        }
+    )
     FileExtensions = @()
     Tags = @("forensics", "triage")
     Notes = "Why is this running?"
@@ -4610,7 +4686,13 @@ $TOOL_DEFINITIONS += @{
     Category = "Utilities"
     Shortcuts = @()
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\bin\edit.exe"
+            Expect = "PE32"
+        }
+    )
     FileExtensions = @()
     Tags = @("text-editor")
     Notes = "Edit is a simple text editor for Windows made by Microsoft."
@@ -4691,7 +4773,13 @@ $TOOL_DEFINITIONS += @{
     Category = "Reverse Engineering"
     Shortcuts = @()
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\NetExt\x64\NetExt.dll"
+            Expect = "PE32"
+        }
+    )
     FileExtensions = @(".dmp")
     Tags = @("debugging", "memory-forensics", "dotnet", "plugins")
     Notes = "WinDbg extension for data mining managed heap. It also includes commands to list http request, wcf services, WIF tokens among others"
@@ -4728,7 +4816,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\YAMAGoya\YAMAGoya.exe"
+            Expect = "PE32"
+        }
+    )
     FileExtensions = @(".yar", ".yara")
     Tags = @("yara", "detection-rules")
     Notes = "Yet Another Memory Analyzer for malware detection and Guarding Operations with YARA and SIGMA"
@@ -4959,7 +5053,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll")
-    Tags = @("dependencies", "binary-analysis", "windows")
+    Tags = @("pe-analysis", "binary-analysis", "windows", "gui")
     Notes = "Dependencies is a tool to view dependencies of Windows binaries."
     Tips = "Modern Dependency Walker replacement showing DLL imports, API sets and delay loads. Use -chain from the command line to list the full dependency tree and spot missing or hijackable DLLs."
     Usage = "DependenciesGui.exe <file> or Dependencies.exe -imports <file>"
