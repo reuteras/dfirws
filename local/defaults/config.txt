@@ -37,6 +37,10 @@ $WSDFIR_SYSMON_CONF="C:\downloads\sysmonconfig-export.xml"
 # Old school right-click expanded by default
 $WSDFIR_RIGHTCLICK="Yes"
 
+# Generate an environment report (tool inventory, boot warnings, enrichment
+# data) on the Desktop at first boot and open it in Edge
+$WSDFIR_REPORT="No"
+
 # Dark mode
 $WSDFIR_DARK="Yes"
 
