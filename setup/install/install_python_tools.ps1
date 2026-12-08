@@ -799,8 +799,8 @@ $TOOL_DEFINITIONS += @{
     PythonVersion = $PYTHON_DEFAULT
     Homepage = "https://github.com/pstirparo/machofile"
     Vendor = "pstirparo"
-    License = "See repository"
-    LicenseUrl = "https://github.com/pstirparo/machofile"
+    License = "MIT"
+    LicenseUrl = "https://github.com/pstirparo/machofile/blob/main/LICENSE"
 }
 
 
@@ -882,7 +882,7 @@ $TOOL_DEFINITIONS += @{
     PythonVersion = $PYTHON_DEFAULT
     Homepage = "https://github.com/binref/refinery/"
     Vendor = "binref"
-    License = "See repository"
+    License = "BSD-3-Clause"
     LicenseUrl = "https://github.com/binref/refinery/blob/master/LICENSE.md"
 }
 

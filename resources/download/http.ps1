@@ -1712,7 +1712,7 @@ $TOOL_DEFINITIONS += @{
         "N/A"
     )
     Dependencies = @()
-    License = "See repository"
+    License = "CC BY-NC-SA 4.0 (non-commercial)"
     LicenseUrl = "https://github.com/Velocidex/velociraptor-docs/blob/master/LICENSE"
     Shortcuts = @()
     PythonVersion = ""

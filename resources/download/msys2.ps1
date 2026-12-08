@@ -71,8 +71,8 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://www.msys2.org/"
     Vendor = "MSYS2"
-    License = "See repository"
-    LicenseUrl = "https://github.com/msys2/MSYS2-packages"
+    License = "BSD-3-Clause"
+    LicenseUrl = "https://github.com/msys2/MSYS2-packages/blob/master/LICENSE"
     PythonVersion = ""
 }
 

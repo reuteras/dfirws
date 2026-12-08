@@ -292,7 +292,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @("msys2")
     Homepage = "https://www.github.com/janstarke/usnjrnl"
     Vendor = "janstarke"
-    License = "See repository"
+    License = "GPL-3.0"
     LicenseUrl = "https://github.com/janstarke/usnjrnl/blob/master/LICENSE"
     PythonVersion = ""
 }
