@@ -53,7 +53,7 @@ function ConvertTo-ChipList {
     if ($Items.Count -eq 0) {
         return "    <p>$EmptyText</p>"
     }
-    return ($Items | ForEach-Object { "<span class=`"chip`">$(ConvertTo-EscapedHtml [string]$_)</span>" }) -join "`n"
+    return ($Items | ForEach-Object { "<span class=`"chip`">$(ConvertTo-EscapedHtml ([string]$_))</span>" }) -join "`n"
 }
 
 function Get-EnvironmentReportData {
