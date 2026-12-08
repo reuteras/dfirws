@@ -1014,6 +1014,58 @@ $TOOL_DEFINITIONS += @{
     PythonVersion = ""
 }
 
+# MaldocTrace
+$status = Get-GitHubRelease -repo "debugactiveprocess/MaldocTrace" -path "${SETUP_PATH}\maldocTrace.zip" -match "maldocTrace_.*_windows_amd64.zip$" -check "Zip archive data"
+if ($status) {
+    & $SEVENZIP e -aoa "${SETUP_PATH}\maldocTrace.zip" -o"${TOOLS}\bin" "maldocTrace.exe" -r | Out-Null
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "MaldocTrace"
+    Category = "Files and apps\Office"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Office\maldocTrace (analyze Office documents).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command maldocTrace.exe"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "maldocTrace"
+            Expect = "PE32"
+        }
+    )
+    FileExtensions = @(".doc", ".docm", ".docx", ".xls", ".xlsm", ".xlsb", ".xlsx", ".ppt", ".pptm", ".pptx", ".rtf", ".one", ".eml", ".msg")
+    ContextMenu = @(
+        foreach ($maldocExtension in @(".doc", ".docm", ".docx", ".dot", ".dotm", ".dotx", ".xls", ".xlsb", ".xlsm", ".xlsx", ".xlt", ".xltm", ".xltx", ".ppt", ".pptm", ".pptx", ".pot", ".potm", ".potx", ".rtf", ".one", ".eml", ".msg")) {
+            @{
+                Extension = $maldocExtension
+                Name      = "maldocTrace (analyze)"
+                Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\maldocTrace.exe analyze '%1'"
+            }
+        }
+    )
+    Tags = @("office", "vba", "malware-analysis", "emulation", "static-analysis", "ioc")
+    Notes = "MaldocTrace analyzes malicious Office documents without running them. It emulates VBA and Excel 4.0 macros, rebuilds stomped macros from p-code, detects Equation Editor and CVE-2017-0199 exploits and triages RTF, OneNote, emails and archives into a verdict and IOCs."
+    Tips = "Archives are read in memory with the passwords infected, malware and virus. For the dfirws samples add --password dfirwsTesting. Use --format json for the full report, --dump-payloads <dir> to save decoded payloads and analyze <dir> --recursive --format jsonl for a folder."
+    Usage = "maldocTrace analyze <file> [--format json|text|jsonl] [--password PW] [--dump-payloads DIR]"
+    SampleCommands = @(
+        "maldocTrace analyze C:\git\dfirws-sample-files\DOCM\IcedID\2c60ce4900f8a5f108c58fc05a7705c27a62eed29e1fc230df86d652ef0b45ac.zip --password dfirwsTesting"
+    )
+    SampleFiles = @()
+    Dependencies = @()
+    Homepage = "https://github.com/debugactiveprocess/MaldocTrace"
+    Vendor = "debugactiveprocess"
+    License = "Apache License 2.0"
+    LicenseUrl = "https://github.com/debugactiveprocess/MaldocTrace/blob/main/LICENSE"
+    PythonVersion = ""
+}
+
 # dnSpy 32-bit and 64-bit
 $status = Get-GitHubRelease -repo "dnSpyEx/dnSpy" -path "${SETUP_PATH}\dnSpy32.zip" -match "win32" -check "Zip archive data"
 if ($status) {
@@ -2981,6 +3033,66 @@ $TOOL_DEFINITIONS += @{
     Vendor = "Predelnik"
     License = "GPL-2.0"
     LicenseUrl = "https://github.com/Predelnik/DSpellCheck/blob/master/License.txt"
+    PythonVersion = ""
+}
+
+# IRMind and its EVTX helper, which must be next to irmind.exe
+$status = Get-GitHubRelease -repo "ns2switch/irmind" -path "${SETUP_PATH}\irmind.exe" -match "irmind-windows-x86_64.exe$" -check "PE32"
+if ($status) {
+    Copy-Item "${SETUP_PATH}\irmind.exe" "${TOOLS}\bin" -Force
+}
+$status = Get-GitHubRelease -repo "ns2switch/irmind" -path "${SETUP_PATH}\irmind-evtx.exe" -match "irmind-evtx-windows-x86_64.exe$" -check "PE32"
+if ($status) {
+    Copy-Item "${SETUP_PATH}\irmind-evtx.exe" "${TOOLS}\bin" -Force
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "IRMind"
+    Category = "Incident Response"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\IR\IRMind (offline demo).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command irmind demo"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop\readwrite"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\IR\IRMind.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command irmind"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop\readwrite"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "irmind"
+            Expect = "PE32"
+        }
+        @{
+            Type = "command"
+            Name = "irmind-evtx"
+            Expect = "PE32"
+        }
+    )
+    FileExtensions = @(".evtx", ".json", ".csv")
+    Tags = @("incident-response", "ai", "tui", "timeline", "sigma", "log-analysis")
+    Notes = "IRMind is a terminal assistant for incident investigations. It ingests local evidence into a case with a timeline and entity graph, runs local Sigma rules, loads forensic skills and keeps a signed chain of custody of every step. It is pre-1.0 evaluation software."
+    Tips = "Run irmind demo for an offline walkthrough without a model or API key. Ingesting evidence, searching the timeline, Sigma rules and verifying cases work offline. Asking a model needs the network sandbox and an API key, or a local model through the OpenAI-compatible module. Keep the IRMind version that created a case, since case formats change between minor versions."
+    Usage = "irmind demo ; irmind (TUI: /new, /ingest, /skills, /verify, /report)"
+    SampleCommands = @(
+        "irmind demo",
+        "irmind --help"
+    )
+    SampleFiles = @()
+    Dependencies = @()
+    Homepage = "https://github.com/ns2switch/irmind"
+    Vendor = "ns2switch"
+    License = "Apache License 2.0 or MIT License"
+    LicenseUrl = "https://github.com/ns2switch/irmind/blob/main/LICENSE-APACHE"
     PythonVersion = ""
 }
 

@@ -2,6 +2,11 @@
 
 This changelog is for changes affecting the usage of the **dfirws** sandbox. Most updates to installed tools will not be listed here.
 
+## 2026-12-08
+
+- Added [MaldocTrace](https://github.com/debugactiveprocess/MaldocTrace), which analyzes malicious Office documents, RTF, OneNote and emails without running them. It emulates VBA and Excel 4.0 macros and gives a verdict and IOCs. Run `maldocTrace analyze <file>` or use the right-click menu on Office files, `.rtf`, `.one`, `.eml` and `.msg`.
+- Added [IRMind](https://github.com/ns2switch/irmind), a terminal assistant for incident investigations with a signed chain of custody, and the [irmind-skills](https://github.com/ns2switch/irmind-skills) methods in `C:\git\irmind-skills`. Run `irmind demo` for an offline walkthrough. Asking a model needs the network sandbox and an API key.
+
 ## 2026-12-04
 
 - Wireshark is now downloaded from wireshark.org with the version from the release tags on [GitLab](https://gitlab.com/wireshark/wireshark) instead of from winget, so new versions are available sooner. This updates Wireshark to 5.0. The PacketCircle plugin only supports Wireshark up to 4.6 and is not installed for 5.0.

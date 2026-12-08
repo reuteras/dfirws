@@ -50,6 +50,7 @@ $repourls = `
     "https://github.com/Neo23x0/signature-base.git", `
     "https://github.com/netspooky/scare.git", `
     "https://github.com/netwho/PacketCircle.git", `
+    "https://github.com/ns2switch/irmind-skills.git", `
     "https://github.com/pan-unit42/dotnetfile.git", `
     "https://github.com/Protokol-7/mpenginedb_parser.git", `
     "https://github.com/rabbitstack/fibratus.git", `
@@ -1013,6 +1014,27 @@ $TOOL_DEFINITIONS += @{
     Vendor = "Neo23x0"
     License = "Detection Rule License (DRL) 1.1"
     LicenseUrl = "https://github.com/Neo23x0/signature-base?tab=License-1-ov-file"
+    PythonVersion = ""
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "irmind-skills"
+    Category = "Incident Response"
+    Shortcuts = @()
+    InstallVerifyCommand = ""
+    Verify = @()
+    FileExtensions = @()
+    Tags = @("incident-response", "ai", "documentation")
+    Notes = "Community forensic methodology packages (skills) for IRMind, covering AWS, Azure, GCP, Windows, Linux, network and Kubernetes investigations."
+    Tips = "The core skills are bundled with IRMind (type /skills in the TUI). This checkout lets you read the methods, their required sources and coverage gaps offline in C:\git\irmind-skills."
+    Usage = "Browse C:\git\irmind-skills\core and C:\git\irmind-skills\catalog"
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @()
+    Homepage = "https://github.com/ns2switch/irmind-skills"
+    Vendor = "ns2switch"
+    License = "Apache License 2.0 or MIT License"
+    LicenseUrl = "https://github.com/ns2switch/irmind-skills/blob/main/LICENSE-APACHE"
     PythonVersion = ""
 }
 
