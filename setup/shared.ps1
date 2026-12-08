@@ -8,6 +8,61 @@ function ConvertTo-RegEscaped {
     return $Value.Replace("\", "\\").Replace('"', '\"')
 }
 
+function ConvertTo-ContextMenuRegLines {
+    # Builds the lines of a .reg file from context menu entries (objects with
+    # Extension, Name, Command and Icon). Verbs are grouped in one submenu per
+    # extension under SystemFileAssociations (or *\shell\dfirws_all for "*").
+    param (
+        [AllowEmptyCollection()]
+        [array]$Entries,
+        [string]$Header,
+        [string]$Source
+    )
+    $regLines = [System.Collections.Generic.List[string]]::new()
+    $regLines.Add("Windows Registry Editor Version 5.00")
+    $regLines.Add("")
+    $regLines.Add($Header)
+    $regLines.Add("; Built from the ContextMenu entries in the TOOL_DEFINITIONS of resources/download/${Source}.ps1.")
+    $regLines.Add("")
+    foreach ($menuGroup in (@($Entries) | Group-Object -Property Extension | Sort-Object -Property Name)) {
+        if ($menuGroup.Name -eq "*") {
+            $menuKey = "HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all"
+            $menuLabel = "dfirws - all files"
+        } else {
+            $menuKey = "HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\$($menuGroup.Name)\shell\dfirws"
+            $menuLabel = "dfirws - " + $menuGroup.Name.Substring(1).ToUpper()
+        }
+        $regLines.Add("[$menuKey]")
+        $regLines.Add('"MUIVerb"="' + (ConvertTo-RegEscaped $menuLabel) + '"')
+        $regLines.Add('"Position"="Top"')
+        $regLines.Add('"SubCommands"=""')
+        $regLines.Add("")
+        $usedVerbKeys = @{}
+        foreach ($entry in ($menuGroup.Group | Sort-Object -Property Name)) {
+            $verbKey = $entry.Name -replace "[^A-Za-z0-9_]", "_"
+            if ($verbKey -eq "") {
+                $verbKey = "verb"
+            }
+            $verbSuffix = 2
+            while ($usedVerbKeys.ContainsKey($verbKey)) {
+                $verbKey = ($entry.Name -replace "[^A-Za-z0-9_]", "_") + "_$verbSuffix"
+                $verbSuffix++
+            }
+            $usedVerbKeys[$verbKey] = $true
+            $regLines.Add("[$menuKey\shell\$verbKey]")
+            $regLines.Add('"MUIVerb"="' + (ConvertTo-RegEscaped $entry.Name) + '"')
+            if ($entry.Icon -ne "") {
+                $regLines.Add('"Icon"="' + (ConvertTo-RegEscaped $entry.Icon) + '"')
+            }
+            $regLines.Add("")
+            $regLines.Add("[$menuKey\shell\$verbKey\command]")
+            $regLines.Add('@="' + (ConvertTo-RegEscaped $entry.Command) + '"')
+            $regLines.Add("")
+        }
+    }
+    return ,$regLines
+}
+
 function Normalize-ToolDefinitions {
     param(
         [Parameter(Mandatory=$True)] [array]$ToolDefinitions
@@ -190,9 +245,17 @@ function New-CreateToolFiles {
     # imported in the sandbox by start_sandbox.ps1, which also replaces the
     # TERMINAL_INSTALL_DIR placeholder with the installed Windows Terminal
     # version directory (same mechanism as setup\reg\right-click.reg).
+    #
+    # Entries with RequiresInstall = "<Name>" belong to tools that are installed
+    # on demand with dfirws-install.ps1 -<Name>. They are written to
+    # ondemand_right_click_<source>_<name>.reg instead, which is not imported at
+    # startup. Install-<Name> in wscommon.ps1 imports it with
+    # Import-OnDemandContextMenu after a successful install.
     if (Test-Path -Path "$BASE_PATH\dfirws\right_click_${source}.reg") {
         Remove-Item -Force "$BASE_PATH\dfirws\right_click_${source}.reg" | Out-Null 2>&1
     }
+    Get-ChildItem -Path "$BASE_PATH\dfirws" -Filter "ondemand_right_click_${source}_*.reg" -File -ErrorAction SilentlyContinue |
+        Remove-Item -Force -ErrorAction SilentlyContinue
     $contextMenuEntries = @()
     for ($i = 0; $i -lt $ToolDefinitions.Count; $i++) {
         foreach ($menu in @($ToolDefinitions[$i].ContextMenu)) {
@@ -204,7 +267,12 @@ function New-CreateToolFiles {
             $menuName = "$($menu.Name)"
             $menuCommand = "$($menu.Command)"
             $menuIcon = "$($menu.Icon)"
-            if ($menuExtension -ne "*" -and $menuExtension -notmatch "^\.[a-z0-9_]+$") {
+            $menuRequiresInstall = ("$($menu.RequiresInstall)").ToLower()
+            if ($menuRequiresInstall -ne "" -and $menuRequiresInstall -notmatch "^[a-z0-9]+$") {
+                Write-SynchronizedLog "Warning: ContextMenu entry '$($menu.Name)' for $($ToolDefinitions[$i].Name) in $Source has an invalid RequiresInstall '$($menu.RequiresInstall)' (use the dfirws-install.ps1 switch name), skipping."
+                continue
+            }
+            if ($menuExtension -ne "*" -and $menuExtension -notmatch "^\.[a-z0-9_-]+$") {
                 Write-SynchronizedLog "Warning: ContextMenu entry '$menuName' for $($ToolDefinitions[$i].Name) in $Source has an invalid extension '$menuExtension' (use .ext or *), skipping."
                 continue
             }
@@ -217,55 +285,24 @@ function New-CreateToolFiles {
                 Name      = $menuName
                 Command   = $menuCommand
                 Icon      = $menuIcon
+                RequiresInstall = $menuRequiresInstall
             }
         }
     }
     # The same verb can be declared by two delivery channels for one tool.
-    $contextMenuEntries = @($contextMenuEntries | Sort-Object -Property Extension, Name, Command -Unique)
+    $contextMenuEntries = @($contextMenuEntries | Sort-Object -Property RequiresInstall, Extension, Name, Command -Unique)
 
-    $regLines = [System.Collections.Generic.List[string]]::new()
-    $regLines.Add("Windows Registry Editor Version 5.00")
-    $regLines.Add("")
-    $regLines.Add("; right_click_${source}.reg - autogenerated during setup. Do not edit manually.")
-    $regLines.Add("; Built from the ContextMenu entries in the TOOL_DEFINITIONS of resources/download/${source}.ps1.")
-    $regLines.Add("")
-    foreach ($menuGroup in ($contextMenuEntries | Group-Object -Property Extension | Sort-Object -Property Name)) {
-        if ($menuGroup.Name -eq "*") {
-            $menuKey = "HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all"
-            $menuLabel = "dfirws - all files"
-        } else {
-            $menuKey = "HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\$($menuGroup.Name)\shell\dfirws"
-            $menuLabel = "dfirws - " + $menuGroup.Name.Substring(1).ToUpper()
-        }
-        $regLines.Add("[$menuKey]")
-        $regLines.Add('"MUIVerb"="' + (ConvertTo-RegEscaped $menuLabel) + '"')
-        $regLines.Add('"Position"="Top"')
-        $regLines.Add('"SubCommands"=""')
-        $regLines.Add("")
-        $usedVerbKeys = @{}
-        foreach ($entry in ($menuGroup.Group | Sort-Object -Property Name)) {
-            $verbKey = $entry.Name -replace "[^A-Za-z0-9_]", "_"
-            if ($verbKey -eq "") {
-                $verbKey = "verb"
-            }
-            $verbSuffix = 2
-            while ($usedVerbKeys.ContainsKey($verbKey)) {
-                $verbKey = ($entry.Name -replace "[^A-Za-z0-9_]", "_") + "_$verbSuffix"
-                $verbSuffix++
-            }
-            $usedVerbKeys[$verbKey] = $true
-            $regLines.Add("[$menuKey\shell\$verbKey]")
-            $regLines.Add('"MUIVerb"="' + (ConvertTo-RegEscaped $entry.Name) + '"')
-            if ($entry.Icon -ne "") {
-                $regLines.Add('"Icon"="' + (ConvertTo-RegEscaped $entry.Icon) + '"')
-            }
-            $regLines.Add("")
-            $regLines.Add("[$menuKey\shell\$verbKey\command]")
-            $regLines.Add('@="' + (ConvertTo-RegEscaped $entry.Command) + '"')
-            $regLines.Add("")
-        }
+    $startupEntries = @($contextMenuEntries | Where-Object { $_.RequiresInstall -eq "" })
+    $startupHeader = "; right_click_${source}.reg - autogenerated during setup. Do not edit manually."
+    $startupLines = ConvertTo-ContextMenuRegLines -Entries $startupEntries -Header $startupHeader -Source $source
+    Set-Content -Path "$BASE_PATH\dfirws\right_click_${source}.reg" -Value ($startupLines -join "`r`n") -Encoding Ascii
+
+    foreach ($installGroup in ($contextMenuEntries | Where-Object { $_.RequiresInstall -ne "" } | Group-Object -Property RequiresInstall)) {
+        $onDemandFile = "ondemand_right_click_${source}_$($installGroup.Name).reg"
+        $onDemandHeader = "; $onDemandFile - autogenerated during setup. Do not edit manually. Imported by dfirws-install.ps1 -$($installGroup.Name)."
+        $onDemandLines = ConvertTo-ContextMenuRegLines -Entries @($installGroup.Group) -Header $onDemandHeader -Source $source
+        Set-Content -Path "$BASE_PATH\dfirws\$onDemandFile" -Value ($onDemandLines -join "`r`n") -Encoding Ascii
     }
-    Set-Content -Path "$BASE_PATH\dfirws\right_click_${source}.reg" -Value ($regLines -join "`r`n") -Encoding Ascii
 
     # Build a lookup of which named profiles exclude each tool so the documentation
     # generator can show or filter by profile availability.

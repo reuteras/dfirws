@@ -1564,6 +1564,14 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".pst")
+    ContextMenu = @(
+        @{
+            Extension = ".pst"
+            Name      = "pstwalker"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\pstwalker\PSTWalker.exe '%1'"
+            Icon      = "C:\Tools\pstwalker\PSTWalker.exe"
+        }
+    )
     Tags = @("email", "forensics")
     Notes = "PST Walker is a tool for analyzing PST files."
     Tips = "PST Walker is installed in ${TOOLS}\pstwalker."
@@ -2146,6 +2154,18 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".gpg", ".asc", ".pgp")
+    # Added to the right-click menu by dfirws-install.ps1 -Gpg4win.
+    ContextMenu = @(
+        foreach ($gpgExtension in @(".gpg", ".asc", ".pgp", ".sig")) {
+            @{
+                Extension       = $gpgExtension
+                Name            = "Kleopatra (decrypt/verify)"
+                Command         = "`"C:\Program Files (x86)\Gpg4win\bin\kleopatra.exe`" --decrypt-verify `"%1`""
+                Icon            = "C:\Program Files (x86)\Gpg4win\bin\kleopatra.exe"
+                RequiresInstall = "Gpg4win"
+            }
+        }
+    )
     Tags = @("encryption")
     Notes = "Gpg4win provides GnuPG and related tools for Windows."
     Tips = "After installation, the shortcut is replaced with the installed application."
@@ -2718,6 +2738,16 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".pcap", ".pcapng", ".etl")
+    ContextMenu = @(
+        foreach ($pcapExtension in @(".pcap", ".pcapng")) {
+            @{
+                Extension = $pcapExtension
+                Name      = "NetworkMiner"
+                Command   = "`"C:\Tools\NetworkMiner\NetworkMiner.exe`" `"%1`""
+                Icon      = "C:\Tools\NetworkMiner\NetworkMiner.exe"
+            }
+        }
+    )
     Tags = @("network-analysis")
     Notes = "NetworkMiner is an open source network forensics tool that extracts artifacts, such as files, images, emails and passwords, from captured network traffic in PCAP files."
     Tips = "Extracts files, images, credentials, sessions and host details from PCAPs passively. TLS traffic must be decrypted first, for example with PolarProxy. The free version has no command line."
@@ -3517,6 +3547,30 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".pcap", ".pcapng", ".cap")
+    # Added to the right-click menu by dfirws-install.ps1 -Wireshark.
+    ContextMenu = @(
+        foreach ($captureExtension in @(".pcap", ".pcapng", ".cap")) {
+            @{
+                Extension       = $captureExtension
+                Name            = "Wireshark"
+                Command         = "`"C:\Program Files\Wireshark\Wireshark.exe`" `"%1`""
+                Icon            = "C:\Program Files\Wireshark\Wireshark.exe"
+                RequiresInstall = "Wireshark"
+            }
+            @{
+                Extension       = $captureExtension
+                Name            = "capinfos"
+                Command         = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command & 'C:\Program Files\Wireshark\capinfos.exe' '%1'"
+                RequiresInstall = "Wireshark"
+            }
+            @{
+                Extension       = $captureExtension
+                Name            = "tshark (protocol hierarchy)"
+                Command         = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command & 'C:\Program Files\Wireshark\tshark.exe' -r '%1' -q -z 'io,phs'"
+                RequiresInstall = "Wireshark"
+            }
+        }
+    )
     Tags = @("network-analysis", "pcap", "protocol-analysis")
     Notes = "Wireshark is a widely used network protocol analyzer that allows you to capture and analyze network traffic. It can be used for troubleshooting network issues, analyzing security incidents, and learning about network protocols. Wireshark provides a graphical interface for viewing and filtering captured packets, making it easier to analyze complex network traffic."
     Tips = "Install on demand. tshark is added to PATH too so you can script extraction (tshark -r file.pcap -Y http -T fields -e http.host). Add the PacketCircle plugin for a traffic matrix view."
@@ -3564,6 +3618,16 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".scap")
+    # Added to the right-click menu by dfirws-install.ps1 -Stratoshark.
+    ContextMenu = @(
+        @{
+            Extension       = ".scap"
+            Name            = "Stratoshark"
+            Command         = "`"C:\Program Files\Stratoshark\Stratoshark.exe`" `"%1`""
+            Icon            = "C:\Program Files\Stratoshark\Stratoshark.exe"
+            RequiresInstall = "Stratoshark"
+        }
+    )
     Tags = @("linux", "log-analysis", "monitoring")
     Notes = "Stratoshark is a sibling of Wireshark from the Wireshark Foundation for system call and log analysis. It reads system call captures made with sysdig or Falco and logs such as AWS CloudTrail, and shows them with the Wireshark interface and display filters."
     Tips = "Install on demand. Open .scap captures from sysdig or Falco on Linux hosts and filter them like packets, for example with evt.type == execve or proc.name == ""sshd"". Live capture needs a Linux host and is not available in the sandbox. The command line version, like tshark, is C:\Program Files\Stratoshark\strato.exe. It is not added to PATH since its capinfos, editcap and mergecap would conflict with the ones from Wireshark."

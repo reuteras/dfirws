@@ -68,6 +68,8 @@ if (Test-Path -Path "${ROOT_PATH}\log\dfirws" ) {
     if (Test-Path -Path "${ROOT_PATH}\log\dfirws\tools_node.json") {
         Copy-Item "${ROOT_PATH}\log\dfirws\tools_node.json" "${ROOT_PATH}\downloads\dfirws\" -Force
         Copy-Item "${ROOT_PATH}\log\dfirws\right_click_node.reg" "${ROOT_PATH}\downloads\dfirws\" -Force -ErrorAction SilentlyContinue
+        Remove-Item "${ROOT_PATH}\downloads\dfirws\ondemand_right_click_node_*.reg" -Force -ErrorAction SilentlyContinue
+        Copy-Item "${ROOT_PATH}\log\dfirws\ondemand_right_click_node_*.reg" "${ROOT_PATH}\downloads\dfirws\" -Force -ErrorAction SilentlyContinue
     }
     Remove-Item -Recurse -Force "${ROOT_PATH}\log\dfirws" 2>&1 | Out-Null
 }

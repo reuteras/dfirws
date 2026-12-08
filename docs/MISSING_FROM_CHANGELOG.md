@@ -24,7 +24,7 @@ Notes on specific tools:
   commit hash.
 - **pycdc** is built from a git checkout in the MSYS2 sandbox and recorded under
   the `msys2` source with the short commit hash as version.
-- Raw script downloads (machofile-cli.py, msidump.py, shellconv.py, smtpsmug.py,
+- Raw script downloads (machofile.py, msidump.py, shellconv.py, smtpsmug.py,
   SQLiteWalker.py, CanaryTokenScanner.py, sigs.py, defender-dump.py, pe2pic.py,
   evt2sigma.py) come from mutable branch URLs, so the version is a content hash
   and the changelog reports "updated (content changed)".

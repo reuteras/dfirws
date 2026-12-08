@@ -80,6 +80,8 @@ if (Test-Path -Path "${ROOT_PATH}\log\dfirws" ) {
     Copy-Item "${ROOT_PATH}\log\dfirws\*_rust.ps1" "${ROOT_PATH}\downloads\dfirws\" -Force
     Copy-Item "${ROOT_PATH}\log\dfirws\tools_rust.json" "${ROOT_PATH}\downloads\dfirws\" -Force
     Copy-Item "${ROOT_PATH}\log\dfirws\right_click_rust.reg" "${ROOT_PATH}\downloads\dfirws\" -Force -ErrorAction SilentlyContinue
+    Remove-Item "${ROOT_PATH}\downloads\dfirws\ondemand_right_click_rust_*.reg" -Force -ErrorAction SilentlyContinue
+    Copy-Item "${ROOT_PATH}\log\dfirws\ondemand_right_click_rust_*.reg" "${ROOT_PATH}\downloads\dfirws\" -Force -ErrorAction SilentlyContinue
     Remove-Item -Recurse -Force "${ROOT_PATH}\log\dfirws" 2>&1 | Out-Null
 }
 

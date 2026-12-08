@@ -377,7 +377,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".evtx"
             Name      = "Zircolite (SIGMA detection)"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -Command C:\Tools\zircolite\Zircolite.exe --events '%1' --ruleset C:\Tools\zircolite\rules\rules_windows_generic.json"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\zircolite\Zircolite.exe --events '%1' --ruleset C:\Tools\zircolite\rules\rules_windows_generic.json"
         }
     )
     Tags = @("log-analysis", "sigma", "detection", "incident-response")
@@ -423,6 +423,24 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".msi")
+    ContextMenu = @(
+        @{
+            Extension = ".msi"
+            Name      = "lessmsi (list files)"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\lessmsi\lessmsi.exe l '%1'"
+        }
+        @{
+            Extension = ".msi"
+            Name      = "lessmsi (extract to readwrite)"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\lessmsi\lessmsi.exe x '%1' C:\Users\WDAGUtilityAccount\Desktop\readwrite\lessmsi-`$(Get-Date -Format yyyyMMdd-HHmmss)\"
+        }
+        @{
+            Extension = ".msi"
+            Name      = "lessmsi-gui"
+            Command   = "`"C:\Tools\lessmsi\lessmsi-gui.exe`" `"%1`""
+            Icon      = "C:\Tools\lessmsi\lessmsi-gui.exe"
+        }
+    )
     Tags = @("windows")
     Notes = "lessmsi is a tool to view and extract the contents of a Windows Installer (.msi) file."
     Tips = "Use lessmsi-gui to browse tables and streams or 'lessmsi l -t Property' to list properties. For malicious MSIs also run msidump, which flags suspicious custom actions and runs YARA on embedded files."
@@ -1033,7 +1051,21 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @()
+    FileExtensions = @(".exe", ".dll")
+    ContextMenu = @(
+        @{
+            Extension = ".exe"
+            Name      = "dnSpy (.NET)"
+            Command   = "`"C:\Tools\dnSpy64\dnSpy.exe`" `"%1`""
+            Icon      = "C:\Tools\dnSpy64\dnSpy.exe"
+        }
+        @{
+            Extension = ".dll"
+            Name      = "dnSpy (.NET)"
+            Command   = "`"C:\Tools\dnSpy64\dnSpy.exe`" `"%1`""
+            Icon      = "C:\Tools\dnSpy64\dnSpy.exe"
+        }
+    )
     Tags = @("dotnet", "debugging", "reverse-engineering")
     Notes = "dnSpy is a .NET debugger and decompiler. It can be used to analyze and debug .NET applications, including malware."
     Tips = "Decompile, edit and debug .NET assemblies. Use the 32 bit build for x86 assemblies when debugging; for obfuscated code run de4dot first or compare with ILSpy output."
@@ -1109,6 +1141,16 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".mbox", ".eml")
+    ContextMenu = @(
+        foreach ($mailExtension in @(".mbox", ".eml")) {
+            @{
+                Extension = $mailExtension
+                Name      = "MBox Viewer"
+                Command   = "`"C:\Tools\mboxviewer\mboxview64.exe`" -MAIL_FILE=`"%1`""
+                Icon      = "C:\Tools\mboxviewer\mboxview64.exe"
+            }
+        }
+    )
     Tags = @("email", "forensics")
     Notes = "A small but powerful app for viewing MBOX files."
     Tips = "Browse, search and export messages and attachments from MBOX mail archives (Thunderbird, Google Takeout). Large archives are indexed on first open."
@@ -1684,6 +1726,16 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".elf", ".mach-o")
+    ContextMenu = @(
+        foreach ($elfExtension in @(".elf", ".so")) {
+            @{
+                Extension = $elfExtension
+                Name      = "XELFViewer"
+                Command   = "`"C:\Tools\XELFViewer\xelfviewer.exe`" `"%1`""
+                Icon      = "C:\Tools\XELFViewer\xelfviewer.exe"
+            }
+        }
+    )
     Tags = @("reverse-engineering", "elf-analysis")
     Notes = "ELF file viewer/editor for Windows, Linux and MacOS."
     Tips = "Inspect ELF headers, sections, symbols and entropy on Windows. Same family as Detect It Easy; Elfparser-ng is the alternative."
@@ -1725,6 +1777,20 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".class", ".jar")
+    ContextMenu = @(
+        @{
+            Extension = ".jar"
+            Name      = "jd-gui"
+            Command   = "`"C:\Tools\jd-gui\jd-gui.exe`" `"%1`""
+            Icon      = "C:\Tools\jd-gui\jd-gui.exe"
+        }
+        @{
+            Extension = ".class"
+            Name      = "jd-gui"
+            Command   = "`"C:\Tools\jd-gui\jd-gui.exe`" `"%1`""
+            Icon      = "C:\Tools\jd-gui\jd-gui.exe"
+        }
+    )
     Tags = @("reverse-engineering", "java", "decompiler")
     Notes = "A standalone Java Decompiler GUI"
     Tips = "Quick Java decompiler. For obfuscated or newer bytecode try Recaf or bytecode-viewer, which bundle several decompilers."
@@ -2087,6 +2153,13 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".msg")
+    ContextMenu = @(
+        @{
+            Extension = ".msg"
+            Name      = "msgviewer"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\lib\msgviewer.jar '%1'"
+        }
+    )
     Tags = @("email", "forensics")
     Notes = "A tool for viewing and analyzing Outlook MSG files."
     Tips = "Views Outlook MSG files including attachments and headers without Outlook. Use extract-msg for scripted extraction of many files."
@@ -2356,6 +2429,18 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".bin")
+    ContextMenu = @(
+        @{
+            Extension = ".exe"
+            Name      = "FLOSS (strings, saved to readwrite)"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\floss\floss.exe '%1' | Tee-Object -FilePath C:\Users\WDAGUtilityAccount\Desktop\readwrite\floss-`$(Get-Date -Format yyyyMMdd-HHmmss).txt"
+        }
+        @{
+            Extension = ".dll"
+            Name      = "FLOSS (strings, saved to readwrite)"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\floss\floss.exe '%1' | Tee-Object -FilePath C:\Users\WDAGUtilityAccount\Desktop\readwrite\floss-`$(Get-Date -Format yyyyMMdd-HHmmss).txt"
+        }
+    )
     Tags = @("malware-analysis", "string-extraction", "deobfuscation")
     Notes = "Flare-Floss is a tool for extracting strings from malware samples."
     Tips = "Extracts static, stack, tight and decoded strings from malware. Use --only decoded to focus on obfuscated strings, -j for JSON and --no static to skip plain strings."
@@ -3094,6 +3179,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".pdf")
+    ContextMenu = @(
+        @{
+            Extension = ".pdf"
+            Name      = "qpdf --json"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\qpdf\bin\qpdf --json '%1' | C:\Tools\bin\fx.exe"
+        }
+    )
     Tags = @("pdf", "data-processing")
     Notes = "qpdf: A content-preserving PDF document transformer"
     Tips = "Use --qdf --object-streams=disable to rewrite a PDF into a readable form before inspecting objects and --decrypt to remove owner passwords. qpdf never executes PDF content, so it is safe on malicious files."
@@ -3507,6 +3599,17 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = "dfirws-install.ps1 -Jadx"
     Verify = @()
     FileExtensions = @(".apk", ".dex", ".jar", ".class", ".zip")
+    # Added to the right-click menu by dfirws-install.ps1 -Jadx.
+    ContextMenu = @(
+        foreach ($androidExtension in @(".apk", ".dex")) {
+            @{
+                Extension       = $androidExtension
+                Name            = "jadx-gui"
+                Command         = "`"C:\Program Files\jadx\bin\jadx-gui.bat`" `"%1`""
+                RequiresInstall = "Jadx"
+            }
+        }
+    )
     Tags = @("reverse-engineering", "android", "decompiler", "java", "deobfuscation")
     Notes = "Dex to Java decompiler"
     Tips = "Install on demand. jadx-gui decompiles APK and DEX to Java source with resource browsing. Run apkid first to see if the app is packed or obfuscated."
@@ -3745,6 +3848,18 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".dmp", ".raw", ".vmem", ".img")
+    # MemProcFS needs Dokany to mount the memory image, so the menu is added by
+    # dfirws-install.ps1 -Dokany.
+    ContextMenu = @(
+        foreach ($memoryExtension in @(".vmem", ".raw", ".mem", ".dmp")) {
+            @{
+                Extension       = $memoryExtension
+                Name            = "MemProcFS (mount as M:)"
+                Command         = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\MemProcFS\MemProcFS.exe -device '%1'"
+                RequiresInstall = "Dokany"
+            }
+        }
+    )
     Tags = @("memory-forensics", "filesystem")
     Notes = "MemProcFS is an easy and convenient way of viewing physical memory as files in a virtual file system."
     Tips = "To fix the problem with python from Cutter you can run this in the terminal before running MemProcFS: `$env:PATH = (`$env:PATH -split ';' | Where-Object {`$_ -notlike '*cutter*'}) -join ';'"
@@ -4024,6 +4139,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".evtx")
+    ContextMenu = @(
+        @{
+            Extension = ".evtx"
+            Name      = "chainsaw hunt (Sigma, CSV to readwrite)"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\chainsaw\chainsaw.exe hunt '%1' -s C:\git\sigma\rules --mapping C:\Tools\chainsaw\mappings\sigma-event-logs-all.yml --csv --output C:\Users\WDAGUtilityAccount\Desktop\readwrite\chainsaw-`$(Get-Date -Format yyyyMMdd-HHmmss)"
+        }
+    )
     Tags = @("log-analysis", "incident-response", "sigma", "detection")
     Notes = "Rapidly Search and Hunt through Windows Forensic Artefacts"
     Tips = "Fast Sigma based hunting in EVTX plus search and dump commands for other artifacts (MFT, SRUM, shimcache). Use the mappings shipped with chainsaw and add chainsaw-rules for more coverage."
@@ -4254,6 +4376,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".evtx")
+    ContextMenu = @(
+        @{
+            Extension = ".evtx"
+            Name      = "hayabusa csv-timeline (to readwrite)"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\hayabusa\hayabusa.exe csv-timeline -w -f '%1' -o C:\Users\WDAGUtilityAccount\Desktop\readwrite\hayabusa-`$(Get-Date -Format yyyyMMdd-HHmmss).csv"
+        }
+    )
     Tags = @("log-analysis", "event-log", "sigma", "detection", "timeline", "incident-response")
     Notes = "Hayabusa (隼) is a sigma-based threat hunting and fast forensics timeline generator for Windows event logs."
     Tips = "Sigma based EVTX hunting and timelining. Run update-rules from the network sandbox, then csv-timeline or json-timeline; analyse the output with takajo or Timeline Explorer."
@@ -4415,6 +4544,16 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".db", ".sqlite", ".sqlite3")
+    ContextMenu = @(
+        foreach ($sqliteExtension in @(".db", ".sqlite", ".sqlite3")) {
+            @{
+                Extension = $sqliteExtension
+                Name      = "DB Browser for SQLite (read-only)"
+                Command   = "`"C:\Tools\sqlitebrowser\DB Browser for SQLite.exe`" -R `"%1`""
+                Icon      = "C:\Tools\sqlitebrowser\DB Browser for SQLite.exe"
+            }
+        }
+    )
     Tags = @("database", "sqlite", "gui")
     Notes = "DB Browser for SQLite is a high quality, visual, open source tool for creating, designing, and editing database files compatible with SQLite."
     Tips = "Browse and query SQLite databases from browsers, apps and phones. Open read-only to preserve evidence and use fqlite when you need deleted records."
@@ -4605,6 +4744,20 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll")
+    ContextMenu = @(
+        @{
+            Extension = ".exe"
+            Name      = "ILSpy (.NET)"
+            Command   = "`"C:\Tools\ILSpy\ILSpy.exe`" `"%1`""
+            Icon      = "C:\Tools\ILSpy\ILSpy.exe"
+        }
+        @{
+            Extension = ".dll"
+            Name      = "ILSpy (.NET)"
+            Command   = "`"C:\Tools\ILSpy\ILSpy.exe`" `"%1`""
+            Icon      = "C:\Tools\ILSpy\ILSpy.exe"
+        }
+    )
     Tags = @("dotnet", "decompiler", "reverse-engineering")
     Notes = "ILSpy is a .NET assembly browser and decompiler."
     Tips = ".NET decompiler with IL view, search and project export. Use it alongside dnSpy when one produces better output for obfuscated code."

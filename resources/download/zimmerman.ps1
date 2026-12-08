@@ -365,6 +365,36 @@ $TOOL_DEFINITIONS += @{
     LicenseUrl = "https://ericzimmerman.github.io/"
     Tags = @()
     FileExtensions = @()
+    ContextMenu = @(
+        @{
+            Extension = ".csv"
+            Name      = "Timeline Explorer"
+            Command   = "`"C:\Program Files\TimelineExplorer\TimelineExplorer.exe`" `"%1`""
+            Icon      = "C:\Program Files\TimelineExplorer\TimelineExplorer.exe"
+        }
+        @{
+            Extension = ".lnk"
+            Name      = "LECmd (CSV to readwrite)"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\Zimmerman\LECmd.exe -f '%1' --csv C:\Users\WDAGUtilityAccount\Desktop\readwrite\LECmd-`$(Get-Date -Format yyyyMMdd-HHmmss)"
+        }
+        @{
+            Extension = ".pf"
+            Name      = "PECmd (CSV to readwrite)"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\Zimmerman\PECmd.exe -f '%1' --csv C:\Users\WDAGUtilityAccount\Desktop\readwrite\PECmd-`$(Get-Date -Format yyyyMMdd-HHmmss)"
+        }
+        @{
+            Extension = ".evtx"
+            Name      = "EvtxECmd (CSV to readwrite)"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\Zimmerman\EvtxeCmd\EvtxECmd.exe -f '%1' --csv C:\Users\WDAGUtilityAccount\Desktop\readwrite\EvtxECmd-`$(Get-Date -Format yyyyMMdd-HHmmss)"
+        }
+        foreach ($jumpListExtension in @(".automaticdestinations-ms", ".customdestinations-ms")) {
+            @{
+                Extension = $jumpListExtension
+                Name      = "JLECmd (CSV to readwrite)"
+                Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\Zimmerman\JLECmd.exe -f '%1' --csv C:\Users\WDAGUtilityAccount\Desktop\readwrite\JLECmd-`$(Get-Date -Format yyyyMMdd-HHmmss)"
+            }
+        }
+    )
     PythonVersion = ""
 }
 

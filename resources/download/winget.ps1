@@ -459,6 +459,18 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".kml", ".kmz")
+    # Added to the right-click menu by dfirws-install.ps1 -GoogleEarth.
+    ContextMenu = @(
+        foreach ($kmlExtension in @(".kml", ".kmz")) {
+            @{
+                Extension       = $kmlExtension
+                Name            = "Google Earth Pro"
+                Command         = "`"C:\Program Files\Google\Google Earth Pro\client\googleearth.exe`" `"%1`""
+                Icon            = "C:\Program Files\Google\Google Earth Pro\client\googleearth.exe"
+                RequiresInstall = "GoogleEarth"
+            }
+        }
+    )
     Tags = @("geolocation", "osint", "visualization")
     Notes = "Google Earth Pro is a tool for viewing satellite imagery, maps, and geographic information. It can be used for geolocation analysis, visualizing data, and exploring geographic features."
     Tips = "Install on demand to plot coordinates from EXIF data or GeoIP results; map tiles need the network sandbox."
@@ -626,6 +638,16 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = "dfirws-install.ps1 -Windbg"
     Verify = @()
     FileExtensions = @(".dmp", ".exe", ".dll", ".sys")
+    # Added to the right-click menu by dfirws-install.ps1 -Windbg.
+    ContextMenu = @(
+        @{
+            Extension       = ".dmp"
+            Name            = "WinDbg (open crash dump)"
+            Command         = "`"C:\Program Files\Windows Kits\10\Debuggers\x64\windbg.exe`" -z `"%1`""
+            Icon            = "C:\Program Files\Windows Kits\10\Debuggers\x64\windbg.exe"
+            RequiresInstall = "Windbg"
+        }
+    )
     Tags = @("debugging", "memory-forensics", "windows")
     Notes = "WinDbg is a powerful debugger from Microsoft that can be used for analyzing crash dumps, debugging applications, and performing memory forensics. It is commonly used in incident response and malware analysis to investigate system crashes and analyze the behavior of malicious software."
     Tips = "Open crash dumps and full memory dumps in the modern WinDbg; load the NetExt extension with .load for managed heap analysis. Symbol downloads need the network sandbox or a local symbol store."
