@@ -1240,7 +1240,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://sigmahq.io/"
     Vendor = "SigmaHQ"
-    License = "See repository"
+    License = "Detection Rule License (DRL) 1.1"
     LicenseUrl = "https://github.com/SigmaHQ/sigma/blob/master/LICENSE"
     PythonVersion = ""
 }
@@ -1369,7 +1369,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/jakehildreth/BlueTuxedo"
     Vendor = "jakehildreth"
-    License = "See repository"
+    License = "Commons Clause License Condition v1.0 (no selling)"
     LicenseUrl = "https://github.com/jakehildreth/BlueTuxedo/blob/main/LICENSE"
     PythonVersion = ""
 }
@@ -1559,7 +1559,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/Yamato-Security/hayabusa-rules"
     Vendor = "Yamato-Security"
-    License = "See repository"
+    License = "Detection Rule License (DRL) 1.1"
     LicenseUrl = "https://github.com/Yamato-Security/hayabusa-rules/blob/main/LICENSE.md"
     PythonVersion = ""
 }

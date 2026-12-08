@@ -606,7 +606,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://wiki.audacityteam.org/wiki/For_Developers"
     Vendor = "audacity"
-    License = "See repository"
+    License = "GPL-3.0"
     LicenseUrl = "https://github.com/audacity/audacity/blob/master/LICENSE.txt"
     PythonVersion = ""
 }
@@ -1223,7 +1223,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/eneam/mboxviewer"
     Vendor = "eneam"
-    License = "See repository"
+    License = "AGPL-3.0"
     LicenseUrl = "https://github.com/eneam/mboxviewer/blob/master/LICENSE.txt"
     PythonVersion = ""
 }
@@ -1268,7 +1268,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "http://www.zstd.net"
     Vendor = "facebook"
-    License = "See repository"
+    License = "BSD-3-Clause or GPL-2.0"
     LicenseUrl = "https://github.com/meta/zstd/blob/dev/LICENSE"
     PythonVersion = ""
 }
@@ -1432,7 +1432,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://h2database.com"
     Vendor = "h2database"
-    License = "See repository"
+    License = "MPL-2.0 or EPL-1.0"
     LicenseUrl = "https://github.com/h2database/h2database/blob/master/LICENSE.txt"
     PythonVersion = ""
 }
@@ -1959,7 +1959,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://jqlang.org"
     Vendor = "jqlang"
-    License = "See repository"
+    License = "MIT"
     LicenseUrl = "https://github.com/jqlang/jq/blob/master/COPYING"
     PythonVersion = ""
 }
@@ -2913,7 +2913,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/multiprocessio/dsq"
     Vendor = "multiprocessio"
-    License = "See repository"
+    License = "Apache-2.0"
     LicenseUrl = "https://github.com/multiprocessio/dsq/blob/main/LICENSE.md"
     PythonVersion = ""
 }
@@ -3317,7 +3317,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://streetsidesoftware.github.io/vscode-spell-checker/"
     Vendor = "streetsidesoftware"
-    License = "See repository"
+    License = "GPL-3.0"
     LicenseUrl = "https://github.com/streetsidesoftware/vscode-spell-checker/blob/main/LICENSE"
     PythonVersion = ""
 }
@@ -3399,7 +3399,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://www.fibratus.io"
     Vendor = "rabbitstack"
-    License = "See repository"
+    License = "Apache-2.0"
     LicenseUrl = "https://github.com/rabbitstack/fibratus/blob/master/LICENSE.MD"
     PythonVersion = ""
 }
@@ -3444,7 +3444,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://www.radare.org"
     Vendor = "radareorg"
-    License = "See repository"
+    License = "LGPL-3.0"
     LicenseUrl = "https://github.com/radareorg/radare2/blob/master/COPYING.md"
     PythonVersion = ""
 }
@@ -3715,7 +3715,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://strawberryperl.com"
     Vendor = "StrawberryPerl"
-    License = "See repository"
+    License = "Artistic-1.0-Perl or GPL-1.0-or-later"
     LicenseUrl = "https://github.com/StrawberryPerl/Perl-Dist-Strawberry/blob/master/LICENSE"
     PythonVersion = ""
 }
@@ -3756,7 +3756,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/strozfriedberg/sidr"
     Vendor = "strozfriedberg"
-    License = "See repository"
+    License = "Apache-2.0"
     LicenseUrl = "https://github.com/strozfriedberg/sidr/blob/main/LICENSE"
     PythonVersion = ""
 }
@@ -4135,7 +4135,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://docs.velociraptor.app/"
     Vendor = "Velocidex"
-    License = "See repository"
+    License = "AGPL-3.0"
     LicenseUrl = "https://github.com/Velocidex/velociraptor/blob/master/LICENSE"
     PythonVersion = ""
 }
@@ -4209,7 +4209,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/wader/fq"
     Vendor = "wader"
-    License = "See repository"
+    License = "MIT"
     LicenseUrl = "https://github.com/wader/fq/blob/master/LICENSE"
     PythonVersion = ""
 }
@@ -4528,7 +4528,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "http://x64dbg.com"
     Vendor = "x64dbg"
-    License = "See repository"
+    License = "GPL-3.0"
     LicenseUrl = "https://github.com/x64dbg/x64dbg/blob/development/LICENSE"
     PythonVersion = ""
 }
@@ -4757,7 +4757,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://sqlitebrowser.org"
     Vendor = "sqlitebrowser"
-    License = "See repository"
+    License = "MPL-2.0 or GPL-3.0-or-later"
     LicenseUrl = "https://github.com/sqlitebrowser/sqlitebrowser/blob/master/LICENSE"
     PythonVersion = ""
 }
@@ -4790,7 +4790,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "http://blogs.msdn.microsoft.com/rodneyviana"
     Vendor = "rodneyviana"
-    License = "See repository"
+    License = "MIT"
     LicenseUrl = "https://github.com/rodneyviana/netext/blob/master/LICENSE.MD"
     PythonVersion = ""
 }
@@ -4833,7 +4833,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/JPCERTCC/YAMAGoya"
     Vendor = "JPCERTCC"
-    License = "See repository"
+    License = "BSD-3-Clause"
     LicenseUrl = "https://github.com/JPCERTCC/YAMAGoya/blob/main/LICENSE.txt"
     PythonVersion = ""
 }
