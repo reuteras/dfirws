@@ -133,4 +133,23 @@ Describe "New-DfirwsReport" {
         $html = Get-ReportHtml -Root $root -LogName "missing.log"
         ($html | Select-String -Pattern "<td>yara</td>" -AllMatches).Matches.Count | Should -Be 1
     }
+
+    It "lists enrichment data, Python environments and optional installs as chips" {
+        $root = Initialize-ReportFixture
+        New-Item -ItemType Directory -Force -Path (Join-Path $root "enrichment/maxmind") | Out-Null
+        New-Item -ItemType Directory -Force -Path (Join-Path $root "venv/default") | Out-Null
+        New-Item -ItemType Directory -Force -Path (Join-Path $root "markers") | Out-Null
+        Set-Content -Path (Join-Path $root "markers/installed-ghidra.txt") -Value ""
+        $output = Join-Path $root "report.html"
+        New-DfirwsReport -ToolsJsonPath (Join-Path $root "downloads/dfirws") `
+            -LogPath (Join-Path $root "missing.log") `
+            -EnrichmentPath (Join-Path $root "enrichment") -VenvPath (Join-Path $root "venv") `
+            -InstalledMarkersPath (Join-Path $root "markers") `
+            -OutputPath $output -Environment "Sandbox" -NetworkStatus "Offline" | Out-Null
+        $html = Get-Content -Path $output -Raw
+        $html | Should -Match '<span class="chip">maxmind</span>'
+        $html | Should -Match '<span class="chip">default</span>'
+        $html | Should -Match '<span class="chip">ghidra</span>'
+        $html | Should -Not -Match '\[string\]'
+    }
 }
