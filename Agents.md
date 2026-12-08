@@ -173,9 +173,14 @@ Context menu fragments group verbs under
 (or `...\Classes\*\shell\dfirws_all` for `*`) and are imported by
 `start_sandbox.ps1` when `WSDFIR_RIGHTCLICK` is `Yes`.
 
-Context menu commands use full paths (the menu's shell does not get the
-sandbox PATH) and start in `Desktop\readwrite`, where tools that write files
-put their output.
+**New tools should set `ContextMenu` whenever they can take a file on the
+command line**, with one entry per extension they handle (see
+`docs/tool-inclusion-guidelines.md`, section 8). Context menu commands use
+full paths (the menu's shell does not get the sandbox PATH) and start in
+`Desktop\readwrite`, where tools that write files put their output. Do not use
+`;` in commands, because Windows Terminal (`wt.exe`) treats it as a command
+separator. Generic menus for all files and folders (Hash, Investigate, Folder,
+pwsh) stay in `setup/reg/right-click.reg`.
 
 Entries for tools that are installed on demand set `RequiresInstall` to the
 `dfirws-install.ps1` switch name. They are written to

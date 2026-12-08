@@ -714,7 +714,16 @@ function Install-ClamAV {
         (Get-Content 'C:\Program Files\ClamAV\conf_examples\freshclam.conf.sample').Replace("Example", "#Example") | Out-File -FilePath 'C:\Program Files\ClamAV\freshclam.conf' -Encoding "ascii"
         Write-Output 'DatabaseDirectory "C:\Tools\ClamAV\db"' | Out-File -Append 'C:\Program Files\ClamAV\clamd.conf'
         Write-Output 'DatabaseDirectory "C:\Tools\ClamAV\db"' | Out-File -Append 'C:\Program Files\ClamAV\freshclam.conf'
-        cmd /c "reg import ${HOME}\Documents\tools\reg\clamav.reg"
+        # Right-click menus, only when the dfirws right-click menus are enabled.
+        if (Test-Path "${env:ProgramFiles}\dfirws\rightclick-enabled.txt") {
+            $terminalInstallDir = ((Get-ChildItem "$env:ProgramFiles\Windows Terminal").Name | Select-String "terminal" | Select-Object -Last 1)
+            New-Item -ItemType Directory -Force -Path "${WSDFIR_TEMP}" | Out-Null
+            Get-Content "${HOME}\Documents\tools\reg\clamav.reg" |
+                ForEach-Object { $_ -replace "TERMINAL_INSTALL_DIR", "${terminalInstallDir}" } |
+                Set-Content -Path "${WSDFIR_TEMP}\clamav.reg" -Encoding Ascii
+            reg import "${WSDFIR_TEMP}\clamav.reg" 2>&1 | Out-Null
+            Remove-Item -Path "${WSDFIR_TEMP}\clamav.reg" -Force -ErrorAction SilentlyContinue
+        }
         if (!(Test-Path "${HOME}\Desktop\dfirws\Malware tools")) {
             New-Item -ItemType Directory -Path "${HOME}\Desktop\dfirws\Malware tools" | Out-Null
         }

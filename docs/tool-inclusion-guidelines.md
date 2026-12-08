@@ -14,7 +14,7 @@ A new tool should meet most of these:
 4. It runs on Windows in the sandbox, offline by default. If it needs network access, that is clearly labeled (see [section 4](#4-works-in-the-sandbox)).
 5. It can be obtained from a trustworthy, reproducible source.
 6. Its license allows it to be downloaded and used by the end user.
-7. It has complete metadata and a verification entry.
+7. It has complete metadata and a verification entry, and a right-click menu (`ContextMenu`) for its file types when it can take a file on the command line.
 
 ## 1. Purpose and fit
 
@@ -121,6 +121,11 @@ A tool is not complete until its `TOOL_DEFINITIONS` entry is. `scripts/validate-
 - `Notes` with a one- or two-sentence description. Include maintenance status, opt-in requirements or licensing limits when relevant.
 - `Tips`, `Usage` and `SampleCommands` where they help someone use the tool offline.
 - `FileExtensions` when the tool is tied to specific formats.
+- `ContextMenu` entries whenever the tool can take a file on the command line, so it shows up in the right-click menu of the file types it handles (`FileExtensions` is a good starting point). Follow these rules:
+  - Use full paths to the tool. The shell started by Explorer does not have the sandbox PATH.
+  - Terminal tools run through Windows Terminal and start in `Desktop\readwrite` (`-WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite`). Point output files there, with a timestamp in the name where the tool takes an output path. Avoid `;` in commands, since Windows Terminal treats it as a separator.
+  - For tools installed on demand with `dfirws-install.ps1`, set `RequiresInstall` to the install switch name. Make sure `Install-<Name>` in `setup/wscommon.ps1` calls `Import-OnDemandContextMenu -Name <Name>` after a successful install.
+  - Add a sample for each extension to [dfirws-sample-files](https://github.com/reuteras/dfirws-sample-files) (see its `CONTEXT-MENU-SAMPLES.md`).
 - `Verify` entries and, when needed, `InstallVerifyCommand`.
 - `Dependencies` for runtimes and other tools it needs, including `"online"` for tools that need the network sandbox.
 - `Shortcuts` placed in the right desktop category folder, so the `Category` matches.

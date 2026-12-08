@@ -1,12 +1,16 @@
 Windows Registry Editor Version 5.00
 
+; Imported by dfirws-install.ps1 -ClamAV when the dfirws right-click menus are
+; enabled. TERMINAL_INSTALL_DIR is replaced with the Windows Terminal version
+; directory before the import.
+
 ; clamscan file
 [HKEY_CLASSES_ROOT\*\shell\clamscan]
 "MUIVerb"="dfirws - clamscan file"
 "Position"="Top"
 
 [HKEY_CLASSES_ROOT\*\shell\clamscan\command]
-@="pwsh -NoExit -Command clamscan '%1'"
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -Command & 'C:\\Program Files\\ClamAV\\clamscan.exe' --database=C:\\Tools\\ClamAV\\db '%1'"
 
 ; clamscan folder
 [HKEY_CLASSES_ROOT\Directory\shell\clamscan]
@@ -14,4 +18,4 @@ Windows Registry Editor Version 5.00
 "Position"="Top"
 
 [HKEY_CLASSES_ROOT\Directory\shell\clamscan\command]
-@="pwsh -NoExit -Command clamscan --recursive=yes '%1'"
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -Command & 'C:\\Program Files\\ClamAV\\clamscan.exe' --database=C:\\Tools\\ClamAV\\db --recursive=yes '%1'"
