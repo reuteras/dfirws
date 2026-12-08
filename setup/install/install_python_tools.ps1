@@ -250,7 +250,6 @@ if ((Test-ToolIncludedSandbox -ToolName "python3.13") -and (Test-ToolIncludedSan
 
 Write-DateLog "Install extra scripts in Tools\bin." >> "C:\log\python.txt"
 Set-Location "C:\Tools\bin"
-Get-RawGitHubFile -OutFile "machofile-cli.py" -Url "https://raw.githubusercontent.com/pstirparo/machofile/main/machofile-cli.py"
 Get-RawGitHubFile -OutFile "machofile.py" -Url "https://raw.githubusercontent.com/pstirparo/machofile/main/machofile.py"
 Get-RawGitHubFile -OutFile "msidump.py" -Url "https://raw.githubusercontent.com/mgeeky/msidump/main/msidump.py"
 Get-RawGitHubFile -OutFile "shellconv.py" -Url "https://raw.githubusercontent.com/hasherezade/shellconv/master/shellconv.py"
@@ -734,6 +733,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".msi")
+    ContextMenu = @(
+        @{
+            Extension = ".msi"
+            Name      = "msidump.py"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\msidump.py '%1'"
+        }
+    )
     Tags = @("ioc", "data-extraction", "enrichment", "parsing", "forensics")
     Notes = "MSI Dump - a tool that analyzes malicious MSI installation packages, extracts files, streams, binary data and incorporates YARA scanner."
     Tips = "Lists tables, custom actions and embedded binaries of an MSI and flags suspicious ones; -y runs YARA on the extracted streams. lessmsi is the GUI alternative for benign packages."
@@ -746,6 +752,55 @@ $TOOL_DEFINITIONS += @{
     Vendor = "mgeeky"
     License = "See repository"
     LicenseUrl = "https://github.com/mgeeky/msidump"
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "machofile"
+    Category = "Reverse Engineering"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Reverse Engineering\machofile.py (parse Mach-O binaries).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command machofile.py -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "`${TOOLS}\bin\machofile.py"
+            Expect = "Python"
+        }
+    )
+    FileExtensions = @(".macho", ".dylib")
+    ContextMenu = @(
+        @{
+            Extension = ".macho"
+            Name      = "machofile.py -a"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\machofile.py -a -f '%1'"
+        }
+        @{
+            Extension = ".dylib"
+            Name      = "machofile.py -a"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\machofile.py -a -f '%1'"
+        }
+    )
+    Tags = @("macos", "binary-analysis", "reverse-engineering")
+    Notes = "machofile is a pure Python module to parse Mach-O binaries, with a CLI for headers, load commands, segments, dylibs, symbols, signatures and similarity hashes."
+    Tips = "Use -a for everything or pick sections such as -d (dylibs), -i (imports) and -e (exports). -j gives JSON output for scripting."
+    Usage = "machofile.py -a -f <file>"
+    SampleCommands = @(
+        "machofile.py -a -f sample.macho"
+    )
+    SampleFiles = @()
+    Dependencies = @()
+    PythonVersion = $PYTHON_DEFAULT
+    Homepage = "https://github.com/pstirparo/machofile"
+    Vendor = "pstirparo"
+    License = "See repository"
+    LicenseUrl = "https://github.com/pstirparo/machofile"
 }
 
 
@@ -894,6 +949,18 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".pdf")
+    ContextMenu = @(
+        @{
+            Extension = ".pdf"
+            Name      = "peepdf"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\venv\bin\peepdf.exe '%1'"
+        }
+        @{
+            Extension = ".pdf"
+            Name      = "peepdf -i"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\venv\bin\peepdf.exe -i '%1'"
+        }
+    )
     Tags = @("pdf", "malware-analysis", "javascript")
     Notes = "A Python 3 tool to explore, analyse, and disassemble PDF files"
     Tips = "Interactive PDF analysis of objects, streams, JavaScript and suspicious elements. Use -f to force parsing of broken files and -x for XML output; pdfalyzer and pdf-parser.py are the alternatives."
@@ -1180,6 +1247,18 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".msg")
+    ContextMenu = @(
+        @{
+            Extension = ".msg"
+            Name      = "extract_msg.exe (to readwrite)"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\venv\bin\extract_msg.exe '%1'"
+        }
+        @{
+            Extension = ".msg"
+            Name      = "extract_msg.exe --dump-stdout"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\venv\bin\extract_msg.exe --dump-stdout '%1'"
+        }
+    )
     Tags = @("email", "data-extraction")
     Notes = "Extracts emails and attachments saved in Microsoft Outlook's .msg files"
     Tips = "Extracts body, headers and attachments from Outlook MSG files into a folder. Use --json for machine readable output, --raw to keep original encodings and --out-name to set the folder."
@@ -1462,6 +1541,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".js")
+    ContextMenu = @(
+        @{
+            Extension = ".js"
+            Name      = "js-beautify"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\venv\bin\js-beautify.exe '%1'"
+        }
+    )
     Tags = @("javascript", "deobfuscation")
     Notes = "JavaScript unobfuscator and beautifier."
     Tips = "Formats minified or obfuscated JavaScript for reading. Combine with synchrony (deobfuscator) and box-js for behaviour analysis."
@@ -1551,6 +1637,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".lnk")
+    ContextMenu = @(
+        @{
+            Extension = ".lnk"
+            Name      = "lnkparse"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\venv\bin\lnkparse.exe '%1'"
+        }
+    )
     Tags = @("windows", "forensics", "file-analysis")
     Notes = "Windows Shortcut file (LNK) parser"
     Tips = "Prints target path, arguments, timestamps, machine ID and MAC address from LNK files; --json for structured output. Jumplist Browser covers Jump Lists."
@@ -2005,6 +2098,24 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".rtf")
+    ContextMenu = @(
+        @{
+            Extension = ".rtf"
+            Name      = "rtfobj"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\venv\bin\rtfobj.exe '%1'"
+        }
+        # mraptor, oleid and olevba for all Office extensions (previously a
+        # separate "dfirws office" menu built in start_sandbox.ps1).
+        foreach ($officeExtension in @(".doc", ".docm", ".docx", ".dot", ".dotm", ".dotx", ".xls", ".xlsm", ".xlsx", ".xlt", ".xltm", ".xltx", ".ppt", ".pptm", ".pptx", ".pot", ".potm", ".potx")) {
+            foreach ($oleTool in @("mraptor", "oleid", "olevba")) {
+                @{
+                    Extension = $officeExtension
+                    Name      = $oleTool
+                    Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\venv\bin\$oleTool.exe '%1'"
+                }
+            }
+        }
+    )
     Tags = @("office", "malware-analysis", "vba")
     Notes = "Python tools to analyze security characteristics of MS Office and OLE files (also called Structured Storage, Compound File Binary Format or Compound Document File Format), for Malware Analysis and Incident Response #DFIR."
     Tips = "oleid triages, olevba extracts and deobfuscates VBA (--deobf for obfuscated macros), mraptor flags auto exec macros, msodde finds DDE links, rtfobj extracts objects from RTF and oleobj extracts embedded objects."
@@ -2061,6 +2172,13 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".pdf")
+    ContextMenu = @(
+        @{
+            Extension = ".pdf"
+            Name      = "pdfalyze"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\venv\bin\pdfalyze.exe '%1'"
+        }
+    )
     Tags = @("pdf", "malware-analysis", "visualization")
     Notes = "Analyze PDFs with colors (and YARA). Visualize a PDF's inner tree-like data structure, check it against a library of YARA rules, force decodes of suspicious font binaries, and more."
     Tips = "Visualises the PDF object tree, runs YARA rules and decodes suspicious streams and fonts. Use --streams to dump stream contents and --extract-binary for embedded data."
@@ -2206,6 +2324,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe")
+    ContextMenu = @(
+        @{
+            Extension = ".exe"
+            Name      = "pyinstxtractor-ng (extract to readwrite)"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\venv\bin\pyinstxtractor-ng.exe '%1'"
+        }
+    )
     Tags = @("reverse-engineering", "python", "data-extraction")
     Notes = "PyInstaller Extractor Next Generation extracts the Python scripts, modules and PYZ archives from PyInstaller generated Windows and Linux executables, including encrypted ones."
     Tips = "The extracted .pyc files are written to <file>_extracted. Decompile or disassemble them with pycdc / pycdas (built in the MSYS2 sandbox) - the entry point script is usually named after the original executable."
@@ -2743,6 +2868,13 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".msg", ".eml", ".pst", ".ost", ".mbox")
+    ContextMenu = @(
+        @{
+            Extension = ".pst"
+            Name      = "pst-extract.py (to readwrite)"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Users\WDAGUtilityAccount\Documents\tools\utils\pst-extract.py '%1'"
+        }
+    )
     Tags = @("email", "forensics", "data-extraction")
     Notes = ""
     Tips = "Library for reading and converting PST, OST, MSG and EML mail files from Python. The free mode has limits; extract-msg and pst tools cover most cases."

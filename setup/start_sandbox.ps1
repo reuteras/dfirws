@@ -235,57 +235,15 @@ if ("${WSDFIR_RIGHTCLICK}" -eq "Yes") {
 	if ($generatedContextMenuFiles.Count -gt 0) {
 		Write-DateLog "Generated context menus imported" | Write-SetupLog
 	}
+	# Tells Import-OnDemandContextMenu (dfirws-install.ps1) to add the menus of
+	# tools installed on demand (ondemand_right_click_*.reg).
+	New-Item -ItemType Directory -Force -Path "${env:ProgramFiles}\dfirws" | Out-Null
+	New-Item -ItemType File -Force -Path "${env:ProgramFiles}\dfirws\rightclick-enabled.txt" | Out-Null
 }
 
-# Uses SystemFileAssociations so the verbs apply reliably to file types
-# Uses full path to pwsh.exe (PowerShell 7)
-Update-SandboxProgress "Configuring Office file associations..."
-$extensions = @(
-    "doc","docm","docx","dot","dotm","dotx",
-    "xls","xlsm","xlsx","xlt","xltm","xltx",
-    "ppt","pptm","pptx","pot","potm","potx"
-)
-
-$wtpath = "C:\\Program Files\\Windows Terminal\\${TERMINAL_INSTALL_DIR}\\wt.exe"
-$cmd_mraptor = "`\`"$wtpath`\`" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command `\`"mraptor '%1'`\`""
-$cmd_oleid   = "`\`"$wtpath`\`" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command `\`"oleid '%1'`\`""
-$cmd_olevba  = "`\`"$wtpath`\`" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command `\`"olevba '%1'`\`""
-
-$allRegistryContent = "Windows Registry Editor Version 5.00`r`n"
-foreach ($extension in $extensions) {
-    $baseKey = "HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.${extension}\shell\dfirws_office"
-    $allRegistryContent += @"
-
-[$baseKey]
-"MUIVerb"="dfirws office"
-"SubCommands"=""
-
-[$baseKey\shell\mraptor]
-"MUIVerb"="mraptor"
-
-[$baseKey\shell\mraptor\command]
-@="$cmd_mraptor"
-
-[$baseKey\shell\oleid]
-"MUIVerb"="oleid"
-
-[$baseKey\shell\oleid\command]
-@="$cmd_oleid"
-
-[$baseKey\shell\olevba]
-"MUIVerb"="olevba"
-
-[$baseKey\shell\olevba\command]
-@="$cmd_olevba"
-"@
-}
-
-$combinedRegPath = Join-Path $WSDFIR_TEMP "office_all.reg"
-$allRegistryContent | Out-File -FilePath $combinedRegPath -Encoding ascii
-reg import $combinedRegPath | Out-Null
-Remove-Item -LiteralPath $combinedRegPath -Force
-
-Write-DateLog "Office extensions added" | Write-SetupLog
+# The Office file menus (mraptor, oleid, olevba, oledump.py) are generated from
+# the ContextMenu entries of oletools and the Didier Stevens Suite and imported
+# above together with the other right_click_*.reg files.
 
 # Set default editor associations for text files
 Update-SandboxProgress "Configuring text editor associations..."

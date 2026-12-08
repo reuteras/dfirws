@@ -104,6 +104,13 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = "dfirws-install.ps1 -Node"
     Verify = @()
     FileExtensions = @(".js")
+    ContextMenu = @(
+        @{
+            Extension = ".js"
+            Name      = "box-js (results to readwrite)"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\node\box-js.cmd --preprocess --no-kill --no-shell-error --timeout 60 --output-dir C:\Users\WDAGUtilityAccount\Desktop\readwrite '%1'"
+        }
+    )
     Tags = @("malware-analysis", "javascript", "dynamic-analysis", "deobfuscation")
     Notes = "A tool for studying JavaScript malware."
     Tips = "Emulates JScript and WScript malware and logs dropped files, URLs, shell commands and ActiveX use. Use --loglevel debug when a sample exits early, --no-kill to continue past errors and --timeout to give long sleeps a chance."
@@ -133,6 +140,13 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".js")
+    ContextMenu = @(
+        @{
+            Extension = ".js"
+            Name      = "synchrony (deobfuscate)"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\node\synchrony.cmd deobfuscate '%1'"
+        }
+    )
     Tags = @("javascript", "deobfuscation", "malware-analysis")
     Notes = "javascript-obfuscator cleaner & deobfuscator"
     Tips = "Cleans output from javascript-obfuscator (string arrays, control flow flattening, dead code). Run js-beautify on the result for readability, then box-js to observe behaviour."

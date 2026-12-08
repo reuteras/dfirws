@@ -157,6 +157,69 @@ Describe "New-CreateToolFiles context menu generation" {
         $reg | Should -Not -Contain '"MUIVerb"=""'
     }
 
+    It "accepts extensions with a hyphen such as jump lists" {
+        $root = Initialize-ToolFilesWorkDir
+        $defs = @(
+            @{
+                Name        = "JLECmd"
+                ContextMenu = @(
+                    @{ Extension = ".automaticDestinations-ms"; Name = "JLECmd"; Command = "JLECmd.exe -f '%1'" }
+                )
+            }
+        )
+        $reg = Get-GeneratedContextMenuReg -Root $root -ToolDefinitions $defs
+        $reg | Should -Contain '[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.automaticdestinations-ms\shell\dfirws]'
+        $reg | Should -Contain '"MUIVerb"="JLECmd"'
+    }
+
+    It "writes RequiresInstall entries to an on-demand file instead of the startup file" {
+        $root = Initialize-ToolFilesWorkDir
+        $defs = @(
+            @{
+                Name        = "NetworkMiner"
+                ContextMenu = @(
+                    @{ Extension = ".pcap"; Name = "NetworkMiner"; Command = "NetworkMiner.exe '%1'" }
+                )
+            }
+            @{
+                Name        = "Wireshark"
+                ContextMenu = @(
+                    @{ Extension = ".pcap"; Name = "Wireshark"; Command = "Wireshark.exe '%1'"; RequiresInstall = "Wireshark" }
+                )
+            }
+        )
+        $reg = Get-GeneratedContextMenuReg -Root $root -ToolDefinitions $defs
+        $reg | Should -Contain '"MUIVerb"="NetworkMiner"'
+        $reg | Should -Not -Contain '"MUIVerb"="Wireshark"'
+
+        $onDemandPath = Join-Path $root "downloads/dfirws/ondemand_right_click_test_wireshark.reg"
+        Test-Path $onDemandPath | Should -BeTrue
+        $onDemand = Get-Content -Path $onDemandPath
+        $onDemand[0] | Should -Be "Windows Registry Editor Version 5.00"
+        $onDemand | Should -Contain '[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.pcap\shell\dfirws]'
+        $onDemand | Should -Contain '"MUIVerb"="Wireshark"'
+        $onDemand | Should -Not -Contain '"MUIVerb"="NetworkMiner"'
+    }
+
+    It "removes stale on-demand files and skips invalid RequiresInstall values" {
+        $root = Initialize-ToolFilesWorkDir
+        $stale = Join-Path $root "downloads/dfirws/ondemand_right_click_test_old.reg"
+        New-Item -ItemType Directory -Force -Path (Split-Path $stale) | Out-Null
+        Set-Content -Path $stale -Value "stale"
+        $defs = @(
+            @{
+                Name        = "tool"
+                ContextMenu = @(
+                    @{ Extension = ".exe"; Name = "bad"; Command = "tool.exe '%1'"; RequiresInstall = "Not valid!" }
+                )
+            }
+        )
+        $reg = Get-GeneratedContextMenuReg -Root $root -ToolDefinitions $defs
+        Test-Path $stale | Should -BeFalse
+        $reg | Should -Not -Contain '"MUIVerb"="bad"'
+        @(Get-ChildItem -Path (Join-Path $root "downloads/dfirws") -Filter "ondemand_right_click_*.reg").Count | Should -Be 0
+    }
+
     It "writes a header-only file when no tool declares ContextMenu entries" {
         $root = Initialize-ToolFilesWorkDir
         $defs = @(

@@ -141,6 +141,7 @@ $TOOL_DEFINITIONS += @{
             Name      = "tool (action)"
             Command   = "pwsh.exe -NoExit -Command tool '%1'"
             Icon      = ""        # Optional
+            RequiresInstall = ""  # Optional: dfirws-install.ps1 switch name, e.g. "Wireshark"
         }
     )
     Tags = @("tag1", "tag2")
@@ -171,6 +172,20 @@ Context menu fragments group verbs under
 `HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\<ext>\shell\dfirws`
 (or `...\Classes\*\shell\dfirws_all` for `*`) and are imported by
 `start_sandbox.ps1` when `WSDFIR_RIGHTCLICK` is `Yes`.
+
+Context menu commands use full paths (the menu's shell does not get the
+sandbox PATH) and start in `Desktop\readwrite`, where tools that write files
+put their output.
+
+Entries for tools that are installed on demand set `RequiresInstall` to the
+`dfirws-install.ps1` switch name. They are written to
+`ondemand_right_click_<source>_<name>.reg` instead, which is not imported at
+startup. The matching `Install-<Name>` function in `wscommon.ps1` calls
+`Import-OnDemandContextMenu -Name <Name>` after a successful install, so the
+menu appears only once the tool exists (and only when the right-click menus
+are enabled, recorded by `start_sandbox.ps1` in
+`C:\Program Files\dfirws\rightclick-enabled.txt`). Build sandboxes copy these
+files back together with `right_click_<source>.reg`.
 
 ## Build Sandbox Architecture
 

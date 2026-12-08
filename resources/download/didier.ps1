@@ -612,6 +612,36 @@ $TOOL_DEFINITIONS += @{
     LicenseUrl = "https://github.com/DidierStevens/DidierStevensSuite"
     Tags = @()
     FileExtensions = @()
+    ContextMenu = @(
+        @{
+            Extension = ".one"
+            Name      = "onedump.py"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\onedump.py '%1'"
+        }
+        @{
+            Extension = ".pdf"
+            Name      = "pdf-parser.py"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\pdf-parser.py --stat '%1'"
+        }
+        @{
+            Extension = ".pdf"
+            Name      = "pdfid.py"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\pdfid.py '%1'"
+        }
+        @{
+            Extension = ".eml"
+            Name      = "emldump.py"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\emldump.py '%1'"
+        }
+        # oledump.py handles OLE files, OOXML (vbaProject.bin inside the zip) and MSI files.
+        foreach ($oleExtension in @(".msi", ".doc", ".docm", ".docx", ".dot", ".dotm", ".dotx", ".xls", ".xlsm", ".xlsx", ".xlt", ".xltm", ".xltx", ".ppt", ".pptm", ".pptx", ".pot", ".potm", ".potx")) {
+            @{
+                Extension = $oleExtension
+                Name      = "oledump.py"
+                Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\oledump.py '%1'"
+            }
+        }
+    )
     PythonVersion = ""
 }
 
