@@ -1,0 +1,78 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<test-results xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="nunit_schema_2.5.xsd" name="Pester" total="33" errors="0" failures="0" not-run="0" inconclusive="0" ignored="0" skipped="0" invalid="0" date="2026-12-08" time="05:01:41">
+  <environment os-version="6.18.44-fc-v1362" clr-version="8.0.10" user-domain="" user="root" nunit-version="2.5.8.0" platform="Linux" cwd="/home/user/dfirws" machine-name="vm" />
+  <culture-info current-culture="" current-uiculture="" />
+  <test-suite type="TestFixture" name="Pester" executed="True" result="Success" success="True" time="2.1523" asserts="0" description="Pester">
+    <results>
+      <test-suite type="TestFixture" name="/home/user/dfirws/tests/changelog.Tests.ps1" executed="True" result="Success" success="True" time="1.4634" asserts="0" description="/home/user/dfirws/tests/changelog.Tests.ps1">
+        <results>
+          <test-suite type="TestFixture" name="Get-VersionFromUrl" executed="True" result="Success" success="True" time="0.2606" asserts="0" description="Get-VersionFromUrl">
+            <results>
+              <test-case description="extracts a v-prefixed version from a path segment" name="Get-VersionFromUrl.extracts a v-prefixed version from a path segment" time="0.1527" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="extracts a version embedded in a file name" name="Get-VersionFromUrl.extracts a version embedded in a file name" time="0.0082" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="returns null when no version is present" name="Get-VersionFromUrl.returns null when no version is present" time="0.0199" asserts="0" success="True" result="Success" executed="True" />
+            </results>
+          </test-suite>
+          <test-suite type="TestFixture" name="HTTP snapshot format compatibility" executed="True" result="Success" success="True" time="0.2892" asserts="0" description="HTTP snapshot format compatibility">
+            <results>
+              <test-case description="reads the legacy plain-string format" name="HTTP snapshot format compatibility.reads the legacy plain-string format" time="0.0075" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="reads the {Url, Etag} object format" name="HTTP snapshot format compatibility.reads the {Url, Etag} object format" time="0.0081" asserts="0" success="True" result="Success" executed="True" />
+            </results>
+          </test-suite>
+          <test-suite type="TestFixture" name="Get-UriEtag" executed="True" result="Success" success="True" time="0.3548" asserts="0" description="Get-UriEtag">
+            <results>
+              <test-case description="reads the cached etag for a URI" name="Get-UriEtag.reads the cached etag for a URI" time="0.0454" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="returns null when no etag is cached" name="Get-UriEtag.returns null when no etag is cached" time="0.0064" asserts="0" success="True" result="Success" executed="True" />
+            </results>
+          </test-suite>
+          <test-suite type="TestFixture" name="Update-ToolChangelog" executed="True" result="Success" success="True" time="1.0212" asserts="0" description="Update-ToolChangelog">
+            <results>
+              <test-case description="records a baseline without writing an entry on the first run" name="Update-ToolChangelog.records a baseline without writing an entry on the first run" time="0.0839" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="reports a version change for a cargo tool" name="Update-ToolChangelog.reports a version change for a cargo tool" time="0.08" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="reports new go and msys2 tools after the baseline run" name="Update-ToolChangelog.reports new go and msys2 tools after the baseline run" time="0.0714" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="reports raw script updates as content changes without hashes" name="Update-ToolChangelog.reports raw script updates as content changes without hashes" time="0.069" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="detects a content change behind a mutable URL via the etag" name="Update-ToolChangelog.detects a content change behind a mutable URL via the etag" time="0.0781" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="tracks pip packages per venv and renders the venv in the identifier" name="Update-ToolChangelog.tracks pip packages per venv and renders the venv in the identifier" time="0.0546" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="suppresses pip packages on the ignore list" name="Update-ToolChangelog.suppresses pip packages on the ignore list" time="0.0656" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="applies a source-prefixed ignore entry only to that source" name="Update-ToolChangelog.applies a source-prefixed ignore entry only to that source" time="0.0583" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="merges user entries from local/changelog-ignore.txt with the defaults" name="Update-ToolChangelog.merges user entries from local/changelog-ignore.txt with the defaults" time="0.0386" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="upgrades a legacy string-format HTTP snapshot without a false update" name="Update-ToolChangelog.upgrades a legacy string-format HTTP snapshot without a false update" time="0.0593" asserts="0" success="True" result="Success" executed="True" />
+            </results>
+          </test-suite>
+        </results>
+      </test-suite>
+      <test-suite type="TestFixture" name="/home/user/dfirws/tests/environment-report.Tests.ps1" executed="True" result="Success" success="True" time="0.4212" asserts="0" description="/home/user/dfirws/tests/environment-report.Tests.ps1">
+        <results>
+          <test-suite type="TestFixture" name="New-DfirwsReport" executed="True" result="Success" success="True" time="0.3933" asserts="0" description="New-DfirwsReport">
+            <results>
+              <test-case description="writes a self-contained HTML report with the tool inventory" name="New-DfirwsReport.writes a self-contained HTML report with the tool inventory" time="0.0793" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="escapes HTML in tool metadata" name="New-DfirwsReport.escapes HTML in tool metadata" time="0.0161" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="derives SourceType from the tools_*.json file name when missing" name="New-DfirwsReport.derives SourceType from the tools_*.json file name when missing" time="0.2109" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="summarizes boot warnings and boot duration from the log" name="New-DfirwsReport.summarizes boot warnings and boot duration from the log" time="0.0149" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="reports a clean boot when the log has no warnings" name="New-DfirwsReport.reports a clean boot when the log has no warnings" time="0.0109" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="survives missing input paths" name="New-DfirwsReport.survives missing input paths" time="0.0176" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="deduplicates tools delivered via multiple channels" name="New-DfirwsReport.deduplicates tools delivered via multiple channels" time="0.0211" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="lists enrichment data, Python environments and optional installs as chips" name="New-DfirwsReport.lists enrichment data, Python environments and optional installs as chips" time="0.0183" asserts="0" success="True" result="Success" executed="True" />
+            </results>
+          </test-suite>
+        </results>
+      </test-suite>
+      <test-suite type="TestFixture" name="/home/user/dfirws/tests/tool-files.Tests.ps1" executed="True" result="Success" success="True" time="0.2677" asserts="0" description="/home/user/dfirws/tests/tool-files.Tests.ps1">
+        <results>
+          <test-suite type="TestFixture" name="New-CreateToolFiles context menu generation" executed="True" result="Success" success="True" time="0.2445" asserts="0" description="New-CreateToolFiles context menu generation">
+            <results>
+              <test-case description="groups verbs of multiple tools under one per-extension submenu" name="New-CreateToolFiles context menu generation.groups verbs of multiple tools under one per-extension submenu" time="0.1148" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="escapes backslashes and double quotes in commands" name="New-CreateToolFiles context menu generation.escapes backslashes and double quotes in commands" time="0.012" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="emits an Icon value when provided" name="New-CreateToolFiles context menu generation.emits an Icon value when provided" time="0.0127" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="maps the * extension to an all-files menu" name="New-CreateToolFiles context menu generation.maps the * extension to an all-files menu" time="0.0115" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="sanitizes verb key names and resolves collisions" name="New-CreateToolFiles context menu generation.sanitizes verb key names and resolves collisions" time="0.0123" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="skips invalid entries and keeps valid ones" name="New-CreateToolFiles context menu generation.skips invalid entries and keeps valid ones" time="0.014" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="writes a header-only file when no tool declares ContextMenu entries" name="New-CreateToolFiles context menu generation.writes a header-only file when no tool declares ContextMenu entries" time="0.0125" asserts="0" success="True" result="Success" executed="True" />
+              <test-case description="exports ContextMenu to the tools_&lt;source&gt;.json metadata" name="New-CreateToolFiles context menu generation.exports ContextMenu to the tools_&lt;source&gt;.json metadata" time="0.0508" asserts="0" success="True" result="Success" executed="True" />
+            </results>
+          </test-suite>
+        </results>
+      </test-suite>
+    </results>
+  </test-suite>
+</test-results>
