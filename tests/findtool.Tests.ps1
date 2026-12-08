@@ -1,0 +1,172 @@
+# Pester tests for setup/utils/findtool.ps1 (findtool and dfirws-install.ps1 -List).
+# The script is dot-sourced (which only defines the functions) and exercised
+# with fixture files instead of real sandbox paths.
+# Run with: pwsh -Command "Invoke-Pester tests"
+
+BeforeAll {
+    . (Join-Path $PSScriptRoot "../setup/utils/findtool.ps1")
+
+    $script:fixtureDir = Join-Path $TestDrive "dfirws"
+    New-Item -ItemType Directory -Path $script:fixtureDir -Force | Out-Null
+
+    # Wrapper format written by New-CreateToolFiles.
+    @'
+{
+  "GeneratedAt": "2026-01-01T10:00:00",
+  "SourceScript": "resources/download/release.ps1",
+  "Tools": [
+    {
+      "Name": "hayabusa",
+      "Category": "Files and apps\\Log",
+      "Tags": ["sigma", "event-logs"],
+      "Notes": "Timeline generator for Windows event logs. Second sentence.",
+      "SampleCommands": ["hayabusa.exe csv-timeline -d logs -o out.csv"],
+      "FileExtensions": [".evtx"],
+      "ContextMenu": [ { "Extension": ".evtx", "Name": "hayabusa", "Command": "x" } ],
+      "SourceType": "release"
+    },
+    {
+      "Name": "capa",
+      "Category": "File Analysis",
+      "Tags": ["malware-analysis"],
+      "Notes": "Finds capabilities in executables, for example event log tampering."
+    }
+  ]
+}
+'@ | Set-Content -Path (Join-Path $script:fixtureDir "tools_release.json")
+
+    @'
+{
+  "Tools": [
+    {
+      "Name": "Wireshark",
+      "Category": "Network",
+      "Tags": ["pcap"],
+      "Notes": "Network protocol analyzer.",
+      "InstallVerifyCommand": "dfirws-install.ps1 -Wireshark",
+      "Usage": "dfirws-install.ps1 -Wireshark",
+      "FileExtensions": [".pcap", ".pcapng"],
+      "ContextMenu": [ { "Extension": ".pcap", "Name": "Wireshark", "Command": "x", "RequiresInstall": "Wireshark" } ]
+    },
+    {
+      "Name": "Wireshark Manuf",
+      "Category": "Enrichment\\Network",
+      "Notes": "OUI file.",
+      "InstallVerifyCommand": "dfirws-install.ps1 -Wireshark"
+    },
+    {
+      "Name": "OSFMount",
+      "Category": "Files and apps",
+      "Notes": "Mounts disk images.",
+      "InstallVerifyCommand": "",
+      "Usage": "dfirws-install.ps1 -OSFMount"
+    },
+    {
+      "Name": "Visual Studio Build Tools",
+      "Category": "Programming",
+      "Notes": "MSVC compilers."
+    }
+  ]
+}
+'@ | Set-Content -Path (Join-Path $script:fixtureDir "tools_http.json")
+
+    Set-Content -Path (Join-Path $script:fixtureDir "tools_broken.json") -Value "{ not json"
+
+    $script:tools = Get-DfirwsToolEntry -ToolsJsonPath $script:fixtureDir
+}
+
+Describe "Get-DfirwsToolEntry" {
+    It "Reads all tools and skips broken files" {
+        $script:tools.Count | Should -Be 6
+    }
+
+    It "Derives SourceType from the file name when it is missing" {
+        ($script:tools | Where-Object Name -eq "Wireshark").SourceType | Should -Be "http"
+        ($script:tools | Where-Object Name -eq "capa").SourceType | Should -Be "release"
+    }
+
+    It "Returns nothing for a missing directory" {
+        @(Get-DfirwsToolEntry -ToolsJsonPath (Join-Path $TestDrive "missing")).Count | Should -Be 0
+    }
+}
+
+Describe "Find-DfirwsTool" {
+    It "Matches the notes and sorts equal matches by name" {
+        $result = Find-DfirwsTool -Tools $script:tools -Keyword "event"
+        @($result).Count | Should -Be 2
+        $result[0].Name | Should -Be "capa"
+        $result[1].Name | Should -Be "hayabusa"
+    }
+
+    It "Puts a name match first" {
+        $result = Find-DfirwsTool -Tools $script:tools -Keyword "wireshark"
+        $result[0].Name | Should -Be "Wireshark"
+        @($result).Count | Should -Be 2
+    }
+
+    It "Filters on tag" {
+        $result = Find-DfirwsTool -Tools $script:tools -Tag "SIGMA"
+        @($result).Count | Should -Be 1
+        $result[0].Name | Should -Be "hayabusa"
+    }
+
+    It "Filters on extension with or without the dot" {
+        (Find-DfirwsTool -Tools $script:tools -Extension "evtx")[0].Name | Should -Be "hayabusa"
+        (Find-DfirwsTool -Tools $script:tools -Extension ".PCAPNG")[0].Name | Should -Be "Wireshark"
+    }
+
+    It "Returns an empty result when nothing matches" {
+        @(Find-DfirwsTool -Tools $script:tools -Keyword "no-such-tool").Count | Should -Be 0
+    }
+}
+
+Describe "Format-DfirwsTool" {
+    It "Shows the first sentence, the sample command and the right-click extensions" {
+        $lines = Format-DfirwsTool -Tool ($script:tools | Where-Object Name -eq "hayabusa")
+        $lines[0] | Should -Be "hayabusa  [Files and apps\Log]  (release)"
+        $lines | Should -Contain "  Timeline generator for Windows event logs."
+        $lines | Should -Contain "  Run:     hayabusa.exe csv-timeline -d logs -o out.csv"
+        $lines | Should -Contain "  Right-click: .evtx"
+    }
+
+    It "Shows the install command once and the full notes with -Detailed" {
+        $lines = Format-DfirwsTool -Tool ($script:tools | Where-Object Name -eq "Wireshark") -Detailed
+        $lines | Should -Contain "  Install: dfirws-install.ps1 -Wireshark"
+        @($lines | Where-Object { $_ -like "  Usage:*" }).Count | Should -Be 0
+        $lines | Should -Contain "  Tags:    pcap"
+        $lines | Should -Contain "  Files:   .pcap .pcapng"
+    }
+}
+
+Describe "Get-DfirwsInstallList" {
+    BeforeAll {
+        $script:markerDir = Join-Path $TestDrive "markers"
+        New-Item -ItemType Directory -Path $script:markerDir -Force | Out-Null
+        New-Item -ItemType File -Path (Join-Path $script:markerDir "installed-wireshark.txt") | Out-Null
+        New-Item -ItemType File -Path (Join-Path $script:markerDir "installed-vsbuildtools.txt") | Out-Null
+        $script:list = @(Get-DfirwsInstallList -Switches @("Wireshark", "OSFMount", "VisualStudioBuildTools", "Kanvas") -Tools $script:tools -MarkerPath $script:markerDir)
+    }
+
+    It "Returns one sorted entry per switch" {
+        $script:list.Switch | Should -Be @("-Kanvas", "-OSFMount", "-VisualStudioBuildTools", "-Wireshark")
+    }
+
+    It "Prefers the tool with the same name as the switch" {
+        ($script:list | Where-Object Switch -eq "-Wireshark").Description | Should -Be "Network protocol analyzer."
+    }
+
+    It "Falls back to Usage and to the tool name without spaces" {
+        ($script:list | Where-Object Switch -eq "-OSFMount").Description | Should -Be "Mounts disk images."
+        ($script:list | Where-Object Switch -eq "-VisualStudioBuildTools").Description | Should -Be "MSVC compilers."
+    }
+
+    It "Leaves the description empty for switches without metadata" {
+        ($script:list | Where-Object Switch -eq "-Kanvas").Description | Should -Be ""
+    }
+
+    It "Reports installed tools from the marker files" {
+        ($script:list | Where-Object Switch -eq "-Wireshark").Installed | Should -BeTrue
+        ($script:list | Where-Object Switch -eq "-VisualStudioBuildTools").Installed | Should -BeTrue
+        ($script:list | Where-Object Switch -eq "-OSFMount").Installed | Should -BeFalse
+    }
+}

@@ -2,6 +2,11 @@
 
 This changelog is for changes affecting the usage of the **dfirws** sandbox. Most updates to installed tools will not be listed here.
 
+## 2026-12-08
+
+- New command **findtool** to search the tool metadata by keyword, tag or file extension, for example `findtool evtx`, `findtool -Extension .pcap` or `findtool -Tag sigma`. It shows a short description, how to run or install the tool and which right-click menus it has.
+- `dfirws-install.ps1 -List` (or `dfirws-install.ps1` without options) lists all tools that can be installed with a description and whether they are already installed.
+
 ## 2026-12-04
 
 - Wireshark is now downloaded from wireshark.org with the version from the release tags on [GitLab](https://gitlab.com/wireshark/wireshark) instead of from winget, so new versions are available sooner. This updates Wireshark to 5.0. The PacketCircle plugin only supports Wireshark up to 4.6 and is not installed for 5.0.
