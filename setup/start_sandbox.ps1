@@ -852,6 +852,18 @@ While (! (Test-Path "${WSDFIR_TEMP}\dfirws_folder_done.txt")) {
     Start-Sleep -Seconds 1
 }
 
+# Generate the first-boot environment report if specified. Always generated in
+# verify mode (the report script skips opening it there) so it gets exercised.
+if (("${WSDFIR_REPORT}" -eq "Yes") -or (Test-Path "C:\log\log.txt")) {
+    Update-SandboxProgress "Generating environment report..."
+    try {
+        & "${HOME}\Documents\tools\utils\environment-report.ps1" -LogPath "${WSDFIR_TEMP}\start_sandbox.log"
+        Write-DateLog "Environment report generated." | Write-SetupLog
+    } catch {
+        Write-DateLog "WARNING: Could not generate the environment report: $_" | Write-SetupLog
+    }
+}
+
 Close-SandboxProgress
 
 Exit 0

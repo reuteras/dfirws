@@ -42,6 +42,10 @@ $WSDFIR_RIGHTCLICK="Yes"
 # are then shown under "Show more options".
 $WSDFIR_CLASSIC_MENU="Yes"
 
+# Generate an environment report (tool inventory, boot warnings, enrichment
+# data) on the Desktop at first boot and open it in Edge
+$WSDFIR_REPORT="No"
+
 # Dark mode
 $WSDFIR_DARK="Yes"
 
