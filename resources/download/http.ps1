@@ -2796,7 +2796,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".pcap", ".pcapng")
-    Tags = @("network-analysis", "proxy")
+    Tags = @("network-analysis", "pcap", "decryption")
     Notes = "PolarProxy is a transparent TLS and SSL inspection proxy created for incident responders, malware analysts and security researchers."
     Tips = "Transparent TLS proxy that writes decrypted traffic as PCAP for Wireshark and NetworkMiner. Install its root CA in the client you are inspecting and use the network enabled sandbox when the client needs internet."
     Usage = "PolarProxy.exe -p 10443,80,443 -w C:\Users\WDAGUtilityAccount\Desktop\readwrite\decrypted.pcap"
@@ -3132,7 +3132,13 @@ $TOOL_DEFINITIONS += @{
     Category = "Programming"
     Shortcuts = @()
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\javafx-sdk\lib\javafx.controls.jar"
+            Expect = "Java archive"
+        }
+    )
     FileExtensions = @(".jar")
     Tags = @("java", "gui")
     Notes = "JavaFX SDK provides UI libraries for Java applications."
@@ -3318,7 +3324,13 @@ $TOOL_DEFINITIONS += @{
     Category = "Development"
     Shortcuts = @()
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\mex\x64\mex.dll"
+            Expect = "PE32"
+        }
+    )
     FileExtensions = @(".dmp")
     Tags = @("debugging", "dotnet")
     Notes = "MEX is an extension for WinDbg."

@@ -171,7 +171,7 @@ $TOOL_DEFINITIONS += @{
     SampleCommands = @()
     SampleFiles = @()
     Dependencies = @()
-    Tags = @("image-restoration", "forensics")
+    Tags = @("forensics", "gui")
 }
 
 $TOOL_DEFINITIONS += @{
