@@ -38,5 +38,6 @@ Write-DateLog "Pip packages done." >> "${ROOT_PATH}\log\python.txt"
 if (Test-Path -Path "${ROOT_PATH}\log\dfirws" ) {
     Copy-Item "${ROOT_PATH}\log\dfirws\*_python.ps1" "${ROOT_PATH}\downloads\dfirws\" -Force
     Copy-Item "${ROOT_PATH}\log\dfirws\tools_python.json" "${ROOT_PATH}\downloads\dfirws\" -Force
+    Copy-Item "${ROOT_PATH}\log\dfirws\right_click_python.reg" "${ROOT_PATH}\downloads\dfirws\" -Force -ErrorAction SilentlyContinue
     Remove-Item -Recurse -Force "${ROOT_PATH}\log\dfirws" 2>&1 | Out-Null
 }

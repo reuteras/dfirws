@@ -72,6 +72,7 @@ dfirws/
 │       ├── tools_*.json           # Tool metadata per source
 │       ├── verify_*.ps1           # Auto-generated verification scripts
 │       ├── install_*.ps1          # Auto-generated install scripts
+│       ├── right_click_*.reg      # Auto-generated context menu fragments
 │       └── dfirws_folder_*.ps1    # Auto-generated shortcut scripts
 │
 ├── enrichment/                    # Threat intel data (read-only in sandbox)
@@ -87,7 +88,8 @@ dfirws/
 │   └── lib/
 │       └── Get-ToolDefinitionAst.ps1  # Shared static AST parser (never executes scripts)
 ├── tests/
-│   └── changelog.Tests.ps1        # Pester tests for changelog.ps1 (runs in CI)
+│   ├── changelog.Tests.ps1        # Pester tests for changelog.ps1 (runs in CI)
+│   └── tool-files.Tests.ps1       # Pester tests for generated files (runs in CI)
 └── setup/mkdocs/                  # MkDocs site for tool documentation
 ```
 
@@ -133,6 +135,14 @@ $TOOL_DEFINITIONS += @{
         @{ Type = "command"; Name = "tool.exe"; Expect = "PE32" }
     )
     FileExtensions = @(".ext1", ".ext2")
+    ContextMenu = @(              # Optional right-click menu entries
+        @{
+            Extension = ".ext1"   # "." prefixed extension or "*" for all files
+            Name      = "tool (action)"
+            Command   = "pwsh.exe -NoExit -Command tool '%1'"
+            Icon      = ""        # Optional
+        }
+    )
     Tags = @("tag1", "tag2")
     Notes = "Description of the tool."
     Tips = "Usage tips."
@@ -152,8 +162,15 @@ This function processes TOOL_DEFINITIONS and generates:
 - `install_<source>.ps1` - Installation commands
 - `dfirws_folder_<source>.ps1` - Desktop shortcut creation commands
 - `tools_<source>.json` - Full metadata export (used for wiki generation)
+- `right_click_<source>.reg` - Context menu registry fragments for tools with
+  `ContextMenu` entries
 
 The JSON export includes all fields plus `SourceType` (derived from the `-Source` parameter).
+
+Context menu fragments group verbs under
+`HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\<ext>\shell\dfirws`
+(or `...\Classes\*\shell\dfirws_all` for `*`) and are imported by
+`start_sandbox.ps1` when `WSDFIR_RIGHTCLICK` is `Yes`.
 
 ## Build Sandbox Architecture
 

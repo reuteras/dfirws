@@ -41,6 +41,7 @@ if (! ${STATUS}) {
 if (Test-Path -Path "${ROOT_PATH}\log\dfirws" ) {
     Copy-Item "${ROOT_PATH}\log\dfirws\*_go.ps1" "${ROOT_PATH}\downloads\dfirws\" -Force
     Copy-Item "${ROOT_PATH}\log\dfirws\tools_go.json" "${ROOT_PATH}\downloads\dfirws\" -Force
+    Copy-Item "${ROOT_PATH}\log\dfirws\right_click_go.reg" "${ROOT_PATH}\downloads\dfirws\" -Force -ErrorAction SilentlyContinue
     Remove-Item -Recurse -Force "${ROOT_PATH}\log\dfirws" 2>&1 | Out-Null
 }
 

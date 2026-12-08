@@ -197,12 +197,19 @@ Set-ItemProperty -Path "HKCU:\Control Panel\International" -name sShortTime -val
 Set-ItemProperty -Path "HKCU:\Control Panel\International" -name sTimeFormat -value "HH:mm:ss" | Out-Null
 Write-DateLog "Date and time format set" | Write-SetupLog
 
-# Add right-click context menu if specified
+# Restore the classic (Windows 10 style) context menu when the dfirws
+# right-click menu is enabled, unless WSDFIR_CLASSIC_MENU is No. With the
+# modern Windows 11 menu the dfirws verbs are still available under
+# "Show more options". Config files without WSDFIR_CLASSIC_MENU keep the
+# previous behavior (classic menu only together with WSDFIR_RIGHTCLICK=Yes).
 Update-SandboxProgress "Configuring context menu and registry..."
-if ("${WSDFIR_RIGHTCLICK}" -eq "Yes") {
+if (("${WSDFIR_RIGHTCLICK}" -eq "Yes") -and ("${WSDFIR_CLASSIC_MENU}" -ne "No")) {
     reg add "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" /f /ve | Out-Null
-    Write-DateLog "Right-click context menu added" | Write-SetupLog
+    Write-DateLog "Classic right-click context menu restored" | Write-SetupLog
+}
 
+# Add right-click context menu if specified
+if ("${WSDFIR_RIGHTCLICK}" -eq "Yes") {
 	# Change TERMINAL_INSTALL_DIR to actual installed version
 	Get-Content "${HOME}\Documents\tools\reg\right-click.reg" |
 		ForEach-Object { $_ -replace "TERMINAL_INSTALL_DIR", "${TERMINAL_INSTALL_DIR}" } |
@@ -210,6 +217,24 @@ if ("${WSDFIR_RIGHTCLICK}" -eq "Yes") {
 
 	reg import "${WSDFIR_TEMP}\right-click.reg" | Out-Null
 	Write-DateLog "Right-click context menu registry settings imported" | Write-SetupLog
+
+	# Import context menus generated from the ContextMenu entries in TOOL_DEFINITIONS
+	# (right_click_*.reg in downloads\dfirws). The Windows Terminal version directory
+	# placeholder is replaced here, same as for the static right-click.reg above.
+	$generatedContextMenuFiles = @(Get-ChildItem -Path "${SETUP_PATH}\dfirws" -Filter "right_click_*.reg" -File -ErrorAction SilentlyContinue)
+	foreach ($generatedReg in $generatedContextMenuFiles) {
+		$generatedContent = Get-Content -Path $generatedReg.FullName |
+			ForEach-Object { $_ -replace "TERMINAL_INSTALL_DIR", "${TERMINAL_INSTALL_DIR}" }
+		if (@($generatedContent | Where-Object { $_ -match "^\[" }).Count -eq 0) {
+			continue
+		}
+		$generatedRegPath = "${WSDFIR_TEMP}\$($generatedReg.Name)"
+		$generatedContent | Set-Content -Path $generatedRegPath -Encoding Ascii
+		reg import "$generatedRegPath" 2>&1 | Out-Null
+	}
+	if ($generatedContextMenuFiles.Count -gt 0) {
+		Write-DateLog "Generated context menus imported" | Write-SetupLog
+	}
 }
 
 # Uses SystemFileAssociations so the verbs apply reliably to file types

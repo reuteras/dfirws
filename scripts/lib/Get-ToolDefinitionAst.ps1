@@ -8,8 +8,8 @@
 $TOOL_DEFINITION_KEYS = @(
     "Name", "Homepage", "Vendor", "License", "LicenseUrl", "Category",
     "Shortcuts", "InstallVerifyCommand", "Verify", "Notes", "Tips", "Usage",
-    "SampleCommands", "SampleFiles", "Tags", "FileExtensions", "Dependencies",
-    "PythonVersion"
+    "SampleCommands", "SampleFiles", "Tags", "FileExtensions", "ContextMenu",
+    "Dependencies", "PythonVersion"
 )
 
 # Returns one object per `$TOOL_DEFINITIONS += @{...}` block in the file:
