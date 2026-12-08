@@ -60,7 +60,8 @@ dfirws/
 │   │   ├── install_node.ps1          # Runs inside Node build sandbox
 │   │   └── install_zimmerman.ps1     # Runs inside Zimmerman sandbox
 │   └── utils/
-│       └── dfirws-install.ps1     # On-demand installer (40+ switches)
+│       ├── dfirws-install.ps1     # On-demand installer (40+ switches, -List shows them)
+│       └── findtool.ps1           # Searches tools_*.json by keyword, tag or extension
 │
 ├── mount/                         # Mapped into sandbox as read-only
 │   ├── Tools/                     # Extracted tool binaries

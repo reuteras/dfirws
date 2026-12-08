@@ -49,8 +49,20 @@ param (
     [switch]$Wireshark,
     [switch]$X64Dbg,
     [switch]$ZAProxy,
-    [switch]$Zui
+    [switch]$Zui,
+    [switch]$List
 )
+
+# Without a switch, or with -List, show what can be installed.
+if ($List.IsPresent -or $PSBoundParameters.Count -eq 0) {
+    . (Join-Path $PSScriptRoot "findtool.ps1")
+    $installSwitches = @($MyInvocation.MyCommand.Parameters.Values | Where-Object { $_.SwitchParameter -and $_.Name -ne "List" -and $_.Name -notin [System.Management.Automation.PSCmdlet]::CommonParameters } | ForEach-Object { $_.Name })
+    $installList = Get-DfirwsInstallList -Switches $installSwitches -Tools (Get-DfirwsToolEntry -ToolsJsonPath "C:\downloads\dfirws")
+    $installList | Format-Table -AutoSize -Wrap | Out-String -Width 200 | Write-Output
+    Write-Output "Install with: dfirws-install.ps1 -<Switch>   (several switches can be combined)"
+    Write-Output "Search all tools with: findtool <keyword>"
+    return
+}
 
 # Import common functions
 . $HOME\Documents\tools\wscommon.ps1
