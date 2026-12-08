@@ -2213,7 +2213,7 @@ $TOOL_DEFINITIONS += @{
     FileExtensions = @(".html", ".htm")
     Tags = @("browser", "network")
     Notes = "Tor Browser is a privacy-focused web browser based on Firefox."
-    Tips = "After installation, the shortcut is replaced with the installed application."
+    Tips = "Only useful in the network sandbox. After installation, the shortcut is replaced with the installed application."
     Usage = "Tor Browser routes traffic through the Tor network for privacy."
     SampleCommands = @(
         "firefox.exe"
@@ -2221,7 +2221,7 @@ $TOOL_DEFINITIONS += @{
     SampleFiles = @(
         "N/A"
     )
-    Dependencies = @()
+    Dependencies = @("online")
     LicenseUrl = "https://gitlab.torproject.org/tpo/applications/tor-browser/-/blob/HEAD/LICENSE"
     PythonVersion = ""
 }
