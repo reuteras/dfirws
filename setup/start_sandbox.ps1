@@ -197,11 +197,13 @@ Set-ItemProperty -Path "HKCU:\Control Panel\International" -name sShortTime -val
 Set-ItemProperty -Path "HKCU:\Control Panel\International" -name sTimeFormat -value "HH:mm:ss" | Out-Null
 Write-DateLog "Date and time format set" | Write-SetupLog
 
-# Restore the classic (Windows 10 style) context menu if specified. This is
-# independent of the dfirws menu entries below; with the modern Windows 11
-# menu the dfirws verbs are still available under "Show more options".
+# Restore the classic (Windows 10 style) context menu when the dfirws
+# right-click menu is enabled, unless WSDFIR_CLASSIC_MENU is No. With the
+# modern Windows 11 menu the dfirws verbs are still available under
+# "Show more options". Config files without WSDFIR_CLASSIC_MENU keep the
+# previous behavior (classic menu only together with WSDFIR_RIGHTCLICK=Yes).
 Update-SandboxProgress "Configuring context menu and registry..."
-if ("${WSDFIR_CLASSIC_MENU}" -ne "No") {
+if (("${WSDFIR_RIGHTCLICK}" -eq "Yes") -and ("${WSDFIR_CLASSIC_MENU}" -ne "No")) {
     reg add "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" /f /ve | Out-Null
     Write-DateLog "Classic right-click context menu restored" | Write-SetupLog
 }
