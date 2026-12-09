@@ -105,7 +105,7 @@ Each script follows the same pattern:
 2. Initialize `$TOOL_DEFINITIONS = @()`
 3. Download tools using helper functions:
    - `Get-FileFromUri` - HTTP download with etag caching
-   - `Get-GitHubRelease` - GitHub release asset download
+   - `Get-GitHubRelease` - GitHub release asset download (checks the SHA256 against the digest GitHub publishes for the asset, or a `.sha256`/`checksums.txt` file in the release, when one exists)
    - `Get-DownloadUrlFromPage` - regular expression URL extraction from web pages
 4. Extract/organize into `mount/Tools/` or `downloads/`
 5. Add `$TOOL_DEFINITIONS += @{ ... }` entry for each tool

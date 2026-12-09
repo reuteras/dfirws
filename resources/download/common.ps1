@@ -50,7 +50,8 @@ function Get-FileFromUri {
         [Parameter(Mandatory=$True)] [string]$Uri,
         [Parameter(Mandatory=$True)] [string]$FilePath,
         [Parameter(Mandatory=$False)] [string]$CheckURL = "",
-        [Parameter(Mandatory=$False)] [string]$check = ""
+        [Parameter(Mandatory=$False)] [string]$check = "",
+        [Parameter(Mandatory=$False)] [string]$Sha256 = ""
     )
 
     if ([string]::IsNullOrWhiteSpace($Uri)) {
@@ -203,6 +204,15 @@ function Get-FileFromUri {
                 Remove-Item $TmpFilePath -Force | Out-Null
                 return $false
             }
+        }
+        if ($Sha256 -ne "" -and $TmpFilePathHash -ne $Sha256.ToUpper()) {
+            Write-SynchronizedLog "Error: SHA256 of ${FilePath} is ${TmpFilePathHash}, expected $($Sha256.ToUpper()). Not using the download."
+            Write-DateLog "ERROR: SHA256 mismatch for $Uri (got ${TmpFilePathHash}, expected $($Sha256.ToUpper()))."
+            Remove-Item $TmpFilePath -Force | Out-Null
+            return $false
+        }
+        if ($Sha256 -ne "") {
+            Write-SynchronizedLog "SHA256 of ${FilePath} matches the published checksum."
         }
         try {
             $result = rclone --log-level ERROR copyto --metadata --inplace --checksum "${TmpFilePath}" "${FilePath}" | Out-String
@@ -446,6 +456,7 @@ function Get-GitHubRelease {
 
     $Url = ""
     $matchedRelease = $null
+    $matchedAsset = $null
 
     if ($version -eq "latest") {
         Write-SynchronizedLog "Getting the latest release for $repo."
@@ -457,6 +468,7 @@ function Get-GitHubRelease {
             if ($asset.browser_download_url -match $match) {
                 $Url = $asset.browser_download_url
                 $matchedRelease = $latest_release
+                $matchedAsset = $asset
                 Write-Output "Found download URL: $Url"
             }
         }
@@ -475,11 +487,13 @@ function Get-GitHubRelease {
                     if ($release.tag_name -eq $version) {
                         $Url = $asset.browser_download_url
                         $matchedRelease = $release
+                        $matchedAsset = $asset
                         Write-Output "Found download URL: $Url"
                         break releaseLoop
                     } elseif ($version -eq "latest") {
                         $Url = $asset.browser_download_url
                         $matchedRelease = $release
+                        $matchedAsset = $asset
                         Write-Output "Found download URL: $Url"
                         break releaseLoop
                     }
@@ -509,7 +523,55 @@ function Get-GitHubRelease {
     if ($download -eq $false) {
         return $Url
     }
-    return Get-FileFromUri -uri $Url -FilePath $path -CheckURL "Yes" -check $check
+    $sha256 = Get-GitHubAssetSha256 -Release $matchedRelease -Asset $matchedAsset -Repo $repo
+    return Get-FileFromUri -uri $Url -FilePath $path -CheckURL "Yes" -check $check -Sha256 $sha256
+}
+
+# Returns the published SHA256 of a release asset, or "" if the release has none.
+# Uses the digest GitHub computes for uploads (newer releases), then a checksum
+# file in the same release: <asset>.sha256 / .sha256sum or a SHA256SUMS /
+# checksums file listing the asset. This checks the download against what was
+# published; it does not prove who built the file.
+function Get-GitHubAssetSha256 {
+    Param (
+        [Parameter(Mandatory=$False)] $Release,
+        [Parameter(Mandatory=$False)] $Asset,
+        [Parameter(Mandatory=$False)] [string]$Repo = ""
+    )
+
+    if ($null -eq $Asset -or $null -eq $Release) {
+        return ""
+    }
+
+    if ($Asset.PSObject.Properties["digest"] -and "$($Asset.digest)" -match '^sha256:([0-9a-fA-F]{64})$') {
+        return $Matches[1]
+    }
+
+    $name = $Asset.name
+    $sidecar = $Release.assets | Where-Object { $_.name -eq "${name}.sha256" -or $_.name -eq "${name}.sha256sum" } | Select-Object -First 1
+    if (-not $sidecar) {
+        $sidecar = $Release.assets | Where-Object { $_.name -match '(?i)(sha256sums|checksums)(\.txt)?$' } | Select-Object -First 1
+    }
+    if (-not $sidecar) {
+        return ""
+    }
+
+    $curlArgs = @("--silent", "-L", "--max-filesize", "1048576")
+    if ("" -ne $GH_USER -and "" -ne $GH_PASS) {
+        $curlArgs += @("-u", "${GH_USER}:${GH_PASS}")
+    }
+    $content = curl.exe @curlArgs $sidecar.browser_download_url | Out-String
+    foreach ($line in ($content -split "`r?`n")) {
+        if ($line -match '^\s*([0-9a-fA-F]{64})\s+\*?(.+?)\s*$') {
+            if ((Split-Path -Leaf $Matches[2]) -eq $name) {
+                return $Matches[1]
+            }
+        } elseif ($line -match '^\s*([0-9a-fA-F]{64})\s*$' -and $sidecar.name -like "${name}.*") {
+            return $Matches[1]
+        }
+    }
+    Write-SynchronizedLog "Warning: $($sidecar.name) in $Repo has no SHA256 for $name."
+    return ""
 }
 
 # Retrieves the download URL from a web page based on a specified regular expression pattern.
