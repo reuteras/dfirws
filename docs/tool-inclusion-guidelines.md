@@ -117,7 +117,7 @@ DFIRWS does not redistribute tools. Each user downloads them directly from upstr
 A tool is not complete until its `TOOL_DEFINITIONS` entry is. `scripts/validate-tool-metadata.ps1` runs in CI, and these fields are expected:
 
 - `Name`, `Homepage`, `Vendor`, `License` (and `LicenseUrl` when available).
-- `Category` from the canonical list, and 2-6 `Tags` from the canonical list. See [categories-and-tags.md](categories-and-tags.md).
+- `Category` from the canonical list, and 2-6 `Tags` from the canonical list (runtimes and plain libraries may have one). See [categories-and-tags.md](categories-and-tags.md).
 - `Notes` with a one- or two-sentence description. Include maintenance status, opt-in requirements or licensing limits when relevant.
 - `Tips`, `Usage` and `SampleCommands` where they help someone use the tool offline.
 - `FileExtensions` when the tool is tied to specific formats.

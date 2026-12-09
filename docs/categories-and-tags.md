@@ -203,6 +203,7 @@ Rules for the `Tags` field are in [Agents.md](../Agents.md#tags-field).
 | `mobile` | Mobile platform (general) |
 | `nodejs` | Node.js runtime/ecosystem |
 | `python` | Python language/ecosystem |
+| `rust` | Rust language/ecosystem |
 | `windows` | Windows-specific tools or analysis |
 
 ### Security-Specific

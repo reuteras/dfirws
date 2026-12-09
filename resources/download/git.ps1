@@ -315,7 +315,7 @@ $TOOL_DEFINITIONS += @{
         "N/A"
     )
     Dependencies = @()
-    Tags = @()
+    Tags = @("registry", "windows", "gui")
     FileExtensions = @()
     PythonVersion = ""
 }

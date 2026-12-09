@@ -43,7 +43,7 @@ $TOOL_DEFINITIONS += @{
         "N/A"
     )
     Dependencies = @()
-    Tags = @()
+    Tags = @("compression", "decompression", "cli")
     FileExtensions = @(".7z", ".zip")
     PythonVersion = ""
 }
@@ -77,7 +77,7 @@ $TOOL_DEFINITIONS += @{
         "N/A"
     )
     Dependencies = @()
-    Tags = @()
+    Tags = @("cli", "shell")
     FileExtensions = @()
     PythonVersion = ""
 }
@@ -125,7 +125,7 @@ $TOOL_DEFINITIONS += @{
         "N/A"
     )
     Dependencies = @()
-    Tags = @()
+    Tags = @("malware-detection", "ioc-scanner", "cli")
     FileExtensions = @()
     PythonVersion = ""
 }
@@ -336,7 +336,7 @@ $TOOL_DEFINITIONS += @{
         "N/A"
     )
     Dependencies = @("corretto25")
-    Tags = @()
+    Tags = @("reverse-engineering", "disassembler", "decompiler", "gui")
     FileExtensions = @()
     PythonVersion = ""
 }
@@ -438,7 +438,7 @@ $TOOL_DEFINITIONS += @{
         "N/A"
     )
     Dependencies = @()
-    Tags = @()
+    Tags = @("golang")
     FileExtensions = @()
 }
 
@@ -482,7 +482,7 @@ $TOOL_DEFINITIONS += @{
         "N/A"
     )
     Dependencies = @()
-    Tags = @()
+    Tags = @("rust")
     FileExtensions = @()
 }
 

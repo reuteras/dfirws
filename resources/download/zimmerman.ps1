@@ -363,7 +363,7 @@ $TOOL_DEFINITIONS += @{
     )
     Dependencies = @("dotnet10")
     LicenseUrl = "https://ericzimmerman.github.io/"
-    Tags = @()
+    Tags = @("forensics", "windows", "registry", "event-log", "artifact-extraction")
     FileExtensions = @()
     ContextMenu = @(
         @{
