@@ -408,17 +408,6 @@ if (Test-ToolIncludedSandbox -ToolName "Kanvas") {
     Write-DateLog "Python venv kanvas done." >> "C:\log\python.txt"
 }
 
-### venv for gostringungarbler
-Write-DateLog "Install packages in venv gostringungarbler in sandbox (needs specific versions of packages)." >> "C:\log\python.txt"
-git clone https://github.com/mandiant/gostringungarbler.git C:\venv\gostringungarbler 2>&1 | ForEach-Object{ "$_" } >> "C:\log\python.txt"
-Set-Location "C:\venv\gostringungarbler"
-uv venv --python "C:\Program Files\Python311\python.exe" "C:\venv\gostringungarbler\.venv" >> "C:\log\python.txt"
-C:\venv\gostringungarbler\.venv\Scripts\Activate.ps1 >> "C:\log\python.txt"
-$null = Invoke-UvWithRetry -Label "gostringungarbler" -UvArgs @("pip", "install", "-r", ".\requirements.txt")
-Save-VenvPackageMetadata -Venv "gostringungarbler" -Python "C:\venv\gostringungarbler\.venv\Scripts\python.exe" 2>&1 | ForEach-Object{ "$_" } >> "C:\log\python.txt"
-deactivate
-Write-DateLog "Python venv gostringungarbler done." >> "C:\log\python.txt"
-
 #
 # venv dfir-unfurl
 #

@@ -9,8 +9,6 @@ param(
     [Switch]$eventhawk,
     [Parameter(HelpMessage = "Switch to venv evt2sigma.")]
     [Switch]$evt2sigma,
-    [Parameter(HelpMessage = "Switch to venv gostringungarbler.")]
-    [Switch]$gostringungarbler,
     [Parameter(HelpMessage = "Switch to venv Kanvas.")]
     [Switch]$Kanvas,
     [Parameter(HelpMessage = "Switch to venv pe2pic.")]
@@ -35,10 +33,6 @@ if ($default) {
     $venv = "eventhawk"
 } elseif ($evt2sigma) {
     $venv = "evt2sigma"
-} elseif ($gostringungarbler) {
-    $venv = "gostringungarbler"
-    & "C:\venv\gostringungarbler\.venv\Scripts\Activate.ps1"
-    Exit
 } elseif ($Kanvas) {
     $venv = "Kanvas"
     & "${env:ProgramFiles}\Kanvas\.venv\Scripts\Activate.ps1"

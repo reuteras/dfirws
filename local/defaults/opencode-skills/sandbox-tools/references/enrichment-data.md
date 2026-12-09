@@ -107,7 +107,6 @@ Wireshark manufacturer database for MAC address vendor identification.
 | Repository | Path | Description |
 | ---------- | ---- | ----------- |
 | Sigma rules | `C:\git\sigma\` | Official Sigma detection rules |
-| Legacy sigmatools | `C:\git\legacy-sigmatools\` | Older Sigma tooling |
 | Chainsaw rules | `C:\git\chainsaw-rules\` | Rules packaged for Chainsaw |
 | Hayabusa rules | `C:\git\hayabusa-rules\` | Rules packaged for Hayabusa |
 | God Mode rules | `C:\git\god-mode-rules\` | Community detection rules |
