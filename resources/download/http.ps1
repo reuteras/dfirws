@@ -1638,7 +1638,7 @@ $TOOL_DEFINITIONS += @{
 }
 
 # pdfstreamdumper - installed during start
-$status = Get-FileFromUri -uri "http://sandsprite.com/CodeStuff/PDFStreamDumper_Setup.exe" -FilePath ".\downloads\pdfstreamdumper.exe" -check "PE32"
+$status = Get-FileFromUri -uri "https://sandsprite.com/CodeStuff/PDFStreamDumper_Setup.exe" -FilePath ".\downloads\pdfstreamdumper.exe" -check "PE32"
 
 $TOOL_DEFINITIONS += @{
     Name = "PDFStreamDumper"
