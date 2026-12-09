@@ -85,7 +85,7 @@ hexdump (2016), unpy2exe (2018), maclookup (2018), mkyara (2019), speakeasy (201
 Notes:
 
 - Several are stable de facto libraries (pefile, olefile, oletools, openpyxl, netaddr, dpkt). A slow release cadence is fine for these.
-- The PyPI lookup could not find 8 packages by name (EventHawk, White-Phoenix, msidump, dfir_ntfs, filterforge, plus three whose names contain a suffix such as "(Python package)"). They are probably installed from git or under a different name, and need a manual check.
+- The PyPI lookup could not find 8 packages by name (EventHawk, White-Phoenix, msidump, dfir_ntfs, filterforge, plus three whose names contain a suffix such as "(Python package)"). Checked: EventHawk, White-Phoenix, msidump, dfir_ntfs and filterforge are installed from git (or a raw file) and their Homepage points to the GitHub repository; dotnetfile, graphviz and neo4j are on PyPI under those names and only the display name has a suffix. No metadata change was needed.
 
 ### 4. Works in the sandbox, and online labeling
 
