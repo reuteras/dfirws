@@ -749,7 +749,7 @@ $TOOL_DEFINITIONS += @{
     PythonVersion = $PYTHON_DEFAULT
     Homepage = "https://github.com/mgeeky/msidump"
     Vendor = "mgeeky"
-    License = "See repository"
+    License = "No license stated"
     LicenseUrl = "https://github.com/mgeeky/msidump"
 }
 
@@ -2884,8 +2884,8 @@ $TOOL_DEFINITIONS += @{
     PythonVersion = $PYTHON_DEFAULT
     Homepage = "https://products.aspose.com/email/python-net"
     Vendor = "Aspose"
-    License = "See repository"
-    LicenseUrl = "https://pypi.org/project/Aspose.Email-for-Python-via-Net/"
+    License = "Proprietary (runs in evaluation mode without a license)"
+    LicenseUrl = "https://about.aspose.com/legal/eula"
 }
 
 $TOOL_DEFINITIONS += @{

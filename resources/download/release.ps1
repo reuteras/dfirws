@@ -121,7 +121,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/3lp4tr0n/BeaconHunter"
     Vendor = "3lp4tr0n"
-    License = "See repository"
+    License = "No license stated"
     LicenseUrl = "https://github.com/3lp4tr0n/BeaconHunter"
     PythonVersion = ""
 }
@@ -153,7 +153,7 @@ $TOOL_DEFINITIONS += @{
     )
     FileExtensions = @(".exe", ".dll")
     Tags = @("malware-analysis", "pe-analysis", "detection")
-    Notes = "Advanced static analysis tool"
+    Notes = "Advanced static analysis tool. The free version is for personal and research use only."
     Tips = "4n4lDetector is a powerful static analysis tool focused on Microsoft Windows executables, libraries, drivers, and memory dumps, while its integrated modules can analyze virtually any file type with reliable performance and accurate detection.
 
     It performs deep inspection of Portable Executable (PE) structures, sections, headers, and resources to identify anomalies, obfuscation layers, and embedded malicious components. Beyond standard PE analysis, its specialized modules extract and classify strings, metadata, and embedded code from non-PE files, extending its scope to a wide range of binary formats."
@@ -163,8 +163,8 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/4n0nym0us/4n4lDetector"
     Vendor = "4n0nym0us"
-    License = "See repository"
-    LicenseUrl = "https://github.com/4n0nym0us/4n4lDetector"
+    License = "Freeware (personal and research use only)"
+    LicenseUrl = "https://github.com/4n0nym0us/4n4lDetector#license-of-use"
     PythonVersion = ""
 }
 
@@ -481,8 +481,8 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "http://www.sleuthkit.org/autopsy/"
     Vendor = "sleuthkit"
-    License = "See repository"
-    LicenseUrl = "https://github.com/sleuthkit/autopsy"
+    License = "Apache-2.0"
+    LicenseUrl = "https://github.com/sleuthkit/autopsy/blob/develop/LICENSE-2.0.txt"
     PythonVersion = ""
 }
 
@@ -689,7 +689,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://www.brimdata.io/download/"
     Vendor = "brimdata"
-    License = "See repository"
+    License = "No license stated"
     LicenseUrl = "https://github.com/brimdata/zui"
     PythonVersion = ""
 }
@@ -730,8 +730,8 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/BSI-Bund/RdpCacheStitcher"
     Vendor = "BSI-Bund"
-    License = "See repository"
-    LicenseUrl = "https://github.com/BSI-Bund/RdpCacheStitcher"
+    License = "LGPL-3.0-or-later"
+    LicenseUrl = "https://github.com/BSI-Bund/RdpCacheStitcher#license"
     PythonVersion = ""
 }
 
@@ -1020,8 +1020,8 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://learn.microsoft.com/en-us/cpp/build/reference/dumpbin-options"
     Vendor = "Delphier"
-    License = "See repository"
-    LicenseUrl = "https://github.com/Delphier/dumpbin"
+    License = "Proprietary (Microsoft Visual Studio)"
+    LicenseUrl = "https://visualstudio.microsoft.com/license-terms/"
     PythonVersion = ""
 }
 
@@ -1172,8 +1172,8 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "http://dokan-dev.github.io"
     Vendor = "dokan-dev"
-    License = "See repository"
-    LicenseUrl = "https://github.com/dokan-dev/dokany"
+    License = "LGPL-3.0 (library, driver) and MIT (samples)"
+    LicenseUrl = "https://github.com/dokan-dev/dokany#licensing"
     PythonVersion = ""
 }
 
@@ -1506,7 +1506,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://hshrzd.wordpress.com/2016/07/21/how-to-turn-a-dll-into-a-standalone-exe/"
     Vendor = "hasherezade"
-    License = "See repository"
+    License = "No license stated"
     LicenseUrl = "https://github.com/hasherezade/dll_to_exe"
     PythonVersion = ""
 }
@@ -1674,7 +1674,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/hasherezade/pe_utils"
     Vendor = "hasherezade"
-    License = "See repository"
+    License = "No license stated"
     LicenseUrl = "https://github.com/hasherezade/pe_utils"
     PythonVersion = ""
 }
@@ -2375,7 +2375,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @("Ghidra")
     Homepage = "https://github.com/mooncat-greenpy/Ghidra_GolangAnalyzerExtension"
     Vendor = "mooncat-greenpy"
-    License = "See repository"
+    License = "No license stated"
     LicenseUrl = "https://github.com/mooncat-greenpy/Ghidra_GolangAnalyzerExtension"
     PythonVersion = ""
 }
@@ -2716,7 +2716,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/mentebinaria/elfparser-ng"
     Vendor = "mentebinaria"
-    License = "See repository"
+    License = "GPL-3.0-or-later"
     LicenseUrl = "https://github.com/mentebinaria/elfparser-ng/blob/master/LICENSE"
     PythonVersion = ""
 }
@@ -3273,10 +3273,10 @@ $TOOL_DEFINITIONS += @{
     SampleCommands = @()
     SampleFiles = @()
     Dependencies = @()
-    Homepage = "https://streetsidesoftware.github.io/vscode-spell-checker/"
-    Vendor = "streetsidesoftware"
-    License = "See repository"
-    LicenseUrl = "https://github.com/streetsidesoftware/vscode-spell-checker/blob/main/LICENSE"
+    Homepage = "https://github.com/PowerShell/vscode-powershell"
+    Vendor = "Microsoft"
+    License = "MIT"
+    LicenseUrl = "https://github.com/PowerShell/vscode-powershell/blob/main/LICENSE.txt"
     PythonVersion = ""
 }
 
@@ -3680,7 +3680,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://NerdFonts.com"
     Vendor = "ryanoasis"
-    License = "See repository"
+    License = "OFL-1.1 (fonts) and MIT (scripts)"
     LicenseUrl = "https://github.com/ryanoasis/nerd-fonts/blob/master/LICENSE"
     PythonVersion = ""
 }
@@ -3842,8 +3842,8 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "http://www.sleuthkit.org/sleuthkit/"
     Vendor = "sleuthkit"
-    License = "See repository"
-    LicenseUrl = "https://github.com/sleuthkit/sleuthkit"
+    License = "Various (IPL-1.0, CPL-1.0, GPL, Apache-2.0, MIT and BSD parts)"
+    LicenseUrl = "https://github.com/sleuthkit/sleuthkit/tree/develop/licenses"
     PythonVersion = ""
 }
 
@@ -3875,8 +3875,8 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://sorairolake.github.io/qrtool/"
     Vendor = "sorairolake"
-    License = "See repository"
-    LicenseUrl = "https://github.com/sorairolake/qrtool"
+    License = "Apache-2.0 OR MIT"
+    LicenseUrl = "https://github.com/sorairolake/qrtool/tree/develop/LICENSES"
     PythonVersion = ""
 }
 
@@ -3957,7 +3957,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://thumbcacheviewer.github.io/"
     Vendor = "thumbcacheviewer"
-    License = "See repository"
+    License = "GPL-3.0-or-later"
     LicenseUrl = "https://github.com/thumbcacheviewer/thumbcacheviewer"
     PythonVersion = ""
 }
@@ -4092,7 +4092,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://upx.github.io"
     Vendor = "upx"
-    License = "See repository"
+    License = "GPL-2.0-or-later with the UPX exception"
     LicenseUrl = "https://github.com/upx/upx/blob/devel/LICENSE"
     PythonVersion = ""
 }

@@ -140,7 +140,7 @@ $TOOL_DEFINITIONS += @{
     Name = "Didier Stevens Suite"
     Homepage = "https://blog.didierstevens.com/didier-stevens-suite/"
     Vendor = "Didier Stevens"
-    License = "Unknown"
+    License = "Public domain"
     Category = "Malware Analysis\DidierStevens"
     Shortcuts = @(
         @{
