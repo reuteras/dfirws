@@ -441,7 +441,7 @@ $TOOL_DEFINITIONS += @{
             Icon      = "C:\Tools\lessmsi\lessmsi-gui.exe"
         }
     )
-    Tags = @("windows")
+    Tags = @("windows", "data-extraction")
     Notes = "lessmsi is a tool to view and extract the contents of a Windows Installer (.msi) file."
     Tips = "Use lessmsi-gui to browse tables and streams or 'lessmsi l -t Property' to list properties. For malicious MSIs also run msidump, which flags suspicious custom actions and runs YARA on embedded files."
     Usage = "lessmsi x <file.msi> <output dir>\"
@@ -3026,7 +3026,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".txt", ".log", ".xml", ".json", ".csv", ".ps1", ".py", ".js")
-    Tags = @("text-editor")
+    Tags = @("text-editor", "code-editor")
     Notes = "Notepad++ is a free source code editor and Notepad replacement that supports several programming languages."
     Tips = "Default text editor in the sandbox with the ComparePlus and DSpellCheck plugins. Use Search -> Find in Files for a quick grep across a folder and the Language menu for syntax highlighting."
     Usage = "notepad++ <file>"
@@ -3671,7 +3671,7 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".ttf", ".otf")
-    Tags = @("terminal")
+    Tags = @("terminal", "shell")
     Notes = "Nerd Fonts for terminal and more."
     Tips = "Patched fonts used by Windows Terminal and oh-my-posh for icons in the prompt. Extra Nerd Fonts are excluded from the Basic profile."
     Usage = "Installed at sandbox start; nothing to run."
@@ -3706,7 +3706,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".pl", ".pm")
-    Tags = @("scripting")
+    Tags = @("scripting", "runtime")
     Notes = "Strawberry Perl is a Perl distribution for Windows that includes a complete Perl environment."
     Tips = "Perl runtime for Perl based tools and older forensic parsers. exiftool has its own bundled runtime and does not need it."
     Usage = "perl script.pl"
@@ -4694,7 +4694,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @()
-    Tags = @("text-editor")
+    Tags = @("text-editor", "tui")
     Notes = "Edit is a simple text editor for Windows made by Microsoft."
     Tips = "Small terminal text editor from Microsoft for quick edits in the console when you do not want to open Notepad++."
     Usage = "edit <file>"

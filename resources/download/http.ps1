@@ -1335,7 +1335,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @()
-    Tags = @("file-analysis")
+    Tags = @("file-analysis", "cli")
     Notes = "TrID is a file identifier utility. Free for personal and non-commercial use."
     Tips = "TrID is installed in ${TOOLS}\trid."
     Usage = "TrID is a file identifier utility that can identify file types based on their binary signatures."
@@ -2166,7 +2166,7 @@ $TOOL_DEFINITIONS += @{
             }
         }
     )
-    Tags = @("encryption")
+    Tags = @("encryption", "cryptography")
     Notes = "Gpg4win provides GnuPG and related tools for Windows."
     Tips = "After installation, the shortcut is replaced with the installed application."
     Usage = "Gpg4win includes GPG, Kleopatra, and other tools for encryption and signing."
@@ -2337,7 +2337,7 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @()
-    Tags = @("java")
+    Tags = @("java", "runtime")
     Notes = "Microsofts OpenJDK 21"
     Tips = "Installed for tools that require the Microsoft build of OpenJDK. Amazon Corretto is the default java on PATH."
     Usage = "Run with the full path when a tool requires this JDK."
@@ -2748,7 +2748,7 @@ $TOOL_DEFINITIONS += @{
             }
         }
     )
-    Tags = @("network-analysis")
+    Tags = @("network-analysis", "pcap")
     Notes = "NetworkMiner is an open source network forensics tool that extracts artifacts, such as files, images, emails and passwords, from captured network traffic in PCAP files."
     Tips = "Extracts files, images, credentials, sessions and host details from PCAPs passively. TLS traffic must be decrypted first, for example with PolarProxy. The free version has no command line."
     Usage = "GUI: start from the desktop shortcut and open a PCAP file."
@@ -2887,7 +2887,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".asm")
-    Tags = @("reverse-engineering")
+    Tags = @("reverse-engineering", "cli")
     Notes = "FASM is a fast assembler for x86 and x86-64 architectures."
     Tips = "FASM is installed in ${TOOLS}\fasm."
     Usage = "Use FASM to assemble x86/x64 source code."

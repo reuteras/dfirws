@@ -47,7 +47,7 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @()
-    Tags = @("dotnet")
+    Tags = @("dotnet", "runtime")
     Notes = "The .NET Desktop Runtime enables you to run existing Windows desktop applications. This release includes the .NET Runtime; you don't need to install it separately. Version 8.0."
     Tips = "Required by tools built for .NET 8. Check installed runtimes with 'dotnet --list-runtimes'."
     Usage = "Installed silently during sandbox start; nothing to run."
@@ -79,7 +79,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tiff", ".ico", ".webp")
-    Tags = @("viewer")
+    Tags = @("viewer", "gui")
     Notes = "IrfanView is a fast and compact image viewer and editor for Windows. It supports a wide range of image formats and provides basic editing features, making it useful for quickly viewing and manipulating images. Free for private and non-commercial use; commercial use needs a license."
     Tips = "Fast viewer for images extracted from disk images, PCAPs and thumbcaches; supports batch conversion and renaming via File -> Batch Conversion and shows EXIF data with the i key."
     Usage = "i_view64.exe <image file>"
@@ -120,7 +120,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".md", ".markdown")
-    Tags = @("markdown")
+    Tags = @("markdown", "documentation")
     Notes = "Obsidian is a powerful knowledge management and note-taking application that allows you to create and link notes in a graph-based structure."
     Tips = "Install on demand for case notes. Create the vault in the readwrite folder so it survives closing the sandbox. Plugins downloaded by dfirws (dataview, kanban, MITRE ATT&CK vault and others) can be installed offline from the Tools folder."
     Usage = "dfirws-install.ps1 -Obsidian"
@@ -230,7 +230,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".qcow2", ".vmdk", ".vdi", ".img", ".iso")
-    Tags = @("emulation")
+    Tags = @("emulation", "dynamic-analysis")
     Notes = "QEMU is a generic and open-source machine emulator and virtualizer. It can be used to run operating systems and applications for different architectures on a host system, making it useful for testing, development, and analysis."
     Tips = "qemu-img converts between VMDK, VHDX, QCOW2 and raw so other tools can parse the disk, and 'qemu-img info' shows the format and snapshots. Full system emulation works but is slow inside the sandbox."
     Usage = "qemu-img convert -f vmdk -O raw disk.vmdk disk.raw"
@@ -263,7 +263,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".rb")
-    Tags = @("scripting")
+    Tags = @("scripting", "runtime")
     Notes = "Ruby is a dynamic, open-source programming language with a focus on simplicity and productivity. It has an elegant syntax that is natural to read and easy to write."
     Tips = "Runtime for Ruby based scripts and tools. Gems must be installed from the network sandbox since the analysis sandbox is offline."
     Usage = "ruby script.rb"
@@ -304,7 +304,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".mp4", ".avi", ".mkv", ".mov", ".mp3", ".wav", ".flac")
-    Tags = @("audio")
+    Tags = @("audio", "viewer")
     Notes = "VLC is a versatile media player that supports a wide range of audio and video formats. It can be used for playing media files, streaming content, and even basic media conversion tasks."
     Tips = "Install on demand to play audio and video recovered from evidence or screen recordings; it handles partial and damaged files better than most players."
     Usage = "dfirws-install.ps1 -VLC"
@@ -391,7 +391,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @()
-    Tags = @("binary-diffing")
+    Tags = @("binary-diffing", "gui")
     Notes = "WinMerge is a visual file and directory comparison tool that helps you compare files and directories. It is useful for identifying differences between files, merging changes, and synchronizing directories."
     Tips = "Install on demand to diff files or whole folders, for example a clean and a suspect copy of a system directory or two versions of a script."
     Usage = "dfirws-install.ps1 -WinMerge"
@@ -417,7 +417,7 @@ if (Test-ToolIncluded -ToolName "OpenVPN") {
         InstallVerifyCommand = ""
         Verify = @()
         FileExtensions = @(".ovpn")
-        Tags = @("network")
+        Tags = @("network", "cli")
         Notes = "OpenVPN is a widely used open-source VPN solution that allows you to create secure connections over the internet. It is designed to be flexible and secure, supporting various authentication methods and encryption protocols."
         Tips = "Only useful in the network enabled sandbox; use it to reach an isolated lab network or a customer VPN."
         Usage = "Install on demand and import a .ovpn profile in the OpenVPN GUI."
@@ -498,7 +498,7 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @()
-    Tags = @("network")
+    Tags = @("network", "cli")
     Notes = "WireGuard is a modern and efficient VPN protocol that provides secure and fast connections. It is designed to be simple to configure and use, making it a popular choice for both personal and enterprise VPN solutions."
     Tips = "Only useful in the network enabled sandbox for reaching a lab network or VPN endpoint."
     Usage = "Install on demand and import a tunnel configuration in the WireGuard GUI."
@@ -531,7 +531,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @()
-    Tags = @("network")
+    Tags = @("network", "cli")
     Notes = "Tailscale is a modern VPN solution that allows you to create secure, private networks between your devices. It is designed to be easy to use and can be used for remote access, secure file sharing, and connecting devices across different networks."
     Tips = "Joins the sandbox to a tailnet for transferring evidence securely between machines; only works in the network enabled sandbox."
     Usage = "Install on demand and run 'tailscale up' in the network sandbox."

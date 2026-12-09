@@ -2,27 +2,31 @@
 # scripts without executing them (static AST parse via lib/Get-ToolDefinitionAst.ps1).
 #
 # Severity tiers:
-#   error   - missing/empty Name or Category, unknown keys (typos)
-#   warning - empty Homepage, Vendor, License, LicenseUrl; Category not in
-#             docs/categories-and-tags.md or not matching the first shortcut
-#             folder; duplicate Names
-#             across files (some tools are intentionally delivered via two
-#             channels, e.g. a git clone and a release binary)
+#   error   - missing/empty Name or Category, unknown keys (typos), Category
+#             not in docs/categories-and-tags.md or not matching the first
+#             shortcut folder, fewer than 2 or more than 6 Tags, tags not in
+#             the canonical list or not lowercase-hyphenated
+#   warning - empty Homepage, Vendor, License, LicenseUrl;
+#             duplicate Names across files (some tools are intentionally
+#             delivered via two channels, e.g. a git clone and a release binary)
 #   info    - empty Usage, Tips (human-authored backlog)
 #
 # Exit code is non-zero when errors are found; -Strict also fails on warnings.
-# Run from anywhere: pwsh ./scripts/validate-tool-metadata.ps1
+# CI runs with -Strict.
+# Run from anywhere: pwsh ./scripts/validate-tool-metadata.ps1 [-Strict]
+# -RepoRoot points at another tree (used by tests/validate-tool-metadata.Tests.ps1).
 
 param (
     [switch]$Strict,
-    [switch]$ShowInfo
+    [switch]$ShowInfo,
+    [string]$RepoRoot = ""
 )
 
 Set-StrictMode -Version Latest
 
 . "$PSScriptRoot/lib/Get-ToolDefinitionAst.ps1"
 
-$repoRoot = Resolve-Path "$PSScriptRoot/.."
+$repoRoot = if ($RepoRoot) { Resolve-Path $RepoRoot } else { Resolve-Path "$PSScriptRoot/.." }
 $scanDirs = @(
     (Join-Path $repoRoot "resources/download"),
     (Join-Path $repoRoot "setup/install")
@@ -36,13 +40,24 @@ $warnings = [System.Collections.Generic.List[string]]::new()
 $infos    = [System.Collections.Generic.List[string]]::new()
 $allDefinitions = [System.Collections.Generic.List[PSCustomObject]]::new()
 
-# Canonical categories: the backticked first column of the table before the tag list.
+# Canonical categories and tags: the backticked first column of the tables in
+# docs/categories-and-tags.md. Categories come before "## Canonical Tag List",
+# tags between it and the next level-2 heading.
 $canonicalCategories = [System.Collections.Generic.HashSet[string]]::new()
+$canonicalTags = [System.Collections.Generic.HashSet[string]]::new()
 $categoriesDoc = Join-Path $repoRoot "docs/categories-and-tags.md"
-if (Test-Path $categoriesDoc) {
+if (-not (Test-Path $categoriesDoc)) {
+    $errors.Add("docs/categories-and-tags.md not found; cannot check categories and tags")
+} else {
     $docText = (Get-Content -Raw $categoriesDoc) -split "## Canonical Tag List", 2
     foreach ($m in [regex]::Matches($docText[0], '(?m)^\| `([^`]+)` \|')) {
         [void]$canonicalCategories.Add($m.Groups[1].Value)
+    }
+    if ($docText.Count -gt 1) {
+        $tagSection = ($docText[1] -split '(?m)^## ', 2)[0]
+        foreach ($m in [regex]::Matches($tagSection, '(?m)^\| `([^`]+)` \|')) {
+            [void]$canonicalTags.Add($m.Groups[1].Value)
+        }
     }
 }
 
@@ -69,7 +84,7 @@ foreach ($dir in $scanDirs) {
             } else {
                 $category = $def.Keys["Category"].Value
                 if ($canonicalCategories.Count -gt 0 -and -not $canonicalCategories.Contains($category)) {
-                    $warnings.Add("${where} (${label}): Category '$category' is not in docs/categories-and-tags.md")
+                    $errors.Add("${where} (${label}): Category '$category' is not in docs/categories-and-tags.md")
                 }
                 # New-CreateToolFiles takes the category from the first shortcut's folder,
                 # so the Category field must name the same folder.
@@ -78,8 +93,27 @@ foreach ($dir in $scanDirs) {
                     $shortcutText = $fileText.Substring($shortcuts.StartOffset, $shortcuts.EndOffset - $shortcuts.StartOffset)
                     $lnkMatch = [regex]::Match($shortcutText, 'Lnk\s*=\s*"[^"]*?\\Desktop\\dfirws\\(.+?)\\[^\\"]+\.lnk"')
                     if ($lnkMatch.Success -and $lnkMatch.Groups[1].Value -ne $category) {
-                        $warnings.Add("${where} (${label}): Category '$category' differs from the shortcut folder '$($lnkMatch.Groups[1].Value)'")
+                        $errors.Add("${where} (${label}): Category '$category' differs from the shortcut folder '$($lnkMatch.Groups[1].Value)'")
                     }
+                }
+            }
+
+            # Tags: 2-6, canonical and lowercase-hyphenated. Libraries and runtimes
+            # reach two with the library or runtime tag.
+            $tags = @()
+            if ($def.Keys.Contains("Tags")) {
+                $tagsValue = $def.Keys["Tags"]
+                $tagsText = $fileText.Substring($tagsValue.StartOffset, $tagsValue.EndOffset - $tagsValue.StartOffset)
+                $tags = @([regex]::Matches($tagsText, '"([^"]*)"') | ForEach-Object { $_.Groups[1].Value })
+            }
+            if ($tags.Count -lt 2 -or $tags.Count -gt 6) {
+                $errors.Add("${where} (${label}): $($tags.Count) tags, use 2-6 (add library or runtime for libraries and runtimes)")
+            }
+            foreach ($tag in $tags) {
+                if ($tag -cnotmatch '^[a-z0-9]+(-[a-z0-9]+)*$') {
+                    $errors.Add("${where} (${label}): tag '$tag' is not lowercase and hyphen-separated")
+                } elseif ($canonicalTags.Count -gt 0 -and -not $canonicalTags.Contains($tag)) {
+                    $errors.Add("${where} (${label}): tag '$tag' is not in docs/categories-and-tags.md")
                 }
             }
 

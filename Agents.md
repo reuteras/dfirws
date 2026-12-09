@@ -81,7 +81,7 @@ dfirws/
 │   └── defaults/                  # Default configs shipped with project
 ├── scripts/
 │   ├── generate-tools-docs.py     # Generates wiki from tools_*.json
-│   ├── validate-tool-metadata.ps1 # Lints TOOL_DEFINITIONS metadata (runs in CI)
+│   ├── validate-tool-metadata.ps1 # Lints TOOL_DEFINITIONS metadata (CI runs it with -Strict)
 │   ├── update-tool-metadata.ps1   # Fills empty Homepage/Vendor/License fields
 │   ├── Get-DotNetToolVersions.ps1 # Reports which .NET runtime each downloaded tool needs
 │   ├── Get-JavaToolVersions.ps1   # Reports which Java version each jar (and Ghidra) needs
@@ -90,7 +90,8 @@ dfirws/
 │       └── Get-ToolDefinitionAst.ps1  # Shared static AST parser (never executes scripts)
 ├── tests/
 │   ├── changelog.Tests.ps1        # Pester tests for changelog.ps1 (runs in CI)
-│   └── tool-files.Tests.ps1       # Pester tests for generated files (runs in CI)
+│   ├── tool-files.Tests.ps1       # Pester tests for generated files (runs in CI)
+│   └── validate-tool-metadata.Tests.ps1  # Pester tests for the metadata validator
 └── setup/mkdocs/                  # MkDocs site for tool documentation
 ```
 
@@ -349,7 +350,8 @@ The `Tags` field is an array of lowercase, hyphen-separated strings describing t
 - All tags must be **lowercase** and **hyphen-separated** (e.g., `malware-analysis`, `pe-analysis`)
 - Only use tags from the canonical list below — do not invent new tags without updating this list
 - Do **not** use tool names as tags (e.g., `ghidra`, `radare2`, `hayabusa`) — use descriptive tags instead
-- Use 2–6 tags per tool; avoid over-tagging. Language runtimes and plain libraries (for example Python packages without a command) may have a single tag such as `python` or `dotnet`
+- CI runs `scripts/validate-tool-metadata.ps1 -Strict`: a category or tag outside docs/categories-and-tags.md, a Category that differs from the shortcut folder, a tool without tags, fewer than 2 or more than 6 tags or an empty Homepage/Vendor/License/LicenseUrl fails the build. Add new categories or tags to that document in the same change
+- Use 2–6 tags per tool; avoid over-tagging. Libraries get `library` and runtimes get `runtime` next to the tags that describe them
 - Multiple tags describing the same concept are redundant — pick the most specific one
 
 See [docs/categories-and-tags.md](docs/categories-and-tags.md) for the full canonical tag list (organized by analysis domain, file format, technique, tool type, platform, security area, and enrichment source).
