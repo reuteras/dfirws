@@ -204,14 +204,14 @@ New-Item -Force -ItemType Directory "${HOME}\Desktop\dfirws\Malware Analysis" | 
 
 # Malware Analysis - DidierStevens
 New-Item -Force -ItemType Directory "${HOME}\Desktop\dfirws\Malware Analysis\DidierStevens" | Out-Null
-Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Malware Analysis\csvkit (tools for working with csv files).lnk" -DestinationPath "${CLI_TOOL}" -WorkingDirectory "${HOME}\Desktop" -Arguments "${CLI_TOOL_ARGS} -command csv --help"
+Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Utilities\csvkit (tools for working with csv files).lnk" -DestinationPath "${CLI_TOOL}" -WorkingDirectory "${HOME}\Desktop" -Arguments "${CLI_TOOL_ARGS} -command csv --help"
 Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Malware Analysis\defender-dump.lnk" -DestinationPath "${CLI_TOOL}" -WorkingDirectory "${HOME}\Desktop" -Arguments "${CLI_TOOL_ARGS} -command defender-dump.py -h"
 Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Malware Analysis\maldump.exe (Multi-quarantine extractor).lnk" -DestinationPath "${CLI_TOOL}" -WorkingDirectory "${HOME}\Desktop" -Arguments "${CLI_TOOL_ARGS} -command maldump.exe -h"
 
 # Malware Analysis - Cobalt Strike
 New-Item -Force -ItemType Directory "${HOME}\Desktop\dfirws\Malware Analysis\Cobalt Strike" | Out-Null
-Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Malware tools\Cobalt Strike\BeaconHunter.lnk" -DestinationPath "${env:ProgramFiles}\BeaconHunter\BeaconHunter.exe"
-Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Malware tools\Cobalt Strike\CobaltStrikeScan.lnk" -DestinationPath "${CLI_TOOL}" -WorkingDirectory "${HOME}\Desktop" -Arguments "${CLI_TOOL_ARGS} -command CobaltStrikeScan.exe -h"
+Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Malware Analysis\Cobalt Strike\BeaconHunter.lnk" -DestinationPath "${env:ProgramFiles}\BeaconHunter\BeaconHunter.exe"
+Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Malware Analysis\Cobalt Strike\CobaltStrikeScan.lnk" -DestinationPath "${CLI_TOOL}" -WorkingDirectory "${HOME}\Desktop" -Arguments "${CLI_TOOL_ARGS} -command CobaltStrikeScan.exe -h"
 
 
 # Memory

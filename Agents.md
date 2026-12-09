@@ -337,7 +337,7 @@ The `Category` field classifies the tool for wiki navigation and desktop shortcu
 - Use only categories from the canonical list below
 - Match the exact spelling and capitalisation (case-sensitive)
 - For subcategories use a single backslash separator: `Category\Subcategory`
-- Do **not** use vendor or author names as categories (e.g. use `Forensics\Zimmerman`, not `Zimmerman`)
+- Do **not** use vendor or author names as categories (e.g. use `Malware Analysis\DidierStevens` as a subcategory). The only exceptions are the top-level `Sysinternals` and `Zimmerman` folders, which are kept because they are widely known
 
 See [docs/categories-and-tags.md](docs/categories-and-tags.md) for the full canonical category list.
 

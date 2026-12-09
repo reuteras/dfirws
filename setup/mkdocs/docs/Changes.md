@@ -2,6 +2,10 @@
 
 This changelog is for changes affecting the usage of the **dfirws** sandbox. Most updates to installed tools will not be listed here.
 
+## 2026-12-09
+
+- Desktop folders: `Malware tools` is merged into `Malware Analysis` (with ClamAV, Cobalt Strike and Gootloader tools), `DidierStevens` moved to `Malware Analysis\DidierStevens`, `Logs` to `Files and apps\Log`, `Cloud` and csvkit to `Utilities`, bmc-tools to `Forensics` and PolarProxy to `Network`. The Python 3 shortcut is now in `Programming\Python`.
+
 ## 2026-12-08
 
 - New command **findtool** to search the tool metadata by keyword, tag or file extension, for example `findtool evtx`, `findtool -Extension .pcap` or `findtool -Tag sigma`. It shows a short description, how to run or install the tool and which right-click menus it has.

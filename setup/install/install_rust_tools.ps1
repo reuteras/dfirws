@@ -82,7 +82,7 @@ Write-DateLog "Rust: Done installing Rust based tools in sandbox." >> "C:\log\ru
 
 $TOOL_DEFINITIONS += @{
     Name = "dfir-toolkit"
-    Category = "Forensics"
+    Category = "Files and apps\Log"
     Shortcuts = @(
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Log\cleanhive (merges logfiles into a hive file - dfir-toolkit).lnk"
