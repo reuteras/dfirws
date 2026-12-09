@@ -77,7 +77,7 @@ $TOOL_DEFINITIONS += @{
     )
     Dependencies = @("golang")
     LicenseUrl = "https://github.com/arkadiyt/protodump"
-    Tags = @()
+    Tags = @("reverse-engineering", "data-extraction", "cli")
     FileExtensions = @()
     PythonVersion = ""
 }

@@ -610,7 +610,7 @@ $TOOL_DEFINITIONS += @{
     )
     Dependencies = @()
     LicenseUrl = "https://github.com/DidierStevens/DidierStevensSuite"
-    Tags = @()
+    Tags = @("malware-analysis", "office", "pdf", "pe-analysis", "deobfuscation")
     FileExtensions = @()
     ContextMenu = @(
         @{

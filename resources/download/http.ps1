@@ -3424,7 +3424,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @()
-    Tags = @()
+    Tags = @("cli", "incident-response")
     Notes = "Azure CLI is a command-line tool for managing Azure resources."
     Tips = "Azure CLI is installed in ${TOOLS}\AzureCLI."
     Usage = "Use Azure CLI to manage Azure services."

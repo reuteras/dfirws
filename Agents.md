@@ -349,7 +349,7 @@ The `Tags` field is an array of lowercase, hyphen-separated strings describing t
 - All tags must be **lowercase** and **hyphen-separated** (e.g., `malware-analysis`, `pe-analysis`)
 - Only use tags from the canonical list below — do not invent new tags without updating this list
 - Do **not** use tool names as tags (e.g., `ghidra`, `radare2`, `hayabusa`) — use descriptive tags instead
-- Use 2–6 tags per tool; avoid over-tagging
+- Use 2–6 tags per tool; avoid over-tagging. Language runtimes and plain libraries (for example Python packages without a command) may have a single tag such as `python` or `dotnet`
 - Multiple tags describing the same concept are redundant — pick the most specific one
 
 See [docs/categories-and-tags.md](docs/categories-and-tags.md) for the full canonical tag list (organized by analysis domain, file format, technique, tool type, platform, security area, and enrichment source).
