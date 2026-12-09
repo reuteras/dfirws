@@ -159,7 +159,7 @@ $TOOL_DEFINITIONS += @{
     Vendor = "Microsoft"
     License = "Sysinternals Software License Terms"
     LicenseUrl = "https://docs.microsoft.com/en-us/sysinternals/license-terms"
-    Category = "OS\Windows\Sysinternals"
+    Category = "Sysinternals"
     Shortcuts = @(
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Sysinternals\accesschk64.exe.lnk"
@@ -1496,7 +1496,7 @@ $TOOL_DEFINITIONS += @{
 
     Shortcuts = @(
         @{
-            Lnk      = "`${HOME}\Desktop\dfirws\Logs\FullEventLogView.lnk"
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Log\FullEventLogView.lnk"
             Target   = "`${TOOLS}\FullEventLogView\FullEventLogView.exe"
             Args     = ""
             Icon     = ""
@@ -2777,10 +2777,10 @@ $TOOL_DEFINITIONS += @{
     Homepage = "https://www.netresec.com/?page=PolarProxy"
     Vendor = "Netresec"
     License = "free edition, CC BY-ND 4.0"
-    Category = "Network\Proxies"
+    Category = "Network"
     Shortcuts = @(
         @{
-            Lnk      = "`${HOME}\Desktop\dfirws\Network\Proxies\PolarProxy.lnk"
+            Lnk      = "`${HOME}\Desktop\dfirws\Network\PolarProxy.lnk"
             Target   = "`${CLI_TOOL}"
             Args     = "`${CLI_TOOL_ARGS} -command `${TOOLS}\PolarProxy\PolarProxy.exe"
             Icon     = ""
@@ -3408,7 +3408,7 @@ $TOOL_DEFINITIONS += @{
     Category = "Utilities"
     Shortcuts = @(
         @{
-            Lnk      = "`${HOME}\Desktop\dfirws\Cloud\Azure CLI.lnk"
+            Lnk      = "`${HOME}\Desktop\dfirws\Utilities\Azure CLI.lnk"
             Target   = "`${CLI_TOOL}"
             Args     = "`${CLI_TOOL_ARGS} -command az.cmd -h"
             Icon     = ""

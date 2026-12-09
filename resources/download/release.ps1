@@ -3106,7 +3106,7 @@ if ($status) {
 
 $TOOL_DEFINITIONS += @{
     Name = "IRMind"
-    Category = "Incident Response"
+    Category = "IR"
     Shortcuts = @(
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\IR\IRMind (offline demo).lnk"
@@ -4107,7 +4107,7 @@ if (Test-ToolIncluded -ToolName "Velociraptor") {
 
 $TOOL_DEFINITIONS += @{
     Name = "Velociraptor"
-    Category = "Incident Response"
+    Category = "IR"
     Shortcuts = @(
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\IR\velociraptor.exe (Velociraptor is an advanced digital forensic and incident response tool that enhances your visibility into your endpoints).lnk"
@@ -4148,7 +4148,7 @@ if ($status) {
 
 $TOOL_DEFINITIONS += @{
     Name = "Witr"
-    Category = "Incident Response"
+    Category = "IR"
     Shortcuts = @()
     InstallVerifyCommand = ""
     Verify = @(

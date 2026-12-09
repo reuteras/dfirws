@@ -684,7 +684,7 @@ $TOOL_DEFINITIONS += @{
 
 $TOOL_DEFINITIONS += @{
     Name = "White-Phoenix (venv)"
-    Category = "Forensics"
+    Category = "IR"
     Shortcuts = @(
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\IR\White-Phoenix.py (recovers content from files encrypted by Ransomware using intermittent encryption).lnk"
@@ -1133,10 +1133,10 @@ $TOOL_DEFINITIONS += @{
 
 $TOOL_DEFINITIONS += @{
     Name = "csvkit"
-    Category = "Malware Analysis"
+    Category = "Utilities"
     Shortcuts = @(
         @{
-            Lnk      = "`${HOME}\Desktop\dfirws\Malware tools\csvkit (tools for working with csv files).lnk"
+            Lnk      = "`${HOME}\Desktop\dfirws\Utilities\csvkit (tools for working with csv files).lnk"
             Target   = "`${CLI_TOOL}"
             Args     = "`${CLI_TOOL_ARGS} -command csv --help"
             Icon     = ""
@@ -1697,7 +1697,7 @@ $TOOL_DEFINITIONS += @{
     Category = "Malware Analysis"
     Shortcuts = @(
         @{
-            Lnk      = "`${HOME}\Desktop\dfirws\Malware tools\maldump.exe (Multi-quarantine extractor).lnk"
+            Lnk      = "`${HOME}\Desktop\dfirws\Malware Analysis\maldump.exe (Multi-quarantine extractor).lnk"
             Target   = "`${CLI_TOOL}"
             Args     = "`${CLI_TOOL_ARGS} -command maldump.exe -h"
             Icon     = ""
@@ -2040,7 +2040,7 @@ $TOOL_DEFINITIONS += @{
 
 $TOOL_DEFINITIONS += @{
     Name = "oletools"
-    Category = "Files and apps\Office"
+    Category = "Files and apps"
     Shortcuts = @(
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\ezhexviewer (A simple hexadecimal viewer).lnk"
