@@ -159,7 +159,7 @@ $TOOL_DEFINITIONS += @{
     Vendor = "Microsoft"
     License = "Sysinternals Software License Terms"
     LicenseUrl = "https://docs.microsoft.com/en-us/sysinternals/license-terms"
-    Category = "OS\Windows\Sysinternals"
+    Category = "Sysinternals"
     Shortcuts = @(
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Sysinternals\accesschk64.exe.lnk"
@@ -1220,7 +1220,7 @@ $TOOL_DEFINITIONS += @{
     Name = "pestudio"
     Homepage = "https://www.winitor.com/"
     Vendor = "Winitor"
-    License = "Proprietary"
+    License = "Proprietary (free basic edition for private use only)"
     Category = "Files and apps\PE"
     Shortcuts = @(
         @{
@@ -1241,7 +1241,7 @@ $TOOL_DEFINITIONS += @{
     )
     FileExtensions = @(".exe", ".dll", ".sys")
     Tags = @("pe-analysis", "malware-analysis", "static-analysis")
-    Notes = "pestudio is a tool for analyzing PE files."
+    Notes = "pestudio is a tool for analyzing PE files. The free basic edition is for malware analysis in a private context only."
     Tips = "After installation, you can use pestudio to analyze PE files."
     Usage = "pestudio is a tool for analyzing PE files. It provides detailed information about the structure and content of Portable Executable (PE) files."
     SampleCommands = @(
@@ -1251,7 +1251,7 @@ $TOOL_DEFINITIONS += @{
         "N/A"
     )
     Dependencies = @()
-    LicenseUrl = "https://www.winitor.com/"
+    LicenseUrl = "https://www.winitor.com/download"
     PythonVersion = ""
 }
 
@@ -1314,7 +1314,7 @@ $TOOL_DEFINITIONS += @{
     Name = "TrID"
     Homepage = "https://mark0.net/soft-trid-e.html"
     Vendor = "Marco Pontello"
-    License = "TrID is free for personal / non commercial use."
+    License = "Freeware (personal and non-commercial use only)"
     Category = "Files and apps"
 
     Shortcuts = @(
@@ -1336,7 +1336,7 @@ $TOOL_DEFINITIONS += @{
     )
     FileExtensions = @()
     Tags = @("file-analysis")
-    Notes = "TrID is a file identifier utility."
+    Notes = "TrID is a file identifier utility. Free for personal and non-commercial use."
     Tips = "TrID is installed in ${TOOLS}\trid."
     Usage = "TrID is a file identifier utility that can identify file types based on their binary signatures."
     SampleCommands = @(
@@ -1360,7 +1360,7 @@ $TOOL_DEFINITIONS += @{
     Name = "Malcat Lite"
     Homepage = "https://malcat.fr/"
     Vendor = "Malcat EI"
-    License = "Proprietary"
+    License = "Proprietary (free Lite edition, non-commercial use only)"
     Category = "Editors"
 
     Shortcuts = @(
@@ -1382,7 +1382,7 @@ $TOOL_DEFINITIONS += @{
     )
     FileExtensions = @(".exe", ".dll", ".elf", ".bin", ".sys")
     Tags = @("pe-analysis", "malware-analysis", "hex-editor", "disassembler")
-    Notes = "Malcat is a malware analysis and reverse engineering tool."
+    Notes = "Malcat is a malware analysis and reverse engineering tool. The free Lite edition may not be used in a commercial or professional context."
     Tips = "Beside these limitations (missing features), please not that the lite edition cannot be used in a professional environment."
     Usage = "Malcat is a malware analysis and reverse engineering tool that provides various features for analyzing binary files."
     SampleCommands = @(
@@ -1445,7 +1445,7 @@ $TOOL_DEFINITIONS += @{
     Name = "MiTeC Structured Storage Viewer"
     Homepage = "https://www.mitec.cz/wp/mssv/"
     Vendor = "MiTeC"
-    License = "Proprietary"
+    License = "Proprietary (the vendor sells licenses; no free-use statement)"
     Category = "Files and apps\Office"
 
     Shortcuts = @(
@@ -1496,7 +1496,7 @@ $TOOL_DEFINITIONS += @{
 
     Shortcuts = @(
         @{
-            Lnk      = "`${HOME}\Desktop\dfirws\Logs\FullEventLogView.lnk"
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Log\FullEventLogView.lnk"
             Target   = "`${TOOLS}\FullEventLogView\FullEventLogView.exe"
             Args     = ""
             Icon     = ""
@@ -1542,7 +1542,7 @@ $TOOL_DEFINITIONS += @{
     Name = "PST Walker"
     Homepage = "https://www.pstwalker.com/"
     Vendor = "PST Walker"
-    License = "Proprietary"
+    License = "Proprietary (Lite and trial licenses are non-commercial only)"
     LicenseUrl = "https://www.pstwalker.com/licensing-policy.html"
     Category = "Files and apps\Email"
 
@@ -1573,7 +1573,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     Tags = @("email", "forensics")
-    Notes = "PST Walker is a tool for analyzing PST files."
+    Notes = "PST Walker is a tool for analyzing PST files. The Lite and trial licenses may not be used for commercial purposes."
     Tips = "PST Walker is installed in ${TOOLS}\pstwalker."
     Usage = "PST Walker is a tool for analyzing PST files. It allows you to view and extract data from PST files."
     SampleCommands = @(
@@ -1704,7 +1704,7 @@ $TOOL_DEFINITIONS += @{
     Verify = @()
     FileExtensions = @()
     Tags = @("forensics", "incident-response")
-    Notes = "The artifact exchange is a place for sharing community contributed artifacts for Velociraptor. Simply search below for an artifact that might address your need. If you wish to contribute to the exchange, please click the button to the right."
+    Notes = "The artifact exchange is a place for sharing community contributed artifacts for Velociraptor. Simply search below for an artifact that might address your need. If you wish to contribute to the exchange, please click the button to the right. The artifacts are licensed CC BY-NC-SA 4.0, so they may only be used non-commercially."
     Tips = "Community VQL artifacts that extend Velociraptor. Review the VQL before running an artifact on endpoints; many are collection heavy."
     Usage = "Import the artifact zip into Velociraptor (Server Artifacts -> Upload)."
     SampleCommands = @()
@@ -1728,7 +1728,7 @@ $TOOL_DEFINITIONS += @{
     Name = "Mail Viewer"
     Homepage = "https://www.mitec.cz/wp/mmv/"
     Vendor = "MiTeC"
-    License = "Freeware"
+    License = "Freeware (private, educational and non-commercial use only)"
     Category = "Files and apps\Email"
     Shortcuts = @(
         @{
@@ -1749,7 +1749,7 @@ $TOOL_DEFINITIONS += @{
     )
     FileExtensions = @(".eml", ".msg")
     Tags = @("email", "forensics")
-    Notes = "Mail Viewer is a tool for viewing email files and mailboxes."
+    Notes = "Mail Viewer is a tool for viewing email files and mailboxes. Free for private, educational and non-commercial use."
     Tips = "Mail Viewer is installed in ${TOOLS}\MailView."
     Usage = "Use Mail Viewer to inspect emails and mail archives."
     SampleCommands = @(
@@ -2092,7 +2092,7 @@ $TOOL_DEFINITIONS += @{
     Name = "Binary Ninja"
     Homepage = "https://binary.ninja/"
     Vendor = "Vector 35"
-    License = "Proprietary"
+    License = "Proprietary (free edition, non-commercial use only)"
     Category = "Reverse Engineering"
     Shortcuts = @(
         @{
@@ -2113,7 +2113,7 @@ $TOOL_DEFINITIONS += @{
     )
     FileExtensions = @(".exe", ".dll", ".elf", ".bin", ".so", ".dylib")
     Tags = @("reverse-engineering", "disassembler", "decompiler")
-    Notes = "Binary Ninja is a reverse engineering platform."
+    Notes = "Binary Ninja is a reverse engineering platform. The free edition is licensed for non-commercial purposes only."
     Tips = "After installation, the shortcut is replaced with the installed application."
     Usage = "Use Binary Ninja to analyze binaries."
     SampleCommands = @(
@@ -2123,7 +2123,7 @@ $TOOL_DEFINITIONS += @{
         "N/A"
     )
     Dependencies = @()
-    LicenseUrl = "https://binary.ninja/"
+    LicenseUrl = "https://docs.binary.ninja/about/license/free.html"
     PythonVersion = ""
 }
 
@@ -2667,7 +2667,7 @@ $TOOL_DEFINITIONS += @{
     Name = "DensityScout"
     Homepage = "https://cert.at/en/downloads/software/software-densityscout"
     Vendor = "CERT.at"
-    License = "Freeware"
+    License = "ISC"
     Category = "Files and apps"
     Shortcuts = @(
         @{
@@ -2698,7 +2698,7 @@ $TOOL_DEFINITIONS += @{
         "N/A"
     )
     Dependencies = @()
-    LicenseUrl = "https://cert.at/en/downloads/software/software-densityscout"
+    LicenseUrl = "https://www.cert.at/en/downloads/software/software-densityscout"
     PythonVersion = ""
 }
 
@@ -2777,10 +2777,10 @@ $TOOL_DEFINITIONS += @{
     Homepage = "https://www.netresec.com/?page=PolarProxy"
     Vendor = "Netresec"
     License = "free edition, CC BY-ND 4.0"
-    Category = "Network\Proxies"
+    Category = "Network"
     Shortcuts = @(
         @{
-            Lnk      = "`${HOME}\Desktop\dfirws\Network\Proxies\PolarProxy.lnk"
+            Lnk      = "`${HOME}\Desktop\dfirws\Network\PolarProxy.lnk"
             Target   = "`${CLI_TOOL}"
             Args     = "`${CLI_TOOL_ARGS} -command `${TOOLS}\PolarProxy\PolarProxy.exe"
             Icon     = ""
@@ -2946,7 +2946,7 @@ $TOOL_DEFINITIONS += @{
     Name = "ProcDOT"
     Homepage = "https://procdot.com/"
     Vendor = "ProcDOT"
-    License = "Freeware"
+    License = "ISC"
     Category = "OS\Windows"
     Shortcuts = @(
         @{
@@ -2977,7 +2977,7 @@ $TOOL_DEFINITIONS += @{
         "N/A"
     )
     Dependencies = @()
-    LicenseUrl = "https://procdot.com/"
+    LicenseUrl = "https://www.procdot.com/faqs.htm"
     PythonVersion = ""
 }
 
@@ -3408,7 +3408,7 @@ $TOOL_DEFINITIONS += @{
     Category = "Utilities"
     Shortcuts = @(
         @{
-            Lnk      = "`${HOME}\Desktop\dfirws\Cloud\Azure CLI.lnk"
+            Lnk      = "`${HOME}\Desktop\dfirws\Utilities\Azure CLI.lnk"
             Target   = "`${CLI_TOOL}"
             Args     = "`${CLI_TOOL_ARGS} -command az.cmd -h"
             Icon     = ""

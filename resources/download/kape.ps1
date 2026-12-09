@@ -17,7 +17,7 @@ $TOOL_DEFINITIONS += @{
     Homepage = "https://www.kroll.com/en/insights/publications/cyber/kroll-artifact-parser-extractor-kape"
     Vendor = "Kroll"
     License = "Commercial"
-    Category = "Incident Response"
+    Category = "IR"
     Shortcuts = @(
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\IR\gkape.lnk"

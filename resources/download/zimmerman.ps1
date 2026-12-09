@@ -43,7 +43,7 @@ $TOOL_DEFINITIONS += @{
     Homepage = "https://github.com/EricZimmerman?tab=repositories"
     Vendor = "Eric Zimmerman"
     License = "MIT License"
-    Category = "Forensics\Zimmerman"
+    Category = "Zimmerman"
     Shortcuts = @(
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Zimmerman\AmcacheParser.lnk"

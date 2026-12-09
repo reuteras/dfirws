@@ -3,7 +3,9 @@
 #
 # Severity tiers:
 #   error   - missing/empty Name or Category, unknown keys (typos)
-#   warning - empty Homepage, Vendor, License, LicenseUrl; duplicate Names
+#   warning - empty Homepage, Vendor, License, LicenseUrl; Category not in
+#             docs/categories-and-tags.md or not matching the first shortcut
+#             folder; duplicate Names
 #             across files (some tools are intentionally delivered via two
 #             channels, e.g. a git clone and a release binary)
 #   info    - empty Usage, Tips (human-authored backlog)
@@ -34,6 +36,16 @@ $warnings = [System.Collections.Generic.List[string]]::new()
 $infos    = [System.Collections.Generic.List[string]]::new()
 $allDefinitions = [System.Collections.Generic.List[PSCustomObject]]::new()
 
+# Canonical categories: the backticked first column of the table before the tag list.
+$canonicalCategories = [System.Collections.Generic.HashSet[string]]::new()
+$categoriesDoc = Join-Path $repoRoot "docs/categories-and-tags.md"
+if (Test-Path $categoriesDoc) {
+    $docText = (Get-Content -Raw $categoriesDoc) -split "## Canonical Tag List", 2
+    foreach ($m in [regex]::Matches($docText[0], '(?m)^\| `([^`]+)` \|')) {
+        [void]$canonicalCategories.Add($m.Groups[1].Value)
+    }
+}
+
 foreach ($dir in $scanDirs) {
     foreach ($file in (Get-ChildItem -Path $dir -Filter "*.ps1" | Sort-Object Name)) {
         try {
@@ -42,6 +54,7 @@ foreach ($dir in $scanDirs) {
             $errors.Add("$($file.Name): $($_.Exception.Message)")
             continue
         }
+        $fileText = [System.IO.File]::ReadAllText($file.FullName)
 
         foreach ($def in $definitions) {
             $allDefinitions.Add($def)
@@ -53,6 +66,21 @@ foreach ($dir in $scanDirs) {
             }
             if (-not $def.Keys.Contains("Category") -or $def.Keys["Category"].IsEmpty) {
                 $errors.Add("${where} (${label}): missing or empty Category")
+            } else {
+                $category = $def.Keys["Category"].Value
+                if ($canonicalCategories.Count -gt 0 -and -not $canonicalCategories.Contains($category)) {
+                    $warnings.Add("${where} (${label}): Category '$category' is not in docs/categories-and-tags.md")
+                }
+                # New-CreateToolFiles takes the category from the first shortcut's folder,
+                # so the Category field must name the same folder.
+                if ($def.Keys.Contains("Shortcuts")) {
+                    $shortcuts = $def.Keys["Shortcuts"]
+                    $shortcutText = $fileText.Substring($shortcuts.StartOffset, $shortcuts.EndOffset - $shortcuts.StartOffset)
+                    $lnkMatch = [regex]::Match($shortcutText, 'Lnk\s*=\s*"[^"]*?\\Desktop\\dfirws\\(.+?)\\[^\\"]+\.lnk"')
+                    if ($lnkMatch.Success -and $lnkMatch.Groups[1].Value -ne $category) {
+                        $warnings.Add("${where} (${label}): Category '$category' differs from the shortcut folder '$($lnkMatch.Groups[1].Value)'")
+                    }
+                }
             }
 
             foreach ($key in $def.Keys.Keys) {

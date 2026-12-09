@@ -8,7 +8,6 @@ Reference tables for the `Category`, `Tags`, and `SourceType` fields described i
 |----------|-------------|
 | `Development` | Build toolchains and development utilities |
 | `Editors` | Text editors, code editors, note-taking (e.g. Obsidian) |
-| `Enrichment` | Offline threat-intel enrichment databases |
 | `Enrichment\Geolocation` | GeoIP and ASN databases |
 | `Enrichment\IDS` | Snort/Suricata rule databases |
 | `Enrichment\Network` | Network enrichment data (DNS, blocklists, etc.) |
@@ -27,8 +26,7 @@ Reference tables for the `Category`, `Tags`, and `SourceType` fields described i
 | `Files and apps\PDF` | PDF analysis |
 | `Files and apps\PE` | PE/executable file analysis |
 | `Forensics` | General digital forensics tools |
-| `Forensics\Zimmerman` | Eric Zimmerman's forensics tool suite |
-| `Incident Response` | Incident response and triage tools |
+| `IR` | Incident response and triage tools |
 | `Malware Analysis` | Malware analysis and investigation |
 | `Malware Analysis\Cobalt Strike` | Cobalt Strike artifact analysis |
 | `Malware Analysis\DidierStevens` | Didier Stevens' malware analysis suite |
@@ -39,11 +37,12 @@ Reference tables for the `Category`, `Tags`, and `SourceType` fields described i
 | `OS\Windows` | Windows-specific tools and artifacts |
 | `OS\Windows\Active Directory` | Active Directory analysis |
 | `OS\Windows\Registry` | Windows Registry analysis |
-| `OS\Windows\Sysinternals` | Sysinternals Suite |
 | `Programming` | Language runtimes and generic dev tools |
+| `Programming\Delphi` | Delphi tools |
 | `Programming\dotNET` | .NET / C# tools |
 | `Programming\Go` | Go language tools |
 | `Programming\Java` | Java tools |
+| `Programming\Node` | Node.js tools |
 | `Programming\PowerShell` | PowerShell tools |
 | `Programming\Python` | Python tools |
 | `Programming\Ruby` | Ruby tools |
@@ -51,11 +50,13 @@ Reference tables for the `Category`, `Tags`, and `SourceType` fields described i
 | `Reverse Engineering` | Reverse engineering, disassembly, decompilation |
 | `Signatures and information` | Detection rules, signatures, and reference data |
 | `Signatures and information\Online tools` | Online lookup and reference tools |
+| `Sysinternals` | Sysinternals Suite (kept as a top-level folder because it is widely known) |
 | `Utilities` | General utilities and helper tools |
 | `Utilities\Browsers` | Web browser applications |
 | `Utilities\Cryptography` | Cryptography and encoding utilities |
 | `Utilities\CTF` | CTF-specific tools |
 | `Utilities\Media` | Audio/video/image utilities |
+| `Zimmerman` | Eric Zimmerman's tools (kept as a top-level folder because they are widely known) |
 
 ## Canonical Tag List
 

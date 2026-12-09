@@ -99,7 +99,7 @@ $TOOL_DEFINITIONS += @{
     Category = "Malware Analysis"
     Shortcuts = @(
         @{
-            Lnk      = "`${HOME}\Desktop\dfirws\Malware tools\clamav (runs dfirws-install -ClamAV).lnk"
+            Lnk      = "`${HOME}\Desktop\dfirws\Malware Analysis\clamav (runs dfirws-install -ClamAV).lnk"
             Target   = "`${CLI_TOOL}"
             Args     = "`${CLI_TOOL_ARGS} -command dfirws-install.ps1 -ClamAV"
             Icon     = ""
@@ -264,7 +264,7 @@ $TOOL_DEFINITIONS += @{
     Category = "Programming\Python"
     Shortcuts = @(
         @{
-            Lnk      = "`${HOME}\Desktop\dfirws\Programming\Python 3.lnk"
+            Lnk      = "`${HOME}\Desktop\dfirws\Programming\Python\Python 3.lnk"
             Target   = "`${CLI_TOOL}"
             Args     = "`${CLI_TOOL_ARGS} -command python"
             Icon     = ""
@@ -412,7 +412,7 @@ $TOOL_DEFINITIONS += @{
     Vendor = "NationalSecurityAgency"
     License = "BSD"
     LicenseUrl = "https://github.com/NationalSecurityAgency/ghidra/blob/master/LICENSE"
-    Category = "Programming"
+    Category = "Programming\Go"
     Shortcuts = @(
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Programming\Go\GoLang (runs dfirws-install -GoLang).lnk"
@@ -456,7 +456,7 @@ $TOOL_DEFINITIONS += @{
     Vendor = "NationalSecurityAgency"
     License = "MIT and Apache-2"
     LicenseUrl = "https://github.com/NationalSecurityAgency/ghidra/blob/master/LICENSE"
-    Category = "Programming"
+    Category = "Programming\Rust"
     Shortcuts = @(
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Programming\Rust\Rust (runs dfirws-install -Rust).lnk"

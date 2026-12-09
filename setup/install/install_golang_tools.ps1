@@ -46,7 +46,7 @@ $TOOL_DEFINITIONS += @{
     Name = "protodump"
     Homepage = "https://github.com/arkadiyt/protodump"
     Vendor = "arkadiyt"
-    License = "Unknown"
+    License = "No license stated"
     Category = "Utilities\Cryptography"
     Shortcuts = @(
          @{

@@ -190,7 +190,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/sleuthkit/autopsy_addon_modules"
     Vendor = "Sleuth Kit"
-    License = "See repository"
+    License = "Various (per module)"
     LicenseUrl = "https://github.com/sleuthkit/autopsy_addon_modules"
     PythonVersion = ""
 }
@@ -199,8 +199,8 @@ $TOOL_DEFINITIONS += @{
     Name = "libimobiledevice-windows"
     Homepage = "https://github.com/iFred09/libimobiledevice-windows"
     Vendor = "iFred09"
-    License = "See repository"
-    LicenseUrl = "https://github.com/iFred09/libimobiledevice-windows"
+    License = "LGPL-2.1 (libimobiledevice)"
+    LicenseUrl = "https://github.com/libimobiledevice/libimobiledevice/blob/master/COPYING"
     Category = "Files and apps\Mobile"
     Notes = "A Windows port of libimobiledevice, a cross-platform library to communicate with iOS devices. It includes tools for extracting data from iOS devices, such as lockdown, idevicebackup2, and more."
     Tips = "Needed by ULogViewer to read logs from an iOS device. The binaries are under C:\git\libimobiledevice-windows; the sandbox cannot see USB devices, so in practice you work with backups and logs copied into the readwrite folder."
@@ -235,7 +235,7 @@ $TOOL_DEFINITIONS += @{
     Name = "OfficeMalScanner"
     Homepage = "https://github.com/fboldewin/reconstructer.org"
     Vendor = "fboldewin"
-    License = "See repository"
+    License = "Freeware (no license stated)"
     LicenseUrl = "https://github.com/fboldewin/reconstructer.org"
     Category = "Files and apps\Office"
     Shortcuts = @(
@@ -364,10 +364,10 @@ $TOOL_DEFINITIONS += @{
 
 $TOOL_DEFINITIONS += @{
     Name = "bmc-tools"
-    Category = "Files and apps"
+    Category = "Forensics"
     Shortcuts = @(
         @{
-            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\RDP\bmc-tools.py (RDP Bitmap Cache parser).lnk"
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\bmc-tools.py (RDP Bitmap Cache parser).lnk"
             Target   = "`${CLI_TOOL}"
             Args     = "`${CLI_TOOL_ARGS} -command bmc-tools.py -h"
             Icon     = ""
@@ -407,14 +407,14 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://www.powershell.exposed"
     Vendor = "avasero"
-    License = "See repository"
-    LicenseUrl = "https://github.com/avasero/psexposed"
+    License = "MIT"
+    LicenseUrl = "https://github.com/avasero/psexposed#license"
     PythonVersion = ""
 }
 
 $TOOL_DEFINITIONS += @{
     Name = "Incident-Response-Powershell"
-    Category = "Incident Response"
+    Category = "IR"
     Shortcuts = @()
     InstallVerifyCommand = ""
     Verify = @()
@@ -499,7 +499,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/ExeinfoASL/ASL"
     Vendor = "A.S.L Soft"
-    License = "See repository"
+    License = "Freeware"
     LicenseUrl = "https://github.com/ExeinfoASL/ASL"
     PythonVersion = ""
 }
@@ -598,10 +598,10 @@ $TOOL_DEFINITIONS += @{
 
 $TOOL_DEFINITIONS += @{
     Name = "defender-detectionhistory-parser"
-    Category = "OS\Windows"
+    Category = "Malware Analysis"
     Shortcuts = @(
         @{
-            Lnk      = "`${HOME}\Desktop\dfirws\Malware tools\defender-detectionhistory-parser (dhparser).lnk"
+            Lnk      = "`${HOME}\Desktop\dfirws\Malware Analysis\defender-detectionhistory-parser (dhparser).lnk"
             Target   = "`${CLI_TOOL}"
             Args     = "`${CLI_TOOL_ARGS} -command dhparser -h"
             Icon     = ""
@@ -656,7 +656,7 @@ $TOOL_DEFINITIONS += @{
 
 $TOOL_DEFINITIONS += @{
     Name = "Trawler"
-    Category = "OS\Windows"
+    Category = "IR"
     Shortcuts = @(
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\IR\Trawler.lnk"
@@ -685,7 +685,7 @@ $TOOL_DEFINITIONS += @{
 
 $TOOL_DEFINITIONS += @{
     Name = "ToolAnalysisResultSheet"
-    Category = "Signatures and information"
+    Category = "Files and apps\Log"
     Shortcuts = @(
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Log\ToolAnalysisResultSheet (Summarizes the results of examining logs recorded in Windows upon execution common tools used by attackers that has infiltrated a network).lnk"
@@ -707,14 +707,14 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/JPCERTCC/ToolAnalysisResultSheet"
     Vendor = "JPCERTCC"
-    License = "See repository"
+    License = "No license stated"
     LicenseUrl = "https://github.com/JPCERTCC/ToolAnalysisResultSheet"
     PythonVersion = ""
 }
 
 $TOOL_DEFINITIONS += @{
     Name = "iShutdown"
-    Category = "Files and apps"
+    Category = "Files and apps\Mobile"
     Shortcuts = @(
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Mobile\iShutdown_detect.py (sysdiagnose_file.tar.gz).lnk"
@@ -800,14 +800,14 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/LibreOffice/dictionaries"
     Vendor = "LibreOffice"
-    License = "See repository"
+    License = "Various (per dictionary)"
     LicenseUrl = "https://github.com/LibreOffice/dictionaries"
     PythonVersion = ""
 }
 
 $TOOL_DEFINITIONS += @{
     Name = "PowerDecode"
-    Category = "Files and apps"
+    Category = "Programming\PowerShell"
     Shortcuts = @(
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Programming\PowerShell\PowerDecode.lnk"
@@ -841,7 +841,7 @@ $TOOL_DEFINITIONS += @{
     Category = "Malware Analysis"
     Shortcuts = @(
         @{
-            Lnk      = "`${HOME}\Desktop\dfirws\Malware tools\Gootloader\Gootloader (Mandiant).lnk"
+            Lnk      = "`${HOME}\Desktop\dfirws\Malware Analysis\Gootloader (Mandiant).lnk"
             Target   = "`${CLI_TOOL}"
             Args     = "`${CLI_TOOL_ARGS} -command dir"
             Icon     = ""
@@ -867,7 +867,7 @@ $TOOL_DEFINITIONS += @{
 
 $TOOL_DEFINITIONS += @{
     Name = "gostringungarbler"
-    Category = "Reverse Engineering"
+    Category = "Programming\Go"
     Shortcuts = @(
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Programming\Go\gostringungarbler.lnk"
@@ -920,7 +920,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/MarkBaggett/ese-analyst"
     Vendor = "MarkBaggett"
-    License = "See repository"
+    License = "No license stated"
     LicenseUrl = "https://github.com/MarkBaggett/ese-analyst"
     PythonVersion = ""
 }
@@ -948,7 +948,7 @@ $TOOL_DEFINITIONS += @{
 
 $TOOL_DEFINITIONS += @{
     Name = "malware-bazaar-advanced-search"
-    Category = "Malware Analysis"
+    Category = "Signatures and information\Online tools"
     Shortcuts = @(
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Signatures and information\Online tools\malware-bazaar-advanced-search (search.py).lnk"
@@ -970,7 +970,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @("online")
     Homepage = "https://github.com/montysecurity/malware-bazaar-advanced-search"
     Vendor = "montysecurity"
-    License = "See repository"
+    License = "No license stated"
     LicenseUrl = "https://github.com/montysecurity/malware-bazaar-advanced-search"
     PythonVersion = ""
 }
@@ -1019,7 +1019,7 @@ $TOOL_DEFINITIONS += @{
 
 $TOOL_DEFINITIONS += @{
     Name = "irmind-skills"
-    Category = "Incident Response"
+    Category = "IR"
     Shortcuts = @()
     InstallVerifyCommand = ""
     Verify = @()
@@ -1114,7 +1114,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/reuteras/ai-fs-proxy"
     Vendor = "reuteras"
-    License = "See repository"
+    License = "No license stated"
     LicenseUrl = "https://github.com/reuteras/ai-fs-proxy"
     PythonVersion = ""
 }
@@ -1156,7 +1156,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/reuteras/MSRC"
     Vendor = "reuteras"
-    License = "See repository"
+    License = "No license stated"
     LicenseUrl = "https://github.com/reuteras/MSRC"
     PythonVersion = ""
 }
@@ -1261,14 +1261,14 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/StrangerealIntel/Shadow-Pulse"
     Vendor = "StrangerealIntel"
-    License = "See repository"
+    License = "No license stated"
     LicenseUrl = "https://github.com/StrangerealIntel/Shadow-Pulse"
     PythonVersion = ""
 }
 
 $TOOL_DEFINITIONS += @{
     Name = "PowerSponse"
-    Category = "Incident Response"
+    Category = "IR"
     Shortcuts = @(
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\IR\PowerSponse.lnk"
@@ -1319,14 +1319,14 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/techchipnet/HiddenWave"
     Vendor = "techchipnet"
-    License = "See repository"
+    License = "No license stated"
     LicenseUrl = "https://github.com/techchipnet/HiddenWave"
     PythonVersion = ""
 }
 
 $TOOL_DEFINITIONS += @{
     Name = "deobshell"
-    Category = "Files and apps"
+    Category = "Programming\PowerShell"
     Shortcuts = @(
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Programming\PowerShell\deobshell (main.py).lnk"
@@ -1361,7 +1361,7 @@ $TOOL_DEFINITIONS += @{
     Verify = @()
     FileExtensions = @()
     Tags = @("windows", "network-analysis", "dns")
-    Notes = "A tiny tool built to find and fix common misconfigurations in Active Directory-integrated DNS"
+    Notes = "A tiny tool built to find and fix common misconfigurations in Active Directory-integrated DNS. Licensed under the Commons Clause, which forbids selling it."
     Tips = "Finds and fixes Active Directory integrated DNS misconfigurations. It needs a domain joined session, so in the sandbox it is mainly for reviewing the checks."
     Usage = "Import-Module C:\git\BlueTuxedo\BlueTuxedo.psd1 ; Invoke-BlueTuxedo"
     SampleCommands = @()
@@ -1431,7 +1431,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @("online")
     Homepage = "https://github.com/VirusTotal/gti-dev-kit"
     Vendor = "VirusTotal"
-    License = "See repository"
+    License = "No license stated"
     LicenseUrl = "https://github.com/VirusTotal/gti-dev-kit"
     PythonVersion = ""
 }
@@ -1496,7 +1496,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/reuteras/PatchaPalooza"
     Vendor = "reuteras"
-    License = "See repository"
+    License = "No license (the README allows any use)"
     LicenseUrl = "https://github.com/reuteras/PatchaPalooza"
     PythonVersion = ""
 }
@@ -1538,7 +1538,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Homepage = "https://github.com/xaitax/TotalRecall"
     Vendor = "xaitax"
-    License = "See repository"
+    License = "No license stated"
     LicenseUrl = "https://github.com/xaitax/TotalRecall"
     PythonVersion = ""
 }
@@ -1639,8 +1639,8 @@ $TOOL_DEFINITIONS += @{
     Name = "yara-rule-skill"
     Homepage = "https://github.com/YARAHQ/yara-rule-skill"
     Vendor = "YARAHQ"
-    License = "See repository"
-    LicenseUrl = "https://github.com/YARAHQ/yara-rule-skill"
+    License = "Various (see the source repositories in the README)"
+    LicenseUrl = "https://github.com/YARAHQ/yara-rule-skill#license"
     Category = "Malware Analysis"
     Shortcuts = @()
     InstallVerifyCommand = ""
