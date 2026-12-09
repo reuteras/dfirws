@@ -1095,8 +1095,7 @@ function Install-LogBoost {
 function Install-Loki {
     if (!(Test-Path "${env:ProgramFiles}\dfirws\installed-loki.txt")) {
         Write-Output "Installing Loki"
-        & $SEVENZIP x -aoa "${SETUP_PATH}\loki.zip" -o"${env:ProgramFiles}\" | Out-Null
-        Copy-Item ${GIT_PATH}\signature-base "${env:ProgramFiles}\loki" -Recurse -Force
+        & $SEVENZIP x -aoa "${SETUP_PATH}\loki.zip" -o"${env:ProgramFiles}\loki" | Out-Null
         Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Signatures and information\loki.lnk" -DestinationPath "${env:ProgramFiles}\loki\loki.exe"
         Add-Shortcut -SourceLnk "${HOME}\Desktop\loki.lnk" -DestinationPath "${env:ProgramFiles}\loki\loki.exe"
         Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\Signatures and information\loki (runs dfirws-install -Loki).lnk"

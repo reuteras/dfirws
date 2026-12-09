@@ -9,7 +9,6 @@
 | [YARA](yara.md) | GitHub Release | YARA is a tool for identifying and classifying malware. | yara, malware-analysis, detection, detection-rules | `.yar`, `.yara`, `.exe`, `.dll`, `.bin` |  |
 | [chainsaw-rules](chainsaw-rules.md) | Git | A set of custom Chainsaw rules for event log threat hunting. | sigma, detection-rules |  |  |
 | [god-mode-rules](god-mode-rules.md) | Git | God Mode Detection Rules | yara, sigma, detection-rules |  |  |
-| [legacy-sigmatools](legacy-sigmatools.md) | Git | Legacy Sigma Tools (sigmac etc.) | sigma, detection-rules |  |  |
 | [mkyara](mkyara.md) | Python | mkyara -i <file> -s <start offset> -e <end offset> | yara, detection-rules, malware-analysis | `.exe`, `.dll`, `.bin` |  |
 | [ppdeep](ppdeep.md) | Python | import ppdeep | hashing, fuzzy-hashing, binary-diffing |  |  |
 | [pySigma-backend-loki](pysigma-backend-loki.md) | Python | sigma convert -t loki <rules dir> | sigma, detection | `.yml`, `.yaml` |  |

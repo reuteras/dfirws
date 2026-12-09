@@ -207,7 +207,6 @@ Categories generated from dfirws shortcuts.
 | [Google Earth Pro](./utilities/google-earth-pro.md) | Winget | Google Earth Pro is a tool for viewing satellite imagery, maps, and geographic information. It can be used for geolocation analysis, visualizing data, and exploring geographic features. | geolocation, osint, visualization | `.kml`, `.kmz` | Full only |
 | [gootloader](./malware-tools-gootloader/gootloader.md) | Git | Collection of scripts used to deobfuscate GOOTLOADER malware samples. | malware-analysis |  |  |
 | [GoReSym](./programming-go/goresym.md) | GitHub Release | Go symbol recovery tool. | reverse-engineering, golang | `.exe`, `.elf` |  |
-| [gostringungarbler](./programming-go/gostringungarbler.md) | Git | Python tool to resolve all strings in Go binaries obfuscated by garble. | reverse-engineering, golang, deobfuscation |  |  |
 | [Gpg4win](./utilities-cryptography/gpg4win.md) | HTTP | Gpg4win provides GnuPG and related tools for Windows. | encryption | `.gpg`, `.asc`, `.pgp` |  |
 | [Graphviz](./utilities/graphviz.md) | HTTP | Graphviz is a graph visualization software suite. | visualization, graph | `.dot`, `.gv` |  |
 | [graphviz (Python package)](./utilities/graphviz-python-package.md) | Python | dot -Tpng graph.dot -o graph.png | visualization, graph | `.dot`, `.gv` |  |
@@ -252,7 +251,6 @@ Categories generated from dfirws shortcuts.
 | [KAPE](./ir/kape.md) | Installer | Kroll Artifact Parser and Extractor (KAPE) is an efficient and highly configurable triage program that will target essentially any device or storage location, find forensically useful artifacts, and parse them within a few minutes. | forensics, incident-response, acquisition, artifact-extraction, triage |  |  |
 | [keystone-engine](./reverse-engineering/keystone-engine.md) | Python | import keystone | reverse-engineering |  |  |
 | [LeechCore.wiki](./memory/leechcore-wiki.md) | Git | GitHub wiki for LeechCore. | memory-forensics, documentation |  |  |
-| [legacy-sigmatools](./signatures-and-information/legacy-sigmatools.md) | Git | Legacy Sigma Tools (sigmac etc.) | sigma, detection-rules |  |  |
 | [lessmsi](./files-and-apps/lessmsi.md) | GitHub Release | lessmsi is a tool to view and extract the contents of a Windows Installer (.msi) file. | windows | `.msi` |  |
 | [libimobiledevice-windows](./files-and-apps-mobile/libimobiledevice-windows.md) | Git | A Windows port of libimobiledevice, a cross-platform library to communicate with iOS devices. It includes tools for extracting data from iOS devices, such as lockdown, idevicebackup2, and more. | mobile-forensics, forensics |  |  |
 | [LibreOffice](./files-and-apps-office/libreoffice.md) | HTTP | LibreOffice is a free and open-source office suite. | office, viewer | `.doc`, `.docx`, `.xls`, `.xlsx`, `.ppt`, `.pptx`, `.odt`, `.ods`, `.odp` | Full only |

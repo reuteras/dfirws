@@ -4,6 +4,9 @@ This changelog is for changes affecting the usage of the **dfirws** sandbox. Mos
 
 ## 2026-12-09
 
+- **Loki** is replaced by [Loki-RS](https://github.com/Neo23x0/Loki-RS), the Rust successor. Install it with `dfirws-install.ps1 -Loki` as before and scan with `loki.exe --folder <path> --no-procs`. It uses the YARA Forge core rules it ships with instead of signature-base.
+- **binlex** is updated to version 2 (release candidate), which also adds the helpers `blhash`, `blimage`, `blyara`, `blpdb`, `blrizin`, `blelfsym` and `blmachosym`.
+- Removed the archived `legacy-sigmatools` (use `sigma-cli` with the pySigma backends) and the archived `gostringungarbler`.
 - Desktop folders: `Malware tools` is merged into `Malware Analysis` (with ClamAV, Cobalt Strike and Gootloader tools), `DidierStevens` moved to `Malware Analysis\DidierStevens`, `Logs` to `Files and apps\Log`, `Cloud` and csvkit to `Utilities`, bmc-tools to `Forensics` and PolarProxy to `Network`. The Python 3 shortcut is now in `Programming\Python`.
 
 ## 2026-12-08

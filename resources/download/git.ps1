@@ -40,7 +40,6 @@ $repourls = `
     "https://github.com/marimo-team/marimo-pair.git", `
     "https://github.com/mkorman90/regipy.git", `
     "https://github.com/mandiant/capa-rules.git", `
-    "https://github.com/mandiant/gostringungarbler.git", `
     "https://github.com/mandiant/speakeasy.git", `
     "https://github.com/MarkBaggett/ese-analyst.git", `
     "https://github.com/mattifestation/CimSweep.git", `
@@ -60,7 +59,6 @@ $repourls = `
     "https://github.com/rizinorg/cutter-jupyter.git", `
     "https://github.com/Seabreg/Regshot.git", `
     "https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES.git", `
-    "https://github.com/SigmaHQ/legacy-sigmatools.git", `
     "https://github.com/SigmaHQ/sigma.git", `
     "https://github.com/sleuthkit/autopsy_addon_modules.git", `
     "https://github.com/StrangerealIntel/Shadow-Pulse.git", `
@@ -865,34 +863,6 @@ $TOOL_DEFINITIONS += @{
     PythonVersion = ""
 }
 
-$TOOL_DEFINITIONS += @{
-    Name = "gostringungarbler"
-    Category = "Programming\Go"
-    Shortcuts = @(
-        @{
-            Lnk      = "`${HOME}\Desktop\dfirws\Programming\Go\gostringungarbler.lnk"
-            Target   = "`${CLI_TOOL}"
-            Args     = "`${CLI_TOOL_ARGS} -command gostringungarbler.py -h"
-            Icon     = ""
-            WorkDir  = "`${GIT_PATH}\gostringungarbler"
-        }
-    )
-    InstallVerifyCommand = ""
-    Verify = @()
-    FileExtensions = @()
-    Tags = @("reverse-engineering", "golang", "deobfuscation")
-    Notes = "Python tool to resolve all strings in Go binaries obfuscated by garble."
-    Tips = "Recovers strings from Go binaries obfuscated with garble by emulating the decryption routines. Run it from its own venv with venv.ps1 -gostringungarbler if the wrapper fails."
-    Usage = "gostringungarbler.py <garbled go binary>"
-    SampleCommands = @()
-    SampleFiles = @()
-    Dependencies = @()
-    Homepage = "https://github.com/mandiant/gostringungarbler"
-    Vendor = "Mandiant"
-    License = "Apache-2.0"
-    LicenseUrl = "https://github.com/mandiant/gostringungarbler/blob/main/LICENSE"
-    PythonVersion = ""
-}
 
 # Speakeasy has its TOOL_DEFINITIONS in install_python_tools.ps1.
 
@@ -1203,26 +1173,6 @@ $TOOL_DEFINITIONS += @{
     PythonVersion = ""
 }
 
-$TOOL_DEFINITIONS += @{
-    Name = "legacy-sigmatools"
-    Category = "Signatures and information"
-    Shortcuts = @()
-    InstallVerifyCommand = ""
-    Verify = @()
-    FileExtensions = @()
-    Tags = @("sigma", "detection-rules")
-    Notes = "Legacy Sigma Tools (sigmac etc.)"
-    Tips = "The old sigmac converter, kept for backends not yet ported to pySigma. Prefer sigma-cli for current rule conversion."
-    Usage = "python C:\git\legacy-sigmatools\tools\sigmac -t <backend> <rule.yml>"
-    SampleCommands = @()
-    SampleFiles = @()
-    Dependencies = @()
-    Homepage = "https://github.com/SigmaHQ/legacy-sigmatools"
-    Vendor = "SigmaHQ"
-    License = "LGPL-3.0"
-    LicenseUrl = "https://github.com/SigmaHQ/legacy-sigmatools/blob/master/LICENSE.txt"
-    PythonVersion = ""
-}
 
 $TOOL_DEFINITIONS += @{
     Name = "sigma"

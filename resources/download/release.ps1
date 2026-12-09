@@ -820,9 +820,10 @@ $TOOL_DEFINITIONS += @{
 }
 
 # binlex
-$status = Get-GitHubRelease -repo "c3rb3ru5d3d53c/binlex" -path "${SETUP_PATH}\binlex.zip" -match "windows" -check "Zip archive data"
+$status = Get-GitHubRelease -repo "c3rb3ru5d3d53c/binlex" -path "${SETUP_PATH}\binlex.zip" -match "windows-amd64\.zip$" -check "Zip archive data"
 if ($status) {
-    & $SEVENZIP x -aoa "${SETUP_PATH}\binlex.zip" -o"${TOOLS}\bin" | Out-Null
+    # v2 is only published as release candidates; the zip holds binlex.exe and the bl*.exe helpers in a subfolder.
+    & $SEVENZIP e -aoa "${SETUP_PATH}\binlex.zip" -o"${TOOLS}\bin" "*.exe" -r | Out-Null
 }
 
 $TOOL_DEFINITIONS += @{
@@ -847,7 +848,7 @@ $TOOL_DEFINITIONS += @{
     )
     FileExtensions = @(".exe", ".dll", ".elf", ".bin")
     Tags = @("malware-analysis", "binary-analysis", "binary-diffing")
-    Notes = "binlex is a binary genetic traits lexer for malware analysis."
+    Notes = "binlex is a binary genetic traits lexer for malware analysis. Version 2 also installs the helpers blelfsym, blhash, blimage, blmachosym, blpdb, blrizin and blyara."
     Tips = "Extracts genetic traits (byte and instruction patterns) from PE and ELF code for similarity analysis. Compare traits between samples to cluster a malware family or write YARA rules."
     Usage = "binlex -i <file> -o traits.json"
     SampleCommands = @()
@@ -2959,8 +2960,8 @@ $TOOL_DEFINITIONS += @{
     PythonVersion = ""
 }
 
-# Loki - installed during start
-$status =  Get-GitHubRelease -repo "Neo23x0/Loki" -path "${SETUP_PATH}\loki.zip" -match "loki" -check "Zip archive data"
+# Loki-RS - installed during start
+$status =  Get-GitHubRelease -repo "Neo23x0/Loki-RS" -path "${SETUP_PATH}\loki.zip" -match "windows-x86_64-v[0-9.]+\.zip$" -check "Zip archive data"
 
 $TOOL_DEFINITIONS += @{
     Name = "Loki"
@@ -2984,16 +2985,16 @@ $TOOL_DEFINITIONS += @{
     )
     FileExtensions = @(".exe", ".dll", ".bin")
     Tags = @("malware-analysis", "ioc-scanner", "yara", "detection")
-    Notes = "Loki - Simple IOC and YARA Scanner"
-    Tips = "Install on demand. Scans files and processes with the signature-base YARA rules and IOCs. Use -p to scan a mounted image or folder and --noprocscan when running in the sandbox."
+    Notes = "Loki-RS is a high-performance, multi-threaded YARA and IOC scanner, the Rust successor of Loki."
+    Tips = "Install on demand. Scans files and processes with the YARA Forge core rules and IOCs bundled in C:\Program Files\loki\signatures. Use --folder to scan a mounted image or folder and --no-procs to skip the sandbox processes. It writes a log, JSONL and HTML report to the current folder, so start it in Desktop\readwrite."
     Usage = "dfirws-install.ps1 -Loki"
-    SampleCommands = @()
+    SampleCommands = @("loki.exe --folder C:\Users\WDAGUtilityAccount\Desktop\readwrite --no-procs")
     SampleFiles = @()
     Dependencies = @()
-    Homepage = "https://www.nextron-systems.com/compare-our-scanners/"
+    Homepage = "https://github.com/Neo23x0/Loki-RS"
     Vendor = "Neo23x0"
     License = "GPL-3.0"
-    LicenseUrl = "https://github.com/Neo23x0/Loki/blob/master/LICENSE"
+    LicenseUrl = "https://github.com/Neo23x0/Loki-RS/blob/main/LICENSE"
     PythonVersion = ""
 }
 
