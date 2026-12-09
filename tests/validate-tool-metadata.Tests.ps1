@@ -85,7 +85,13 @@ Describe "validate-tool-metadata.ps1" {
 
     It "fails without tags" {
         $result = Invoke-Validator (New-FixtureRepo (New-Definition -Tags ""))
-        $result.Output | Should -Match "no Tags"
+        $result.Output | Should -Match "0 tags, use 2-6"
+        $result.ExitCode | Should -Be 1
+    }
+
+    It "fails with a single tag" {
+        $result = Invoke-Validator (New-FixtureRepo (New-Definition -Tags '"pcap"'))
+        $result.Output | Should -Match "1 tags, use 2-6"
         $result.ExitCode | Should -Be 1
     }
 

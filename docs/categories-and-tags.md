@@ -182,8 +182,10 @@ Rules for the `Tags` field are in [Agents.md](../Agents.md#tags-field).
 | `documentation` | Documentation and reference material |
 | `gui` | Graphical user interface |
 | `hex-editor` | Hex viewing and editing |
+| `library` | Library used from code, without its own command (combine with the language tag) |
 | `mcp` | MCP server for AI integration |
 | `plugins` | Plugin or extension (for another tool) |
+| `runtime` | Language runtime or SDK (combine with the language tag) |
 | `terminal` | Terminal emulator or multiplexer |
 | `text-editor` | Plain text editing |
 | `tui` | Terminal user interface |

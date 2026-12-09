@@ -4,9 +4,9 @@
 # Severity tiers:
 #   error   - missing/empty Name or Category, unknown keys (typos), Category
 #             not in docs/categories-and-tags.md or not matching the first
-#             shortcut folder, no Tags, tags not in the canonical list or not
-#             lowercase-hyphenated
-#   warning - empty Homepage, Vendor, License, LicenseUrl; more than 6 tags;
+#             shortcut folder, fewer than 2 or more than 6 Tags, tags not in
+#             the canonical list or not lowercase-hyphenated
+#   warning - empty Homepage, Vendor, License, LicenseUrl;
 #             duplicate Names across files (some tools are intentionally
 #             delivered via two channels, e.g. a git clone and a release binary)
 #   info    - empty Usage, Tips (human-authored backlog)
@@ -98,18 +98,16 @@ foreach ($dir in $scanDirs) {
                 }
             }
 
-            # Tags: at least one, canonical, lowercase-hyphenated; more than 6 is a warning.
-            # Runtimes and plain libraries may have one tag, so the 2-tag minimum is not enforced.
+            # Tags: 2-6, canonical and lowercase-hyphenated. Libraries and runtimes
+            # reach two with the library or runtime tag.
             $tags = @()
             if ($def.Keys.Contains("Tags")) {
                 $tagsValue = $def.Keys["Tags"]
                 $tagsText = $fileText.Substring($tagsValue.StartOffset, $tagsValue.EndOffset - $tagsValue.StartOffset)
                 $tags = @([regex]::Matches($tagsText, '"([^"]*)"') | ForEach-Object { $_.Groups[1].Value })
             }
-            if ($tags.Count -eq 0) {
-                $errors.Add("${where} (${label}): no Tags")
-            } elseif ($tags.Count -gt 6) {
-                $warnings.Add("${where} (${label}): $($tags.Count) tags, use at most 6")
+            if ($tags.Count -lt 2 -or $tags.Count -gt 6) {
+                $errors.Add("${where} (${label}): $($tags.Count) tags, use 2-6 (add library or runtime for libraries and runtimes)")
             }
             foreach ($tag in $tags) {
                 if ($tag -cnotmatch '^[a-z0-9]+(-[a-z0-9]+)*$') {

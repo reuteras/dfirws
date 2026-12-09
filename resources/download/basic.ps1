@@ -251,7 +251,7 @@ $TOOL_DEFINITIONS += @{
         "N/A"
     )
     Dependencies = @()
-    Tags = @("java")
+    Tags = @("java", "runtime")
     FileExtensions = @(".java")
 }
 
@@ -290,7 +290,7 @@ $TOOL_DEFINITIONS += @{
         "N/A"
     )
     Dependencies = @()
-    Tags = @("python")
+    Tags = @("python", "runtime")
     FileExtensions = @(".py")
     PythonVersion = ""
 }
@@ -348,7 +348,7 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".py")
-    Tags = @("python")
+    Tags = @("python", "cli")
     Notes = "uv is a fast Python package installer and manager. It can be used to create and manage virtual environments, install packages, and run Python scripts. It is designed to be a faster and more efficient alternative to pip and virtualenv."
     Tips = "uv builds all Python tools in the Python sandbox and is available in the analysis sandbox for throwaway environments (uv venv, uv pip). The analysis sandbox is offline, so only packages already in the uv cache under C:\venv\cache can be installed."
     Usage = "uv pip install <package>"
@@ -375,7 +375,7 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @()
-    Tags = @("dotnet")
+    Tags = @("dotnet", "runtime")
     Notes = "The .NET Desktop Runtime enables you to run existing Windows desktop applications. This release includes the .NET Runtime; you don't need to install it separately. Version 10.0."
     Tips = "Required by the current Eric Zimmerman tools and other .NET 10 applications. Check installed runtimes with 'dotnet --list-runtimes'."
     Usage = "Installed silently during sandbox start; nothing to run."
@@ -438,7 +438,7 @@ $TOOL_DEFINITIONS += @{
         "N/A"
     )
     Dependencies = @()
-    Tags = @("golang")
+    Tags = @("golang", "runtime")
     FileExtensions = @()
 }
 
@@ -482,7 +482,7 @@ $TOOL_DEFINITIONS += @{
         "N/A"
     )
     Dependencies = @()
-    Tags = @("rust")
+    Tags = @("rust", "runtime")
     FileExtensions = @()
 }
 
