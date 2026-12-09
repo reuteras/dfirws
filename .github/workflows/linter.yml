@@ -73,7 +73,7 @@ jobs:
 
       - name: Validate tool metadata
         shell: pwsh
-        run: ./scripts/validate-tool-metadata.ps1
+        run: ./scripts/validate-tool-metadata.ps1 -Strict
 
       - name: Run changelog tests
         shell: pwsh
