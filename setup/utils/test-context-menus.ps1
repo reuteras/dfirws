@@ -64,9 +64,9 @@ $SAMPLE_MAP = [ordered]@{
     ".evtx"                  = @("C:\git\EVTX-ATTACK-SAMPLES\Credential Access\sysmon_10_lsass_mimikatz_sekurlsa_logonpasswords.evtx")
     ".csv"                   = @("$SAMPLES\CSV\Sample\timeline.csv")
     ".lnk"                   = @("C:\git\DFIRArtifactMuseum\Windows\LNK\Win10\*.lnk")
-    ".pf"                    = @("C:\Windows\Prefetch\*.pf")
+    ".pf"                    = @("$SAMPLES\Prefetch\Benign-Win10\*.pf", "C:\Windows\Prefetch\*.pf")
     ".automaticDestinations-ms" = @("C:\git\DFIRArtifactMuseum\Windows\JumpLists\Win10\*.automaticDestinations-ms", "C:\git\DFIRArtifactMuseum\Windows\JumpLists\*\*.automaticDestinations-ms")
-    ".customDestinations-ms" = @("C:\git\DFIRArtifactMuseum\Windows\JumpLists\Win10\*.customDestinations-ms", "C:\git\DFIRArtifactMuseum\Windows\JumpLists\*\*.customDestinations-ms")
+    ".customDestinations-ms" = @("C:\git\DFIRArtifactMuseum\Windows\JumpLists\Win10\*.customDestinations-ms", "C:\git\DFIRArtifactMuseum\Windows\JumpLists\Win10\*\*.customDestinations-ms", "C:\git\DFIRArtifactMuseum\Windows\JumpLists\*\*.customDestinations-ms")
     ".exe"                   = @("$SAMPLES\NET\Benign-Hello\Hello.exe", "$SAMPLES\EXE\*\*.exe")
     ".dll"                   = @("$SAMPLES\NET\Benign-Hello\HelloLib.dll")
     ".pyc"                   = @("$SAMPLES\PYC\Sample\hello.cpython-311.pyc")
@@ -88,11 +88,19 @@ $SAMPLE_MAP = [ordered]@{
     ".pcapng"                = @("$SAMPLES\pcap\Benign-HTTP\example-http.pcapng")
     ".elf"                   = @("$SAMPLES\ELF\BRICKSTORM\*.7z")
     ".so"                    = @("C:\git\PacketCircle\installer\linux-x86_64\v.0.4.7\packetcircle-ws40.so")
+    ".dylib"                 = @("$SAMPLES\MACHO\Benign-radare2\*.dylib")
+    ".apk"                   = @("$SAMPLES\APK\Benign-jadx\*.apk")
+    ".dex"                   = @("$SAMPLES\APK\Benign-jadx\*.dex")
     ".macho"                 = @("$SAMPLES\MACHO\Predator\*.7z")
     ".sqlite"                = @("$SAMPLES\SQLite\Sample\sample.sqlite")
     ".sqlite3"               = @("$SAMPLES\SQLite\Sample\sample.sqlite3")
     ".db"                    = @("$SAMPLES\SQLite\Sample\sample.db")
     "*"                      = @("$SAMPLES\RTF\Sample\ole-package.rtf")
+}
+
+# Verbs that need another sample than the one for their extension
+$VERB_SAMPLE_MAP = [ordered]@{
+    "pyinstxtractor*" = "$SAMPLES\PYINSTALLER\Benign-Hello\hello_pyinstaller.exe"
 }
 
 $resolvedSamples = @{}
@@ -131,7 +139,12 @@ function Get-SampleFile {
     $keys = @($SAMPLE_MAP.Keys)
     $key = $keys | Where-Object { $_ -eq $Extension } | Select-Object -First 1
     if (-not $key) {
-        # Office variants without their own sample use a renamed copy of the .docx sample
+        # Office variants: benign oletools samples, or a renamed copy of the .docx sample
+        $variant = "$SAMPLES\Office\Benign-oletools\embedded-simple-2007$Extension"
+        if (Test-Path -LiteralPath $variant) {
+            $resolvedSamples[$Extension] = $variant
+            return $variant
+        }
         $office = @(".doc", ".dot", ".dotm", ".dotx", ".xlsm", ".xlsx", ".xlt", ".xltm", ".xltx", ".ppt", ".pptm", ".pptx", ".pot", ".potm", ".potx", ".xlsb")
         if ($Extension -in $office) {
             $base = Get-SampleFile -Extension ".docx"
@@ -332,7 +345,12 @@ foreach ($verb in ($verbs | Sort-Object Extension, Name)) {
     $log = ""
 
     if ($Run -and $pathOk) {
-        $sample = Get-SampleFile -Extension $verb.Extension
+        $override = $VERB_SAMPLE_MAP.Keys | Where-Object { $verb.Name -like $_ } | Select-Object -First 1
+        if ($override -and (Test-Path -LiteralPath $VERB_SAMPLE_MAP[$override])) {
+            $sample = $VERB_SAMPLE_MAP[$override]
+        } else {
+            $sample = Get-SampleFile -Extension $verb.Extension
+        }
         if (-not $sample) {
             $status = "SKIP (no sample)"
         } else {
