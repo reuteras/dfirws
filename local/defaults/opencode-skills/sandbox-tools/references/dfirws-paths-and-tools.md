@@ -39,7 +39,7 @@ Use this file when command/path specificity matters. All paths are Windows-nativ
 **Quick triage commands:**
 
 ```pwsh
-C:\Tools\hayabusa\hayabusa.exe csv-timeline -d Desktop\readonly\evtx -o Desktop\readwrite\hayabusa_timeline.csv
+C:\Tools\hayabusa\hayabusa.exe dfir-timeline -d Desktop\readonly\evtx -o Desktop\readwrite\hayabusa_timeline.csv
 C:\Tools\chainsaw\chainsaw.exe hunt Desktop\readonly\evtx -s C:\Tools\chainsaw\sigma\ --mapping C:\Tools\chainsaw\mappings\sigma-event-logs-all.yml -o Desktop\readwrite\chainsaw_results.csv --csv
 C:\Tools\Zimmerman\net6\EvtxeCmd\EvtxECmd.exe -d Desktop\readonly\evtx --csv Desktop\readwrite\evtxecmd_output
 ```

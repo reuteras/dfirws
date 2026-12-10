@@ -10,7 +10,7 @@ Step-by-step workflows for common DFIR tasks. Each workflow follows the triage-f
 
 ```pwsh
 mkdir Desktop\readwrite\case_evtx
-C:\Tools\hayabusa\hayabusa.exe csv-timeline -d Desktop\readonly\evtx -o Desktop\readwrite\case_evtx\hayabusa_timeline.csv -p super-verbose
+C:\Tools\hayabusa\hayabusa.exe dfir-timeline -d Desktop\readonly\evtx -o Desktop\readwrite\case_evtx\hayabusa_timeline.csv -p super-verbose
 ```
 
 Review the CSV in TimelineExplorer or with dsq:

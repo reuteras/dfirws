@@ -25,7 +25,7 @@ if not Path(PST_FILE).is_file():
     print("No such PST file:", PST_FILE)
     sys.exit()
 
-pst = PersonalStorage.from_file(PST_FILE)
+pst = PersonalStorage.from_file(PST_FILE, False)
 attachment_nr = 1
 msg_nr = 1
 valid_chars = f"-_.() {string.ascii_letters}{string.digits}"

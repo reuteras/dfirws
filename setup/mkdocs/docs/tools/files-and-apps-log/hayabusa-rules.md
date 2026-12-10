@@ -22,4 +22,4 @@ Curated Windows event log Sigma rules used in Hayabusa and Velociraptor.
 The curated Sigma rules used by hayabusa, also usable with other Sigma tools. Keep the checkout current since detections change often.
 
 ## Usage
-hayabusa.exe csv-timeline -d <evtx dir> -r C:\git\hayabusa-rules -o timeline.csv
+hayabusa.exe dfir-timeline -d <evtx dir> -r C:\git\hayabusa-rules -o timeline.csv

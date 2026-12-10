@@ -132,7 +132,7 @@ function Get-SampleFile {
     $key = $keys | Where-Object { $_ -eq $Extension } | Select-Object -First 1
     if (-not $key) {
         # Office variants without their own sample use a renamed copy of the .docx sample
-        $office = @(".doc", ".dot", ".dotm", ".dotx", ".xlsm", ".xlsx", ".xlt", ".xltm", ".xltx", ".ppt", ".pptm", ".pptx", ".pot", ".potm", ".potx")
+        $office = @(".doc", ".dot", ".dotm", ".dotx", ".xlsm", ".xlsx", ".xlt", ".xltm", ".xltx", ".ppt", ".pptm", ".pptx", ".pot", ".potm", ".potx", ".xlsb")
         if ($Extension -in $office) {
             $base = Get-SampleFile -Extension ".docx"
             if ($base) {
@@ -212,9 +212,38 @@ function Stop-ProcessTree {
     & taskkill.exe /T /F /PID $ProcessId 2>&1 | Out-Null
 }
 
-function Invoke-TerminalVerb {
-    param([string]$Inner, [string]$Sample, [string]$LogFile)
+# Programs started from the menus: anything under C:\Tools or C:\venv, and Java
+# (jd-gui and msgviewer start javaw and exit, PSTWalker opens a license window).
+function Get-ToolProcessId {
+    @(Get-Process -ErrorAction SilentlyContinue | Where-Object {
+            $_.Id -ne $PID -and (
+                $_.ProcessName -in @("java", "javaw") -or
+                ($_.Path -and ($_.Path -like "C:\Tools\*" -or $_.Path -like "C:\venv\*" -or $_.Path -like "C:\Program Files\TimelineExplorer\*")))
+        } | ForEach-Object { $_.Id })
+}
 
+function Stop-NewToolProcess {
+    param([int[]]$Before)
+
+    $new = @(Get-ToolProcessId | Where-Object { $_ -notin $Before })
+    foreach ($id in $new) { Stop-ProcessTree -ProcessId $id }
+    return $new.Count
+}
+
+function Get-ReadwriteEntry {
+    @(Get-ChildItem -LiteralPath $READWRITE -Force -ErrorAction SilentlyContinue |
+        Where-Object { $_.FullName -ne $OUT_DIR -and $_.FullName -ne $SAMPLE_DIR } |
+        ForEach-Object { $_.Name })
+}
+
+# Tools whose exit code reports what they found, not whether they worked.
+$INFO_EXIT_CODES = @("mraptor.exe", "oledump.py", "olevba.exe", "oleid.exe", "rtfobj.exe", "onedump.py", "pdfid.py", "box-js.cmd")
+
+function Invoke-TerminalVerb {
+    param([string]$Program, [string]$Inner, [string]$Sample, [string]$LogFile)
+
+    $toolsBefore = Get-ToolProcessId
+    $filesBefore = Get-ReadwriteEntry
     $commandLine = $Inner.Replace("%1", $Sample.Replace("'", "''"))
     $process = Start-Process -FilePath "C:\Program Files\PowerShell\7\pwsh.exe" `
         -ArgumentList @("-NoProfile", "-NonInteractive", "-Command", $commandLine) `
@@ -222,26 +251,44 @@ function Invoke-TerminalVerb {
         -RedirectStandardError "$LogFile.err" -WindowStyle Hidden -PassThru
     if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
         Stop-ProcessTree -ProcessId $process.Id
+        Stop-NewToolProcess -Before $toolsBefore | Out-Null
         return "TIMEOUT"
     }
+    # Programs that open a window from the terminal return at once
+    if ((Get-Item $LogFile).Length -eq 0) { Start-Sleep -Seconds $GuiWaitSeconds }
+    $started = Stop-NewToolProcess -Before $toolsBefore
+    $newFiles = @(Get-ReadwriteEntry | Where-Object { $_ -notin $filesBefore }).Count
     $size = (Get-Item $LogFile).Length + (Get-Item "$LogFile.err").Length
-    if ($process.ExitCode -ne 0) { return "FAIL (exit $($process.ExitCode))" }
-    if ($size -eq 0) { return "WARN (no output)" }
-    return "OK"
+
+    if ($process.ExitCode -ne 0) {
+        if ((Split-Path -Leaf $Program) -in $INFO_EXIT_CODES -and (Get-Item $LogFile).Length -gt 0) {
+            return "OK (exit $($process.ExitCode))"
+        }
+        return "FAIL (exit $($process.ExitCode))"
+    }
+    if ($size -gt 0) { return "OK" }
+    if ($newFiles -gt 0) { return "OK (files)" }
+    if ($started -gt 0) { return "OK (started)" }
+    return "WARN (no output)"
 }
 
 function Invoke-GuiVerb {
     param([string]$Program, [string]$Arguments, [string]$Sample)
 
+    $toolsBefore = Get-ToolProcessId
     $argumentLine = $Arguments.Replace("%1", $Sample)
     $process = Start-Process -FilePath $Program -ArgumentList $argumentLine -WorkingDirectory $READWRITE -PassThru
     Start-Sleep -Seconds $GuiWaitSeconds
-    if ($process.HasExited) {
-        if ($process.ExitCode -eq 0) { return "WARN (exited at once)" }
-        return "FAIL (exit $($process.ExitCode))"
+    $exited = $process.HasExited
+    $started = Stop-NewToolProcess -Before $toolsBefore
+    if (-not $exited) {
+        Stop-ProcessTree -ProcessId $process.Id
+        return "OK (started)"
     }
-    Stop-ProcessTree -ProcessId $process.Id
-    return "OK (started)"
+    if ($process.ExitCode -ne 0) { return "FAIL (exit $($process.ExitCode))" }
+    # Launchers such as jd-gui.exe start Java and exit
+    if ($started -gt 0) { return "OK (started)" }
+    return "WARN (exited at once)"
 }
 
 New-Item -ItemType Directory -Force -Path $OUT_DIR | Out-Null
@@ -289,11 +336,11 @@ foreach ($verb in ($verbs | Sort-Object Extension, Name)) {
         if (-not $sample) {
             $status = "SKIP (no sample)"
         } else {
-            $safeName = ($verb.Extension + "_" + $verb.Name) -replace '[^A-Za-z0-9_.-]', '_'
+            $safeName = ("{0:000}_{1}_{2}" -f $index, $verb.Extension.TrimStart("."), $verb.Name) -replace '[^A-Za-z0-9_.-]', '_'
             Write-Output "[$index/$($verbs.Count)] $($verb.Extension) $($verb.Name)"
             if ($plan.Kind -eq "terminal") {
                 $log = Join-Path $OUT_DIR "$safeName.log"
-                $status = Invoke-TerminalVerb -Inner $plan.Inner -Sample $sample -LogFile $log
+                $status = Invoke-TerminalVerb -Program $plan.Program -Inner $plan.Inner -Sample $sample -LogFile $log
             } else {
                 $status = Invoke-GuiVerb -Program $plan.Program -Arguments $plan.Inner -Sample $sample
             }

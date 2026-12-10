@@ -22,4 +22,4 @@ Windows Events Attack Samples.
 Event log samples for many ATT&CK techniques. Ideal for testing Sigma rules with hayabusa, chainsaw or Zircolite and for learning what an attack looks like in the logs.
 
 ## Usage
-hayabusa.exe csv-timeline -d C:\git\EVTX-ATTACK-SAMPLES -o samples.csv
+hayabusa.exe dfir-timeline -d C:\git\EVTX-ATTACK-SAMPLES -o samples.csv
