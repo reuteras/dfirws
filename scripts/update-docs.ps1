@@ -40,9 +40,11 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 $docsPaths = @("setup/mkdocs")
 
 function Invoke-Git {
-    & git @args
+    param ([string[]]$Arguments)
+
+    & git @Arguments
     if ($LASTEXITCODE -ne 0) {
-        throw "git $($args -join ' ') failed with exit code $LASTEXITCODE"
+        throw "git $($Arguments -join ' ') failed with exit code $LASTEXITCODE"
     }
 }
 
@@ -81,10 +83,10 @@ try {
     $branch = "docs/update-$stamp"
 
     Write-Output "Updating $Base and creating $branch"
-    Invoke-Git fetch --quiet origin $Base
-    Invoke-Git switch --quiet $Base
-    Invoke-Git merge --quiet --ff-only "origin/$Base"
-    Invoke-Git switch --quiet --create $branch
+    Invoke-Git -Arguments @("fetch", "--quiet", "origin", $Base)
+    Invoke-Git -Arguments @("switch", "--quiet", $Base)
+    Invoke-Git -Arguments @("merge", "--quiet", "--ff-only", "origin/$Base")
+    Invoke-Git -Arguments @("switch", "--quiet", "--create", $branch)
 
     $committed = $false
     try {
@@ -98,7 +100,7 @@ try {
             throw "generate-tools-docs.py failed with exit code $LASTEXITCODE"
         }
 
-        Invoke-Git add --all -- @docsPaths
+        Invoke-Git -Arguments (@("add", "--all", "--") + $docsPaths)
         $changed = @(git diff --cached --name-only)
         if ($changed.Count -eq 0) {
             Write-Output "No documentation changes."
@@ -124,11 +126,11 @@ try {
         }
 
         $date = Get-Date -Format "yyyy-MM-dd"
-        Invoke-Git commit --quiet -m "Update tool documentation $date" -m "Standard update of the generated tool pages with scripts/generate-tools-docs.py ($summary)."
+        Invoke-Git -Arguments @("commit", "--quiet", "-m", "Update tool documentation $date", "-m", "Standard update of the generated tool pages with scripts/generate-tools-docs.py ($summary).")
         $committed = $true
 
         Write-Output "Pushing $branch"
-        Invoke-Git push --quiet --set-upstream origin $branch
+        Invoke-Git -Arguments @("push", "--quiet", "--set-upstream", "origin", $branch)
 
         $body = @"
 Standard update of the generated tool documentation in ``setup/mkdocs/docs`` with ``scripts/generate-tools-docs.py``.
