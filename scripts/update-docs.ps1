@@ -101,7 +101,7 @@ try {
         }
 
         Invoke-Git -Arguments (@("add", "--all", "--") + $docsPaths)
-        $changed = @(git diff --cached --name-only)
+        $changed = @(git diff --cached --no-renames --name-only)
         if ($changed.Count -eq 0) {
             Write-Output "No documentation changes."
             return
@@ -112,8 +112,8 @@ try {
             Write-Warning "Files outside setup/mkdocs changed and are not committed:`n$($other -join "`n")"
         }
 
-        $added = @(git diff --cached --name-only --diff-filter=A).Count
-        $deleted = @(git diff --cached --name-only --diff-filter=D).Count
+        $added = @(git diff --cached --no-renames --name-only --diff-filter=A).Count
+        $deleted = @(git diff --cached --no-renames --name-only --diff-filter=D).Count
         $modified = $changed.Count - $added - $deleted
         $summary = "$($changed.Count) files: $modified modified, $added added, $deleted deleted"
         Write-Output "Changes: $summary"
