@@ -11,6 +11,11 @@
 
     The working tree must be clean, so unrelated changes are never committed.
 
+.PARAMETER KeepOrphans
+    Keep pages that are no longer generated from the tool metadata, for example
+    after a tool was removed or moved to another category. By default they are
+    deleted (generate-tools-docs.py --delete-orphans).
+
 .PARAMETER DryRun
     Run the generator on the new branch and show the changes, but do not
     commit, push or open a pull request. The branch is kept for review.
@@ -24,6 +29,7 @@
 #>
 param (
     [switch]$DryRun,
+    [switch]$KeepOrphans,
     [string]$Base = "main"
 )
 
@@ -83,7 +89,11 @@ try {
     $committed = $false
     try {
         Write-Output "Generating documentation"
-        & $python .\scripts\generate-tools-docs.py --docs-root .\setup\mkdocs\docs
+        $generatorArgs = @(".\scripts\generate-tools-docs.py", "--docs-root", ".\setup\mkdocs\docs")
+        if (-not $KeepOrphans) {
+            $generatorArgs += "--delete-orphans"
+        }
+        & $python @generatorArgs
         if ($LASTEXITCODE -ne 0) {
             throw "generate-tools-docs.py failed with exit code $LASTEXITCODE"
         }
