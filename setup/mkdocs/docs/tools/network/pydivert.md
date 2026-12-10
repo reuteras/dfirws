@@ -14,9 +14,9 @@
 
 **File Extensions:** `.pcap`
 
-**Tags:** network, pcap
+**Tags:** network, pcap, library
 
-import pydivert
+Python bindings for WinDivert for capturing, filtering, modifying and injecting network packets on Windows.
 
 ## Tips
 WinDivert bindings for capturing and modifying packets on the sandbox. Needs the driver and administrator rights.

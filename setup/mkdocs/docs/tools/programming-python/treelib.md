@@ -12,9 +12,9 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** data-processing, filesystem
+**Tags:** data-processing, filesystem, library
 
-import treelib
+Python library for creating and printing tree structures.
 
 ## Tips
 Tree data structure library, handy for printing process or directory trees in scripts.

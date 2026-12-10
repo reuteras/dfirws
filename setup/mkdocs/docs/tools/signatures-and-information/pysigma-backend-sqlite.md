@@ -14,9 +14,9 @@
 
 **File Extensions:** `.yml`, `.yaml`
 
-**Tags:** sigma, detection, sqlite
+**Tags:** sigma, detection, sqlite, library
 
-sigma convert -t sqlite <rules dir>
+pySigma backend that converts Sigma rules to SQLite queries.
 
 ## Tips
 SQLite backend for sigma-cli, useful for running Sigma rules against log data loaded into an SQLite database.

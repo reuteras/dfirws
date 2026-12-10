@@ -12,7 +12,7 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** python
+**Tags:** python, documentation
 
 Collection of Jupyter Notebooks by @fr0gger_
 

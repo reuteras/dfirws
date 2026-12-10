@@ -2,11 +2,11 @@
 
 **Category:** Editors
 
-**Homepage:** <https://streetsidesoftware.github.io/vscode-spell-checker/>
+**Homepage:** <https://github.com/PowerShell/vscode-powershell>
 
-**Vendor:** streetsidesoftware
+**Vendor:** Microsoft
 
-**License:** [See repository](https://github.com/streetsidesoftware/vscode-spell-checker/blob/main/LICENSE)
+**License:** [MIT](https://github.com/PowerShell/vscode-powershell/blob/main/LICENSE.txt)
 
 **Source:** GitHub Release
 

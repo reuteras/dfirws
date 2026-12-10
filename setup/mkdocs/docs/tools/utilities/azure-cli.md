@@ -1,6 +1,6 @@
 # Azure CLI
 
-**Category:** Cloud
+**Category:** Utilities
 
 **Homepage:** <https://aka.ms/azurecli>
 
@@ -11,6 +11,8 @@
 **Source:** HTTP
 
 **Profiles:** Full (not included in Basic profile)
+
+**Tags:** cli, incident-response
 
 Azure CLI is a command-line tool for managing Azure resources.
 

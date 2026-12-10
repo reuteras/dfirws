@@ -6,7 +6,7 @@
 
 **Vendor:** MarkBaggett
 
-**License:** [See repository](https://github.com/MarkBaggett/ese-analyst)
+**License:** [No license stated](https://github.com/MarkBaggett/ese-analyst)
 
 **Source:** Git
 

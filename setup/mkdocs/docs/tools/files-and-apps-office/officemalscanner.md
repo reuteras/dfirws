@@ -6,7 +6,7 @@
 
 **Vendor:** fboldewin
 
-**License:** [See repository](https://github.com/fboldewin/reconstructer.org)
+**License:** [Freeware (no license stated)](https://github.com/fboldewin/reconstructer.org)
 
 **Source:** Git
 

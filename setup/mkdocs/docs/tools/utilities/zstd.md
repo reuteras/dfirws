@@ -6,7 +6,7 @@
 
 **Vendor:** facebook
 
-**License:** [See repository](https://github.com/meta/zstd/blob/dev/LICENSE)
+**License:** [BSD-3-Clause or GPL-2.0](https://github.com/meta/zstd/blob/dev/LICENSE)
 
 **Source:** GitHub Release
 

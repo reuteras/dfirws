@@ -14,9 +14,9 @@
 
 **File Extensions:** `.xlsx`
 
-**Tags:** office, data-extraction
+**Tags:** office, data-extraction, library
 
-import openpyxl
+Python library for reading and writing Excel .xlsx and .xlsm files.
 
 ## Tips
 Read and write xlsx files from Python; nothing to run directly.

@@ -14,7 +14,7 @@
 
 **File Extensions:** `.cart`
 
-**Tags:** malware-analysis
+**Tags:** malware-analysis, cli
 
 Compressed and RC4 Transport (CaRT) Neutering format. This is a file format that is used to neuter malware files for distribution in the malware analyst community.
 

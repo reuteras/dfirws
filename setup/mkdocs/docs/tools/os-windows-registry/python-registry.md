@@ -14,9 +14,9 @@
 
 **File Extensions:** `.reg`, `.dat`
 
-**Tags:** registry, windows, forensics
+**Tags:** registry, windows, forensics, library
 
-import Registry
+python-registry gives read access to Windows registry hive files from Python.
 
 ## Tips
 Library for offline registry hives. regipy is more actively maintained, but python-registry is still used by several older scripts.

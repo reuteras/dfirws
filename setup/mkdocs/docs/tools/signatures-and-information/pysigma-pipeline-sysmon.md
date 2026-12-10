@@ -14,9 +14,9 @@
 
 **File Extensions:** `.yml`, `.yaml`
 
-**Tags:** sigma, detection, event-log, windows
+**Tags:** sigma, detection, event-log, windows, library
 
-sigma convert -t <target> -p sysmon <rules dir>
+pySigma processing pipeline that maps generic Sigma rules to Sysmon event IDs and fields.
 
 ## Tips
 Pipeline that maps generic Sigma log sources to Sysmon event IDs; use it together with the windows pipeline.

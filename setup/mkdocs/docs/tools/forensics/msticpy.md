@@ -14,9 +14,9 @@
 
 **File Extensions:** `.json`, `.csv`
 
-**Tags:** threat-intelligence, incident-response, python
+**Tags:** threat-intelligence, incident-response, python, library
 
-import msticpy
+MSTICPy is Microsoft's Python toolkit for security investigations and threat hunting in notebooks, with data queries, enrichment and visualisation.
 
 ## Tips
 Microsoft's security notebooks toolkit for enrichment, visualisation and querying (Sentinel, Splunk, Elastic). Threat intel providers need API keys and the network sandbox.

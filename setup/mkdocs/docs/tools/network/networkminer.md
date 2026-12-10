@@ -14,7 +14,7 @@
 
 **File Extensions:** `.pcap`, `.pcapng`, `.etl`
 
-**Tags:** network-analysis
+**Tags:** network-analysis, pcap
 
 NetworkMiner is an open source network forensics tool that extracts artifacts, such as files, images, emails and passwords, from captured network traffic in PCAP files.
 

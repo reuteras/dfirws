@@ -14,7 +14,7 @@
 
 **File Extensions:** `.exe`, `.dll`
 
-**Tags:** dependencies, binary-analysis, windows
+**Tags:** pe-analysis, binary-analysis, windows, gui
 
 Dependencies is a tool to view dependencies of Windows binaries.
 

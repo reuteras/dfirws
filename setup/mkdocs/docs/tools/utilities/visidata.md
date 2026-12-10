@@ -16,7 +16,7 @@
 
 **Tags:** data-processing, tui, csv
 
-vd file.csv
+VisiData is a terminal interface for exploring and arranging tabular data such as CSV, JSON, SQLite and Excel files.
 
 ## Tips
 Terminal spreadsheet for CSV, JSON, SQLite, Excel and more. Press F for frequency tables, Shift+F to plot and Ctrl+S to save; excellent for large timelines.

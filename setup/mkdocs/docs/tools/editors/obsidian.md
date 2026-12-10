@@ -6,7 +6,7 @@
 
 **Vendor:** Obsidian
 
-**License:** [Proprietary](https://obsidian.md/terms)
+**License:** [Proprietary (free for all uses, including commercial)](https://obsidian.md/license)
 
 **Source:** Winget
 
@@ -14,7 +14,7 @@
 
 **File Extensions:** `.md`, `.markdown`
 
-**Tags:** markdown
+**Tags:** markdown, documentation
 
 Obsidian is a powerful knowledge management and note-taking application that allows you to create and link notes in a graph-based structure.
 

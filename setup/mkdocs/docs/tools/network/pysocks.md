@@ -12,9 +12,9 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** network
+**Tags:** network, library
 
-import socks
+Python SOCKS proxy client library, used as a library by other tools.
 
 ## Tips
 SOCKS proxy support for Python sockets and requests; nothing to run directly.

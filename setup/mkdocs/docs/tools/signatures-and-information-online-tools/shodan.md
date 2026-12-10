@@ -14,7 +14,7 @@
 
 **Tags:** osint, network
 
-shodan init <api key> ; shodan host 8.8.8.8
+Python library and command line client for the Shodan search engine for Internet-connected devices. It needs an API key and the network sandbox.
 
 ## Tips
 Needs an API key and the network sandbox. shodan host, search and download for IP and service lookups.

@@ -12,9 +12,9 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** database, log-analysis, search, siem
+**Tags:** database, log-analysis, search, siem, library
 
-from elasticsearch import Elasticsearch
+Official Python client for Elasticsearch.
 
 ## Tips
 Python client for the Elastic Stack installed on demand; needs the cluster running.

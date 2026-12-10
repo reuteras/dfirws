@@ -6,7 +6,7 @@
 
 **Vendor:** hasherezade
 
-**License:** [See repository](https://github.com/hasherezade/pe_utils)
+**License:** [No license stated](https://github.com/hasherezade/pe_utils)
 
 **Source:** GitHub Release
 

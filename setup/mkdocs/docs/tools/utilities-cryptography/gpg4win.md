@@ -14,7 +14,7 @@
 
 **File Extensions:** `.gpg`, `.asc`, `.pgp`
 
-**Tags:** encryption
+**Tags:** encryption, cryptography
 
 Gpg4win provides GnuPG and related tools for Windows.
 

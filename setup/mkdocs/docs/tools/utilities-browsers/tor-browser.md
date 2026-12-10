@@ -19,7 +19,7 @@
 Tor Browser is a privacy-focused web browser based on Firefox.
 
 ## Tips
-After installation, the shortcut is replaced with the installed application.
+Only useful in the network sandbox. After installation, the shortcut is replaced with the installed application.
 
 ## Usage
 Tor Browser routes traffic through the Tor network for privacy.

@@ -6,7 +6,7 @@
 
 **Vendor:** StrangerealIntel
 
-**License:** [See repository](https://github.com/StrangerealIntel/Shadow-Pulse)
+**License:** [No license stated](https://github.com/StrangerealIntel/Shadow-Pulse)
 
 **Source:** Git
 

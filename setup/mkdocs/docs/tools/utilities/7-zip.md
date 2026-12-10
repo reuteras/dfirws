@@ -14,6 +14,8 @@
 
 **File Extensions:** `.7z`, `.zip`
 
+**Tags:** compression, decompression, cli
+
 7-Zip is a file archive tool.
 
 ## Tips

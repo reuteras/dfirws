@@ -12,7 +12,7 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** java
+**Tags:** java, runtime
 
 Microsofts OpenJDK 21
 

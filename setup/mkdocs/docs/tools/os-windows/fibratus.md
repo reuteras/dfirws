@@ -6,7 +6,7 @@
 
 **Vendor:** rabbitstack
 
-**License:** [See repository](https://github.com/rabbitstack/fibratus/blob/master/LICENSE.MD)
+**License:** [Apache-2.0](https://github.com/rabbitstack/fibratus/blob/master/LICENSE.MD)
 
 **Source:** GitHub Release
 

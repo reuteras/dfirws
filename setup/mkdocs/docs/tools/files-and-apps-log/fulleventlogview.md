@@ -1,6 +1,6 @@
 # FullEventLogView
 
-**Category:** Logs
+**Category:** Files and apps / Log
 
 **Homepage:** <https://www.nirsoft.net/utils/full_event_log_view.html>
 

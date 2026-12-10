@@ -1,6 +1,6 @@
 # bmc-tools
 
-**Category:** Files and apps / RDP
+**Category:** Forensics
 
 **Homepage:** <https://github.com/ANSSI-FR/bmc-tools>
 

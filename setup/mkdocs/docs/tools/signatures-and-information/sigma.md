@@ -6,7 +6,7 @@
 
 **Vendor:** SigmaHQ
 
-**License:** [See repository](https://github.com/SigmaHQ/sigma/blob/master/LICENSE)
+**License:** [Detection Rule License (DRL) 1.1](https://github.com/SigmaHQ/sigma/blob/master/LICENSE)
 
 **Source:** Git
 

@@ -6,7 +6,7 @@
 
 **Vendor:** Winitor
 
-**License:** [Proprietary](https://www.winitor.com/)
+**License:** [Proprietary (free basic edition for private use only)](https://www.winitor.com/download)
 
 **Source:** HTTP
 
@@ -16,7 +16,7 @@
 
 **Tags:** pe-analysis, malware-analysis, static-analysis
 
-pestudio is a tool for analyzing PE files.
+pestudio is a tool for analyzing PE files. The free basic edition is for malware analysis in a private context only.
 
 ## Tips
 After installation, you can use pestudio to analyze PE files.

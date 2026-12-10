@@ -12,6 +12,8 @@
 
 **Profiles:** Full, Basic
 
+**Tags:** golang, runtime
+
 Go programming language.
 
 ## Tips

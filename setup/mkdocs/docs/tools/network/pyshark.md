@@ -14,9 +14,9 @@
 
 **File Extensions:** `.pcap`, `.pcapng`
 
-**Tags:** network-analysis, pcap, protocol-analysis
+**Tags:** network-analysis, pcap, protocol-analysis, library
 
-import pyshark; cap = pyshark.FileCapture('file.pcap')
+Python wrapper for tshark that parses packets with the Wireshark dissectors. It needs Wireshark, installed with dfirws-install.ps1 -Wireshark.
 
 ## Tips
 Wireshark dissectors from Python. Requires tshark, so install Wireshark on demand first.

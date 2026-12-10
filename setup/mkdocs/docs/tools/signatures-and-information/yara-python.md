@@ -14,9 +14,9 @@
 
 **File Extensions:** `.yar`, `.yara`
 
-**Tags:** yara, malware-analysis, detection
+**Tags:** yara, malware-analysis, detection, library
 
-import yara; rules = yara.compile('rules.yar')
+Python interface for YARA, for compiling rules and scanning files and memory from scripts.
 
 ## Tips
 YARA from Python for scripted scanning. The yara and yr command line tools are usually more convenient for one off scans.

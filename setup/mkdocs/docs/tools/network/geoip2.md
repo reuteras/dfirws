@@ -14,9 +14,9 @@
 
 **File Extensions:** `.mmdb`
 
-**Tags:** geolocation, network, maxmind
+**Tags:** geolocation, network, maxmind, library
 
-import geoip2.database
+Python client for MaxMind GeoIP2 and GeoLite2 databases, used with the local MaxMind databases in the enrichment folder.
 
 ## Tips
 Reader for the MaxMind databases in the enrichment folder. Use mmdbinspect for command line lookups.

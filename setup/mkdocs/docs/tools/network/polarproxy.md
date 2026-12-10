@@ -1,6 +1,6 @@
 # PolarProxy
 
-**Category:** Network / Proxies
+**Category:** Network
 
 **Homepage:** <https://www.netresec.com/?page=PolarProxy>
 
@@ -14,7 +14,7 @@
 
 **File Extensions:** `.pcap`, `.pcapng`
 
-**Tags:** network-analysis, proxy
+**Tags:** network-analysis, pcap, decryption
 
 PolarProxy is a transparent TLS and SSL inspection proxy created for incident responders, malware analysts and security researchers.
 

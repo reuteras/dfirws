@@ -12,9 +12,9 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** network, dns
+**Tags:** network, dns, library
 
-import dnslib
+Python library for encoding and decoding DNS wire-format packets.
 
 ## Tips
 DNS packet parsing and building library for scripts; nothing to run directly.

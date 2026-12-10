@@ -12,7 +12,9 @@
 
 **Profiles:** Full, Basic
 
-import javaobj
+**Tags:** java, parsing, library
+
+Python library for reading and writing serialized Java objects, useful when analysing Java deserialization payloads.
 
 ## Tips
 Deserialises Java serialized objects from Python for inspecting Java application data.

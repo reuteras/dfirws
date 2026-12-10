@@ -14,9 +14,9 @@
 
 **File Extensions:** `.json`
 
-**Tags:** json, data-processing
+**Tags:** json, data-processing, library
 
-import simplejson
+Simple and fast JSON encoder and decoder for Python, used as a library by other tools.
 
 ## Tips
 JSON library used by other tools; nothing to run directly.

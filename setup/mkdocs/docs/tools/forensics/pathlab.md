@@ -12,9 +12,9 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** forensics, filesystem
+**Tags:** forensics, filesystem, library
 
-import pathlab
+pathlab provides an object-oriented path interface to archives, disk images and other file systems. It is a dependency of dissect.
 
 ## Tips
 Path abstraction library used by dissect; nothing to run directly.

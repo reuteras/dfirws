@@ -19,7 +19,7 @@
 Google Earth Pro is a tool for viewing satellite imagery, maps, and geographic information. It can be used for geolocation analysis, visualizing data, and exploring geographic features.
 
 ## Tips
-Install on demand to plot coordinates from EXIF data or GeoIP results; map tiles need the network sandbox.
+Install on demand to plot coordinates from EXIF data or GeoIP results. Map imagery is downloaded while you use it, so run it in the network sandbox.
 
 ## Usage
 dfirws-install.ps1 -GoogleEarth

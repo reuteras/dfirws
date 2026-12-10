@@ -6,7 +6,7 @@
 
 **Vendor:** reuteras
 
-**License:** [See repository](https://github.com/reuteras/PatchaPalooza)
+**License:** [No license (the README allows any use)](https://github.com/reuteras/PatchaPalooza)
 
 **Source:** Git
 

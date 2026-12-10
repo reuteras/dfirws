@@ -12,9 +12,9 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** database, graph
+**Tags:** database, graph, library
 
-from neo4j import GraphDatabase
+Official Python driver for the Neo4j graph database.
 
 ## Tips
 Python driver for the Neo4j database installed on demand. Used for graph analysis such as BloodHound style data.

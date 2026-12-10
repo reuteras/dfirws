@@ -6,7 +6,7 @@
 
 **Vendor:** techchipnet
 
-**License:** [See repository](https://github.com/techchipnet/HiddenWave)
+**License:** [No license stated](https://github.com/techchipnet/HiddenWave)
 
 **Source:** Git
 

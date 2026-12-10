@@ -12,9 +12,9 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** terminal
+**Tags:** terminal, library
 
-import termcolor
+Python library for ANSI colour formatting of terminal output.
 
 ## Tips
 Coloured terminal output for scripts; nothing to run directly.

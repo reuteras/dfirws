@@ -12,9 +12,9 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** hashing, fuzzy-hashing, binary-diffing
+**Tags:** hashing, fuzzy-hashing, binary-diffing, library
 
-import ppdeep
+Pure Python implementation of ssdeep fuzzy hashing.
 
 ## Tips
 Pure Python ssdeep fuzzy hashing. ssdeep.py from the Didier Stevens suite wraps it for the command line.

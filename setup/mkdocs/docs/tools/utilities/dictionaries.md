@@ -6,7 +6,7 @@
 
 **Vendor:** LibreOffice
 
-**License:** [See repository](https://github.com/LibreOffice/dictionaries)
+**License:** [Various (per dictionary)](https://github.com/LibreOffice/dictionaries)
 
 **Source:** Git
 

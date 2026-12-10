@@ -6,7 +6,7 @@
 
 **Vendor:** MiTeC
 
-**License:** [Freeware](https://www.mitec.cz/wp/mmv/)
+**License:** [Freeware (private, educational and non-commercial use only)](https://www.mitec.cz/wp/mmv/)
 
 **Source:** HTTP
 
@@ -16,7 +16,7 @@
 
 **Tags:** email, forensics
 
-Mail Viewer is a tool for viewing email files and mailboxes.
+Mail Viewer is a tool for viewing email files and mailboxes. Free for private, educational and non-commercial use.
 
 ## Tips
 Mail Viewer is installed in .\mount\Tools\MailView.

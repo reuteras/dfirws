@@ -12,6 +12,8 @@
 
 **Profiles:** Full, Basic
 
+**Tags:** rust, runtime
+
 Rust programming language.
 
 ## Tips

@@ -14,9 +14,9 @@
 
 **File Extensions:** `.exe`, `.dll`
 
-**Tags:** pe-analysis, dotnet
+**Tags:** pe-analysis, dotnet, library
 
-import dotnetfile
+dotnetfile from Palo Alto Networks Unit 42 parses the CLR header and metadata of .NET assemblies.
 
 ## Tips
 Library for CLR header parsing of .NET assemblies. The git checkout under C:\git\dotnetfile has dotnetfile_dump.py for command line use.

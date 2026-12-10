@@ -6,7 +6,7 @@
 
 **Vendor:** Vector 35
 
-**License:** [Proprietary](https://binary.ninja/)
+**License:** [Proprietary (free edition, non-commercial use only)](https://docs.binary.ninja/about/license/free.html)
 
 **Source:** HTTP
 
@@ -16,7 +16,7 @@
 
 **Tags:** reverse-engineering, disassembler, decompiler
 
-Binary Ninja is a reverse engineering platform.
+Binary Ninja is a reverse engineering platform. The free edition is licensed for non-commercial purposes only.
 
 ## Tips
 After installation, the shortcut is replaced with the installed application.

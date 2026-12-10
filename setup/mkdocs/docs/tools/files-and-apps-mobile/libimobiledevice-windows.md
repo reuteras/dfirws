@@ -6,7 +6,7 @@
 
 **Vendor:** iFred09
 
-**License:** [See repository](https://github.com/iFred09/libimobiledevice-windows)
+**License:** [LGPL-2.1 (libimobiledevice)](https://github.com/libimobiledevice/libimobiledevice/blob/master/COPYING)
 
 **Source:** Git
 

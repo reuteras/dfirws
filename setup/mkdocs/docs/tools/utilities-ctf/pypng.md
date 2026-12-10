@@ -14,9 +14,9 @@
 
 **File Extensions:** `.png`
 
-**Tags:** steganography
+**Tags:** steganography, library
 
-priweavepng.py <image.png>
+Pure Python library for reading and writing PNG images.
 
 ## Tips
 Pure Python PNG library. The bundled scripts inspect and rewrite chunks, which helps with steganography and corrupt PNG files.

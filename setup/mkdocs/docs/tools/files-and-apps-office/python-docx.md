@@ -14,9 +14,9 @@
 
 **File Extensions:** `.docx`
 
-**Tags:** office, data-extraction
+**Tags:** office, data-extraction, library
 
-import docx
+Python library for creating, reading and updating Word .docx files.
 
 ## Tips
 Read and write DOCX files from Python; docx2txt is the quick text dumper.

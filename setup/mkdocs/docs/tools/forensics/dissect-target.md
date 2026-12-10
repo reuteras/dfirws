@@ -16,7 +16,7 @@
 
 **Tags:** forensics, incident-response, artifact-extraction
 
-target-shell <image>
+dissect.target ties the Dissect modules together and provides the target-query, target-shell and other command line tools for disk images and file collections.
 
 ## Tips
 Interactive shell over a disk image or collection, and target-query -l lists the plugins (evtx, registry, prefetch, mft, browser history and more). Records pipe into rdump.

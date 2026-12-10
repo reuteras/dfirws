@@ -12,9 +12,9 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** visualization, graph
+**Tags:** visualization, graph, library
 
-from pyvis.network import Network
+Python library for creating interactive network graph visualisations as HTML.
 
 ## Tips
 Interactive network graphs in HTML from networkx graphs; open the result in a browser.

@@ -12,7 +12,7 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** network
+**Tags:** network, library
 
 A network address manipulation library for Python.
 

@@ -6,11 +6,13 @@
 
 **Vendor:** git-for-windows
 
-**License:** [See repository](https://github.com/git-for-windows/build-extra/blob/main/ReleaseNotes.md#licenses)
+**License:** [GPL-2.0](https://github.com/git-for-windows/build-extra/blob/main/LICENSE.txt)
 
 **Source:** Installer
 
 **Profiles:** Full, Basic
+
+**Tags:** cli, shell
 
 A fork of Git containing Windows-specific patches.
 

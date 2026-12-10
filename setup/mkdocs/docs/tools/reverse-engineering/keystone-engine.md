@@ -12,9 +12,9 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** reverse-engineering
+**Tags:** reverse-engineering, library
 
-import keystone
+Python bindings for the Keystone assembler engine, which assembles code for x86, ARM, MIPS and other architectures.
 
 ## Tips
 Assembler library for x86, ARM, MIPS and more. Use it with unicorn and capstone in notebooks; scare wraps them in a REPL.

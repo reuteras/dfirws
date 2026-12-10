@@ -6,7 +6,7 @@
 
 **Vendor:** X4BNet
 
-**License:** [See repository](https://github.com/X4BNet/lists_vpn)
+**License:** [MIT (lists), CC BY-SA 4.0 (IPLocate data)](https://github.com/X4BNet/lists_vpn#license)
 
 **Source:** Enrichment
 

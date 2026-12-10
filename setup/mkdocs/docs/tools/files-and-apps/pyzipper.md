@@ -14,9 +14,9 @@
 
 **File Extensions:** `.zip`
 
-**Tags:** compression, encryption
+**Tags:** compression, encryption, library
 
-import pyzipper
+Drop-in replacement for the Python zipfile module with support for AES encrypted zip files.
 
 ## Tips
 AES encrypted zip support (read and write) in Python, for example for password protected malware archives.

@@ -14,9 +14,9 @@
 
 **File Extensions:** `.html`, `.htm`, `.xml`
 
-**Tags:** web, parsing, data-extraction
+**Tags:** web, parsing, data-extraction, library
 
-from bs4 import BeautifulSoup
+Beautiful Soup parses HTML and XML documents and makes it easy to extract data from them.
 
 ## Tips
 HTML and XML parsing library for scripts, for example to pull links from phishing pages; nothing to run directly.

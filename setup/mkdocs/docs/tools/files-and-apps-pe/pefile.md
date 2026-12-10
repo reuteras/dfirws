@@ -14,12 +14,12 @@
 
 **File Extensions:** `.exe`, `.dll`, `.sys`
 
-**Tags:** pe-analysis, reverse-engineering
+**Tags:** pe-analysis, reverse-engineering, library
 
-import pefile; pe = pefile.PE('file.exe')
+pefile parses and edits Portable Executable (PE) files from Python and is used by many malware analysis tools.
 
 ## Tips
-Parse PE headers, imports, exports and resources in Python. pe.dump_info() prints everything; pe.get_imphash() gives the import hash.
+Parse PE headers, imports, exports and resources in Python. pe.dump_info() prints everything; pe.get_imphash() gives the import hash. The peutils module that comes with pefile matches PEiD style packer signatures (peutils.SignatureDatabase).
 
 ## Usage
 import pefile; pe = pefile.PE('file.exe')

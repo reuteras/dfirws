@@ -16,7 +16,7 @@
 
 **Tags:** office, data-extraction
 
-pyonenote -f <file.one>
+pyOneNote parses OneNote files and extracts embedded files and metadata, which helps when analysing malicious OneNote attachments.
 
 ## Tips
 Parses OneNote files and extracts embedded files and images. Compare with onedump.py and one-extract when a file is malformed.

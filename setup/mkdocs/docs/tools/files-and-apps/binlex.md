@@ -16,7 +16,7 @@
 
 **Tags:** malware-analysis, binary-analysis, binary-diffing
 
-binlex is a binary genetic traits lexer for malware analysis.
+binlex is a binary genetic traits lexer for malware analysis. Version 2 also installs the helpers blelfsym, blhash, blimage, blmachosym, blpdb, blrizin and blyara.
 
 ## Tips
 Extracts genetic traits (byte and instruction patterns) from PE and ELF code for similarity analysis. Compare traits between samples to cluster a malware family or write YARA rules.

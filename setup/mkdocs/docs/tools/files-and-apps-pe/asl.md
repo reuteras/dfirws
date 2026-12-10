@@ -6,7 +6,7 @@
 
 **Vendor:** A.S.L Soft
 
-**License:** [See repository](https://github.com/ExeinfoASL/ASL)
+**License:** [Freeware](https://github.com/ExeinfoASL/ASL)
 
 **Source:** Git
 

@@ -12,6 +12,8 @@
 
 **Profiles:** Full, Basic
 
+**Tags:** registry, windows, gui
+
 RegShot is a small, free and open-source registry compare utility.
 
 ## Tips

@@ -14,9 +14,9 @@
 
 **File Extensions:** `.dot`, `.gv`
 
-**Tags:** visualization, graph
+**Tags:** visualization, graph, library
 
-dot -Tpng graph.dot -o graph.png
+Python interface for creating Graphviz graphs and rendering them with the Graphviz tools.
 
 ## Tips
 Python bindings plus the dot layout engine used for rendering call graphs, process trees and attack paths.

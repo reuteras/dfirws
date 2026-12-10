@@ -12,9 +12,9 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** network, http
+**Tags:** network, http, library
 
-import aiohttp
+Asynchronous HTTP client and server framework for Python asyncio, used as a library by other tools.
 
 ## Tips
 Async HTTP client and server library used by other tools; nothing to run directly.

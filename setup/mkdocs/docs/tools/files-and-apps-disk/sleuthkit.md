@@ -6,7 +6,7 @@
 
 **Vendor:** sleuthkit
 
-**License:** [See repository](https://github.com/sleuthkit/sleuthkit)
+**License:** [Various (IPL-1.0, CPL-1.0, GPL, Apache-2.0, MIT and BSD parts)](https://github.com/sleuthkit/sleuthkit/tree/develop/licenses)
 
 **Source:** GitHub Release
 

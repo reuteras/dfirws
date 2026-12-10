@@ -6,7 +6,7 @@
 
 **Vendor:** brimdata
 
-**License:** [See repository](https://github.com/brimdata/zui)
+**License:** [No license stated](https://github.com/brimdata/zui)
 
 **Source:** GitHub Release
 

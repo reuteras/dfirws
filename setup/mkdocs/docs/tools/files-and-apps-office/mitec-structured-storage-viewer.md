@@ -6,7 +6,7 @@
 
 **Vendor:** MiTeC
 
-**License:** [Proprietary](https://www.mitec.cz/wp/mssv/)
+**License:** [Proprietary (the vendor sells licenses; no free-use statement)](https://www.mitec.cz/wp/mssv/)
 
 **Source:** HTTP
 

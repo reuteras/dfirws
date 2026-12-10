@@ -1,6 +1,6 @@
 # Witr
 
-**Category:** Incident Response
+**Category:** IR
 
 **Homepage:** <https://github.com/pranshuparmar/witr>
 

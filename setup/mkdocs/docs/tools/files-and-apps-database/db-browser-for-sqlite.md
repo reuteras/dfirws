@@ -6,7 +6,7 @@
 
 **Vendor:** sqlitebrowser
 
-**License:** [See repository](https://github.com/sqlitebrowser/sqlitebrowser/blob/master/LICENSE)
+**License:** [MPL-2.0 or GPL-3.0-or-later](https://github.com/sqlitebrowser/sqlitebrowser/blob/master/LICENSE)
 
 **Source:** GitHub Release
 

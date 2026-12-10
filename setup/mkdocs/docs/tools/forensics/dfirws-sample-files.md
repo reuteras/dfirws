@@ -12,7 +12,7 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** forensics
+**Tags:** forensics, malware-analysis
 
 Sample files to test forensics tools.
 

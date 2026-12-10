@@ -6,7 +6,7 @@
 
 **Vendor:** X4BNet
 
-**License:** [See repository](https://github.com/X4BNet/lists_bots)
+**License:** [No license stated](https://github.com/X4BNet/lists_bots)
 
 **Source:** Enrichment
 

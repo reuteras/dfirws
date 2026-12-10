@@ -14,9 +14,9 @@
 
 **File Extensions:** `.cab`
 
-**Tags:** compression, data-extraction
+**Tags:** compression, data-extraction, library
 
-import cabarchive
+Pure Python library for creating and extracting Microsoft Cabinet (.cab) files.
 
 ## Tips
 Reads and extracts Microsoft cabinet files from Python. 7-Zip handles the same from the shell.

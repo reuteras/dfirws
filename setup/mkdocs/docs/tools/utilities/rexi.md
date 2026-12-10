@@ -14,7 +14,7 @@
 
 **Tags:** search, data-processing, tui
 
-rexi
+rexi is an interactive regular expression tester for the terminal that highlights matches live while you edit the pattern.
 
 ## Tips
 Interactive regular expression tester in the terminal. Paste sample text and edit the pattern live before using it in rg or a script.

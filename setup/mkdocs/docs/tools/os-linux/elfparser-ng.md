@@ -6,7 +6,7 @@
 
 **Vendor:** mentebinaria
 
-**License:** [See repository](https://github.com/mentebinaria/elfparser-ng/blob/master/LICENSE)
+**License:** [GPL-3.0-or-later](https://github.com/mentebinaria/elfparser-ng/blob/master/LICENSE)
 
 **Source:** GitHub Release
 
