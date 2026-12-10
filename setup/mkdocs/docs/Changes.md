@@ -2,6 +2,14 @@
 
 This changelog is for changes affecting the usage of the **dfirws** sandbox. Most updates to installed tools will not be listed here.
 
+## 2026-12-10
+
+- The right-click menus are now tested with `test-context-menus.ps1` in `Documents\tools\utils`. It checks that every menu entry points to an existing program and with `-Run` runs each entry against a sample from [dfirws-sample-files](https://github.com/reuteras/dfirws-sample-files), with the results in `Desktop\readwrite\context-menu-test-<time>\results.csv`. See the README section *Right-click menus* for how to report problems.
+- Fixed right-click menus: **hayabusa** uses `dfir-timeline` (hayabusa 4.5 removed `csv-timeline` and `json-timeline`), **lessmsi (list files)** lists the files instead of showing the help, and **pst-extract.py** opens the PST read-only so it works on files in read-only folders.
+- The **PacketCircle** plugin is installed for Wireshark 5.0 when you run `dfirws-install.ps1 -Wireshark`.
+- Downloads from GitHub releases are checked against the SHA256 published for the file (the GitHub digest or a `.sha256`/`checksums.txt` file in the release). A download with the wrong checksum is rejected and the earlier version is kept.
+- `-Verify` no longer reports Stratoshark as missing.
+
 ## 2026-12-09
 
 - **Loki** is replaced by [Loki-RS](https://github.com/Neo23x0/Loki-RS), the Rust successor. Install it with `dfirws-install.ps1 -Loki` as before and scan with `loki.exe --folder <path> --no-procs`. It uses the YARA Forge core rules it ships with instead of signature-base.
