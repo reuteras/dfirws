@@ -16,6 +16,7 @@ The first part of DFIRWS handles downloads and updates of the included tools. Th
 - [Usage and configuration of the sandbox](#usage-and-configuration-of-the-sandbox)
   - [Distribution profiles](#distribution-profiles)
   - [Sandbox configuration](#sandbox-configuration)
+  - [Right-click menus](#right-click-menus)
 - [Usage and configuration of the VM](#usage-and-configuration-of-the-vm)
 - [Update tools](#update-tools)
 
@@ -373,7 +374,7 @@ dfirws.wsb  (or network_dfirws.wsb)
         │   │    ├── C:\local\Microsoft.PowerShell_profile.ps1
         │   │    └── C:\local\defaults\Microsoft.PowerShell_profile.ps1
         │   ├── Text editor associations  (WSDFIR_TEXT_EDITOR)
-        │   ├── Office file right-click menu  (WSDFIR_RIGHTCLICK=Yes)
+        │   ├── Right-click menus  (WSDFIR_RIGHTCLICK=Yes)  
         │   ├── Date/time format  (ISO 8601)
         │   ├── Dark theme        (WSDFIR_DARK=Yes)
         │   ├── Wallpaper
@@ -411,6 +412,28 @@ dfirws.wsb  (or network_dfirws.wsb)
         └─[optional]
             └── Sysmon  (WSDFIR_SYSMON=Yes, config: WSDFIR_SYSMON_CONF)
 ```
+
+### Right-click menus
+
+When `WSDFIR_RIGHTCLICK` is `Yes` (the default) the sandbox adds a **dfirws** submenu to the right-click menu of the file types the tools handle, for example `.evtx`, `.lnk`, `.pdf`, Office files, `.msg`, `.pst`, `.msi` and `.pcap`. Set `WSDFIR_CLASSIC_MENU` to `No` to keep the Windows 11 menu, where the entries are under **Show more options**. Terminal entries start in *Desktop\readwrite* and tools that write files put their output there.
+
+The menus are generated from the tool definitions and are new, so some entries may not work for every file. To check them in a running sandbox, run:
+
+```powershell
+& "$HOME\Documents\tools\utils\test-context-menus.ps1" -Run
+```
+
+It runs every entry against a sample from [dfirws-sample-files](https://github.com/reuteras/dfirws-sample-files) and writes `Desktop\readwrite\context-menu-test-<time>\results.csv`.
+
+**Report problems with the right-click menus as [issues](https://github.com/reuteras/dfirws/issues).** Please include:
+
+- The file extension and the name of the menu entry
+- What happened: error message, the text in the terminal window or a screenshot. Say if nothing happened at all
+- What you expected to happen
+- A sample file or a link to one, if you can share it (otherwise its type, size and where it came from)
+- Your `WSDFIR_RIGHTCLICK` and `WSDFIR_CLASSIC_MENU` settings and the distribution profile you use
+- The date of your last `downloadFiles.ps1` run, or the dfirws commit you use
+- If you ran the test script: the row from *results.csv* and the matching log file
 
 ## Usage and configuration of the VM
 
