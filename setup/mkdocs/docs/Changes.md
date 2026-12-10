@@ -2,6 +2,14 @@
 
 This changelog is for changes affecting the usage of the **dfirws** sandbox. Most updates to installed tools will not be listed here.
 
+## 2026-12-10
+
+- The right-click menus are now tested with `test-context-menus.ps1` in `Documents\tools\utils`. It checks that every menu entry points to an existing program and with `-Run` runs each entry against a sample from [dfirws-sample-files](https://github.com/reuteras/dfirws-sample-files), with the results in `Desktop\readwrite\context-menu-test-<time>\results.csv`. See the README section *Right-click menus* for how to report problems.
+- Fixed right-click menus: **hayabusa** uses `dfir-timeline` (hayabusa 4.5 removed `csv-timeline` and `json-timeline`), **lessmsi (list files)** lists the files instead of showing the help, and **pst-extract.py** opens the PST read-only so it works on files in read-only folders.
+- The **PacketCircle** plugin is installed for Wireshark 5.0 when you run `dfirws-install.ps1 -Wireshark`.
+- Downloads from GitHub releases are checked against the SHA256 published for the file (the GitHub digest or a `.sha256`/`checksums.txt` file in the release). A download with the wrong checksum is rejected and the earlier version is kept.
+- `-Verify` no longer reports Stratoshark as missing.
+
 ## 2026-12-09
 
 - **Loki** is replaced by [Loki-RS](https://github.com/Neo23x0/Loki-RS), the Rust successor. Install it with `dfirws-install.ps1 -Loki` as before and scan with `loki.exe --folder <path> --no-procs`. It uses the YARA Forge core rules it ships with instead of signature-base.
@@ -19,7 +27,7 @@ This changelog is for changes affecting the usage of the **dfirws** sandbox. Mos
 
 ## 2026-12-04
 
-- Wireshark is now downloaded from wireshark.org with the version from the release tags on [GitLab](https://gitlab.com/wireshark/wireshark) instead of from winget, so new versions are available sooner. This updates Wireshark to 5.0. The PacketCircle plugin only supports Wireshark up to 4.6 and is not installed for 5.0.
+- Wireshark is now downloaded from wireshark.org with the version from the release tags on [GitLab](https://gitlab.com/wireshark/wireshark) instead of from winget, so new versions are available sooner. This updates Wireshark to 5.0. The PacketCircle plugin is installed for Wireshark 5.0 too (v.0.6.1 and later ship a plugin for 5.0).
 - Added [Stratoshark](https://stratoshark.org/), the Wireshark sibling for system call captures from sysdig and Falco and logs such as AWS CloudTrail. Install it with `dfirws-install.ps1 -Stratoshark` or the shortcut in `OS\Linux`.
 - The Visual C++ Redistributable is now the Visual Studio 2026 version (14.52), which Wireshark 5.0 and Stratoshark need. Run `.\downloadFiles.ps1 -Http` to download it as `downloadscredist_18_x64.exe`.
 
