@@ -1492,15 +1492,37 @@ function Install-Wireshark {
         Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Network\Wireshark.lnk" -DestinationPath "${env:ProgramFiles}\Wireshark\Wireshark.exe" -WorkingDirectory "${HOME}\Desktop" -Iconlocation "${env:ProgramFiles}\Wireshark\Wireshark.exe"
         Add-Shortcut -SourceLnk "${HOME}\Desktop\Wireshark.lnk" -DestinationPath "${env:ProgramFiles}\Wireshark\Wireshark.exe" -WorkingDirectory "${HOME}\Desktop" -Iconlocation "${env:ProgramFiles}\Wireshark\Wireshark.exe"
         Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\Network\Wireshark (runs dfirws-install -Wireshark).lnk"
-        # Plugins are built for one major.minor version of Wireshark and are loaded from plugins\<major>.<minor>.
-        # PacketCircle supports Wireshark 4.0 to 4.6, so only copy it for those versions.
+        # Plugins are built for one major.minor version of Wireshark. PacketCircle ships
+        # packetcircle-ws50.dll (Wireshark 5.0, a UI plugin in plugins\5.0\ui) and
+        # packetcircle-ws46.dll (4.6, plugins\4.6\epan) from v.0.6.1 on. Older releases
+        # have packetcircle.dll for Wireshark 4.0 to 4.6. Use the newest release with a match.
         $wiresharkVersion = [version](Get-Item "${env:ProgramFiles}\Wireshark\Wireshark.exe").VersionInfo.ProductVersion.Split(" ")[0]
-        $packetCircle = Get-ChildItem "${GIT_PATH}\PacketCircle\installer\windows-x86_64\v.*\packetcircle.dll" -ErrorAction SilentlyContinue |
-            Sort-Object { [version]($_.Directory.Name -replace '^v\.', '') } | Select-Object -Last 1
-        if ($null -ne $packetCircle -and $wiresharkVersion -lt [version]"4.7") {
-            $pluginDir = "${env:APPDATA}\Wireshark\plugins\$($wiresharkVersion.Major).$($wiresharkVersion.Minor)\epan"
+        $wiresharkMajorMinor = "$($wiresharkVersion.Major).$($wiresharkVersion.Minor)"
+        if ($wiresharkVersion.Major -ge 5) {
+            $pluginType = "ui"
+            $candidates = @("packetcircle-ws$($wiresharkVersion.Major)$($wiresharkVersion.Minor).dll")
+        } elseif ($wiresharkVersion -ge [version]"4.0" -and $wiresharkVersion -lt [version]"4.7") {
+            $pluginType = "epan"
+            $candidates = @("packetcircle-ws46.dll", "packetcircle.dll")
+            if ($wiresharkVersion -lt [version]"4.6") {
+                $candidates = @("packetcircle.dll")
+            }
+        } else {
+            $candidates = @()
+        }
+        $packetCircle = $null
+        $releases = Get-ChildItem "${GIT_PATH}\PacketCircle\installer\windows-x86_64\v.*" -Directory -ErrorAction SilentlyContinue |
+            Sort-Object { [version]($_.Name -replace '^v\.', '') } -Descending
+        foreach ($release in $releases) {
+            $packetCircle = $candidates | ForEach-Object { Join-Path $release.FullName $_ } | Where-Object { Test-Path $_ } | Select-Object -First 1
+            if ($null -ne $packetCircle) {
+                break
+            }
+        }
+        if ($null -ne $packetCircle) {
+            $pluginDir = "${env:APPDATA}\Wireshark\plugins\${wiresharkMajorMinor}\${pluginType}"
             New-Item -ItemType Directory -Force -Path "${pluginDir}" | Out-Null
-            Copy-Item $packetCircle.FullName "${pluginDir}"
+            Copy-Item $packetCircle "${pluginDir}\packetcircle.dll"
         } else {
             Write-Output "PacketCircle is not available for Wireshark ${wiresharkVersion}"
         }
