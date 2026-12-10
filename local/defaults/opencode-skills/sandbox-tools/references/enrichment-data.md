@@ -114,7 +114,7 @@ Wireshark manufacturer database for MAC address vendor identification.
 **Usage with tools:**
 
 ```pwsh
-C:\Tools\hayabusa\hayabusa.exe csv-timeline -d Desktop\readonly\evtx -r C:\git\hayabusa-rules
+C:\Tools\hayabusa\hayabusa.exe dfir-timeline -d Desktop\readonly\evtx -r C:\git\hayabusa-rules
 C:\Tools\chainsaw\chainsaw.exe hunt Desktop\readonly\evtx -s C:\git\sigma\rules
 ```
 

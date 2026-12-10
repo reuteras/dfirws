@@ -427,7 +427,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".msi"
             Name      = "lessmsi (list files)"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\lessmsi\lessmsi.exe l '%1'"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\lessmsi\lessmsi.exe l -t File '%1'"
         }
         @{
             Extension = ".msi"
@@ -4568,14 +4568,14 @@ $TOOL_DEFINITIONS += @{
     ContextMenu = @(
         @{
             Extension = ".evtx"
-            Name      = "hayabusa csv-timeline (to readwrite)"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\hayabusa\hayabusa.exe csv-timeline -w -f '%1' -o C:\Users\WDAGUtilityAccount\Desktop\readwrite\hayabusa-`$(Get-Date -Format yyyyMMdd-HHmmss).csv"
+            Name      = "hayabusa dfir-timeline (to readwrite)"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\hayabusa\hayabusa.exe dfir-timeline -w -f '%1' -o C:\Users\WDAGUtilityAccount\Desktop\readwrite\hayabusa-`$(Get-Date -Format yyyyMMdd-HHmmss).csv"
         }
     )
     Tags = @("log-analysis", "event-log", "sigma", "detection", "timeline", "incident-response")
     Notes = "Hayabusa (隼) is a sigma-based threat hunting and fast forensics timeline generator for Windows event logs."
-    Tips = "Sigma based EVTX hunting and timelining. Run update-rules from the network sandbox, then csv-timeline or json-timeline; analyse the output with takajo or Timeline Explorer."
-    Usage = "hayabusa.exe csv-timeline -d <evtx dir> -o timeline.csv"
+    Tips = "Sigma based EVTX hunting and timelining. Run update-rules from the network sandbox, then dfir-timeline (-t csv or json); analyse the output with takajo or Timeline Explorer."
+    Usage = "hayabusa.exe dfir-timeline -d <evtx dir> -o timeline.csv"
     SampleCommands = @()
     SampleFiles = @()
     Dependencies = @()

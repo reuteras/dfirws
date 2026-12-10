@@ -19,7 +19,7 @@
 Hayabusa (隼) is a sigma-based threat hunting and fast forensics timeline generator for Windows event logs.
 
 ## Tips
-Sigma based EVTX hunting and timelining. Run update-rules from the network sandbox, then csv-timeline or json-timeline; analyse the output with takajo or Timeline Explorer.
+Sigma based EVTX hunting and timelining. Run update-rules from the network sandbox, then dfir-timeline (-t csv or json); analyse the output with takajo or Timeline Explorer.
 
 ## Usage
-hayabusa.exe csv-timeline -d <evtx dir> -o timeline.csv
+hayabusa.exe dfir-timeline -d <evtx dir> -o timeline.csv
