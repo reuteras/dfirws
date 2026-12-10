@@ -6,7 +6,7 @@
 
 **Vendor:** Delphier
 
-**License:** [See repository](https://github.com/Delphier/dumpbin)
+**License:** [Proprietary (Microsoft Visual Studio)](https://visualstudio.microsoft.com/license-terms/)
 
 **Source:** GitHub Release
 

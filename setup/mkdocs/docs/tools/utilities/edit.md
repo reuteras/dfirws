@@ -12,7 +12,7 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** text-editor
+**Tags:** text-editor, tui
 
 Edit is a simple text editor for Windows made by Microsoft.
 

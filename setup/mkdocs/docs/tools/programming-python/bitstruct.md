@@ -12,9 +12,9 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** binary-analysis, data-processing
+**Tags:** binary-analysis, data-processing, library
 
-import bitstruct
+Python library for converting between Python values and C style bit field structures.
 
 ## Tips
 Packs and unpacks bit level structures in Python; useful for custom binary formats.

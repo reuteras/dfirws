@@ -6,7 +6,7 @@
 
 **Vendor:** mgeeky
 
-**License:** [See repository](https://github.com/mgeeky/msidump)
+**License:** [No license stated](https://github.com/mgeeky/msidump)
 
 **Source:** Python
 

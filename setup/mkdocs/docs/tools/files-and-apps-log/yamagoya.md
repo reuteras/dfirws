@@ -6,7 +6,7 @@
 
 **Vendor:** JPCERTCC
 
-**License:** [See repository](https://github.com/JPCERTCC/YAMAGoya/blob/main/LICENSE.txt)
+**License:** [BSD-3-Clause](https://github.com/JPCERTCC/YAMAGoya/blob/main/LICENSE.txt)
 
 **Source:** GitHub Release
 

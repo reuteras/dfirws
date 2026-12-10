@@ -14,9 +14,9 @@
 
 **File Extensions:** `.yml`, `.yaml`
 
-**Tags:** sigma, detection
+**Tags:** sigma, detection, library
 
-sigma convert -t loki <rules dir>
+pySigma backend that converts Sigma rules to Grafana Loki LogQL queries.
 
 ## Tips
 Loki backend for sigma-cli producing LogQL queries for Grafana Loki.

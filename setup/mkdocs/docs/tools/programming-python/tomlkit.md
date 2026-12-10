@@ -14,9 +14,9 @@
 
 **File Extensions:** `.toml`
 
-**Tags:** parsing, data-processing
+**Tags:** parsing, data-processing, library
 
-import tomlkit
+Python library for reading and writing TOML files while keeping their formatting.
 
 ## Tips
 TOML parsing library used by other tools; nothing to run directly.

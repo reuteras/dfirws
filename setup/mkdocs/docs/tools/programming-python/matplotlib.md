@@ -12,9 +12,9 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** visualization
+**Tags:** visualization, library
 
-import matplotlib.pyplot as plt
+Python plotting library, used by notebooks and other tools in dfirws.
 
 ## Tips
 Plotting library for notebooks and scripts; nothing to run directly.

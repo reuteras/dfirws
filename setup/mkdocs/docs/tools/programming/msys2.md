@@ -6,7 +6,7 @@
 
 **Vendor:** MSYS2
 
-**License:** [See repository](https://github.com/msys2/MSYS2-packages)
+**License:** [BSD-3-Clause](https://github.com/msys2/MSYS2-packages/blob/master/LICENSE)
 
 **Source:** Installer
 

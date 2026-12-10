@@ -12,7 +12,7 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** reverse-engineering
+**Tags:** reverse-engineering, plugins
 
 Jupyter Plugin for Cutter.
 

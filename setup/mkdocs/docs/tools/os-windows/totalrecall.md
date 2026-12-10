@@ -6,7 +6,7 @@
 
 **Vendor:** xaitax
 
-**License:** [See repository](https://github.com/xaitax/TotalRecall)
+**License:** [No license stated](https://github.com/xaitax/TotalRecall)
 
 **Source:** Git
 

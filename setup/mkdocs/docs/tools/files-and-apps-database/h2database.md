@@ -6,7 +6,7 @@
 
 **Vendor:** h2database
 
-**License:** [See repository](https://github.com/h2database/h2database/blob/master/LICENSE.txt)
+**License:** [MPL-2.0 or EPL-1.0](https://github.com/h2database/h2database/blob/master/LICENSE.txt)
 
 **Source:** GitHub Release
 

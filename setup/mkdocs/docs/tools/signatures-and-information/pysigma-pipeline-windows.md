@@ -14,9 +14,9 @@
 
 **File Extensions:** `.yml`, `.yaml`
 
-**Tags:** sigma, detection, windows
+**Tags:** sigma, detection, windows, library
 
-sigma convert -t <target> -p windows-logsources <rules dir>
+pySigma processing pipeline that maps generic Sigma rules to Windows event log channels and fields.
 
 ## Tips
 Pipelines that map generic Sigma log sources to Windows event log channels and audit event IDs.

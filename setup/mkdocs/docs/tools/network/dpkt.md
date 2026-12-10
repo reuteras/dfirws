@@ -14,9 +14,9 @@
 
 **File Extensions:** `.pcap`, `.pcapng`
 
-**Tags:** network-analysis, pcap, protocol-analysis
+**Tags:** network-analysis, pcap, protocol-analysis, library
 
-import dpkt
+Fast and simple Python library for creating and parsing network packets and pcap files.
 
 ## Tips
 Fast PCAP parsing library for scripts. pyshark and scapy are easier for interactive work.

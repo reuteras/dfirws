@@ -16,7 +16,7 @@
 
 **Tags:** network-analysis, pcap, security-testing
 
-scapy
+Scapy is an interactive packet manipulation tool and library for reading, dissecting, crafting and writing network packets and pcap files.
 
 ## Tips
 Craft, send and dissect packets in Python. rdpcap('file.pcap') loads a capture for analysis; sniffing and sending need the network sandbox and administrator rights.

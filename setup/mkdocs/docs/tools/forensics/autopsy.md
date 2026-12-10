@@ -6,7 +6,7 @@
 
 **Vendor:** sleuthkit
 
-**License:** [See repository](https://github.com/sleuthkit/autopsy)
+**License:** [Apache-2.0](https://github.com/sleuthkit/autopsy/blob/develop/LICENSE-2.0.txt)
 
 **Source:** GitHub Release
 

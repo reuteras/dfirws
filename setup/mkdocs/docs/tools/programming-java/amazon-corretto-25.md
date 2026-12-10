@@ -14,7 +14,7 @@
 
 **File Extensions:** `.java`
 
-**Tags:** java
+**Tags:** java, runtime
 
 Amazon Corretto is a no-cost, multiplatform, production-ready distribution of the Open Java Development Kit (OpenJDK).
 

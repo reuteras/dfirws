@@ -12,9 +12,9 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** data-processing
+**Tags:** data-processing, library
 
-import prettytable
+Python library for printing data as ASCII tables.
 
 ## Tips
 ASCII table output for scripts; nothing to run directly.

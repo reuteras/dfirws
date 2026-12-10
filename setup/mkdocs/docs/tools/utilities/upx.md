@@ -6,7 +6,7 @@
 
 **Vendor:** upx
 
-**License:** [See repository](https://github.com/upx/upx/blob/devel/LICENSE)
+**License:** [GPL-2.0-or-later with the UPX exception](https://github.com/upx/upx/blob/devel/LICENSE)
 
 **Source:** GitHub Release
 

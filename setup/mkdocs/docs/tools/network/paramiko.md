@@ -12,9 +12,9 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** network, scripting
+**Tags:** network, scripting, library
 
-import paramiko
+Python implementation of the SSH2 protocol for SSH and SFTP clients and servers.
 
 ## Tips
 SSH client library for scripts; needs the network sandbox to reach hosts.

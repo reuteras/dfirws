@@ -12,9 +12,9 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** reverse-engineering, emulation
+**Tags:** reverse-engineering, emulation, library
 
-import unicorn
+Python bindings for the Unicorn CPU emulator, used to emulate shellcode and code snippets for many architectures.
 
 ## Tips
 CPU emulator library. Emulate shellcode or decryption routines in scripts; speakeasy and scare are the higher level tools built on it.

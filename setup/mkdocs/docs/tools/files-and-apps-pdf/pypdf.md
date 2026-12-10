@@ -14,9 +14,9 @@
 
 **File Extensions:** `.pdf`
 
-**Tags:** pdf, data-extraction
+**Tags:** pdf, data-extraction, library
 
-import pypdf
+Pure Python library for reading, splitting, merging and transforming PDF files.
 
 ## Tips
 Read, split and extract text from PDFs in scripts. Use pdf-parser, peepdf or pdfalyzer for malicious PDFs.

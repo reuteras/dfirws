@@ -12,9 +12,9 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** data-processing, search
+**Tags:** data-processing, search, library
 
-import textsearch
+Python library for fast multi-keyword search in text, used as a library by other tools.
 
 ## Tips
 Fast multi keyword search library used by other tools; nothing to run directly.

@@ -12,9 +12,9 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** visualization, graph
+**Tags:** visualization, graph, library
 
-import networkx as nx
+Python library for creating, analysing and manipulating graphs and networks.
 
 ## Tips
 Graph analysis in Python. Build process trees or infrastructure graphs and export them to pyvis for interactive visualisation.

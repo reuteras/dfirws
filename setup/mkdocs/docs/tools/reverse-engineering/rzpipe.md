@@ -14,9 +14,9 @@
 
 **File Extensions:** `.exe`, `.dll`, `.elf`, `.bin`
 
-**Tags:** reverse-engineering, scripting
+**Tags:** reverse-engineering, scripting, library
 
-import rzpipe; r = rzpipe.open('file.exe')
+rzpipe scripts the rizin reverse engineering framework from Python.
 
 ## Tips
 Script Rizin (the engine behind Cutter) from Python with r.cmd('aaa'). r2pipe works the same for radare2.

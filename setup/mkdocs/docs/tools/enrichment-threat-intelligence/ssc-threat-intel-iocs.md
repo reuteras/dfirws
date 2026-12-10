@@ -6,7 +6,7 @@
 
 **Vendor:** SecurityScorecard
 
-**License:** [See repository](https://github.com/securityscorecard/SSC-Threat-Intel-IoCs)
+**License:** [No license stated](https://github.com/securityscorecard/SSC-Threat-Intel-IoCs)
 
 **Source:** Enrichment
 

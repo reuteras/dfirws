@@ -6,7 +6,7 @@
 
 **Vendor:** ProcDOT
 
-**License:** [Freeware](https://procdot.com/)
+**License:** [ISC](https://www.procdot.com/faqs.htm)
 
 **Source:** HTTP
 

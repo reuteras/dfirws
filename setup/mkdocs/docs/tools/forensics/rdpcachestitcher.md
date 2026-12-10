@@ -6,7 +6,7 @@
 
 **Vendor:** BSI-Bund
 
-**License:** [See repository](https://github.com/BSI-Bund/RdpCacheStitcher)
+**License:** [LGPL-3.0-or-later](https://github.com/BSI-Bund/RdpCacheStitcher#license)
 
 **Source:** GitHub Release
 

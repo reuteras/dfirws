@@ -14,7 +14,7 @@
 
 **Tags:** osint, network, forensics, visualization
 
-unfurl '<url>'
+unfurl expands URLs into a graph of their components and decodes the data in them, such as timestamps, IDs and encoded parameters.
 
 ## Tips
 Breaks URLs into their parts and decodes embedded timestamps, IDs and tracking data (Google, Twitter, Discord, Snowflake IDs). Start the web UI with unfurl_app for a graph view. Runs in its own venv (venv.ps1 -unfurl).

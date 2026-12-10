@@ -12,7 +12,9 @@
 
 **Profiles:** Full, Basic
 
-import pyasn1
+**Tags:** parsing, cryptography, library
+
+Pure Python implementation of ASN.1 types and DER/BER/CER codecs, useful for parsing certificates and other ASN.1 data.
 
 ## Tips
 Decode ASN.1 structures such as certificates and Kerberos tickets in scripts.

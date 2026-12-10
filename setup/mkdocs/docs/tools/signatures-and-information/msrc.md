@@ -6,7 +6,7 @@
 
 **Vendor:** reuteras
 
-**License:** [See repository](https://github.com/reuteras/MSRC)
+**License:** [No license stated](https://github.com/reuteras/MSRC)
 
 **Source:** Git
 

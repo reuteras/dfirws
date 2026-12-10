@@ -16,7 +16,7 @@
 
 **Tags:** steganography, audio
 
-stegolsb steglsb -r -i stego.png -o out.bin -n 1
+stego-lsb hides and extracts data in the least significant bits of BMP and PNG images, WAV files and byte sequences, and can extract LSB data for steganalysis.
 
 ## Tips
 Hides and recovers data in the least significant bits of PNG and WAV files. Try -n 1 to 4 bits when recovering unknown payloads.

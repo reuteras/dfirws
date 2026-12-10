@@ -2,11 +2,11 @@
 
 **Category:** Editors
 
-**Homepage:** <https://github.com/Predelnik/DSpellCheck>
+**Homepage:** <https://github.com/pnedev/comparePlus>
 
-**Vendor:** Predelnik
+**Vendor:** pnedev
 
-**License:** [GPL-2.0](https://github.com/pnedev/comparePlus/blob/main/license.txt)
+**License:** [GPL-3.0](https://github.com/pnedev/comparePlus/blob/main/license.txt)
 
 **Source:** GitHub Release
 

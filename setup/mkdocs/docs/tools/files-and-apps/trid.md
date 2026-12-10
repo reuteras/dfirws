@@ -6,15 +6,15 @@
 
 **Vendor:** Marco Pontello
 
-**License:** [TrID is free for personal / non commercial use.](https://mark0.net/soft-trid-e.html)
+**License:** [Freeware (personal and non-commercial use only)](https://mark0.net/soft-trid-e.html)
 
 **Source:** HTTP
 
 **Profiles:** Full, Basic
 
-**Tags:** file-analysis
+**Tags:** file-analysis, cli
 
-TrID is a file identifier utility.
+TrID is a file identifier utility. Free for personal and non-commercial use.
 
 ## Tips
 TrID is installed in .\mount\Tools\trid.

@@ -6,7 +6,7 @@
 
 **Vendor:** reuteras
 
-**License:** [See repository](https://github.com/reuteras/ai-fs-proxy)
+**License:** [No license stated](https://github.com/reuteras/ai-fs-proxy)
 
 **Source:** Git
 

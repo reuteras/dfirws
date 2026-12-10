@@ -6,7 +6,7 @@
 
 **Vendor:** binref
 
-**License:** [See repository](https://github.com/binref/refinery/blob/master/LICENSE.md)
+**License:** [BSD-3-Clause](https://github.com/binref/refinery/blob/master/LICENSE.md)
 
 **Source:** Python
 

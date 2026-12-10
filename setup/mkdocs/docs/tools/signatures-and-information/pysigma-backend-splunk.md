@@ -14,9 +14,9 @@
 
 **File Extensions:** `.yml`, `.yaml`
 
-**Tags:** sigma, detection, siem
+**Tags:** sigma, detection, siem, library
 
-sigma convert -t splunk <rules dir>
+pySigma backend that converts Sigma rules to Splunk SPL queries.
 
 ## Tips
 Splunk backend for sigma-cli producing SPL searches and saved search configuration.

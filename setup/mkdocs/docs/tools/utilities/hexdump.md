@@ -14,9 +14,9 @@
 
 **File Extensions:** `.bin`
 
-**Tags:** hex-editor, binary-analysis
+**Tags:** hex-editor, binary-analysis, library
 
-hexdump <file>
+Python library and command line tool for dumping binary data as hex and restoring it.
 
 ## Tips
 Simple hex dump from Python. ImHex or xxd from MSYS2 give more options.

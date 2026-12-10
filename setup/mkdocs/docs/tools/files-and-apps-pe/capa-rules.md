@@ -12,6 +12,8 @@
 
 **Profiles:** Full, Basic
 
+**Tags:** detection-rules, malware-analysis
+
 Rules for capa.
 
 ## Tips

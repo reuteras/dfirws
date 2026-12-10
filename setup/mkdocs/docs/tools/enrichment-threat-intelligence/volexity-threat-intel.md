@@ -6,7 +6,7 @@
 
 **Vendor:** Volexity
 
-**License:** [See repository](https://github.com/volexity/threat-intel)
+**License:** [BSD-2-Clause](https://github.com/volexity/threat-intel/blob/main/LICENSE.txt)
 
 **Source:** Enrichment
 

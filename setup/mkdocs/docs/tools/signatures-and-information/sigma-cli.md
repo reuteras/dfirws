@@ -16,7 +16,7 @@
 
 **Tags:** sigma, detection, log-analysis
 
-sigma convert -t <target> -p <pipeline> <rules dir>
+sigma-cli converts Sigma detection rules to queries for SIEMs and other backends and checks rules for errors. It uses pySigma and the installed backends.
 
 ## Tips
 Converts Sigma rules using the installed backends (elasticsearch, loki, splunk, sqlite) and pipelines (sysmon, windows). 'sigma list targets' shows what is available and 'sigma check' validates rules.

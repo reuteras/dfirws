@@ -6,7 +6,7 @@
 
 **Vendor:** PST Walker
 
-**License:** [Proprietary](https://www.pstwalker.com/licensing-policy.html)
+**License:** [Proprietary (Lite and trial licenses are non-commercial only)](https://www.pstwalker.com/licensing-policy.html)
 
 **Source:** HTTP
 
@@ -16,7 +16,7 @@
 
 **Tags:** email, forensics
 
-PST Walker is a tool for analyzing PST files.
+PST Walker is a tool for analyzing PST files. The Lite and trial licenses may not be used for commercial purposes.
 
 ## Tips
 PST Walker is installed in .\mount\Tools\pstwalker.

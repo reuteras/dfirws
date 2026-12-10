@@ -6,7 +6,7 @@
 
 **Vendor:** 4n0nym0us
 
-**License:** [See repository](https://github.com/4n0nym0us/4n4lDetector)
+**License:** [Freeware (personal and research use only)](https://github.com/4n0nym0us/4n4lDetector#license-of-use)
 
 **Source:** GitHub Release
 
@@ -16,7 +16,7 @@
 
 **Tags:** malware-analysis, pe-analysis, detection
 
-Advanced static analysis tool
+Advanced static analysis tool. The free version is for personal and research use only.
 
 ## Tips
 4n4lDetector is a powerful static analysis tool focused on Microsoft Windows executables, libraries, drivers, and memory dumps, while its integrated modules can analyze virtually any file type with reliable performance and accurate detection.

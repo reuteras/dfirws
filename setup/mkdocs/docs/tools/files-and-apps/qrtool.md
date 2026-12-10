@@ -6,7 +6,7 @@
 
 **Vendor:** sorairolake
 
-**License:** [See repository](https://github.com/sorairolake/qrtool)
+**License:** [Apache-2.0 OR MIT](https://github.com/sorairolake/qrtool/tree/develop/LICENSES)
 
 **Source:** GitHub Release
 

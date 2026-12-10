@@ -14,9 +14,9 @@
 
 **File Extensions:** `.rec`
 
-**Tags:** forensics, data-processing
+**Tags:** forensics, data-processing, library
 
-rdump records.rec -w out.csv
+flow.record defines structured records that can be streamed to disk or piped between tools. It is the output format of dissect.target.
 
 ## Tips
 Reads and writes dissect record streams. Use rdump with -F to select fields, -s for filter expressions and -w to write CSV, JSON or JSONL.

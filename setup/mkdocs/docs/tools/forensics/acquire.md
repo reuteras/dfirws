@@ -16,7 +16,7 @@
 
 **Tags:** forensics, incident-response, acquisition, disk-forensics
 
-acquire --help
+acquire from Fox-IT collects forensic artifacts from disk images or a live system into a lightweight container for later analysis with dissect.
 
 ## Tips
 Dissect's collector: 'acquire -p full' collects artifacts from a live host or 'acquire <image>' from an image into a tar file. acquire-decrypt opens encrypted collections.

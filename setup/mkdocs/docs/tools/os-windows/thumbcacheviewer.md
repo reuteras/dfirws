@@ -6,7 +6,7 @@
 
 **Vendor:** thumbcacheviewer
 
-**License:** [See repository](https://github.com/thumbcacheviewer/thumbcacheviewer)
+**License:** [GPL-3.0-or-later](https://github.com/thumbcacheviewer/thumbcacheviewer)
 
 **Source:** GitHub Release
 

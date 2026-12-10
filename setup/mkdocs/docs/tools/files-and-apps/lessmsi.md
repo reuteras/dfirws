@@ -14,7 +14,7 @@
 
 **File Extensions:** `.msi`
 
-**Tags:** windows
+**Tags:** windows, data-extraction
 
 lessmsi is a tool to view and extract the contents of a Windows Installer (.msi) file.
 

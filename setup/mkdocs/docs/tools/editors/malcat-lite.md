@@ -6,7 +6,7 @@
 
 **Vendor:** Malcat EI
 
-**License:** [Proprietary](https://malcat.fr/)
+**License:** [Proprietary (free Lite edition, non-commercial use only)](https://malcat.fr/)
 
 **Source:** HTTP
 
@@ -16,7 +16,7 @@
 
 **Tags:** pe-analysis, malware-analysis, hex-editor, disassembler
 
-Malcat is a malware analysis and reverse engineering tool.
+Malcat is a malware analysis and reverse engineering tool. The free Lite edition may not be used in a commercial or professional context.
 
 ## Tips
 Beside these limitations (missing features), please not that the lite edition cannot be used in a professional environment.

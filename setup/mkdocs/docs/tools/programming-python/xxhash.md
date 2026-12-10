@@ -12,9 +12,9 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** hashing
+**Tags:** hashing, library
 
-import xxhash
+Python bindings for the fast xxHash non-cryptographic hash algorithm.
 
 ## Tips
 Fast non cryptographic hashing used by other tools; nothing to run directly.

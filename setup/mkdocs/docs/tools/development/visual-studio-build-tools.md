@@ -12,6 +12,8 @@
 
 **Profiles:** Full, Basic
 
+**Tags:** windows, cli
+
 The most comprehensive IDE for .NET and C++ developers on Windows for building web, cloud, desktop, mobile apps, services and games.
 
 ## Tips

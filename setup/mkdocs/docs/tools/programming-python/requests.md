@@ -12,9 +12,9 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** network, http
+**Tags:** network, http, library
 
-import requests
+Python HTTP client library, used as a library by many tools.
 
 ## Tips
 HTTP client library for scripts; needs the network sandbox to reach the internet.

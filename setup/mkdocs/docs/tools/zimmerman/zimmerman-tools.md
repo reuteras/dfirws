@@ -12,6 +12,8 @@
 
 **Profiles:** Full, Basic
 
+**Tags:** forensics, windows, registry, event-log, artifact-extraction
+
 Zimmerman Tools is a collection of Windows forensics tools developed by Eric Zimmerman.
 
 ## Tips

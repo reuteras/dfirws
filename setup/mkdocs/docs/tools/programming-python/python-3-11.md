@@ -1,6 +1,6 @@
 # Python 3.11
 
-**Category:** Programming
+**Category:** Programming / Python
 
 **Homepage:** <https://www.python.org/>
 
@@ -14,7 +14,7 @@
 
 **File Extensions:** `.py`
 
-**Tags:** python
+**Tags:** python, runtime
 
 Python is a programming language that lets you work quickly and integrate systems more effectively.
 

@@ -6,7 +6,7 @@
 
 **Vendor:** dokan-dev
 
-**License:** [See repository](https://github.com/dokan-dev/dokany)
+**License:** [LGPL-3.0 (library, driver) and MIT (samples)](https://github.com/dokan-dev/dokany#licensing)
 
 **Source:** GitHub Release
 

@@ -1,6 +1,6 @@
 # Incident-Response-Powershell
 
-**Category:** Incident Response
+**Category:** IR
 
 **Homepage:** <https://github.com/Bert-JanP/Incident-Response-Powershell>
 

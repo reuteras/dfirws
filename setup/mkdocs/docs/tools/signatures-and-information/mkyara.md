@@ -16,7 +16,7 @@
 
 **Tags:** yara, detection-rules, malware-analysis
 
-mkyara -i <file> -s <start offset> -e <end offset>
+mkYARA generates YARA rules from a region of binary code by masking operands, so the rule matches the same function in related samples.
 
 ## Tips
 Generates YARA rules from a code region by masking operands. Use it to write a signature for a unique function in a sample.

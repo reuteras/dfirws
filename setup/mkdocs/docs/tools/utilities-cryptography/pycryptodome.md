@@ -12,9 +12,9 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** encryption, cryptography
+**Tags:** encryption, cryptography, library
 
-from Crypto.Cipher import AES
+Self-contained Python cryptography library with ciphers, hashes and public key algorithms, often used to decrypt malware configurations.
 
 ## Tips
 Crypto primitives (AES, RC4, RSA, ChaCha20, hashes) for decrypting configs and payloads in scripts.

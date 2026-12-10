@@ -14,9 +14,9 @@
 
 **File Extensions:** `.yml`, `.yaml`
 
-**Tags:** sigma, detection, log-analysis, search
+**Tags:** sigma, detection, log-analysis, search, library
 
-sigma convert -t lucene <rules dir>
+pySigma backend that converts Sigma rules to Elasticsearch Lucene, ES|QL and EQL queries.
 
 ## Tips
 Elasticsearch backend for sigma-cli producing Lucene, EQL or ES|QL queries.

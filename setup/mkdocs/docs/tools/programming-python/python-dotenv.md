@@ -12,7 +12,9 @@
 
 **Profiles:** Full, Basic
 
-from dotenv import load_dotenv
+**Tags:** python, library
+
+Python library that reads key-value pairs from a .env file into environment variables.
 
 ## Tips
 Loads .env files into the environment for scripts; nothing to run directly.

@@ -12,7 +12,7 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** data-processing
+**Tags:** data-processing, library
 
 Fundamental package for array computing in Python.
 

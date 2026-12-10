@@ -12,7 +12,7 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** binary-diffing
+**Tags:** binary-diffing, gui
 
 WinMerge is a visual file and directory comparison tool that helps you compare files and directories. It is useful for identifying differences between files, merging changes, and synchronizing directories.
 

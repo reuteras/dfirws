@@ -1,6 +1,6 @@
 # csvkit
 
-**Category:** Malware tools
+**Category:** Utilities
 
 **Homepage:** <https://github.com/wireservice/csvkit>
 

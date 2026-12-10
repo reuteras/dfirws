@@ -14,9 +14,9 @@
 
 **File Extensions:** `.rtf`
 
-**Tags:** office, rtf, data-extraction
+**Tags:** office, rtf, data-extraction, library
 
-import compressed_rtf
+Python library for compressing and decompressing Compressed RTF (LZFu), the format used for RTF message bodies in Outlook MSG and PST files.
 
 ## Tips
 Decompresses RTF stored in Outlook MSG files. Used by extract-msg; nothing to run directly.

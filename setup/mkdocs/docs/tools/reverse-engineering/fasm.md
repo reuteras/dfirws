@@ -14,7 +14,7 @@
 
 **File Extensions:** `.asm`
 
-**Tags:** reverse-engineering
+**Tags:** reverse-engineering, cli
 
 FASM is a fast assembler for x86 and x86-64 architectures.
 

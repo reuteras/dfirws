@@ -12,7 +12,7 @@
 
 **Profiles:** Full (not included in Basic profile)
 
-**Tags:** network
+**Tags:** network, cli
 
 Tailscale is a modern VPN solution that allows you to create secure, private networks between your devices. It is designed to be easy to use and can be used for remote access, secure file sharing, and connecting devices across different networks.
 

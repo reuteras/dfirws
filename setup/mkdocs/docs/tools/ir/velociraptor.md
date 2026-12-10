@@ -6,7 +6,7 @@
 
 **Vendor:** Velocidex
 
-**License:** [See repository](https://github.com/Velocidex/velociraptor/blob/master/LICENSE)
+**License:** [AGPL-3.0](https://github.com/Velocidex/velociraptor/blob/master/LICENSE)
 
 **Source:** GitHub Release
 

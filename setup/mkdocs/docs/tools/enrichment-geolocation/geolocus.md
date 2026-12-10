@@ -6,7 +6,7 @@
 
 **Vendor:** Geolocus
 
-**License:** [See website](https://www.geolocus.io/)
+**License:** [No license stated (free database; location data from IPinfo)](https://www.geolocus.io/)
 
 **Source:** Enrichment
 

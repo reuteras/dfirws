@@ -12,9 +12,9 @@
 
 **Profiles:** Full, Basic
 
-**Tags:** network, dns
+**Tags:** network, dns, library
 
-import pycares
+Python interface for the c-ares asynchronous DNS library, used as a library by other tools.
 
 ## Tips
 c-ares DNS bindings used by aiodns; nothing to run directly.

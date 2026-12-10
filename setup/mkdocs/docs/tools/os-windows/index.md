@@ -3,7 +3,7 @@
 | Tool | Source | Description | Tags | File Extensions | Profiles |
 | --- | --- | --- | --- | --- | --- |
 | [API Monitor](api-monitor.md) | HTTP | API Monitor is a tool for monitoring Windows API calls. | reverse-engineering, api-tracing, dynamic-analysis | `.exe`, `.dll` |  |
-| [BlueTuxedo](bluetuxedo.md) | Git | A tiny tool built to find and fix common misconfigurations in Active Directory-integrated DNS | windows, network-analysis, dns |  |  |
+| [BlueTuxedo](bluetuxedo.md) | Git | A tiny tool built to find and fix common misconfigurations in Active Directory-integrated DNS. Licensed under the Commons Clause, which forbids selling it. | windows, network-analysis, dns |  |  |
 | [CimSweep](cimsweep.md) | Git | CimSweep is a suite of CIM/WMI-based tools that enable the ability to perform incident response and hunting operations remotely across all versions of Windows. | windows, forensics |  |  |
 | [Fibratus](fibratus.md) | GitHub Release | Adversary tradecraft detection, protection, and hunting | windows, monitoring | `.etl` | Full only |
 | [Jumplist Browser](jumplist-browser.md) | GitHub Release | Automatic/Custom Destinations & LNK (MS-SHLLINK) Browser | windows, forensics, artifact-extraction | `.automaticDestinations-ms`, `.customDestinations-ms`, `.lnk` |  |

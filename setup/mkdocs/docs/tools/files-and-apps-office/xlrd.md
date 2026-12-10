@@ -16,7 +16,7 @@
 
 **Tags:** office, data-extraction
 
-runxlrd.py show <file.xls>
+Python library for reading data from legacy Excel .xls spreadsheets.
 
 ## Tips
 Reads legacy .xls files. runxlrd.py dumps sheets and cells from the command line without Excel.

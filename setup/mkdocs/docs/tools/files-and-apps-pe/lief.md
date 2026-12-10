@@ -14,9 +14,9 @@
 
 **File Extensions:** `.exe`, `.dll`, `.elf`, `.mach-o`
 
-**Tags:** pe-analysis, elf-analysis, binary-analysis
+**Tags:** pe-analysis, elf-analysis, binary-analysis, library
 
-import lief; b = lief.parse('file.exe')
+LIEF parses, modifies and rebuilds PE, ELF and Mach-O executables from Python.
 
 ## Tips
 Parse and modify PE, ELF, Mach-O and DEX files. Good for scripted extraction of imports, resources, signatures and for patching headers.

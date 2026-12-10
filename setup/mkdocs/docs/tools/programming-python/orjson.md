@@ -14,9 +14,9 @@
 
 **File Extensions:** `.json`
 
-**Tags:** json, data-processing
+**Tags:** json, data-processing, library
 
-import orjson
+Fast Python JSON library, used as a library by other tools.
 
 ## Tips
 Fast JSON library used by other tools; nothing to run directly.

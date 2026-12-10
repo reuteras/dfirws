@@ -6,7 +6,7 @@
 
 **Vendor:** StrawberryPerl
 
-**License:** [See repository](https://github.com/StrawberryPerl/Perl-Dist-Strawberry/blob/master/LICENSE)
+**License:** [Artistic-1.0-Perl or GPL-1.0-or-later](https://github.com/StrawberryPerl/Perl-Dist-Strawberry/blob/master/LICENSE)
 
 **Source:** GitHub Release
 
@@ -14,7 +14,7 @@
 
 **File Extensions:** `.pl`, `.pm`
 
-**Tags:** scripting
+**Tags:** scripting, runtime
 
 Strawberry Perl is a Perl distribution for Windows that includes a complete Perl environment.
 

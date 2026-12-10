@@ -2,25 +2,25 @@
 
 | Tool | Source | Description | Tags | File Extensions | Profiles |
 | --- | --- | --- | --- | --- | --- |
-| [Loki](loki.md) | GitHub Release | Loki - Simple IOC and YARA Scanner | malware-analysis, ioc-scanner, yara, detection | `.exe`, `.dll`, `.bin` |  |
+| [Loki](loki.md) | GitHub Release | Loki-RS is a high-performance, multi-threaded YARA and IOC scanner, the Rust successor of Loki. | malware-analysis, ioc-scanner, yara, detection | `.exe`, `.dll`, `.bin` |  |
 | [MSRC](msrc.md) | Git | Data from Microsoft patch tuesdays. | vulnerability, windows |  |  |
 | [PatchaPalooza](patchapalooza.md) | Git | A comprehensive tool that provides an insightful analysis of Microsoft's monthly security updates. | vulnerability, windows, binary-diffing |  |  |
 | [Shadow-Pulse](shadow-pulse.md) | Git | Information about ransomware groups (Ransomware Analysis Notes) | threat-intelligence, ioc |  |  |
 | [YARA](yara.md) | GitHub Release | YARA is a tool for identifying and classifying malware. | yara, malware-analysis, detection, detection-rules | `.yar`, `.yara`, `.exe`, `.dll`, `.bin` |  |
 | [chainsaw-rules](chainsaw-rules.md) | Git | A set of custom Chainsaw rules for event log threat hunting. | sigma, detection-rules |  |  |
 | [god-mode-rules](god-mode-rules.md) | Git | God Mode Detection Rules | yara, sigma, detection-rules |  |  |
-| [mkyara](mkyara.md) | Python | mkyara -i <file> -s <start offset> -e <end offset> | yara, detection-rules, malware-analysis | `.exe`, `.dll`, `.bin` |  |
-| [ppdeep](ppdeep.md) | Python | import ppdeep | hashing, fuzzy-hashing, binary-diffing |  |  |
-| [pySigma-backend-loki](pysigma-backend-loki.md) | Python | sigma convert -t loki <rules dir> | sigma, detection | `.yml`, `.yaml` |  |
-| [pysigma-backend-elasticsearch](pysigma-backend-elasticsearch.md) | Python | sigma convert -t lucene <rules dir> | sigma, detection, log-analysis, search | `.yml`, `.yaml` |  |
-| [pysigma-backend-splunk](pysigma-backend-splunk.md) | Python | sigma convert -t splunk <rules dir> | sigma, detection, siem | `.yml`, `.yaml` |  |
-| [pysigma-backend-sqlite](pysigma-backend-sqlite.md) | Python | sigma convert -t sqlite <rules dir> | sigma, detection, sqlite | `.yml`, `.yaml` |  |
-| [pysigma-pipeline-sysmon](pysigma-pipeline-sysmon.md) | Python | sigma convert -t <target> -p sysmon <rules dir> | sigma, detection, event-log, windows | `.yml`, `.yaml` |  |
-| [pysigma-pipeline-windows](pysigma-pipeline-windows.md) | Python | sigma convert -t <target> -p windows-logsources <rules dir> | sigma, detection, windows | `.yml`, `.yaml` |  |
+| [mkyara](mkyara.md) | Python | mkYARA generates YARA rules from a region of binary code by masking operands, so the rule matches the same function in related samples. | yara, detection-rules, malware-analysis | `.exe`, `.dll`, `.bin` |  |
+| [ppdeep](ppdeep.md) | Python | Pure Python implementation of ssdeep fuzzy hashing. | hashing, fuzzy-hashing, binary-diffing, library |  |  |
+| [pySigma-backend-loki](pysigma-backend-loki.md) | Python | pySigma backend that converts Sigma rules to Grafana Loki LogQL queries. | sigma, detection, library | `.yml`, `.yaml` |  |
+| [pysigma-backend-elasticsearch](pysigma-backend-elasticsearch.md) | Python | pySigma backend that converts Sigma rules to Elasticsearch Lucene, ES\|QL and EQL queries. | sigma, detection, log-analysis, search, library | `.yml`, `.yaml` |  |
+| [pysigma-backend-splunk](pysigma-backend-splunk.md) | Python | pySigma backend that converts Sigma rules to Splunk SPL queries. | sigma, detection, siem, library | `.yml`, `.yaml` |  |
+| [pysigma-backend-sqlite](pysigma-backend-sqlite.md) | Python | pySigma backend that converts Sigma rules to SQLite queries. | sigma, detection, sqlite, library | `.yml`, `.yaml` |  |
+| [pysigma-pipeline-sysmon](pysigma-pipeline-sysmon.md) | Python | pySigma processing pipeline that maps generic Sigma rules to Sysmon event IDs and fields. | sigma, detection, event-log, windows, library | `.yml`, `.yaml` |  |
+| [pysigma-pipeline-windows](pysigma-pipeline-windows.md) | Python | pySigma processing pipeline that maps generic Sigma rules to Windows event log channels and fields. | sigma, detection, windows, library | `.yml`, `.yaml` |  |
 | [sigma](sigma.md) | Git | Main Sigma Rule Repository | sigma, detection-rules, siem |  |  |
-| [sigma-cli](sigma-cli.md) | Python | sigma convert -t <target> -p <pipeline> <rules dir> | sigma, detection, log-analysis | `.yml`, `.yaml` |  |
+| [sigma-cli](sigma-cli.md) | Python | sigma-cli converts Sigma detection rules to queries for SIEMs and other backends and checks rules for errors. It uses pySigma and the installed backends. | sigma, detection, log-analysis | `.yml`, `.yaml` |  |
 | [signature-base](signature-base.md) | Git | YARA signature and IOC database for my scanners and tools. | yara, detection-rules, ioc | `.yara` |  |
 | [threat-intel](threat-intel.md) | Git | Signatures and IoCs from public Volexity blog posts. | threat-intelligence, ioc |  |  |
-| [yara-python](yara-python.md) | Python | import yara; rules = yara.compile('rules.yar') | yara, malware-analysis, detection | `.yar`, `.yara` |  |
+| [yara-python](yara-python.md) | Python | Python interface for YARA, for compiling rules and scanning files and memory from scripts. | yara, malware-analysis, detection, library | `.yar`, `.yara` |  |
 | [yara-x](yara-x.md) | GitHub Release | yara-x is a faster and more flexible version of YARA. | yara, malware-analysis, detection, detection-rules | `.yar`, `.yara`, `.exe`, `.dll`, `.bin` |  |
 | [yq](yq.md) | GitHub Release | yq is a portable command-line YAML, JSON, XML, CSV, TOML and properties processor. | yaml, data-processing, cli | `.yaml`, `.yml`, `.json`, `.xml`, `.toml` |  |

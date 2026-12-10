@@ -16,7 +16,7 @@
 
 **Tags:** office, vba, deobfuscation, malware-analysis
 
-xlmdeobfuscator -f <file.xls>
+XLMMacroDeobfuscator emulates and deobfuscates malicious Excel 4.0 (XLM) macros in XLS, XLSM and XLSB files.
 
 ## Tips
 Emulates Excel 4.0 (XLM) macros to reveal the hidden commands. --no-ms-excel forces the internal emulator and -x extracts the macros only.

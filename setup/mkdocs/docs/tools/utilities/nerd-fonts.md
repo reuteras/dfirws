@@ -6,7 +6,7 @@
 
 **Vendor:** ryanoasis
 
-**License:** [See repository](https://github.com/ryanoasis/nerd-fonts/blob/master/LICENSE)
+**License:** [OFL-1.1 (fonts) and MIT (scripts)](https://github.com/ryanoasis/nerd-fonts/blob/master/LICENSE)
 
 **Source:** GitHub Release
 
@@ -14,7 +14,7 @@
 
 **File Extensions:** `.ttf`, `.otf`
 
-**Tags:** terminal
+**Tags:** terminal, shell
 
 Nerd Fonts for terminal and more.
 

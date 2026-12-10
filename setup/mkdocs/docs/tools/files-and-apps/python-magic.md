@@ -12,7 +12,9 @@
 
 **Profiles:** Full, Basic
 
-import magic; magic.from_file('file')
+**Tags:** file-analysis, python, library
+
+Python interface to libmagic for identifying file types from their content.
 
 ## Tips
 libmagic bindings giving the same identification as the file command. magika is the machine learning alternative.

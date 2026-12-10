@@ -6,7 +6,7 @@
 
 **Vendor:** avasero
 
-**License:** [See repository](https://github.com/avasero/psexposed)
+**License:** [MIT](https://github.com/avasero/psexposed#license)
 
 **Source:** Git
 

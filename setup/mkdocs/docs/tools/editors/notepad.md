@@ -2,11 +2,11 @@
 
 **Category:** Editors
 
-**Homepage:** <https://github.com/Predelnik/DSpellCheck>
+**Homepage:** <https://notepad-plus-plus.org/>
 
-**Vendor:** Predelnik
+**Vendor:** Don Ho
 
-**License:** [GPL-2.0](https://github.com/Predelnik/DSpellCheck/blob/master/License.txt)
+**License:** [GPL-3.0](https://github.com/notepad-plus-plus/notepad-plus-plus/blob/master/LICENSE)
 
 **Source:** GitHub Release
 
@@ -14,7 +14,7 @@
 
 **File Extensions:** `.txt`, `.log`, `.xml`, `.json`, `.csv`, `.ps1`, `.py`, `.js`
 
-**Tags:** text-editor
+**Tags:** text-editor, code-editor
 
 Notepad++ is a free source code editor and Notepad replacement that supports several programming languages.
 
