@@ -3625,7 +3625,7 @@ $TOOL_DEFINITIONS += @{
     Verify = @(
         @{
             Type = "command"
-            Name = "Stratoshark"
+            Name = "${env:ProgramFiles}\Stratoshark\Stratoshark.exe"
             Expect = "PE32"
         }
     )
