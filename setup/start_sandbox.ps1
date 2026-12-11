@@ -336,7 +336,9 @@ function Set-DefaultForExt {
 
   # 1) The actual association
   $extKey = "HKCU:\Software\Classes\$ext"
-  New-Item -Path $extKey -Force | Out-Null
+  if (-not (Test-Path -LiteralPath $extKey)) {
+    New-Item -Path $extKey | Out-Null
+  }
   Set-ItemProperty -Path $extKey -Name "(default)" -Value $progId
 
   # 2) Make Windows treat it as a text file (helps Explorer “open” behavior)
@@ -367,6 +369,12 @@ $ed = Resolve-Editor -sel $editorSel
 if ($ed) {
     $progRoot = "HKCU:\Software\Classes\$($ed.ProgId)"
 
+    # Create the ProgID key before its subkeys: New-Item -Force on an existing
+    # registry key recreates it empty, which removed shell\open\command and left
+    # .md and the other extensions without a program to open them.
+    New-Item -Path $progRoot -Force | Out-Null
+    Set-ItemProperty -Path $progRoot -Name "FriendlyTypeName" -Value ("WSDFIR " + $ed.Name)
+
     # ProgID open + edit (maximum feel)
     New-Item -Path "$progRoot\shell\open\command" -Force | Out-Null
     Set-ItemProperty -Path "$progRoot\shell\open\command" -Name "(default)" -Value $ed.Cmd
@@ -374,8 +382,6 @@ if ($ed) {
     New-Item -Path "$progRoot\shell\edit\command" -Force | Out-Null
     Set-ItemProperty -Path "$progRoot\shell\edit\command" -Name "(default)" -Value $ed.Cmd
 
-    New-Item -Path $progRoot -Force | Out-Null
-    Set-ItemProperty -Path $progRoot -Name "FriendlyTypeName" -Value ("WSDFIR " + $ed.Name)
     New-Item -Path "$progRoot\DefaultIcon" -Force | Out-Null
     Set-ItemProperty -Path "$progRoot\DefaultIcon" -Name "(default)" -Value $ed.Icon
 

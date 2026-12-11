@@ -16,8 +16,11 @@
        their output is saved. GUI programs are started, checked to still be
        running after a few seconds and then closed.
 
-    Results are written to Desktop\readwrite\context-menu-test-<time>\ as
-    results.csv and one log file per run. Visual checks (menu placement in
+    Everything is written under Desktop\readwrite\context-menu-test\: the
+    extracted samples in samples\ and for each run a <time>\ folder with
+    results.csv, one log file per verb and, in output\, the files the tools
+    write (commands that write to readwrite are redirected there). Remove
+    context-menu-test\ to clean up. Visual checks (menu placement in
     Explorer, what the GUI programs show) still have to be done by hand.
 
 .PARAMETER Run
@@ -54,8 +57,13 @@ $SAMPLES = "C:\git\dfirws-sample-files"
 $ARCHIVE_PASSWORD = "dfirwsTesting"
 $SEVENZIP = "C:\Program Files\7-Zip\7z.exe"
 $STAMP = Get-Date -Format "yyyyMMdd-HHmmss"
-$OUT_DIR = "$READWRITE\context-menu-test-$STAMP"
-$SAMPLE_DIR = "$READWRITE\context-menu-samples"
+# Everything the test writes is under $TEST_ROOT, so removing that folder cleans up:
+# extracted samples (kept between runs) and one folder per run with the results,
+# the logs and, in output\, the files the tools write.
+$TEST_ROOT = "$READWRITE\context-menu-test"
+$OUT_DIR = "$TEST_ROOT\$STAMP"
+$WORK_DIR = "$OUT_DIR\output"
+$SAMPLE_DIR = "$TEST_ROOT\samples"
 
 # Sample files per extension, in order of preference. Wildcards are allowed.
 # Archives (.zip/.7z) are extracted with the sample password and the first file
@@ -243,10 +251,16 @@ function Stop-NewToolProcess {
     return $new.Count
 }
 
-function Get-ReadwriteEntry {
-    @(Get-ChildItem -LiteralPath $READWRITE -Force -ErrorAction SilentlyContinue |
-        Where-Object { $_.FullName -ne $OUT_DIR -and $_.FullName -ne $SAMPLE_DIR } |
-        ForEach-Object { $_.Name })
+function Get-OutputEntry {
+    @(Get-ChildItem -LiteralPath $WORK_DIR -Force -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
+}
+
+# Menu commands write to readwrite (their working directory, or a full path in
+# the command). Send that output to $WORK_DIR instead.
+function ConvertTo-TestCommand {
+    param([string]$Command)
+
+    return $Command -replace [regex]::Escape($READWRITE), $WORK_DIR.Replace('$', '$$')
 }
 
 # Tools whose exit code reports what they found, not whether they worked.
@@ -256,11 +270,11 @@ function Invoke-TerminalVerb {
     param([string]$Program, [string]$Inner, [string]$Sample, [string]$LogFile)
 
     $toolsBefore = Get-ToolProcessId
-    $filesBefore = Get-ReadwriteEntry
-    $commandLine = $Inner.Replace("%1", $Sample.Replace("'", "''"))
+    $filesBefore = Get-OutputEntry
+    $commandLine = (ConvertTo-TestCommand -Command $Inner).Replace("%1", $Sample.Replace("'", "''"))
     $process = Start-Process -FilePath "C:\Program Files\PowerShell\7\pwsh.exe" `
         -ArgumentList @("-NoProfile", "-NonInteractive", "-Command", $commandLine) `
-        -WorkingDirectory $READWRITE -RedirectStandardOutput $LogFile `
+        -WorkingDirectory $WORK_DIR -RedirectStandardOutput $LogFile `
         -RedirectStandardError "$LogFile.err" -WindowStyle Hidden -PassThru
     if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
         Stop-ProcessTree -ProcessId $process.Id
@@ -270,7 +284,7 @@ function Invoke-TerminalVerb {
     # Programs that open a window from the terminal return at once
     if ((Get-Item $LogFile).Length -eq 0) { Start-Sleep -Seconds $GuiWaitSeconds }
     $started = Stop-NewToolProcess -Before $toolsBefore
-    $newFiles = @(Get-ReadwriteEntry | Where-Object { $_ -notin $filesBefore }).Count
+    $newFiles = @(Get-OutputEntry | Where-Object { $_ -notin $filesBefore }).Count
     $size = (Get-Item $LogFile).Length + (Get-Item "$LogFile.err").Length
 
     if ($process.ExitCode -ne 0) {
@@ -289,8 +303,8 @@ function Invoke-GuiVerb {
     param([string]$Program, [string]$Arguments, [string]$Sample)
 
     $toolsBefore = Get-ToolProcessId
-    $argumentLine = $Arguments.Replace("%1", $Sample)
-    $process = Start-Process -FilePath $Program -ArgumentList $argumentLine -WorkingDirectory $READWRITE -PassThru
+    $argumentLine = (ConvertTo-TestCommand -Command $Arguments).Replace("%1", $Sample)
+    $process = Start-Process -FilePath $Program -ArgumentList $argumentLine -WorkingDirectory $WORK_DIR -PassThru
     Start-Sleep -Seconds $GuiWaitSeconds
     $exited = $process.HasExited
     $started = Stop-NewToolProcess -Before $toolsBefore
@@ -304,7 +318,7 @@ function Invoke-GuiVerb {
     return "WARN (exited at once)"
 }
 
-New-Item -ItemType Directory -Force -Path $OUT_DIR | Out-Null
+New-Item -ItemType Directory -Force -Path $WORK_DIR | Out-Null
 
 # Step 1: registry
 $verbs = @(Get-MenuVerb | Where-Object { $_.Extension -like $Filter -or $_.Name -like $Filter })
@@ -384,6 +398,7 @@ $results | Group-Object { ($_.Status -split ' ')[0] } | Sort-Object Name |
     ForEach-Object { Write-Output ("{0,-10} {1}" -f $_.Name, $_.Count) }
 Write-Output "Results: $OUT_DIR\results.csv"
 if ($Run) {
-    Write-Output "Not checked by this script: menu placement in Explorer (WSDFIR_CLASSIC_MENU), what GUI programs show, and output files in $READWRITE."
+    Write-Output "Not checked by this script: menu placement in Explorer (WSDFIR_CLASSIC_MENU), what GUI programs show, and the files in $WORK_DIR."
 }
+Write-Output "Remove $TEST_ROOT to clean up after testing."
 exit $problems
