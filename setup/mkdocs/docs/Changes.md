@@ -5,6 +5,7 @@ This changelog is for changes affecting the usage of the **dfirws** sandbox. Mos
 ## 2026-12-11
 
 - Text files (`.md`, `.txt`, `.json` and the other editor extensions) open in the selected editor (Neovim or Notepad++) again, without Windows asking whether to use IrfanView instead.
+- The editor chosen with `WSDFIR_TEXT_EDITOR` in `config.txt` (`nvim` or `notepad_plus_plus`) is the only program registered for these files, so Windows no longer shows a list with the other editor or IrfanView. The chosen editor is installed even if `WSDFIR_NEOVIM` or `WSDFIR_NOTEPAD` is `No`.
 
 ## 2026-12-10
 

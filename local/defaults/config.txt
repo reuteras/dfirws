@@ -7,7 +7,7 @@ $WSDFIR_ROOT="C:\"
 $WSDFIR_NOTEPAD="Yes"
 # Install Neovim
 $WSDFIR_NEOVIM="No"
-# Default text editor to use in the terminal (nvim or notepad_plus_plus)
+# Default text editor (nvim or notepad_plus_plus), used for .md, .txt and other text files. It is installed even if disabled above
 $WSDFIR_TEXT_EDITOR="notepad_plus_plus"
 # Install Visual Studio Code PowerShell extension
 $WSDFIR_VSCODE_POWERSHELL="Yes"
