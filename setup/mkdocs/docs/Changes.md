@@ -2,6 +2,10 @@
 
 This changelog is for changes affecting the usage of the **dfirws** sandbox. Most updates to installed tools will not be listed here.
 
+## 2026-12-11
+
+- Text files (`.md`, `.txt`, `.json` and the other editor extensions) open in the selected editor (Neovim or Notepad++) again, without Windows asking whether to use IrfanView instead.
+
 ## 2026-12-10
 
 - The right-click menus are now tested with `test-context-menus.ps1` in `Documents\tools\utils`. It checks that every menu entry points to an existing program and with `-Run` runs each entry against a sample from [dfirws-sample-files](https://github.com/reuteras/dfirws-sample-files), with the results in `Desktop\readwrite\context-menu-test-<time>\results.csv`. See the README section *Right-click menus* for how to report problems.

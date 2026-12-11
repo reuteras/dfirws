@@ -380,6 +380,11 @@ if ($ed) {
     # --- Apply associations (explicitly avoid .lnk) ---
     foreach ($ext in $exts) {
         Set-DefaultForExt -ext $ext -progId $ed.ProgId
+        # Without a UserChoice with a valid hash, Explorer asks which app to use as
+        # soon as another program (IrfanView, for example) has registered for the extension.
+        if (-not (Set-UserFileAssociation -Extension $ext -ProgId $ed.ProgId)) {
+            Write-DateLog "WARNING: Could not set default app for $ext to $($ed.Name)" | Write-SetupLog
+        }
     }
 
     Write-DateLog "Editor associations set" | Write-SetupLog
