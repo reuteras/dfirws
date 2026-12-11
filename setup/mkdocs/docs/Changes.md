@@ -4,8 +4,8 @@ This changelog is for changes affecting the usage of the **dfirws** sandbox. Mos
 
 ## 2026-12-11
 
-- Text files (`.md`, `.txt`, `.json` and the other editor extensions) open in the selected editor (Neovim or Notepad++) again, without Windows asking whether to use IrfanView instead.
-- The editor chosen with `WSDFIR_TEXT_EDITOR` in `config.txt` (`nvim` or `notepad_plus_plus`) is the only program registered for these files, so Windows no longer shows a list with the other editor or IrfanView. The chosen editor is installed even if `WSDFIR_NEOVIM` or `WSDFIR_NOTEPAD` is `No`.
+- Text files (`.md`, `.txt`, `.json` and the other editor extensions) open in the editor chosen with `WSDFIR_TEXT_EDITOR` in `config.txt` (`nvim` or `notepad_plus_plus`) again, without Windows asking which app to use. The chosen editor is installed even if `WSDFIR_NEOVIM` or `WSDFIR_NOTEPAD` is `No`.
+- `test-context-menus.ps1` writes everything to `Desktop\readwrite\context-menu-test\`: the extracted samples and, for each run, a folder with `results.csv`, the logs and the files the tools create. Remove that folder to clean up.
 
 ## 2026-12-10
 

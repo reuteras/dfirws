@@ -423,7 +423,7 @@ The menus are generated from the tool definitions and are new, so some entries m
 & "$HOME\Documents\tools\utils\test-context-menus.ps1" -Run
 ```
 
-It runs every entry against a sample from [dfirws-sample-files](https://github.com/reuteras/dfirws-sample-files) and writes `Desktop\readwrite\context-menu-test-<time>\results.csv`.
+It runs every entry against a sample from [dfirws-sample-files](https://github.com/reuteras/dfirws-sample-files) and writes `Desktop\readwrite\context-menu-test\<time>\results.csv`. The files the tools create go to `output\` in the same folder. Remove `Desktop\readwrite\context-menu-test` to clean up after testing.
 
 **Report problems with the right-click menus as [issues](https://github.com/reuteras/dfirws/issues).** Please include:
 
