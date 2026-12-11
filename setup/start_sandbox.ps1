@@ -148,14 +148,17 @@ Write-DateLog "IrfanView installed" | Write-SetupLog
 
 # Install Notepad++ or Neovim
 Update-SandboxProgress "Configuring optional editors..."
-if (("${WSDFIR_NOTEPAD}" -eq "Yes") -or (Test-Path "C:\log\log.txt")) {
+# The editor chosen in WSDFIR_TEXT_EDITOR is installed even if it is not enabled
+# above, since it becomes the default app for text files.
+$textEditorIsNeovim = "${WSDFIR_TEXT_EDITOR}".Trim().ToLowerInvariant() -in @("nvim", "neovim")
+if (("${WSDFIR_NOTEPAD}" -eq "Yes") -or (Test-Path "C:\log\log.txt") -or -not $textEditorIsNeovim) {
 	& "${SETUP_PATH}\notepad++.exe" /S  | Out-Null
 	Add-ToUserPath "${env:ProgramFiles}\Notepad++"
 	Add-Shortcut -SourceLnk "${HOME}\Desktop\Notepad++.lnk" -DestinationPath "${env:ProgramFiles}\Notepad++\notepad++.exe"
 	Write-DateLog "Notepad++ installed" | Write-SetupLog
 }
 
-if (("${WSDFIR_NEOVIM}" -eq "Yes") -or (Test-Path "C:\log\log.txt")) {
+if (("${WSDFIR_NEOVIM}" -eq "Yes") -or (Test-Path "C:\log\log.txt") -or $textEditorIsNeovim) {
 	Install-Neovim
 	Write-DateLog "Neovim installed" | Write-SetupLog
 }
@@ -346,7 +349,14 @@ function Set-DefaultForExt {
 
   # 3) Clear Explorer overrides for THIS extension only
   $fe = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\$ext"
-  Remove-Item -Path "$fe\UserChoice" -Recurse -Force -ErrorAction SilentlyContinue
+  # UserChoice keys have a deny rule, so Remove-Item can not delete them
+  foreach ($choice in "UserChoice", "UserChoiceLatest") {
+    try {
+      Remove-UserChoiceKey -Path "Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\$ext\$choice"
+    } catch {
+      Write-DateLog "WARNING: Could not remove $choice for ${ext}: $_" | Write-SetupLog
+    }
+  }
   Remove-Item -Path "$fe\OpenWithList" -Recurse -Force -ErrorAction SilentlyContinue
   Remove-Item -Path "$fe\OpenWithProgids" -Recurse -Force -ErrorAction SilentlyContinue
 }
@@ -380,10 +390,12 @@ if ($ed) {
     # --- Apply associations (explicitly avoid .lnk) ---
     foreach ($ext in $exts) {
         Set-DefaultForExt -ext $ext -progId $ed.ProgId
-        # Without a UserChoice with a valid hash, Explorer asks which app to use as
-        # soon as another program (IrfanView, for example) has registered for the extension.
-        if (-not (Set-UserFileAssociation -Extension $ext -ProgId $ed.ProgId)) {
-            Write-DateLog "WARNING: Could not set default app for $ext to $($ed.Name)" | Write-SetupLog
+        # Explorer asks which app to use when other programs (IrfanView, or the editor
+        # that was not chosen) have also registered for the extension, and it does not
+        # accept the UserChoice hash on all Windows builds. Leave only the chosen editor.
+        $removed = Remove-OtherFileHandler -Extension $ext -ProgId $ed.ProgId
+        if ($removed) {
+            Write-DateLog "Removed other handlers for ${ext}: $($removed -join ', ')" | Write-SetupLog
         }
     }
 

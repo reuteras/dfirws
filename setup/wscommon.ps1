@@ -593,6 +593,95 @@ function Get-UserChoiceHash {
     return [Convert]::ToBase64String($out)
 }
 
+# Deletes a UserChoice (or UserChoiceLatest) key under HKCU. Windows adds a deny
+# SetValue rule to the keys it creates, so remove the deny rules first.
+function Remove-UserChoiceKey {
+    param (
+        [Parameter(Mandatory=$true)] [string]$Path
+    )
+
+    $old = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($Path, [Microsoft.Win32.RegistryKeyPermissionCheck]::ReadWriteSubTree, [System.Security.AccessControl.RegistryRights]'ChangePermissions, ReadPermissions')
+    if ($old) {
+        $acl = $old.GetAccessControl()
+        $acl.GetAccessRules($true, $false, [System.Security.Principal.SecurityIdentifier]) |
+            Where-Object { $_.AccessControlType -eq "Deny" } |
+            ForEach-Object { [void]$acl.RemoveAccessRuleSpecific($_) }
+        $old.SetAccessControl($acl)
+        $old.Close()
+        [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKeyTree($Path, $false)
+    }
+}
+
+# Makes ProgId the only program registered for a file extension. When several
+# programs have registered for an extension (IrfanView, Notepad++ and Neovim
+# can all do that) and there is no UserChoice that Explorer accepts, Explorer
+# asks which app to use. Removes the other programs' OpenWithProgids entries,
+# their file associations in RegisteredApplications and their SupportedTypes,
+# and returns the names of what was removed.
+function Remove-OtherFileHandler {
+    param (
+        [Parameter(Mandatory=$true)] [string]$Extension,
+        [Parameter(Mandatory=$true)] [string]$ProgId
+    )
+
+    $removed = @()
+
+    foreach ($root in "HKLM:\Software\Classes", "HKCU:\Software\Classes") {
+        $key = "${root}\${Extension}\OpenWithProgids"
+        if (Test-Path -LiteralPath $key) {
+            foreach ($name in (Get-Item -LiteralPath $key).GetValueNames()) {
+                if ($name -and $name -ne $ProgId) {
+                    Remove-ItemProperty -LiteralPath $key -Name $name -ErrorAction SilentlyContinue
+                    $removed += $name
+                }
+            }
+        }
+        if (Test-Path -LiteralPath "${root}\${Extension}\OpenWithList") {
+            Remove-Item -LiteralPath "${root}\${Extension}\OpenWithList" -Recurse -Force -ErrorAction SilentlyContinue
+            $removed += "OpenWithList"
+        }
+
+        # Programs that list the extension as a supported type in Applications\<exe>
+        if (Test-Path -LiteralPath "${root}\Applications") {
+            foreach ($app in Get-ChildItem -LiteralPath "${root}\Applications" -ErrorAction SilentlyContinue) {
+                $types = Join-Path $app.PSPath "SupportedTypes"
+                if ((Test-Path -LiteralPath $types) -and ($null -ne (Get-ItemProperty -LiteralPath $types -Name $Extension -ErrorAction SilentlyContinue))) {
+                    Remove-ItemProperty -LiteralPath $types -Name $Extension -ErrorAction SilentlyContinue
+                    $removed += $app.PSChildName
+                }
+            }
+        }
+    }
+
+    # Programs registered as default-program candidates (Capabilities\FileAssociations)
+    foreach ($hive in "HKLM:", "HKCU:") {
+        foreach ($regApps in "${hive}\Software\RegisteredApplications", "${hive}\Software\WOW6432Node\RegisteredApplications") {
+            if (-not (Test-Path -LiteralPath $regApps)) { continue }
+            $item = Get-Item -LiteralPath $regApps
+            foreach ($app in $item.GetValueNames()) {
+                $capabilities = $item.GetValue($app)
+                if (-not $app -or -not $capabilities) { continue }
+                $assoc = "${hive}\${capabilities}\FileAssociations"
+                if (-not (Test-Path -LiteralPath $assoc)) { continue }
+                $value = (Get-ItemProperty -LiteralPath $assoc -Name $Extension -ErrorAction SilentlyContinue).$Extension
+                if ($value -and $value -ne $ProgId) {
+                    Remove-ItemProperty -LiteralPath $assoc -Name $Extension -ErrorAction SilentlyContinue
+                    $removed += $app
+                }
+            }
+        }
+    }
+
+    # Keep the chosen program in the Open with list
+    $own = "HKCU:\Software\Classes\${Extension}\OpenWithProgids"
+    if (-not (Test-Path -LiteralPath $own)) {
+        New-Item -Path $own | Out-Null
+    }
+    New-ItemProperty -LiteralPath $own -Name $ProgId -PropertyType None -Value ([byte[]]@()) -Force | Out-Null
+
+    return $removed
+}
+
 # Sets the default app for a file extension for the current user. A UserChoice
 # entry without a valid hash is ignored by Explorer, which then asks which app to use.
 function Set-UserFileAssociation {
@@ -606,18 +695,7 @@ function Set-UserFileAssociation {
 
     for ($i = 0; $i -lt 3; $i++) {
         try {
-            # Windows adds a deny SetValue rule to the UserChoice key it creates. Remove
-            # the rule so the key can be deleted, then write a new key.
-            $old = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($path, [Microsoft.Win32.RegistryKeyPermissionCheck]::ReadWriteSubTree, [System.Security.AccessControl.RegistryRights]'ChangePermissions, ReadPermissions')
-            if ($old) {
-                $acl = $old.GetAccessControl()
-                $acl.GetAccessRules($true, $false, [System.Security.Principal.SecurityIdentifier]) |
-                    Where-Object { $_.AccessControlType -eq "Deny" } |
-                    ForEach-Object { [void]$acl.RemoveAccessRuleSpecific($_) }
-                $old.SetAccessControl($acl)
-                $old.Close()
-                [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKeyTree($path, $false)
-            }
+            Remove-UserChoiceKey -Path $path
             $now = [DateTime]::Now
             $hash = Get-UserChoiceHash -Extension $Extension -ProgId $ProgId -UserSid $sid -Timestamp $now
             $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($path)
