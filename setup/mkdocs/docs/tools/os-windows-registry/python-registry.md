@@ -2,7 +2,7 @@
 
 **Category:** OS / Windows / Registry
 
-**Homepage:** <http://www.williballenthin.com/registry/>
+**Homepage:** <https://github.com/williballenthin/python-registry>
 
 **Vendor:** Willi Ballenthin
 

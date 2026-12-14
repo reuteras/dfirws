@@ -2,7 +2,7 @@
 
 **Category:** Files and apps / Office
 
-**Homepage:** <https://github.com/Big5_sec/pcode2code>
+**Homepage:** <https://github.com/Big5-sec/pcode2code>
 
 **Vendor:** Nicolas Zilio
 

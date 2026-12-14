@@ -2611,7 +2611,7 @@ $TOOL_DEFINITIONS += @{
     PythonVersion = ""
 }
 
-# https://downloads.digitalcorpora.org/downloads/bulk_extractor - bulk_extractor
+# https://github.com/simsong/bulk_extractor - bulk_extractor
 $digitalcorpora_url = "https://digitalcorpora.s3.amazonaws.com/downloads/bulk_extractor/bulk_extractor-2.0.0-windows.zip"
 $status = Get-FileFromUri -uri "${digitalcorpora_url}" -FilePath ".\downloads\bulk_extractor.zip" -CheckURL "Yes" -check "Zip archive data"
 if ($status) {
@@ -2620,7 +2620,7 @@ if ($status) {
 
 $TOOL_DEFINITIONS += @{
     Name = "bulk_extractor"
-    Homepage = "https://downloads.digitalcorpora.org/downloads/bulk_extractor/"
+    Homepage = "https://github.com/simsong/bulk_extractor"
     Vendor = "Digital Corpora"
     License = "Open source"
     Category = "Files and apps"

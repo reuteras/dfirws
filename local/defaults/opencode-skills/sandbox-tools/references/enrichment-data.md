@@ -17,9 +17,9 @@ Pre-compiled YARA rule sets from YARA Forge:
 **Usage:**
 
 ```pwsh
-C:\Tools\yara\yara64.exe -r C:\enrichment\yara\yara-forge-rules-core.yar Desktop\readonly\suspect.exe
-C:\Tools\yara\yara64.exe -r C:\enrichment\yara\yara-forge-rules-core.yar -r Desktop\readonly\samples\
-C:\Tools\yara-x\yr.exe scan C:\enrichment\yara\yara-forge-rules-core.yar Desktop\readonly\suspect.exe
+C:\Tools\bin\yara.exe -r C:\enrichment\yara\yara-forge-rules-core.yar Desktop\readonly\suspect.exe
+C:\Tools\bin\yara.exe -r C:\enrichment\yara\yara-forge-rules-core.yar -r Desktop\readonly\samples\
+C:\Tools\bin\yr.exe scan C:\enrichment\yara\yara-forge-rules-core.yar Desktop\readonly\suspect.exe
 ```
 
 **Choosing a rule set**: Start with `core` for targeted scanning. Escalate to `extended` or `full` only if core produces no matches and suspicion remains.
@@ -128,7 +128,7 @@ C:\Tools\chainsaw\chainsaw.exe hunt Desktop\readonly\evtx -s C:\git\sigma\rules
 **Usage:**
 
 ```pwsh
-C:\Tools\yara\yara64.exe -r C:\git\signature-base\yara\*.yar Desktop\readonly\suspect.exe
+C:\Tools\bin\yara.exe -r C:\git\signature-base\yara\*.yar Desktop\readonly\suspect.exe
 C:\Tools\capa\capa.exe -r C:\git\capa-rules Desktop\readonly\suspect.exe
 ```
 

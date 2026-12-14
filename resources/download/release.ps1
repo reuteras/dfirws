@@ -5355,7 +5355,7 @@ $TOOL_DEFINITIONS += @{
     Homepage = "https://github.com/Rhacknarok/hacksguard"
     Vendor = "Rhacknarok"
     License = "MIT License"
-    LicenseUrl = "https://github.com/Rhacknarok/hacksguard/blob/main/LICENSE"
+    LicenseUrl = "https://github.com/Rhacknarok/hacksguard/blob/main/LICENSE.md"
     PythonVersion = ""
 }
 
