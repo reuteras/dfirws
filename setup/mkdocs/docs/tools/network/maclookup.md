@@ -2,7 +2,7 @@
 
 **Category:** Network
 
-**Homepage:** <https://github.com/CodeLineFi/maclookup-python>
+**Homepage:** <https://pypi.org/project/maclookup/>
 
 **Vendor:** CodeLine OY
 

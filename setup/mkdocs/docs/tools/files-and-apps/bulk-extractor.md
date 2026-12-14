@@ -2,7 +2,7 @@
 
 **Category:** Files and apps
 
-**Homepage:** <https://downloads.digitalcorpora.org/downloads/bulk_extractor/>
+**Homepage:** <https://github.com/simsong/bulk_extractor>
 
 **Vendor:** Digital Corpora
 

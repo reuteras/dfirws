@@ -6,7 +6,7 @@
 
 **Vendor:** Rhacknarok
 
-**License:** [MIT License](https://github.com/Rhacknarok/hacksguard/blob/main/LICENSE)
+**License:** [MIT License](https://github.com/Rhacknarok/hacksguard/blob/main/LICENSE.md)
 
 **Source:** GitHub Release
 

@@ -22,13 +22,13 @@ C:\Tools\bin\dsq.exe Desktop\readwrite\case_evtx\hayabusa_timeline.csv "SELECT *
 ### Step 2: Targeted hunt with Chainsaw
 
 ```pwsh
-C:\Tools\chainsaw\chainsaw.exe hunt Desktop\readonly\evtx -s C:\Tools\chainsaw\sigma\ --mapping C:\Tools\chainsaw\mappings\sigma-event-logs-all.yml -o Desktop\readwrite\case_evtx\chainsaw_results.csv --csv
+C:\Tools\chainsaw\chainsaw.exe hunt Desktop\readonly\evtx -s C:\git\sigma\rules\ --mapping C:\Tools\chainsaw\mappings\sigma-event-logs-all.yml -o Desktop\readwrite\case_evtx\chainsaw_results.csv --csv
 ```
 
 ### Step 3: Detailed parsing of specific logs
 
 ```pwsh
-C:\Tools\Zimmerman\net6\EvtxeCmd\EvtxECmd.exe -f Desktop\readonly\evtx\Security.evtx --csv Desktop\readwrite\case_evtx\security_parsed
+C:\Tools\Zimmerman\EvtxeCmd\EvtxECmd.exe -f Desktop\readonly\evtx\Security.evtx --csv Desktop\readwrite\case_evtx\security_parsed
 ```
 
 ### Step 4: Post-process Hayabusa output (optional)
@@ -60,8 +60,8 @@ C:\Tools\sysinternals\sigcheck.exe -accepteula -a -h Desktop\readonly\suspect.ex
 ### Step 3: YARA scanning
 
 ```pwsh
-C:\Tools\yara\yara64.exe -r C:\enrichment\yara\yara-forge-rules-core.yar Desktop\readonly\suspect.exe
-C:\Tools\yara\yara64.exe -r C:\git\signature-base\yara\*.yar Desktop\readonly\suspect.exe
+C:\Tools\bin\yara.exe -r C:\enrichment\yara\yara-forge-rules-core.yar Desktop\readonly\suspect.exe
+C:\Tools\bin\yara.exe -r C:\git\signature-base\yara\*.yar Desktop\readonly\suspect.exe
 ```
 
 ### Step 4: AV scanning
@@ -153,9 +153,9 @@ TODO: Change from RegRipper.
 ### Step 2: Targeted artifact extraction
 
 ```pwsh
-C:\Tools\Zimmerman\net6\AmcacheParser.exe -f Desktop\readonly\Amcache.hve --csv Desktop\readwrite\amcache_output
-C:\Tools\Zimmerman\net6\AppCompatCacheParser.exe -f Desktop\readonly\SYSTEM --csv Desktop\readwrite\shimcache_output
-C:\Tools\Zimmerman\net6\SBECmd.exe -d Desktop\readonly\UsrClass.dat --csv Desktop\readwrite\shellbags_output
+C:\Tools\Zimmerman\AmcacheParser.exe -f Desktop\readonly\Amcache.hve --csv Desktop\readwrite\amcache_output
+C:\Tools\Zimmerman\AppCompatCacheParser.exe -f Desktop\readonly\SYSTEM --csv Desktop\readwrite\shimcache_output
+C:\Tools\Zimmerman\SBECmd.exe -d Desktop\readonly\UsrClass.dat --csv Desktop\readwrite\shellbags_output
 ```
 
 ### Step 3: Interactive exploration (if regipy MCP is enabled)
@@ -173,28 +173,28 @@ Open hives in RegistryExplorer: `"C:\Program Files\RegistryExplorer\RegistryExpl
 ### Step 1: Identify the image
 
 ```pwsh
-C:\venv\default\Scripts\vol.exe -f Desktop\readonly\memory.raw windows.info
+C:\Tools\VolatilityWorkbench\vol.exe -f Desktop\readonly\memory.raw windows.info
 ```
 
 ### Step 2: Process listing and network connections
 
 ```pwsh
-C:\venv\default\Scripts\vol.exe -f Desktop\readonly\memory.raw windows.pslist > Desktop\readwrite\mem_pslist.txt
-C:\venv\default\Scripts\vol.exe -f Desktop\readonly\memory.raw windows.pstree > Desktop\readwrite\mem_pstree.txt
-C:\venv\default\Scripts\vol.exe -f Desktop\readonly\memory.raw windows.netscan > Desktop\readwrite\mem_netscan.txt
+C:\Tools\VolatilityWorkbench\vol.exe -f Desktop\readonly\memory.raw windows.pslist > Desktop\readwrite\mem_pslist.txt
+C:\Tools\VolatilityWorkbench\vol.exe -f Desktop\readonly\memory.raw windows.pstree > Desktop\readwrite\mem_pstree.txt
+C:\Tools\VolatilityWorkbench\vol.exe -f Desktop\readonly\memory.raw windows.netscan > Desktop\readwrite\mem_netscan.txt
 ```
 
 ### Step 3: Check for injected code and suspicious handles
 
 ```pwsh
-C:\venv\default\Scripts\vol.exe -f Desktop\readonly\memory.raw windows.malfind > Desktop\readwrite\mem_malfind.txt
-C:\venv\default\Scripts\vol.exe -f Desktop\readonly\memory.raw windows.handles > Desktop\readwrite\mem_handles.txt
+C:\Tools\VolatilityWorkbench\vol.exe -f Desktop\readonly\memory.raw windows.malfind > Desktop\readwrite\mem_malfind.txt
+C:\Tools\VolatilityWorkbench\vol.exe -f Desktop\readonly\memory.raw windows.handles > Desktop\readwrite\mem_handles.txt
 ```
 
 ### Step 4: Extract specific process or DLL for further analysis
 
 ```pwsh
-C:\venv\default\Scripts\vol.exe -f Desktop\readonly\memory.raw windows.dumpfiles --pid <PID> -o Desktop\readwrite\mem_dumps\
+C:\Tools\VolatilityWorkbench\vol.exe -f Desktop\readonly\memory.raw windows.dumpfiles --pid <PID> -o Desktop\readwrite\mem_dumps\
 ```
 
 ### Step 5: Alternatively, use MemProcFS for filesystem-like access
@@ -208,31 +208,31 @@ Mount the memory image and browse it as a filesystem with MemProcFS.
 ### Step 1: Parse prefetch files
 
 ```pwsh
-C:\Tools\Zimmerman\net6\PECmd.exe -d Desktop\readonly\Prefetch --csv Desktop\readwrite\prefetch_output
+C:\Tools\Zimmerman\PECmd.exe -d Desktop\readonly\Prefetch --csv Desktop\readwrite\prefetch_output
 ```
 
 ### Step 2: Parse jump lists
 
 ```pwsh
-C:\Tools\Zimmerman\net6\JLECmd.exe -d Desktop\readonly\JumpLists --csv Desktop\readwrite\jumplist_output
+C:\Tools\Zimmerman\JLECmd.exe -d Desktop\readonly\JumpLists --csv Desktop\readwrite\jumplist_output
 ```
 
 ### Step 3: Parse LNK files
 
 ```pwsh
-C:\Tools\Zimmerman\net6\LECmd.exe -d Desktop\readonly\LNK --csv Desktop\readwrite\lnk_output
+C:\Tools\Zimmerman\LECmd.exe -d Desktop\readonly\LNK --csv Desktop\readwrite\lnk_output
 ```
 
 ### Step 4: Parse Recycle Bin
 
 ```pwsh
-C:\Tools\Zimmerman\net6\RBCmd.exe -d "Desktop\readonly\$Recycle.Bin" --csv Desktop\readwrite\recyclebin_output
+C:\Tools\Zimmerman\RBCmd.exe -d "Desktop\readonly\$Recycle.Bin" --csv Desktop\readwrite\recyclebin_output
 ```
 
 ### Step 5: Parse SRUM database
 
 ```pwsh
-C:\Tools\Zimmerman\net6\SrumECmd.exe -f Desktop\readonly\SRUDB.dat --csv Desktop\readwrite\srum_output
+C:\Tools\Zimmerman\SrumECmd.exe -f Desktop\readonly\SRUDB.dat --csv Desktop\readwrite\srum_output
 ```
 
 ### Step 6: Correlate in TimelineExplorer
@@ -295,7 +295,7 @@ C:\Tools\sleuthkit\bin\icat.exe -o <partition_offset> Desktop\readonly\disk.dd <
 ### Step 4: Parse MFT if NTFS
 
 ```pwsh
-C:\Tools\Zimmerman\net6\MFTECmd.exe -f Desktop\readonly\$MFT --csv Desktop\readwrite\mft_output
+C:\Tools\Zimmerman\MFTECmd.exe -f Desktop\readonly\$MFT --csv Desktop\readwrite\mft_output
 ```
 
 ### Step 5: Mount for interactive browsing

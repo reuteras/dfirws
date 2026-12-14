@@ -6,7 +6,7 @@
 
 **Vendor:** YARAHQ
 
-**License:** [Various (license in each rule's metadata)](https://github.com/YARAHQ/yara-forge/blob/main/LICENSE)
+**License:** [Various (license in each rule's metadata)](https://github.com/YARAHQ/yara-forge/blob/master/LICENSE)
 
 **Source:** Enrichment
 

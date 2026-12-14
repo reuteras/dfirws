@@ -2,7 +2,7 @@
 
 **Category:** Utilities
 
-**Homepage:** <https://bitbucket.org/techtonik/hexdump/>
+**Homepage:** <https://pypi.org/project/hexdump/>
 
 **Vendor:** anatoly techtonik
 
