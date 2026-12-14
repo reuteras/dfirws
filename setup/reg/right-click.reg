@@ -118,13 +118,13 @@ Windows Registry Editor Version 5.00
 [HKEY_CLASSES_ROOT\*\shell\investigate\shell\filemagic\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command C:\\Tools\\bin\\file-magic.py '%1'"
 
-; HxD
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\hxd]
-"MUIVerb"="HxD"
-"Icon"="C:\\Program Files\\hxd\\HxD.exe"
-
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\hxd\command]
-@="\"C:\\Program Files\\hxd\\HxD.exe\" \"%1\""
+; HxD is disabled while its download fails (see resources/download/http.ps1)
+;[HKEY_CLASSES_ROOT\*\shell\investigate\shell\hxd]
+;"MUIVerb"="HxD"
+;"Icon"="C:\\Program Files\\hxd\\HxD.exe"
+;
+;[HKEY_CLASSES_ROOT\*\shell\investigate\shell\hxd\command]
+;@="\"C:\\Program Files\\hxd\\HxD.exe\" \"%1\""
 
 ; magika
 [HKEY_CLASSES_ROOT\*\shell\investigate\shell\magika]

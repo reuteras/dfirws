@@ -136,10 +136,10 @@ Write-DateLog "Config files copied and imported" | Write-SetupLog
 Update-SandboxProgress "Installing OhMyPosh..."
 Install-OhMyPosh | Write-SetupLog
 
-# Install HxD
-Update-SandboxProgress "Installing HxD..."
-& "${TOOLS}\hxd\HxDSetup.exe" /VERYSILENT /NORESTART
-Write-DateLog "HxD installed" | Write-SetupLog
+# HxD is disabled while its download fails (see resources/download/http.ps1)
+# Update-SandboxProgress "Installing HxD..."
+# & "${TOOLS}\hxd\HxDSetup.exe" /VERYSILENT /NORESTART
+# Write-DateLog "HxD installed" | Write-SetupLog
 
 # Install IrfanView
 Update-SandboxProgress "Installing IrfanView..."
@@ -478,7 +478,6 @@ $ADD_TO_PATH = @("${HOME}\Go\bin"
 	"${env:ProgramFiles}\Git\cmd"
 	"${env:ProgramFiles}\Git\usr\bin"
 	"${env:ProgramFiles}\graphviz\bin"
-	"${env:ProgramFiles}\hxd"
     "${env:ProgramFiles}\IDR\bin"
     "${env:ProgramFiles}\jadx\bin"
 	"${env:ProgramFiles}\iisGeolocate"

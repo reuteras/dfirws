@@ -46,7 +46,7 @@ The overlap is mostly deliberate and fits the "cross-validation" rule. The areas
 | `pcap` | 10 | Mostly libraries (scapy, dpkt, pyshark) beside Wireshark and Zui. |
 | `yara` | 10 | YARA, yara-x, yara-python and rule sets. Fine. |
 | `text-editor` | 9 | VS Code, Notepad++, Neovim, edit, plus extensions. Probably fine. |
-| `hex-editor` | 4 | HxD, ImHex, Malcat, hexdump. Fine. |
+| `hex-editor` | 3 | ImHex, Malcat, hexdump (HxD is disabled while its download fails). Fine. |
 | `event-log` | 12 | Chainsaw/Hayabusa/Zircolite/APT-Hunter overlap, which is useful for cross-validation. |
 | `memory-forensics` | 10 | Includes two Volatility Workbench versions (3 and 2.1). Check whether both are needed. |
 
