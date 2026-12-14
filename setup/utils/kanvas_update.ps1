@@ -105,7 +105,7 @@ def run_updates():
         urls = {
             "dan.txt": "https://raw.githubusercontent.com/alireza-rezaee/tor-nodes/main/latest.all.csv",
             "torproject.txt": "https://check.torproject.org/torbulkexitlist",
-            "d3fend-full-mappings.csv": "https://d3fend.mitre.org/api/ontology/inference/d3fend-full-mappings.csv",
+            "d3fend-full-mappings.csv": "https://next.d3fend.mitre.org/api/ontology/inference/d3fend-full-mappings.csv",
             "user.json": "https://raw.githubusercontent.com/adamfowlerit/msportals.io/refs/heads/master/_data/portals/user.json",
             "admin.json": "https://raw.githubusercontent.com/adamfowlerit/msportals.io/refs/heads/master/_data/portals/admin.json",
             "thirdparty.json": "https://raw.githubusercontent.com/adamfowlerit/msportals.io/refs/heads/master/_data/portals/thirdparty.json",
