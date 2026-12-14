@@ -1195,15 +1195,15 @@ $TOOL_DEFINITIONS += @{
     Verify = @(
         @{
             Type = "command"
-            Name = "C:\venv\bin\docx2txt.py"
-            Expect = "Python"
+            Name = "C:\venv\bin\docx2txt.exe"
+            Expect = "PE32"
         }
     )
     FileExtensions = @(".docx")
     Tags = @("office", "data-extraction")
     Notes = "A pure python-based utility to extract text and images from docx files."
     Tips = "Dumps the text of a DOCX without opening it in Word. Extract embedded images with -i <dir>."
-    Usage = "docx2txt.py <file.docx> [output.txt]"
+    Usage = "docx2txt <file.docx> [output.txt]"
     SampleCommands = @()
     SampleFiles = @()
     Dependencies = @()
