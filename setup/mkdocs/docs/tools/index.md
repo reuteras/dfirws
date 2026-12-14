@@ -217,7 +217,6 @@ Categories generated from dfirws shortcuts.
 | [HiddenWave](./utilities-ctf/hiddenwave.md) | Git | Hide Your Secret Message in any Wave Audio File. | steganography, audio, ctf | `.waw` |  |
 | [HindSight](./files-and-apps-browser/hindsight.md) | GitHub Release | Browser forensics tool for Google Chrome (and other Chromium-based browsers). | browser-forensics, browser, artifact-extraction | `.db`, `.sqlite` |  |
 | [HollowsHunter](./files-and-apps-pe/hollowshunter.md) | GitHub Release | Scans running processes. Recognizes and dumps a variety of in-memory implants | malware-analysis, pe-analysis, dynamic-analysis | `.exe`, `.dll`, `.dmp` |  |
-| [HxD](./editors/hxd.md) | HTTP | HxD is a hex editor, disk editor, and memory editor for Windows. | hex-editor, binary-analysis | `.exe`, `.dll`, `.bin`, `.hex` |  |
 | [Iaito](./reverse-engineering/iaito.md) | GitHub Release | iaito is the official graphical interface for radare2, a libre reverse engineering framework. | reverse-engineering, disassembler, gui | `.exe`, `.dll`, `.elf`, `.bin`, `.so` |  |
 | [IDR](./reverse-engineering/idr.md) | Git | Interactive Delphi Reconstructor | reverse-engineering, decompiler |  |  |
 | [iLEAPP](./files-and-apps-mobile/ileapp.md) | GitHub Release | iLEAPP is a tool for parsing and analyzing iOS logs, events, and plists. It can be used to extract artifacts from iOS devices and analyze them in a structured way. | mobile-forensics, artifact-extraction | `.tar`, `.zip` |  |

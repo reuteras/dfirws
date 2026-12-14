@@ -366,7 +366,6 @@ dfirws.wsb  (or network_dfirws.wsb)
         │
         ├─[environment config]
         │   ├── OhMyPosh
-        │   ├── HxD
         │   ├── IrfanView
         │   ├── Windows Terminal  (from C:\Tools)
         │   ├── Registry settings  (reg\registry.reg)
