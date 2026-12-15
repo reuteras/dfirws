@@ -4,103 +4,103 @@
       "filter": "frame contains \"This program cannot be run in DOS mode\"",
       "foreground": "#ffffff",
       "background": "#c00000",
-      "enabled": true
-    }
+      "enabled": true,
+    },
   },
   {
     "Cleartext credentials": {
       "filter": "ftp.request.command == \"PASS\" || pop.request.command == \"PASS\" || http.authorization || imap.request contains \"LOGIN\" || smtp.auth.password",
       "foreground": "#000000",
       "background": "#ff9900",
-      "enabled": true
-    }
+      "enabled": true,
+    },
   },
   {
     "Bad TCP": {
       "filter": "tcp.analysis.flags && !tcp.analysis.window_update && !tcp.analysis.keep_alive && !tcp.analysis.keep_alive_ack",
       "foreground": "#ff5f5f",
       "background": "#000000",
-      "enabled": true
-    }
+      "enabled": true,
+    },
   },
   {
     "TCP RST": {
       "filter": "tcp.flags.reset == 1",
       "foreground": "#000000",
       "background": "#e6a3a3",
-      "enabled": true
-    }
+      "enabled": true,
+    },
   },
   {
     "HTTP request": {
       "filter": "http.request",
       "foreground": "#000000",
       "background": "#c4f0c4",
-      "enabled": true
-    }
+      "enabled": true,
+    },
   },
   {
     "HTTP response": {
       "filter": "http.response",
       "foreground": "#000000",
       "background": "#e4f7e4",
-      "enabled": true
-    }
+      "enabled": true,
+    },
   },
   {
     "TLS Client Hello": {
       "filter": "tls.handshake.type == 1",
       "foreground": "#000000",
       "background": "#d9c6f2",
-      "enabled": true
-    }
+      "enabled": true,
+    },
   },
   {
     "DNS": {
       "filter": "dns || mdns || llmnr",
       "foreground": "#000000",
       "background": "#c6dcf7",
-      "enabled": true
-    }
+      "enabled": true,
+    },
   },
   {
     "Kerberos and LDAP": {
       "filter": "kerberos || ldap || cldap",
       "foreground": "#000000",
       "background": "#f7efc6",
-      "enabled": true
-    }
+      "enabled": true,
+    },
   },
   {
     "SMB and RPC": {
       "filter": "smb || smb2 || dcerpc",
       "foreground": "#000000",
       "background": "#fff2a8",
-      "enabled": true
-    }
+      "enabled": true,
+    },
   },
   {
     "Remote access": {
       "filter": "rdp || ssh || tcp.port in {5985, 5986}",
       "foreground": "#000000",
       "background": "#ffd1e8",
-      "enabled": true
-    }
+      "enabled": true,
+    },
   },
   {
     "TCP SYN/FIN": {
       "filter": "tcp.flags & 0x03",
       "foreground": "#000000",
       "background": "#d9d9d9",
-      "enabled": true
-    }
+      "enabled": true,
+    },
   },
   {
     "ICMP": {
       "filter": "icmp || icmpv6",
       "foreground": "#000000",
       "background": "#fce0ff",
-      "enabled": true
-    }
-  }
+      "enabled": true,
+    },
+  },
 ]

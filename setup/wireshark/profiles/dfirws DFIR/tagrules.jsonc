@@ -5,8 +5,8 @@
       "tag": "PE",
       "url": "",
       "comment": "Unencrypted transfer of a Windows PE file.",
-      "enabled": true
-    }
+      "enabled": true,
+    },
   },
   {
     "Cleartext credentials": {
@@ -14,8 +14,8 @@
       "tag": "CRED",
       "url": "",
       "comment": "Password sent without encryption.",
-      "enabled": true
-    }
+      "enabled": true,
+    },
   },
   {
     "TLS without SNI": {
@@ -23,8 +23,8 @@
       "tag": "NOSNI",
       "url": "",
       "comment": "TLS Client Hello without a server name, often a connection to an IP address.",
-      "enabled": true
-    }
+      "enabled": true,
+    },
   },
   {
     "HTTP to IP address": {
@@ -32,8 +32,8 @@
       "tag": "HTTP-IP",
       "url": "",
       "comment": "HTTP request to an IP address instead of a host name.",
-      "enabled": true
-    }
+      "enabled": true,
+    },
   },
   {
     "Script or tool user agent": {
@@ -41,8 +41,8 @@
       "tag": "UA",
       "url": "",
       "comment": "User-Agent of a script or download tool.",
-      "enabled": true
-    }
+      "enabled": true,
+    },
   },
   {
     "Long DNS name": {
@@ -50,8 +50,8 @@
       "tag": "DNS-LONG",
       "url": "",
       "comment": "Long query name, possible DNS tunneling or generated domain.",
-      "enabled": true
-    }
+      "enabled": true,
+    },
   },
   {
     "Unusual destination port": {
@@ -59,7 +59,7 @@
       "tag": "PORT",
       "url": "",
       "comment": "New TCP connection to an uncommon port.",
-      "enabled": true
-    }
-  }
+      "enabled": true,
+    },
+  },
 ]
