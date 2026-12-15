@@ -2,6 +2,10 @@
 
 This changelog is for changes affecting the usage of the **dfirws** sandbox. Most updates to installed tools will not be listed here.
 
+## 2026-12-15
+
+- Added [PQSee](https://pqsee.com) from NCSA. It finds post-quantum and hybrid key exchanges and algorithms in TLS, QUIC, SSH and DNSSEC in packet captures and Zeek logs, and writes CSV reports. Right-click a `.pcap` or `.pcapng` file, or run `pqsee.exe analyze <capture> <output folder> --summary`.
+
 ## 2026-12-11
 
 - Text files (`.md`, `.txt`, `.json` and the other editor extensions) open in the editor chosen with `WSDFIR_TEXT_EDITOR` in `config.txt` (`nvim` or `notepad_plus_plus`) again, without Windows asking which app to use. The chosen editor is installed even if `WSDFIR_NEOVIM` or `WSDFIR_NOTEPAD` is `No`.
