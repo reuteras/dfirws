@@ -1,0 +1,65 @@
+[
+  {
+    "Windows executable": {
+      "filter": "frame contains \"This program cannot be run in DOS mode\"",
+      "tag": "PE",
+      "url": "",
+      "comment": "Unencrypted transfer of a Windows PE file.",
+      "enabled": true,
+    },
+  },
+  {
+    "Cleartext credentials": {
+      "filter": "ftp.request.command == \"PASS\" || pop.request.command == \"PASS\" || http.authorization || imap.request contains \"LOGIN\" || smtp.auth.password",
+      "tag": "CRED",
+      "url": "",
+      "comment": "Password sent without encryption.",
+      "enabled": true,
+    },
+  },
+  {
+    "TLS without SNI": {
+      "filter": "tls.handshake.type == 1 && !tls.handshake.extensions_server_name",
+      "tag": "NOSNI",
+      "url": "",
+      "comment": "TLS Client Hello without a server name, often a connection to an IP address.",
+      "enabled": true,
+    },
+  },
+  {
+    "HTTP to IP address": {
+      "filter": "http.request && http.host matches \"^[0-9.]+(:[0-9]+)?$\"",
+      "tag": "HTTP-IP",
+      "url": "",
+      "comment": "HTTP request to an IP address instead of a host name.",
+      "enabled": true,
+    },
+  },
+  {
+    "Script or tool user agent": {
+      "filter": "http.user_agent matches \"(?i)(powershell|curl|wget|python|winhttp|bitsadmin|certutil|go-http-client)\"",
+      "tag": "UA",
+      "url": "",
+      "comment": "User-Agent of a script or download tool.",
+      "enabled": true,
+    },
+  },
+  {
+    "Long DNS name": {
+      "filter": "dns.flags.response == 0 && len(dns.qry.name) > 50",
+      "tag": "DNS-LONG",
+      "url": "",
+      "comment": "Long query name, possible DNS tunneling or generated domain.",
+      "enabled": true,
+    },
+  },
+  {
+    "Unusual destination port": {
+      "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && !(tcp.dstport in {21, 22, 25, 53, 80, 88, 110, 135, 139, 143, 389, 443, 445, 465, 587, 636, 993, 995, 3389})",
+      "tag": "PORT",
+      "url": "",
+      "comment": "New TCP connection to an uncommon port.",
+      "enabled": true,
+    },
+  },
+]

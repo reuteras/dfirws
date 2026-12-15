@@ -303,6 +303,8 @@ Extra tools can be installed in a running **dfirws** sandbox with the script **d
 
 To find a tool for a task or a file type run **findtool <keyword>**, for example **findtool evtx**, **findtool -Extension .pcap** or **findtool -Tag sigma**. Add **-Detailed** for tips, tags and the homepage.
 
+Your own Wireshark configuration profiles can be put in *local\wireshark\profiles*, one folder per profile. They are installed together with the profiles that come with **dfirws** when you run **dfirws-install.ps1 -Wireshark**, and a profile there is used instead of a **dfirws** profile with the same name.
+
 If you like to run your own PowerShell code to customize the **dfirws** sandbox you can copy *local\defaults\customize-sandbox.ps1* to *local\customize.ps1* and modify it. Observe that the latest version of PowerShell will be installed when you start **dfirws** and that version will be used to run the script. Currently this is PowerShell 7.x (the latest release) and some things are different from earlier versions of PowerShell.
 
 More information is available in the [documentation](https://reuteras.github.io/dfirws/). A local copy of the documentation is available by clicking on the **dfirws docs** link on the desktop.
