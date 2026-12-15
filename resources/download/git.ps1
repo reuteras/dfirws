@@ -14,12 +14,14 @@ if (Test-Path .\AuthLogParser) {
 
 $repourls = `
     "https://github.com/ahmedkhlief/APT-Hunter.git", `
+    "https://github.com/amwalding/wireshark_profiles.git", `
     "https://github.com/AndrewRathbun/DFIRArtifactMuseum.git", `
     "https://github.com/ANSSI-FR/bmc-tools.git", `
     "https://github.com/avasero/psexposed.git", `
     "https://github.com/Bert-JanP/Incident-Response-Powershell.git", `
     "https://github.com/crypto2011/IDR.git", `
     "https://github.com/cyberark/White-Phoenix.git", `
+    "https://github.com/DhaeyerWolf/ICS-OT_wireshark_profiles.git", `
     "https://github.com/ExeinfoASL/ASL.git", `
     "https://github.com/fr0gger/jupyter-collection.git", `
     "https://github.com/fboldewin/reconstructer.org.git", `
@@ -226,6 +228,50 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @("Wireshark")
     Tags = @("network", "plugins", "visualization")
     FileExtensions = @(".pcap", ".pcapng")
+    PythonVersion = ""
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "wireshark_profiles"
+    Homepage = "https://github.com/amwalding/wireshark_profiles"
+    Vendor = "Andrew Walding (CellStream)"
+    License = "MIT License"
+    LicenseUrl = "https://github.com/amwalding/wireshark_profiles/blob/main/LICENSE"
+    Category = "Network"
+    Shortcuts = @()
+    InstallVerifyCommand = ""
+    Verify = @()
+    Notes = "Wireshark configuration profiles from the CellStream Wireshark Profiles Repository: columns, coloring rules, display filter buttons and I/O graphs for security, TLS, JA4+, HTTP, DNS, SMB, DHCP, VoIP, WLAN, TCP troubleshooting and many other protocols."
+    Tips = "dfirws-install.ps1 -Wireshark installs a selection of the profiles (Security, JA4+, TLS, HTTPS and TLS, QUIC, HTTP, DHCP, ARP, ICMP, USB, WLAN security and a few more). Change profile by clicking the profile name in the lower right corner of the Wireshark window. The other profiles are in C:\git\wireshark_profiles and can be added with Edit -> Configuration Profiles -> Import -> From Zip File. The JA4+ profile uses the fields of the FoxIO JA4 plugin, which is not installed, so its JA4+ columns stay empty; Wireshark itself has the JA4 client fingerprint in tls.handshake.ja4. The repository also has a large sample capture, OLSNS_Comprehensive_Pcap_v12.pcapng.gz."
+    Usage = "Install Wireshark with dfirws-install.ps1 -Wireshark and select a profile in the lower right corner of the Wireshark window."
+    SampleCommands = @()
+    SampleFiles = @(
+        "C:\git\wireshark_profiles\OLSNS_Comprehensive_Pcap_v12.pcapng.gz"
+    )
+    Dependencies = @("Wireshark")
+    Tags = @("network-analysis", "protocol-analysis", "plugins")
+    FileExtensions = @()
+    PythonVersion = ""
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "ICS-OT_wireshark_profiles"
+    Homepage = "https://github.com/DhaeyerWolf/ICS-OT_wireshark_profiles"
+    Vendor = "DhaeyerWolf"
+    License = "GPL-3.0"
+    LicenseUrl = "https://github.com/DhaeyerWolf/ICS-OT_wireshark_profiles/blob/main/DhaeyerWolf/LICENSE"
+    Category = "Network"
+    Shortcuts = @()
+    InstallVerifyCommand = ""
+    Verify = @()
+    Notes = "Wireshark configuration profiles for industrial control systems (ICS/OT) protocols: AMS, BACnet, CIP (EtherNet/IP), DNP3, Modbus/TCP, NTP, OPC UA, Profinet and S7Comm, plus DNS and SMB."
+    Tips = "dfirws-install.ps1 -Wireshark installs the profiles. Notes on the protocols are in C:\git\ICS-OT_wireshark_profiles\DhaeyerWolf\notes. The Lua dissectors in the plugins folder are not installed; copy them to %APPDATA%\Wireshark\plugins if you need them."
+    Usage = "Install Wireshark with dfirws-install.ps1 -Wireshark and select a profile in the lower right corner of the Wireshark window."
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @("Wireshark")
+    Tags = @("network-analysis", "protocol-analysis", "plugins")
+    FileExtensions = @()
     PythonVersion = ""
 }
 

@@ -1555,6 +1555,98 @@ function Install-WinMerge {
     }
 }
 
+# Wireshark configuration profiles installed by Install-Wireshark. The CellStream 5.x
+# suites are downloaded by http.ps1 to ${SETUP_PATH}\wireshark-profiles. From
+# amwalding/wireshark_profiles (MIT, the older CellStream profiles) only the ones below
+# are installed, the rest can be imported from ${GIT_PATH}\wireshark_profiles. All
+# ICS/OT profiles from DhaeyerWolf/ICS-OT_wireshark_profiles (GPL-3.0) are installed.
+$WIRESHARK_PROFILES_AMWALDING = @(
+    "ARP",
+    "Better Default with Redaction",
+    "Check Point",
+    "DHCPv4",
+    "HTTP",
+    "HTTPS and TLS",
+    "ICMP",
+    "JA4+",
+    "QUIC - decryption on",
+    "Security",
+    "TCP Delta Time",
+    "TLS",
+    "USBPcap",
+    "WLAN-Detail-Security"
+)
+
+# Copy the profiles in a ZIP file to the Wireshark profiles folder. The archives must only
+# contain plain text configuration files. Paths from the author's computer (last opened
+# folder and TLS key log file) are removed. Existing profiles are kept.
+function Install-WiresharkProfileZip {
+    param (
+        [Parameter(Mandatory=$True)] [string]$ZipPath,
+        [Parameter(Mandatory=$True)] [string]$ProfilesDir
+    )
+    $extractDir = Join-Path "${WSDFIR_TEMP}" "wireshark-profile"
+    if (Test-Path -LiteralPath $extractDir) {
+        Remove-Item -LiteralPath $extractDir -Recurse -Force
+    }
+    try {
+        Expand-Archive -LiteralPath $ZipPath -DestinationPath $extractDir -Force -ErrorAction Stop
+    } catch {
+        Write-Output "WARNING: Could not extract Wireshark profile ${ZipPath}: $_"
+        return
+    }
+    $files = Get-ChildItem -LiteralPath $extractDir -Recurse -File -Force
+    $nonText = $files | Where-Object {
+        $_.Extension -match '^\.(dll|exe|so|lua|ps1|bat|cmd|vbs|js|py)$' -or
+        $_.Length -gt 5MB -or
+        ([System.IO.File]::ReadAllBytes($_.FullName) -contains [byte]0)
+    }
+    if ($nonText) {
+        Write-Output "WARNING: Skipping Wireshark profile ${ZipPath}, it has files that are not text: $(($nonText | ForEach-Object { $_.Name }) -join ', ')"
+        Remove-Item -LiteralPath $extractDir -Recurse -Force
+        return
+    }
+    $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+    foreach ($file in $files) {
+        if ($file.Name -eq "recent" -or $file.Name -eq "preferences") {
+            [string[]]$lines = [System.IO.File]::ReadAllLines($file.FullName) |
+                Where-Object { $_ -notmatch '^gui\.fileopen_remembered_dir:' } |
+                ForEach-Object { $_ -replace '^tls\.keylog_file:.*', '#tls.keylog_file: ' }
+            if ($null -eq $lines) {
+                $lines = @()
+            }
+            [System.IO.File]::WriteAllLines($file.FullName, $lines, $utf8NoBom)
+        }
+    }
+    foreach ($wiresharkProfile in Get-ChildItem -LiteralPath $extractDir -Directory) {
+        $destination = Join-Path $ProfilesDir $wiresharkProfile.Name
+        if (Test-Path -LiteralPath $destination) {
+            Write-Output "Wireshark profile $($wiresharkProfile.Name) already exists, keeping it"
+            continue
+        }
+        Move-Item -LiteralPath $wiresharkProfile.FullName -Destination $destination
+    }
+    Remove-Item -LiteralPath $extractDir -Recurse -Force
+}
+
+function Install-WiresharkProfiles {
+    $profilesDir = "${env:APPDATA}\Wireshark\profiles"
+    New-Item -ItemType Directory -Force -Path $profilesDir | Out-Null
+    $zips = @()
+    $zips += Get-ChildItem -Path "${SETUP_PATH}\wireshark-profiles\*.zip" -ErrorAction SilentlyContinue
+    foreach ($name in $WIRESHARK_PROFILES_AMWALDING) {
+        $zip = "${GIT_PATH}\wireshark_profiles\${name}.zip"
+        if (Test-Path -LiteralPath $zip) {
+            $zips += Get-Item -LiteralPath $zip
+        }
+    }
+    $zips += Get-ChildItem -Path "${GIT_PATH}\ICS-OT_wireshark_profiles\DhaeyerWolf\*.zip" -ErrorAction SilentlyContinue
+    foreach ($zip in $zips) {
+        Install-WiresharkProfileZip -ZipPath $zip.FullName -ProfilesDir $profilesDir
+    }
+    Write-Output "Installed $((Get-ChildItem -LiteralPath $profilesDir -Directory).Count) Wireshark profiles in ${profilesDir}"
+}
+
 function Install-Wireshark {
     if (!(Test-Path "${env:ProgramFiles}\dfirws\installed-wireshark.txt")) {
         Write-Output "Installing Wireshark"
@@ -1604,6 +1696,7 @@ function Install-Wireshark {
         } else {
             Write-Output "PacketCircle is not available for Wireshark ${wiresharkVersion}"
         }
+        Install-WiresharkProfiles
         Import-OnDemandContextMenu -Name "Wireshark"
         New-Item -ItemType File -Path "${env:ProgramFiles}\dfirws" -Name "installed-wireshark.txt" | Out-Null
     } else {
