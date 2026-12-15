@@ -1,0 +1,41 @@
+# dfirws DFIR profile for Wireshark 5.x.
+# Columns for incident response and malware traffic analysis: UTC time, ports,
+# HTTP host or TLS server name, JA4 and GeoIP country. Name resolution is off so
+# that opening a capture does not look up the addresses in it.
+
+# Packet list columns. Right-click a column header to show the hidden columns.
+gui.column.hidden: %L,%Cus:tcp.stream or udp.stream:0:R,%Cus:http.request.full_uri:0:R,%Cus:http.user_agent:0:R,%Cus:ip.geoip.dst_org:0:R
+gui.column.format:
+	"No.", "%m",
+	"Tag", "%Tg",
+	"Time (UTC)", "%Yut",
+	"Source", "%s",
+	"Src port", "%Cus:tcp.srcport or udp.srcport:0:R",
+	"Destination", "%d",
+	"Dst port", "%Cus:tcp.dstport or udp.dstport:0:R",
+	"Protocol", "%p",
+	"Length", "%L",
+	"Stream", "%Cus:tcp.stream or udp.stream:0:R",
+	"Host / SNI", "%Cus:http.host or tls.handshake.extensions_server_name:0:R",
+	"URI", "%Cus:http.request.full_uri:0:R",
+	"User-Agent", "%Cus:http.user_agent:0:R",
+	"JA4", "%Cus:tls.handshake.ja4:0:R",
+	"Country", "%Cus:ip.geoip.dst_country_iso:0:R",
+	"Organization", "%Cus:ip.geoip.dst_org:0:R",
+	"Info", "%i"
+
+# No name resolution: it hides the real addresses and DNS lookups can reach
+# infrastructure controlled by an attacker.
+nameres.mac_name: FALSE
+nameres.transport_name: FALSE
+nameres.network_name: FALSE
+nameres.dns_pkt_addr_resolution: FALSE
+nameres.handshake_sni_addr_resolution: FALSE
+nameres.use_external_name_resolver: FALSE
+
+# Reassemble HTTP bodies so that File > Export Objects > HTTP works.
+http.desegment_headers: TRUE
+http.desegment_body: TRUE
+http.dechunk_body: TRUE
+http.decompress_body: TRUE
+tcp.desegment_tcp_streams: TRUE

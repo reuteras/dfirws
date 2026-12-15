@@ -67,6 +67,7 @@ $repourls = `
     "https://github.com/swisscom/PowerSponse.git", `
     "https://github.com/techchipnet/HiddenWave.git", `
     "https://github.com/thewhiteninja/deobshell.git", `
+    "https://github.com/themikewylie/wireshark.git", `
     "https://github.com/TrimarcJake/BlueTuxedo.git", `
     "https://github.com/ufrisk/LeechCore.wiki.git", `
     "https://github.com/ufrisk/MemProcFS.wiki.git", `
@@ -271,6 +272,50 @@ $TOOL_DEFINITIONS += @{
     SampleFiles = @()
     Dependencies = @("Wireshark")
     Tags = @("network-analysis", "protocol-analysis", "plugins")
+    FileExtensions = @()
+    PythonVersion = ""
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "Wireshark IR workshop profiles"
+    Homepage = "https://github.com/themikewylie/wireshark"
+    Vendor = "Michael Wylie"
+    License = "Freeware (no license stated)"
+    LicenseUrl = "https://github.com/themikewylie/wireshark"
+    Category = "Network"
+    Shortcuts = @()
+    InstallVerifyCommand = ""
+    Verify = @()
+    Notes = "Wireshark profiles from the workshop Wireshark for Incident Response and Threat Hunting (DEF CON 29): IR-Hunting, GeoIP (country and organization columns and filter buttons), HAFNIUM (Exchange exploitation), DNS (tunneling), HTTP, HTTPs, ICMPv4 and SMB (PrintNightmare)."
+    Tips = "dfirws-install.ps1 -Wireshark installs them with IR Workshop - in front of the name. The GeoIP columns use the MaxMind databases that dfirws configures for Wireshark. The repository also has the workshop setup capture wireshark-workshop-setup.pcapng."
+    Usage = "Install Wireshark with dfirws-install.ps1 -Wireshark and select a profile in the lower right corner of the Wireshark window."
+    SampleCommands = @()
+    SampleFiles = @(
+        "C:\git\wireshark\wireshark-workshop-setup.pcapng"
+    )
+    Dependencies = @("Wireshark")
+    Tags = @("network-analysis", "threat-hunting", "incident-response")
+    FileExtensions = @()
+    PythonVersion = ""
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "dfirws DFIR Wireshark profile"
+    Homepage = "https://github.com/reuteras/dfirws"
+    Vendor = "reuteras"
+    License = "MIT License"
+    LicenseUrl = "https://github.com/reuteras/dfirws/blob/main/LICENSE"
+    Category = "Network"
+    Shortcuts = @()
+    InstallVerifyCommand = ""
+    Verify = @()
+    Notes = "Wireshark 5.x profile for incident response and malware traffic analysis. Columns for UTC time, ports, HTTP host or TLS server name, URI, User-Agent, JA4 and GeoIP country, with name resolution turned off. Tagging rules mark Windows executables, cleartext credentials, TLS without server name, HTTP to IP addresses, script and tool user agents, long DNS names and connections to unusual ports."
+    Tips = "dfirws-install.ps1 -Wireshark installs it as dfirws DFIR. The filter buttons are grouped in menus: Web (the basic Unit 42 web filters), Hosts, DNS, Files, Credentials, Lateral, Ports, Tags and Stream. Put your own profiles in local\wireshark\profiles to have them installed too."
+    Usage = "Install Wireshark with dfirws-install.ps1 -Wireshark and select the dfirws DFIR profile in the lower right corner of the Wireshark window."
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @("Wireshark")
+    Tags = @("network-analysis", "threat-hunting", "malware-analysis")
     FileExtensions = @()
     PythonVersion = ""
 }

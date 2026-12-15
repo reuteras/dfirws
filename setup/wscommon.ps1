@@ -1555,11 +1555,16 @@ function Install-WinMerge {
     }
 }
 
-# Wireshark configuration profiles installed by Install-Wireshark. The CellStream 5.x
-# suites are downloaded by http.ps1 to ${SETUP_PATH}\wireshark-profiles. From
-# amwalding/wireshark_profiles (MIT, the older CellStream profiles) only the ones below
-# are installed, the rest can be imported from ${GIT_PATH}\wireshark_profiles. All
-# ICS/OT profiles from DhaeyerWolf/ICS-OT_wireshark_profiles (GPL-3.0) are installed.
+# Wireshark configuration profiles installed by Install-Wireshark, in this order (a
+# profile is not replaced by a later one with the same name):
+# - the user's own profiles in ${LOCAL_PATH}\wireshark\profiles
+# - the dfirws DFIR profile from setup\wireshark\profiles
+# - the CellStream 5.x suites downloaded by http.ps1 to ${SETUP_PATH}\wireshark-profiles
+# - the profiles below from amwalding/wireshark_profiles (MIT, the older CellStream
+#   profiles); the rest can be imported from ${GIT_PATH}\wireshark_profiles
+# - all ICS/OT profiles from DhaeyerWolf/ICS-OT_wireshark_profiles (GPL-3.0)
+# - the incident response profiles below from the themikewylie/wireshark workshop,
+#   with "IR Workshop - " in front of the name
 $WIRESHARK_PROFILES_AMWALDING = @(
     "ARP",
     "Better Default with Redaction",
@@ -1576,14 +1581,20 @@ $WIRESHARK_PROFILES_AMWALDING = @(
     "USBPcap",
     "WLAN-Detail-Security"
 )
+$WIRESHARK_PROFILES_WORKSHOP = @("DNS", "GeoIP", "HAFNIUM", "HTTP", "HTTPs", "ICMPv4", "IR-Hunting", "SMB")
 
 # Copy the profiles in a ZIP file to the Wireshark profiles folder. The archives must only
-# contain plain text configuration files. Paths from the author's computer (last opened
-# folder and TLS key log file) are removed. Existing profiles are kept.
+# contain plain text configuration files (macOS metadata is removed first). Paths from
+# the author's computer (last opened folder and TLS key log file) are removed, and so is
+# coloring rules that Wireshark 5 cannot compile and would report as errors are removed
+# or fixed. Existing profiles are kept. -Include limits
+# the profiles to the named ones and -Prefix is added in front of the profile names.
 function Install-WiresharkProfileZip {
     param (
         [Parameter(Mandatory=$True)] [string]$ZipPath,
-        [Parameter(Mandatory=$True)] [string]$ProfilesDir
+        [Parameter(Mandatory=$True)] [string]$ProfilesDir,
+        [string[]]$Include = @(),
+        [string]$Prefix = ""
     )
     $extractDir = Join-Path "${WSDFIR_TEMP}" "wireshark-profile"
     if (Test-Path -LiteralPath $extractDir) {
@@ -1595,6 +1606,9 @@ function Install-WiresharkProfileZip {
         Write-Output "WARNING: Could not extract Wireshark profile ${ZipPath}: $_"
         return
     }
+    Get-ChildItem -LiteralPath $extractDir -Recurse -Force |
+        Where-Object { $_.Name -eq "__MACOSX" -or $_.Name -eq ".DS_Store" } |
+        Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
     $files = Get-ChildItem -LiteralPath $extractDir -Recurse -File -Force
     $nonText = $files | Where-Object {
         $_.Extension -match '^\.(dll|exe|so|lua|ps1|bat|cmd|vbs|js|py)$' -or
@@ -1607,6 +1621,23 @@ function Install-WiresharkProfileZip {
         return
     }
     $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+    # Display filter syntax that Wireshark 5 no longer accepts: sets need commas between
+    # the members ({80 443} is now {80, 443}) and numbers must start with a digit (.5 is
+    # now 0.5).
+    $fixFilterSyntax = {
+        param($line)
+        $line = [regex]::Replace($line, '\{([^{},"]*[^{},"\s]\s+[^{},"]*)\}', { param($m) '{' + (($m.Groups[1].Value.Trim() -split '\s+') -join ', ') + '}' })
+        $line -replace '((\s(gt|lt|ge|le)\s+|>=|<=|==|!=|>|<)\s*)\.(\d)', '${1}0.$4'
+    }
+    foreach ($file in $files) {
+        if ($file.Name -in @("dfilter_buttons", "dfilters", "colorfilters", "dfilter_macros")) {
+            [string[]]$lines = [System.IO.File]::ReadAllLines($file.FullName) | ForEach-Object { & $fixFilterSyntax $_ }
+            if ($null -eq $lines) {
+                $lines = @()
+            }
+            [System.IO.File]::WriteAllLines($file.FullName, $lines, $utf8NoBom)
+        }
+    }
     foreach ($file in $files) {
         if ($file.Name -eq "recent" -or $file.Name -eq "preferences") {
             [string[]]$lines = [System.IO.File]::ReadAllLines($file.FullName) |
@@ -1616,10 +1647,22 @@ function Install-WiresharkProfileZip {
                 $lines = @()
             }
             [System.IO.File]::WriteAllLines($file.FullName, $lines, $utf8NoBom)
+        } elseif ($file.Name -eq "colorfilters") {
+            # Rules that Wireshark 5 cannot compile: the dissectors for systemd_journal and
+            # sysdig moved to Stratoshark and checksum_bad fields are now checksum.status.
+            [string[]]$lines = [System.IO.File]::ReadAllLines($file.FullName) |
+                Where-Object { $_ -notmatch 'systemd_journal|checksum_bad==1' }
+            if ($null -eq $lines) {
+                $lines = @()
+            }
+            [System.IO.File]::WriteAllLines($file.FullName, $lines, $utf8NoBom)
         }
     }
     foreach ($wiresharkProfile in Get-ChildItem -LiteralPath $extractDir -Directory) {
-        $destination = Join-Path $ProfilesDir $wiresharkProfile.Name
+        if ($Include.Count -gt 0 -and $Include -notcontains $wiresharkProfile.Name) {
+            continue
+        }
+        $destination = Join-Path $ProfilesDir "${Prefix}$($wiresharkProfile.Name)"
         if (Test-Path -LiteralPath $destination) {
             Write-Output "Wireshark profile $($wiresharkProfile.Name) already exists, keeping it"
             continue
@@ -1632,6 +1675,15 @@ function Install-WiresharkProfileZip {
 function Install-WiresharkProfiles {
     $profilesDir = "${env:APPDATA}\Wireshark\profiles"
     New-Item -ItemType Directory -Force -Path $profilesDir | Out-Null
+    # Profile folders from the user and from dfirws are copied as they are.
+    foreach ($folder in @("${LOCAL_PATH}\wireshark\profiles", "${HOME}\Documents\tools\wireshark\profiles")) {
+        foreach ($wiresharkProfile in Get-ChildItem -LiteralPath $folder -Directory -ErrorAction SilentlyContinue) {
+            $destination = Join-Path $profilesDir $wiresharkProfile.Name
+            if (!(Test-Path -LiteralPath $destination)) {
+                Copy-Item -LiteralPath $wiresharkProfile.FullName -Destination $destination -Recurse
+            }
+        }
+    }
     $zips = @()
     $zips += Get-ChildItem -Path "${SETUP_PATH}\wireshark-profiles\*.zip" -ErrorAction SilentlyContinue
     foreach ($name in $WIRESHARK_PROFILES_AMWALDING) {
@@ -1643,6 +1695,9 @@ function Install-WiresharkProfiles {
     $zips += Get-ChildItem -Path "${GIT_PATH}\ICS-OT_wireshark_profiles\DhaeyerWolf\*.zip" -ErrorAction SilentlyContinue
     foreach ($zip in $zips) {
         Install-WiresharkProfileZip -ZipPath $zip.FullName -ProfilesDir $profilesDir
+    }
+    if (Test-Path -LiteralPath "${GIT_PATH}\wireshark\Profiles.zip") {
+        Install-WiresharkProfileZip -ZipPath "${GIT_PATH}\wireshark\Profiles.zip" -ProfilesDir $profilesDir -Include $WIRESHARK_PROFILES_WORKSHOP -Prefix "IR Workshop - "
     }
     Write-Output "Installed $((Get-ChildItem -LiteralPath $profilesDir -Directory).Count) Wireshark profiles in ${profilesDir}"
 }
