@@ -2,6 +2,14 @@
 
 This changelog is for changes affecting the usage of the **dfirws** sandbox. Most updates to installed tools will not be listed here.
 
+## 2026-12-15
+
+- `dfirws-install.ps1 -Wireshark` installs Wireshark configuration profiles. Select a profile by clicking the profile name in the lower right corner of the Wireshark window. The profiles are:
+    - The Wireshark 5.x suites from [CellStream](https://www.cellstream.com/wireshark-profiles-repository/): TCP Analysis (troubleshooting, timing, sequence and SACK analysis), VoIP (SIP, SDP, RTP, RTCP, QoS and MGCP), WLAN (including Security & Authentication) and DHCP, and the Better Default, DNS and SMB profiles.
+    - Security, JA4+, TLS, HTTPS and TLS, QUIC with decryption, HTTP, DHCPv4, ARP, ICMP, USBPcap, Check Point, TCP Delta Time, WLAN Detail Security and Better Default with Redaction from [amwalding/wireshark_profiles](https://github.com/amwalding/wireshark_profiles). The other profiles in that repository are in `C:\git\wireshark_profiles` and can be added with *Edit > Configuration Profiles > Import > From Zip File*.
+    - ICS/OT profiles for AMS, BACnet, CIP (EtherNet/IP), DNP3, Modbus/TCP, NTP, OPC UA, Profinet and S7Comm from [ICS-OT_wireshark_profiles](https://github.com/DhaeyerWolf/ICS-OT_wireshark_profiles) (not in the Basic profile).
+- Profiles you already have with the same name are kept. A profile archive with files that are not plain text is skipped, and folder and TLS key log paths from the authors' computers are removed.
+
 ## 2026-12-11
 
 - Text files (`.md`, `.txt`, `.json` and the other editor extensions) open in the editor chosen with `WSDFIR_TEXT_EDITOR` in `config.txt` (`nvim` or `notepad_plus_plus`) again, without Windows asking which app to use. The chosen editor is installed even if `WSDFIR_NEOVIM` or `WSDFIR_NOTEPAD` is `No`.

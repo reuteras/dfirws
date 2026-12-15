@@ -114,6 +114,7 @@ $DFIRWS_PROFILES = @{
             "IDR",
             "MSRC",
             "fibratus",
+            "ICS-OT_wireshark_profiles",
             "MemProcFS.wiki",
             "LeechCore.wiki",
             "libimobiledevice-windows",

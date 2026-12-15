@@ -3538,6 +3538,26 @@ if ("$WiresharkVersion" -ne "") {
     Write-DateLog "ERROR: Could not get latest Wireshark version from GitLab."
 }
 
+# Wireshark 5.x configuration profiles from CellStream, installed by dfirws-install.ps1 -Wireshark.
+# The suites have a parent profile with child profiles. The id is the one used in the
+# download link on the page https://www.cellstream.com/download/<page>/. The files are
+# free downloads without a stated license, so they are downloaded and not redistributed.
+# Older CellStream profiles come from the git repository amwalding/wireshark_profiles (MIT).
+Write-SynchronizedLog "http: Downloading Wireshark profiles from CellStream."
+New-Item -ItemType Directory -Force -Path ".\downloads\wireshark-profiles" | Out-Null
+$CellStreamProfiles = [ordered]@{
+    "CellStream-TCP-Analysis-Suite-5.x"  = "18012"
+    "CellStream-VoIP-Suite-5.x"          = "17785"
+    "CellStream-WLAN-Suite-5.x"          = "17867"
+    "CellStream-DHCP-Analysis-Suite-5.x" = "17992"
+    "Better-Default-5.x"                 = "17778"
+    "DNS-5.x"                            = "17783"
+    "SMB-5.x"                            = "17931"
+}
+foreach ($CellStreamProfile in $CellStreamProfiles.GetEnumerator()) {
+    $status = Get-FileFromUri -uri "https://www.cellstream.com/?wpdmdl=$($CellStreamProfile.Value)" -FilePath ".\downloads\wireshark-profiles\$($CellStreamProfile.Key).zip" -check "Zip archive data"
+}
+
 $TOOL_DEFINITIONS += @{
     Name = "Wireshark"
     Category = "Network"
@@ -3585,7 +3605,7 @@ $TOOL_DEFINITIONS += @{
     )
     Tags = @("network-analysis", "pcap", "protocol-analysis")
     Notes = "Wireshark is a widely used network protocol analyzer that allows you to capture and analyze network traffic. It can be used for troubleshooting network issues, analyzing security incidents, and learning about network protocols. Wireshark provides a graphical interface for viewing and filtering captured packets, making it easier to analyze complex network traffic."
-    Tips = "Install on demand. tshark is added to PATH too so you can script extraction (tshark -r file.pcap -Y http -T fields -e http.host). Add the PacketCircle plugin for a traffic matrix view."
+    Tips = "Install on demand. tshark is added to PATH too so you can script extraction (tshark -r file.pcap -Y http -T fields -e http.host). The PacketCircle plugin (traffic matrix view) and configuration profiles for security, TLS, DNS, SMB, TCP, VoIP, WLAN and ICS/OT analysis are installed too; select a profile in the lower right corner of the Wireshark window."
     Usage = "dfirws-install.ps1 -Wireshark"
     SampleCommands = @()
     SampleFiles = @()
@@ -3594,6 +3614,27 @@ $TOOL_DEFINITIONS += @{
     Vendor = "The Wireshark developer community, https://www.wireshark.org"
     License = "GPL-2.0"
     LicenseUrl = "https://gitlab.com/wireshark/wireshark/-/blob/HEAD/COPYING"
+    PythonVersion = ""
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "CellStream Wireshark 5.x profiles"
+    Category = "Network"
+    Shortcuts = @()
+    InstallVerifyCommand = ""
+    Verify = @()
+    FileExtensions = @()
+    Tags = @("network-analysis", "protocol-analysis", "plugins")
+    Notes = "Wireshark 5.x configuration profiles from CellStream: the TCP Analysis Suite (TCP Troubleshooting, TCP Timing & Performance, TCP Sequence Analysis and TCP SACK Analysis), the VoIP Suite (SIP, SDP, RTP, RTCP, VoIP QoS and C15/MGCP), the WLAN Suite (RF & PHY, 802.11 MAC, Management & Roaming, Security & Authentication, Timing & Airtime, Performance & QoS and Wi-Fi Generations & MLO), the DHCP Analysis Suite and the Better Default, DNS and SMB profiles."
+    Tips = "Installed by dfirws-install.ps1 -Wireshark. Each suite is a parent profile with child profiles; select them by clicking the profile name in the lower right corner of the Wireshark window. The ZIP files are in C:\downloads\wireshark-profiles. Older and more specialised profiles (Security, JA4+, TLS and others) come from wireshark_profiles."
+    Usage = "Install Wireshark with dfirws-install.ps1 -Wireshark and select a profile in the lower right corner of the Wireshark window."
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @("Wireshark")
+    Homepage = "https://www.cellstream.com/wireshark-profiles-repository/"
+    Vendor = "CellStream, Inc."
+    License = "Freeware (no license stated)"
+    LicenseUrl = "https://www.cellstream.com/wireshark-profiles-repository/"
     PythonVersion = ""
 }
 
