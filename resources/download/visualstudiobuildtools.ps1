@@ -14,7 +14,7 @@ if (! (Test-Path "${TOOLS}\VSLayout\Layout.json")) {
 
 $TOOL_DEFINITIONS += @{
     Name = "Visual Studio Build Tools"
-    Homepage = "https://visualstudio.microsoft.com/visual-cpp-build-tools/"
+    Homepage = "https://visualstudio.microsoft.com/downloads/"
     Vendor = "Microsoft"
     License = "Microsoft Software License Terms"
     LicenseUrl = "https://visualstudio.microsoft.com/license-terms/"

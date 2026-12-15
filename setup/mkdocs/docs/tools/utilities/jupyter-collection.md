@@ -2,7 +2,7 @@
 
 **Category:** Utilities
 
-**Homepage:** <https://jupyter.securitybreak.io/>
+**Homepage:** <https://github.com/fr0gger/jupyter-collection>
 
 **Vendor:** fr0gger
 

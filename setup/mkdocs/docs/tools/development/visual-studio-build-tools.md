@@ -2,7 +2,7 @@
 
 **Category:** Development
 
-**Homepage:** <https://visualstudio.microsoft.com/visual-cpp-build-tools/>
+**Homepage:** <https://visualstudio.microsoft.com/downloads/>
 
 **Vendor:** Microsoft
 

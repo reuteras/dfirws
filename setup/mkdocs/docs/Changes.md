@@ -4,6 +4,7 @@ This changelog is for changes affecting the usage of the **dfirws** sandbox. Mos
 
 ## 2026-12-15
 
+- Added [PQSee](https://pqsee.com) from NCSA. It finds post-quantum and hybrid key exchanges and algorithms in TLS, QUIC, SSH and DNSSEC in packet captures and Zeek logs, and writes CSV reports. Right-click a `.pcap` or `.pcapng` file, or run `pqsee.exe analyze <capture> <output folder> --summary`.
 - `dfirws-install.ps1 -Wireshark` installs Wireshark configuration profiles. Select a profile by clicking the profile name in the lower right corner of the Wireshark window. The profiles are:
     - The Wireshark 5.x suites from [CellStream](https://www.cellstream.com/wireshark-profiles-repository/): TCP Analysis (troubleshooting, timing, sequence and SACK analysis), VoIP (SIP, SDP, RTP, RTCP, QoS and MGCP), WLAN (including Security & Authentication) and DHCP, and the Better Default, DNS and SMB profiles.
     - Security, JA4+, TLS, HTTPS and TLS, QUIC with decryption, HTTP, DHCPv4, ARP, ICMP, USBPcap, Check Point, TCP Delta Time, WLAN Detail Security and Better Default with Redaction from [amwalding/wireshark_profiles](https://github.com/amwalding/wireshark_profiles). The other profiles in that repository are in `C:\git\wireshark_profiles` and can be added with *Edit > Configuration Profiles > Import > From Zip File*.

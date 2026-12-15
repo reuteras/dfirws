@@ -5355,7 +5355,7 @@ $TOOL_DEFINITIONS += @{
     Homepage = "https://github.com/Rhacknarok/hacksguard"
     Vendor = "Rhacknarok"
     License = "MIT License"
-    LicenseUrl = "https://github.com/Rhacknarok/hacksguard/blob/main/LICENSE"
+    LicenseUrl = "https://github.com/Rhacknarok/hacksguard/blob/main/LICENSE.md"
     PythonVersion = ""
 }
 
@@ -5508,6 +5508,64 @@ $TOOL_DEFINITIONS += @{
     Vendor = "aakashraman"
     License = "MIT"
     LicenseUrl = "https://github.com/aakashraman/usbhawk/blob/main/LICENSE"
+    PythonVersion = ""
+}
+
+# PQSee - post-quantum cryptography in TLS, SSH and DNSSEC traffic
+$status = Get-GitHubRelease -repo "ncsa/pqsee" -path "${SETUP_PATH}\pqsee.exe" -match "Windows-x86_64\.exe$" -check "PE32"
+if ($status) {
+    Copy-Item "${SETUP_PATH}\pqsee.exe" "${TOOLS}\bin\" -Force
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "PQSee"
+    Category = "Network"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Network\pqsee (post-quantum cryptography in TLS and SSH).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command pqsee.exe --help"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\bin\pqsee.exe"
+            Expect = "PE32"
+        }
+    )
+    FileExtensions = @(".pcap", ".pcapng")
+    ContextMenu = @(
+        @{
+            Extension = ".pcap"
+            Name      = "PQSee (post-quantum crypto, CSV to readwrite)"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\pqsee.exe analyze '%1' C:\Users\WDAGUtilityAccount\Desktop\readwrite\pqsee-`$(Get-Date -Format yyyyMMdd-HHmmss) --summary"
+        },
+        @{
+            Extension = ".pcapng"
+            Name      = "PQSee (post-quantum crypto, CSV to readwrite)"
+            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\pqsee.exe analyze '%1' C:\Users\WDAGUtilityAccount\Desktop\readwrite\pqsee-`$(Get-Date -Format yyyyMMdd-HHmmss) --summary"
+        }
+    )
+    Tags = @("network-analysis", "pcap", "cryptography", "protocol-analysis")
+    Notes = "PQSee from NCSA measures post-quantum cryptography (PQC) in network traffic. It finds PQC and hybrid key exchanges and algorithms in TLS, QUIC and SSH (and DNSSEC with --extended) in packet captures, Zeek logs or live traffic, and reports which algorithms appear and how often, using a catalog of about 300 PQC identifiers. Useful for a cryptographic inventory of a capture or to see what a client or server negotiates. The project is new (first releases in December 2026)."
+    Tips = "pqsee.exe analyze takes a .pcap or .pcapng file, a folder of captures, a folder of Zeek JSON logs (ssl.log, x509.log, ssh.log) or a Zeek archive, and writes CSV reports to the output folder. Add --summary for a console summary and --extended for client offers, TLS 1.2 signatures, QUIC and DNSSEC. Replay a capture in the dashboard with --live --tui (press q to quit). pqsee.exe capture writes Zeek-style ssl, ssh and x509 logs from captures. Live capture (-i auto) needs an Administrator terminal and is not useful in the offline sandbox."
+    Usage = "pqsee.exe analyze <capture.pcap or Zeek log folder> <output folder> --summary"
+    SampleCommands = @(
+        "pqsee.exe analyze capture.pcap pqsee-results --summary",
+        "pqsee.exe analyze capture.pcap --live --tui --extended",
+        "pqsee.exe analyze <zeek-log-dir> adoption-report --summary",
+        "pqsee.exe capture capture.pcap --output zeek-logs"
+    )
+    SampleFiles = @()
+    Dependencies = @()
+    Homepage = "https://pqsee.com"
+    Vendor = "NCSA"
+    License = "Apache-2.0"
+    LicenseUrl = "https://github.com/ncsa/pqsee/blob/main/src/pqsee-rs/LICENSE"
     PythonVersion = ""
 }
 

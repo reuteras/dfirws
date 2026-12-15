@@ -2,11 +2,11 @@
 
 **Category:** Files and apps / Office
 
-**Homepage:** <https://www.mitec.cz/wp/mssv/>
+**Homepage:** <https://www.mitec.cz/mssv.html>
 
 **Vendor:** MiTeC
 
-**License:** [Proprietary (the vendor sells licenses; no free-use statement)](https://www.mitec.cz/wp/mssv/)
+**License:** [Proprietary (the vendor sells licenses; no free-use statement)](https://www.mitec.cz/mssv.html)
 
 **Source:** HTTP
 

@@ -2,11 +2,11 @@
 
 **Category:** Files and apps / Email
 
-**Homepage:** <https://www.mitec.cz/wp/mmv/>
+**Homepage:** <https://www.mitec.cz/mmv.html>
 
 **Vendor:** MiTeC
 
-**License:** [Freeware (private, educational and non-commercial use only)](https://www.mitec.cz/wp/mmv/)
+**License:** [Freeware (private, educational and non-commercial use only)](https://www.mitec.cz/mmv.html)
 
 **Source:** HTTP
 

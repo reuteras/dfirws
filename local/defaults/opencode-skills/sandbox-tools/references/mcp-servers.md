@@ -39,7 +39,7 @@ C:\Tools\radare2\bin\radare2.exe -q -c "iz" Desktop\readonly\suspect.exe
 **Fallback if unavailable**: Use the regipy CLI
 
 ```pwsh
-C:\venv\bin\registry-dump.exe Desktop\readonly\NTUSER.DAT
+C:\venv\bin\regipy-dump.exe Desktop\readonly\NTUSER.DAT
 ```
 
 ## Checking MCP server status

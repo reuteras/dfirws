@@ -6,7 +6,7 @@ The DFIRWS sandbox has multiple Python environments. Understanding the structure
 
 | Environment | Path | Purpose |
 | ----------- | ---- | ------- |
-| System Python | `C:\Tools\python\python.exe` | Base interpreter (on PATH) |
+| System Python | `C:\Program Files\Python311\python.exe` | Base interpreter (on PATH) |
 | Default venv | `C:\venv\default\` | General-purpose venv with most forensic packages |
 | UV tool bin | `C:\venv\bin\` | Standalone tool executables installed by uv |
 | UV managed venvs | `C:\venv\uv\<tool>\` | Isolated per-tool venvs managed by uv |
@@ -23,7 +23,7 @@ C:\venv\bin\olevba.exe Desktop\readonly\document.docx
 C:\venv\bin\mraptor.exe Desktop\readonly\document.docx
 C:\venv\bin\oleid.exe Desktop\readonly\document.docx
 C:\venv\bin\magika.exe Desktop\readonly\suspect.exe
-C:\venv\bin\hindsight.exe -i Desktop\readonly\chrome_profile -o Desktop\readwrite\hindsight_output
+C:\Tools\bin\hindsight.exe -i Desktop\readonly\chrome_profile -o Desktop\readwrite\hindsight_output
 C:\venv\bin\chepy.exe "base64string"
 C:\venv\bin\time-decode.exe -t 132853852800000000 --type filetime
 C:\venv\bin\visidata.exe Desktop\readwrite\results.csv
@@ -36,7 +36,7 @@ C:\venv\bin\extract_msg.exe Desktop\readonly\email.msg
 Some tools install their entry points in the default venv:
 
 ```pwsh
-C:\venv\default\Scripts\vol.exe -f Desktop\readonly\memory.raw windows.pslist
+C:\Tools\VolatilityWorkbench\vol.exe -f Desktop\readonly\memory.raw windows.pslist
 C:\venv\default\Scripts\acquire.exe --help
 C:\venv\default\Scripts\rdump.exe Desktop\readonly\hive
 C:\venv\default\Scripts\sigma.exe convert -t <target> -f Desktop\readonly\rule.yml
@@ -48,8 +48,8 @@ Some tools have their own isolated virtual environments:
 
 ```pwsh
 C:\venv\dfir-unfurl\Scripts\unfurl.exe "https://example.com/path?param=value"
-C:\venv\white-phoenix\Scripts\python.exe C:\git\White-Phoenix\wp.py
-C:\venv\evt2sigma\Scripts\python.exe C:\git\evt2sigma\evt2sigma.py
+C:\venv\white-phoenix\Scripts\python.exe C:\git\White-Phoenix\White-Phoenix.py
+C:\venv\evt2sigma\Scripts\python.exe C:\venv\evt2sigma\Scripts\evt2sigma.py
 ```
 
 ### Pattern 4: Didier Stevens Python scripts

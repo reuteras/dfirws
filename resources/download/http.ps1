@@ -1255,6 +1255,11 @@ $TOOL_DEFINITIONS += @{
     PythonVersion = ""
 }
 
+# HxD is disabled: https://mh-nexus.de/downloads/HxDSetup.zip has returned
+# "502 Bad Gateway" for several weeks (December 2026). When the download works
+# again, remove the comment markers here and for HxD in setup/start_sandbox.ps1
+# and setup/reg/right-click.reg, and add HxD back to README.md.
+<#
 # Get HxD
 $status = Get-FileFromUri -uri "https://mh-nexus.de/downloads/HxDSetup.zip" -FilePath ".\downloads\hxd.zip" -check "Zip archive data"
 if ($status) {
@@ -1299,6 +1304,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     PythonVersion = ""
 }
+#>
 
 # Get trid and triddefs
 $status = Get-FileFromUri -uri "https://mark0.net/download/trid_w32.zip" -FilePath ".\downloads\trid.zip" -check "Zip archive data"
@@ -1436,14 +1442,14 @@ $TOOL_DEFINITIONS += @{
 }
 
 # Get ssview
-$status = Get-FileFromUri -uri "https://www.mitec.cz/wp/files/SSView.zip" -FilePath ".\downloads\ssview.zip" -check "Zip archive data"
+$status = Get-FileFromUri -uri "https://www.mitec.cz/files/SSView.zip" -FilePath ".\downloads\ssview.zip" -check "Zip archive data"
 if ($status) {
     Install-ToolFromArchive -Archive "${SETUP_PATH}\ssview.zip" -Destination "${TOOLS}\ssview" -Target "${TOOLS}\ssview"
 }
 
 $TOOL_DEFINITIONS += @{
     Name = "MiTeC Structured Storage Viewer"
-    Homepage = "https://www.mitec.cz/wp/mssv/"
+    Homepage = "https://www.mitec.cz/mssv.html"
     Vendor = "MiTeC"
     License = "Proprietary (the vendor sells licenses; no free-use statement)"
     Category = "Files and apps\Office"
@@ -1477,7 +1483,7 @@ $TOOL_DEFINITIONS += @{
         "N/A"
     )
     Dependencies = @()
-    LicenseUrl = "https://www.mitec.cz/wp/mssv/"
+    LicenseUrl = "https://www.mitec.cz/mssv.html"
     PythonVersion = ""
 }
 
@@ -1719,14 +1725,14 @@ $TOOL_DEFINITIONS += @{
 }
 
 # Mail Viewer
-$status = Get-FileFromUri -uri "https://www.mitec.cz/wp/files/MailView.zip" -FilePath ".\downloads\mailview.zip" -check "Zip archive data"
+$status = Get-FileFromUri -uri "https://www.mitec.cz/files/MailView.zip" -FilePath ".\downloads\mailview.zip" -check "Zip archive data"
 if ($status) {
     Install-ToolFromArchive -Archive "${SETUP_PATH}\mailview.zip" -Destination "${TOOLS}\MailView" -Target "${TOOLS}\MailView"
 }
 
 $TOOL_DEFINITIONS += @{
     Name = "Mail Viewer"
-    Homepage = "https://www.mitec.cz/wp/mmv/"
+    Homepage = "https://www.mitec.cz/mmv.html"
     Vendor = "MiTeC"
     License = "Freeware (private, educational and non-commercial use only)"
     Category = "Files and apps\Email"
@@ -1759,7 +1765,7 @@ $TOOL_DEFINITIONS += @{
         "N/A"
     )
     Dependencies = @()
-    LicenseUrl = "https://www.mitec.cz/wp/mmv/"
+    LicenseUrl = "https://www.mitec.cz/mmv.html"
     PythonVersion = ""
 }
 
@@ -2605,7 +2611,7 @@ $TOOL_DEFINITIONS += @{
     PythonVersion = ""
 }
 
-# https://downloads.digitalcorpora.org/downloads/bulk_extractor - bulk_extractor
+# https://github.com/simsong/bulk_extractor - bulk_extractor
 $digitalcorpora_url = "https://digitalcorpora.s3.amazonaws.com/downloads/bulk_extractor/bulk_extractor-2.0.0-windows.zip"
 $status = Get-FileFromUri -uri "${digitalcorpora_url}" -FilePath ".\downloads\bulk_extractor.zip" -CheckURL "Yes" -check "Zip archive data"
 if ($status) {
@@ -2614,7 +2620,7 @@ if ($status) {
 
 $TOOL_DEFINITIONS += @{
     Name = "bulk_extractor"
-    Homepage = "https://downloads.digitalcorpora.org/downloads/bulk_extractor/"
+    Homepage = "https://github.com/simsong/bulk_extractor"
     Vendor = "Digital Corpora"
     License = "Open source"
     Category = "Files and apps"
