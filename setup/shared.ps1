@@ -1,3 +1,12 @@
+# Keep the selected path out of PowerShell source, including for names with apostrophes.
+function New-ExplorerCommand {
+    param([Parameter(Mandatory)][string]$Command)
+    if ($Command.Contains('%1') -or -not $Command.Contains('$args[0]') -or $Command -match '[";\r\n]') {
+        throw "Expected a single Terminal command with a literal path argument"
+    }
+    return '"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe" -w 0 "C:\Program Files\PowerShell\7\pwsh.exe" -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -CommandWithArgs "' + $Command + '" "%1"'
+}
+
 function ConvertTo-RegEscaped {
     # Escapes a string for use as a registry file string value: backslashes are
     # doubled and double quotes are backslash-escaped.
@@ -25,7 +34,10 @@ function ConvertTo-ContextMenuRegLines {
     $regLines.Add("; Built from the ContextMenu entries in the TOOL_DEFINITIONS of resources/download/${Source}.ps1.")
     $regLines.Add("")
     foreach ($menuGroup in (@($Entries) | Group-Object -Property Extension | Sort-Object -Property Name)) {
-        if ($menuGroup.Name -eq "*") {
+        if ($menuGroup.Name -eq "directory") {
+            $menuKey = "HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder"
+            $menuLabel = "dfirws - Folder"
+        } elseif ($menuGroup.Name -eq "*") {
             $menuKey = "HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all"
             $menuLabel = "dfirws - all files"
         } else {
@@ -272,8 +284,8 @@ function New-CreateToolFiles {
                 Write-SynchronizedLog "Warning: ContextMenu entry '$($menu.Name)' for $($ToolDefinitions[$i].Name) in $Source has an invalid RequiresInstall '$($menu.RequiresInstall)' (use the dfirws-install.ps1 switch name), skipping."
                 continue
             }
-            if ($menuExtension -ne "*" -and $menuExtension -notmatch "^\.[a-z0-9_-]+$") {
-                Write-SynchronizedLog "Warning: ContextMenu entry '$menuName' for $($ToolDefinitions[$i].Name) in $Source has an invalid extension '$menuExtension' (use .ext or *), skipping."
+            if ($menuExtension -notin @("*", "directory") -and $menuExtension -notmatch "^\.[a-z0-9_-]+$") {
+                Write-SynchronizedLog "Warning: ContextMenu entry '$menuName' for $($ToolDefinitions[$i].Name) in $Source has an invalid extension '$menuExtension' (use .ext, directory or *), skipping."
                 continue
             }
             if ($menuName -eq "" -or $menuCommand -eq "") {

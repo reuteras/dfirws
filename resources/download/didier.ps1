@@ -614,31 +614,51 @@ $TOOL_DEFINITIONS += @{
     FileExtensions = @()
     ContextMenu = @(
         @{
+            Extension = "*"
+            Name      = "file-magic.py"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\file-magic.py $args[0]')
+        }
+        @{
+            Extension = "*"
+            Name      = "ssdeep.py"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\ssdeep.py $args[0]')
+        }
+        @{
+            Extension = "*"
+            Name      = "strings.py"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\strings.py $args[0]')
+        }
+        @{
+            Extension = "*"
+            Name      = "strings.py (save to readwrite)"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\strings.py $args[0] > strings-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).txt')
+        }
+        @{
             Extension = ".one"
             Name      = "onedump.py"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\onedump.py '%1'"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\onedump.py $args[0]')
         }
         @{
             Extension = ".pdf"
             Name      = "pdf-parser.py"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\pdf-parser.py --stat '%1'"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\pdf-parser.py --stat $args[0]')
         }
         @{
             Extension = ".pdf"
             Name      = "pdfid.py"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\pdfid.py '%1'"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\pdfid.py $args[0]')
         }
         @{
             Extension = ".eml"
             Name      = "emldump.py"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\emldump.py '%1'"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\emldump.py $args[0]')
         }
         # oledump.py handles OLE files, OOXML (vbaProject.bin inside the zip) and MSI files.
         foreach ($oleExtension in @(".msi", ".doc", ".docm", ".docx", ".dot", ".dotm", ".dotx", ".xls", ".xlsm", ".xlsx", ".xlt", ".xltm", ".xltx", ".ppt", ".pptm", ".pptx", ".pot", ".potm", ".potx")) {
             @{
                 Extension = $oleExtension
                 Name      = "oledump.py"
-                Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\oledump.py '%1'"
+                Command   = (New-ExplorerCommand 'C:\Tools\bin\oledump.py $args[0]')
             }
         }
     )

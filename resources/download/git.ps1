@@ -579,6 +579,13 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".exe")
+    ContextMenu = @(
+        @{
+            Extension = "*"
+            Name      = "ExeinfoPE"
+            Command   = '"C:\Tools\exeinfope\exeinfope.exe" "%1"'
+        }
+    )
     Tags = @("pe-analysis", "packer-detection")
     Notes = "Detect packer, compiler, protector, .NET obfuscator, PUA application"
     Tips = "Exeinfo PE identifies packers, compilers, protectors and .NET obfuscators and suggests unpacking tools. Compare results with Detect It Easy when the signatures disagree."

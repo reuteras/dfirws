@@ -14,207 +14,91 @@ Windows Registry Editor Version 5.00
 "Position"="Top"
 "SubCommands"=""
 
-; SHA1
-[HKEY_CLASSES_ROOT\*\shell\hash\shell\01menu]
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA1]
 "MUIVerb"="SHA1"
 
-[HKEY_CLASSES_ROOT\*\shell\hash\shell\01menu\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command get-filehash -literalpath '%1' -algorithm SHA1 | format-list"
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA1\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Get-FileHash -LiteralPath $args[0] -Algorithm SHA1 | Format-List\" \"%1\""
 
-; SHA256
-[HKEY_CLASSES_ROOT\*\shell\hash\shell\02menu]
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA1Copy]
+"MUIVerb"="SHA1 to clipboard"
+
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA1Copy\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"(Get-FileHash -LiteralPath $args[0] -Algorithm SHA1).Hash | Set-Clipboard -PassThru\" \"%1\""
+
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA256]
 "MUIVerb"="SHA256"
 
-[HKEY_CLASSES_ROOT\*\shell\hash\shell\02menu\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command get-filehash -literalpath '%1' -algorithm SHA256 | format-list"
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA256\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Get-FileHash -LiteralPath $args[0] -Algorithm SHA256 | Format-List\" \"%1\""
 
-; SHA384
-[HKEY_CLASSES_ROOT\*\shell\hash\shell\03menu]
-"MUIVerb"="SHA384"
-
-[HKEY_CLASSES_ROOT\*\shell\hash\shell\03menu\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command get-filehash -literalpath '%1' -algorithm SHA384 | format-list"
-
-; SHA512
-[HKEY_CLASSES_ROOT\*\shell\hash\shell\04menu]
-"MUIVerb"="SHA512"
-
-[HKEY_CLASSES_ROOT\*\shell\hash\shell\04menu\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command get-filehash -literalpath '%1' -algorithm SHA512 | format-list"
-
-; MD5
-[HKEY_CLASSES_ROOT\*\shell\hash\shell\06menu]
-"MUIVerb"="MD5"
-
-[HKEY_CLASSES_ROOT\*\shell\hash\shell\06menu\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command get-filehash -literalpath '%1' -algorithm MD5 | format-list"
-
-; ssdeep.py
-[HKEY_CLASSES_ROOT\*\shell\hash\shell\08menu]
-"MUIVerb"="ssdeep.py"
-
-[HKEY_CLASSES_ROOT\*\shell\hash\shell\08menu\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command C:\\Tools\\bin\\ssdeep.py '%1'"
-
-; SHA256 to clipboard
-[HKEY_CLASSES_ROOT\*\shell\hash\shell\09menu]
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA256Copy]
 "MUIVerb"="SHA256 to clipboard"
 
-[HKEY_CLASSES_ROOT\*\shell\hash\shell\09menu\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command (Get-FileHash -LiteralPath '%1' -Algorithm SHA256).Hash | Set-Clipboard -PassThru"
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA256Copy\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"(Get-FileHash -LiteralPath $args[0] -Algorithm SHA256).Hash | Set-Clipboard -PassThru\" \"%1\""
 
-;
-; Add "dfirws investigate" to the context menu of all files
-;
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA384]
+"MUIVerb"="SHA384"
 
-[HKEY_CLASSES_ROOT\*\shell\investigate]
-"MUIVerb"="dfirws - Investigate"
-"Position"="Top"
-"SubCommands"=""
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA384\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Get-FileHash -LiteralPath $args[0] -Algorithm SHA384 | Format-List\" \"%1\""
 
-; capa
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\capa]
-"MUIVerb"="capa"
-"Icon"="C:\\Tools\\capa\\capa.exe"
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA512]
+"MUIVerb"="SHA512"
 
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\capa\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command C:\\Tools\\capa\\capa.exe '%1'"
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA512\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Get-FileHash -LiteralPath $args[0] -Algorithm SHA512 | Format-List\" \"%1\""
 
-; cutter
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\cutter]
-"MUIVerb"="cutter"
-"Icon"="C:\\Tools\\Cutter\\cutter.exe"
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\MD5]
+"MUIVerb"="MD5"
 
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\cutter\command]
-@="\"C:\\Tools\\Cutter\\cutter.exe\" \"%1\""
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\MD5\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Get-FileHash -LiteralPath $args[0] -Algorithm MD5 | Format-List\" \"%1\""
 
-; Detect-It-Easy
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\die]
-"MUIVerb"="Detect-It-Easy"
-"Icon"="C:\\Tools\\die\\die.exe"
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\MD5Copy]
+"MUIVerb"="MD5 to clipboard"
 
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\die\command]
-@="\"C:\\Tools\\die\\die.exe\" \"%1\""
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\MD5Copy\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"(Get-FileHash -LiteralPath $args[0] -Algorithm MD5).Hash | Set-Clipboard -PassThru\" \"%1\""
 
-; ExeinfoPE
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\exeinfope]
-"MUIVerb"="ExeinfoPE"
-"Icon"="C:\\Tools\\exeinfope\\exeinfope.exe"
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\All]
+"MUIVerb"="Calculate all hashes"
 
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\exeinfope\command]
-@="\"C:\\Tools\\exeinfope\\exeinfope.exe\" \"%1\""
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\All\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"& { param($path) 'MD5','SHA1','SHA256','SHA384','SHA512' | ForEach-Object { Get-FileHash -LiteralPath $path -Algorithm $_ } } $args[0] | Format-List\" \"%1\""
 
-; ezhexviewer
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\ezhexviewer]
-"MUIVerb"="ezhexviewer"
-
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\ezhexviewer\command]
-@="\"C:\\venv\\default\\Scripts\\ezhexviewer.exe\" \"%1\""
-
-; file-magic
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\filemagic]
-"MUIVerb"="file-magic"
-
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\filemagic\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command C:\\Tools\\bin\\file-magic.py '%1'"
-
-; HxD is disabled while its download fails (see resources/download/http.ps1)
-;[HKEY_CLASSES_ROOT\*\shell\investigate\shell\hxd]
-;"MUIVerb"="HxD"
-;"Icon"="C:\\Program Files\\hxd\\HxD.exe"
-;
-;[HKEY_CLASSES_ROOT\*\shell\investigate\shell\hxd\command]
-;@="\"C:\\Program Files\\hxd\\HxD.exe\" \"%1\""
-
-; magika
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\magika]
-"MUIVerb"="magika"
-
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\magika\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command C:\\venv\\bin\\magika.exe '%1'"
-
-; PE-Bear
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\pebear]
-"MUIVerb"="PE-Bear"
-"Icon"="C:\\Tools\\pebear\\PE-bear.exe"
-
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\pebear\command]
-@="\"C:\\Tools\\pebear\\PE-bear.exe\" \"%1\""
-
-; strings.py
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\strings]
-"MUIVerb"="strings.py"
-
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\strings\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command C:\\Tools\\bin\\strings.py '%1'"
-
-; trid
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\trid]
-"MUIVerb"="trid"
-
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\trid\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command C:\\Tools\\trid\\trid.exe '%1'"
-
-; vd
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\vd]
-"MUIVerb"="vd"
-
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\vd\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command C:\\venv\\bin\\vd.exe '%1'"
-
-; YARA with the YARA Forge core rules from the enrichment data
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\yara]
-"MUIVerb"="YARA (YARA Forge core rules)"
-
-[HKEY_CLASSES_ROOT\*\shell\investigate\shell\yara\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -Command C:\\Tools\\bin\\yara.exe -w C:\\enrichment\\yara\\packages\\core\\yara-rules-core.yar '%1'"
-
-;
-; File type specific menus (js, lnk, msg, PDF, PST and more) are generated from
-; the ContextMenu entries in TOOL_DEFINITIONS (downloads\dfirws\right_click_*.reg)
-; so they follow the tools included in the active profile.
-;
-
-;
-; Pwsh in current folder
-;
-
-; pwsh in current folder
 [HKEY_CLASSES_ROOT\Directory\shell\pwsh]
 "MUIVerb"="dfirws - pwsh in selected folder"
-"Position"="Top"
 
 [HKEY_CLASSES_ROOT\Directory\shell\pwsh\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command pwsh -WorkingDirectory '%1'"
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory \"%1\""
 
-; pwsh when right-clicking the empty space in an open folder
 [HKEY_CLASSES_ROOT\Directory\Background\shell\pwsh]
 "MUIVerb"="dfirws - pwsh here"
-"Position"="Top"
 
 [HKEY_CLASSES_ROOT\Directory\Background\shell\pwsh\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command Set-Location -LiteralPath '%V'"
-
-;
-; Add "dfirws - Folder" to the context menu of folders. Output is saved in
-; Desktop\readwrite with a timestamp in the file name.
-;
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory \"%V\""
 
 [HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder]
 "MUIVerb"="dfirws - Folder"
 "Position"="Top"
 "SubCommands"=""
 
-; SHA256 of all files in the folder and its subfolders
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\01hash]
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\sha256]
 "MUIVerb"="SHA256 all files (CSV to readwrite)"
 
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\01hash\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -Command Get-ChildItem -LiteralPath '%1' -Recurse -File | Get-FileHash -Algorithm SHA256 | Select-Object Hash,Path | ConvertTo-Csv | Tee-Object -FilePath C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite\\sha256-$(Get-Date -Format yyyyMMdd-HHmmss).csv"
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\sha256\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 sha256 \"%1\""
 
-; YARA scan of the folder and its subfolders
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\02yara]
-"MUIVerb"="YARA recursive (YARA Forge core rules, to readwrite)"
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\inventory]
+"MUIVerb"="Recursive file inventory (CSV to readwrite)"
 
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\02yara\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -Command C:\\Tools\\bin\\yara.exe -w -r C:\\enrichment\\yara\\packages\\core\\yara-rules-core.yar '%1' | Tee-Object -FilePath C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite\\yara-$(Get-Date -Format yyyyMMdd-HHmmss).txt"
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\inventory\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 inventory \"%1\""
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\duplicates]
+"MUIVerb"="Duplicate files by SHA256 (CSV to readwrite)"
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\duplicates\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 duplicates \"%1\""

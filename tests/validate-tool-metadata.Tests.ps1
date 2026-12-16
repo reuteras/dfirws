@@ -113,3 +113,29 @@ Describe "validate-tool-metadata.ps1" {
         $result.ExitCode | Should -Be 1
     }
 }
+
+Describe "Menu validation" {
+    It "detects duplicate loop entries, missing paths, invalid switches and working directories" {
+        $menus = @'
+    ContextMenu = @(
+        foreach ($ext in @(".csv", ".txt")) {
+            @{ Extension = $ext; Name = "Inspect"; Command = 'wt.exe tool'; RequiresInstall = 'Unknown' }
+        }
+        @{ Extension = ".csv"; Name = "Inspect"; Command = 'tool "%1"' }
+    )
+'@
+        $result = Invoke-Validator (New-FixtureRepo ((New-Definition).Replace('    Tips =', "$menus`n    Tips =")))
+        $result.ExitCode | Should -Be 1
+        $result.Output | Should -Match "duplicate menu '.csv/Inspect'"
+        $result.Output | Should -Match 'missing %1'
+        $result.Output | Should -Match 'missing readwrite'
+        $result.Output | Should -Match 'invalid RequiresInstall'
+    }
+
+    It "keeps missing menus advisory under Strict" {
+        $definition = (New-Definition).Replace('    Tips =', '    FileExtensions = @(".csv")' + "`n    Tips =")
+        $result = Invoke-Validator (New-FixtureRepo $definition)
+        $result.ExitCode | Should -Be 0
+        $result.Output | Should -Match '1 info'
+    }
+}

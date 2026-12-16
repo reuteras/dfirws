@@ -1196,6 +1196,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".jpg", ".jpeg", ".png", ".gif", ".tiff", ".pdf", ".doc", ".docx", ".mp4")
+    ContextMenu = @(
+        @{
+            Extension = "*"
+            Name      = "ExifTool (show metadata)"
+            Command   = (New-ExplorerCommand 'C:\Tools\exiftool\exiftool.exe -a -u -G1 $args[0]')
+        }
+    )
     Tags = @("metadata", "file-analysis")
     Notes = "ExifTool is a platform-independent Perl library plus a command-line application for reading, writing and editing meta information in a wide variety of files."
     Tips = "ExifTool is installed in ${TOOLS}\exiftool."
@@ -1341,6 +1348,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @()
+    ContextMenu = @(
+        @{
+            Extension = "*"
+            Name      = "TrID"
+            Command   = (New-ExplorerCommand 'C:\Tools\trid\trid.exe $args[0]')
+        }
+    )
     Tags = @("file-analysis", "cli")
     Notes = "TrID is a file identifier utility. Free for personal and non-commercial use."
     Tips = "TrID is installed in ${TOOLS}\trid."
@@ -1574,7 +1588,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".pst"
             Name      = "pstwalker"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\pstwalker\PSTWalker.exe '%1'"
+            Command   = (New-ExplorerCommand 'C:\Tools\pstwalker\PSTWalker.exe $args[0]')
             Icon      = "C:\Tools\pstwalker\PSTWalker.exe"
         }
     )
@@ -2596,6 +2610,25 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".db", ".sqlite", ".sqlite3")
+    ContextMenu = @(
+        foreach ($extension in @(".db", ".sqlite", ".sqlite3")) {
+            @{
+                Extension = $extension
+                Name      = "SQLite (list tables)"
+                Command   = (New-ExplorerCommand 'C:\Tools\sqlite\sqlite3.exe -readonly $args[0] ''.tables''')
+            }
+            @{
+                Extension = $extension
+                Name      = "SQLite (show schema)"
+                Command   = (New-ExplorerCommand 'C:\Tools\sqlite\sqlite3.exe -readonly $args[0] ''.schema''')
+            }
+            @{
+                Extension = $extension
+                Name      = "SQLite (open read-only)"
+                Command   = (New-ExplorerCommand 'C:\Tools\sqlite\sqlite3.exe -readonly $args[0]')
+            }
+        }
+    )
     Tags = @("database", "sqlite", "cli")
     Notes = "SQLite command-line tools."
     Tips = "Tools are installed in ${TOOLS}\sqlite."
@@ -3598,13 +3631,13 @@ $TOOL_DEFINITIONS += @{
             @{
                 Extension       = $captureExtension
                 Name            = "capinfos"
-                Command         = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command & 'C:\Program Files\Wireshark\capinfos.exe' '%1'"
+                Command         = (New-ExplorerCommand '& ''C:\Program Files\Wireshark\capinfos.exe'' $args[0]')
                 RequiresInstall = "Wireshark"
             }
             @{
                 Extension       = $captureExtension
                 Name            = "tshark (protocol hierarchy)"
-                Command         = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command & 'C:\Program Files\Wireshark\tshark.exe' -r '%1' -q -z 'io,phs'"
+                Command         = (New-ExplorerCommand '& ''C:\Program Files\Wireshark\tshark.exe'' -r $args[0] -q -z ''io,phs''')
                 RequiresInstall = "Wireshark"
             }
         }

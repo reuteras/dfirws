@@ -457,6 +457,20 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".yar", ".zip")
+    ContextMenu = @(
+        if ((Test-ToolIncluded -ToolName "YARA") -and (Test-Path -LiteralPath ".\enrichment\yara\packages\core\yara-rules-core.yar")) {
+            @{
+                Extension = "*"
+                Name      = "YARA (Forge core)"
+                Command   = (New-ExplorerCommand 'C:\Tools\bin\yara.exe -w C:\enrichment\yara\packages\core\yara-rules-core.yar $args[0]')
+            }
+            @{
+                Extension = "directory"
+                Name      = "YARA (recursive Forge core to readwrite)"
+                Command   = (New-ExplorerCommand 'C:\Tools\bin\yara.exe -w -r C:\enrichment\yara\packages\core\yara-rules-core.yar $args[0] | Tee-Object -FilePath yara-core-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).txt')
+            }
+        }
+    )
     Tags = @("yara", "detection-rules", "malware-detection")
     Notes = "YARA Forge core ruleset - curated set of high-quality YARA rules."
     Tips = "The core ruleset contains the most reliable and well-tested YARA rules. Use with YARA or YARA-compatible tools for malware detection and classification."
@@ -481,6 +495,20 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".yar", ".zip")
+    ContextMenu = @(
+        if ((Test-ToolIncluded -ToolName "YARA") -and (Test-Path -LiteralPath ".\enrichment\yara\packages\extended\yara-rules-extended.yar")) {
+            @{
+                Extension = "*"
+                Name      = "YARA (Forge extended)"
+                Command   = (New-ExplorerCommand 'C:\Tools\bin\yara.exe -w C:\enrichment\yara\packages\extended\yara-rules-extended.yar $args[0]')
+            }
+            @{
+                Extension = "directory"
+                Name      = "YARA (recursive Forge extended to readwrite)"
+                Command   = (New-ExplorerCommand 'C:\Tools\bin\yara.exe -w -r C:\enrichment\yara\packages\extended\yara-rules-extended.yar $args[0] | Tee-Object -FilePath yara-extended-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).txt')
+            }
+        }
+    )
     Tags = @("yara", "detection-rules", "malware-detection")
     Notes = "YARA Forge extended ruleset - broader set of YARA rules beyond the core set."
     Tips = "The extended ruleset includes additional YARA rules that go beyond the core set. May have higher false positive rates but covers more threats."
