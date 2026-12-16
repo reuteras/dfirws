@@ -753,6 +753,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @()
+    ContextMenuSkipReason = "Select extracted bitmap tiles in the application."
     Tags = @("network", "forensics", "windows")
     Notes = "RdpCacheStitcher is a tool for analyzing RDP cache files."
     Tips = "Open a folder of extracted RDP bitmap tiles. Extract the tiles from the cache with bmc-tools first."
@@ -1102,7 +1103,7 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".doc", ".docm", ".docx", ".xls", ".xlsm", ".xlsb", ".xlsx", ".ppt", ".pptm", ".pptx", ".rtf", ".one", ".eml", ".msg")
+    FileExtensions = @(".doc", ".docm", ".docx", ".xls", ".xlsm", ".xlsb", ".xlsx", ".ppt", ".pptm", ".pptx", ".rtf", ".one", ".eml", ".msg", ".dot", ".dotm", ".dotx", ".xlt", ".xltm", ".xltx", ".pot", ".potm", ".potx")
     ContextMenu = @(
         foreach ($maldocExtension in @(".doc", ".docm", ".docx", ".dot", ".dotm", ".dotx", ".xls", ".xlsb", ".xlsm", ".xlsx", ".xlt", ".xltm", ".xltx", ".ppt", ".pptm", ".pptx", ".pot", ".potm", ".potx", ".rtf", ".one", ".eml", ".msg")) {
             @{
@@ -1612,6 +1613,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".dmp")
+    ContextMenuSkipReason = "Requires a live process as input."
     Tags = @("malware-analysis", "pe-analysis", "dynamic-analysis")
     Notes = "Scans running processes. Recognizes and dumps a variety of in-memory implants"
     Tips = "Scans all running processes with PE-sieve to find hollowed, injected or patched code and dumps it. Use it in the sandbox after detonating a sample; /dir sets the dump folder and /imp reconstructs imports."
@@ -1702,6 +1704,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll")
+    ContextMenuSkipReason = "Requires a live process as input."
     Tags = @("pe-analysis", "malware-analysis", "dynamic-analysis")
     Notes = "Scans a given process. Recognizes and dumps a variety of potentially malicious implants (replaced/injected PEs, shellcodes, hooks, in-memory patches)."
     Tips = "Scans one process for injected or hollowed modules, hooks and shellcode and dumps them. Add /imp to reconstruct imports, /shellc to include shellcode scanning and /data to scan data sections."
@@ -1747,6 +1750,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".sys")
+    ContextMenuSkipReason = "Collection of separate utilities requiring a choice of operation."
     Tags = @("pe-analysis", "reverse-engineering")
     Notes = "A set of small utilities, helpers for PIN tracers."
     Tips = "Small helpers from hasherezade: pe_check verifies PE integrity, pe_unmapper converts memory dumps back to raw PE layout and pe_realign fixes headers."
@@ -1890,7 +1894,7 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".elf", ".mach-o")
+    FileExtensions = @(".elf", ".mach-o", ".so")
     ContextMenu = @(
         foreach ($elfExtension in @(".elf", ".so")) {
             @{
@@ -2710,6 +2714,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".pcap")
+    ContextMenuSkipReason = "Network service configured for a running analysis session."
     Tags = @("malware-analysis", "network", "dynamic-analysis")
     Notes = "FakeNet-NG - Next Generation Dynamic Network Analysis Tool"
     Tips = "Simulates DNS, HTTP, SMTP and other services so malware detonated in the sandbox sees responses. Run as administrator and review the generated PCAP and logs afterwards."
@@ -2796,6 +2801,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".mmdb")
+    ContextMenuSkipReason = "Requires a lookup value such as an IP address."
     Tags = @("geolocation", "maxmind")
     Notes = "Tool for inspecting MaxMind GeoIP2 databases."
     Tips = "Looks up IPs in the MaxMind databases from the enrichment data set and prints JSON. Several IPs and databases can be given at once."
@@ -3444,6 +3450,7 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".ps1", ".psm1", ".psd1")
+    ContextMenuSkipReason = "Extension loaded by Visual Studio Code."
     Tags = @("text-editor", "powershell", "plugins")
     Notes = "Visual Studio Code PowerShell extension."
     Tips = "Provides PowerShell IntelliSense, linting and debugging in VS Code."
@@ -3650,6 +3657,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".elf", ".bin", ".so")
+    ContextMenuSkipReason = "Server launched by an MCP client."
     Tags = @("reverse-engineering", "mcp", "ai")
     Notes = "MCP stdio server for radare2. Enables AI assistants to interact with radare2 for binary analysis. Known issue: Windows binary may crash with stack overflow (GitHub issue #24)."
     Tips = "Currently not working in dfirws."
@@ -3857,6 +3865,7 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".ttf", ".otf")
+    ContextMenuSkipReason = "Shared runtime, driver or font dependency."
     Tags = @("terminal", "shell")
     Notes = "Nerd Fonts for terminal and more."
     Tips = "Patched fonts used by Windows Terminal and oh-my-posh for icons in the prompt. Extra Nerd Fonts are excluded from the Basic profile."
@@ -3892,6 +3901,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".pl", ".pm")
+    ContextMenuSkipReason = "Do not execute selected evidence as a script."
     Tags = @("scripting", "runtime")
     Notes = "Strawberry Perl is a Perl distribution for Windows that includes a complete Perl environment."
     Tips = "Perl runtime for Perl based tools and older forensic parsers. exiftool has its own bundled runtime and does not need it."
@@ -4068,7 +4078,7 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".png", ".svg")
+    FileExtensions = @(".png", ".svg", ".jpg", ".jpeg", ".bmp", ".gif")
     ContextMenu = @(
         foreach ($extension in @(".png", ".jpg", ".jpeg", ".bmp", ".gif")) {
             @{
@@ -4255,7 +4265,7 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".dmp", ".raw", ".vmem", ".img")
+    FileExtensions = @(".dmp", ".raw", ".vmem", ".img", ".mem")
     # MemProcFS needs Dokany to mount the memory image, so the menu is added by
     # dfirws-install.ps1 -Dokany.
     ContextMenu = @(
@@ -4644,6 +4654,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".yar", ".yara", ".exe", ".dll", ".bin")
+    ContextMenuSkipReason = "Existing Forge actions handle file and folder scans. Use YARA-X for rule compilation."
     Tags = @("yara", "malware-analysis", "detection", "detection-rules")
     Notes = "YARA is a tool for identifying and classifying malware."
     Tips = "Scan files with YARA rules; -s prints matching strings and -m the metadata. Compile large rule sets with yarac for reuse. yara-x is the newer engine with the same rule syntax."
@@ -5061,6 +5072,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".dmp")
+    ContextMenuSkipReason = "Extension loaded inside WinDbg."
     Tags = @("debugging", "memory-forensics", "dotnet", "plugins")
     Notes = "WinDbg extension for data mining managed heap. It also includes commands to list http request, wcf services, WIF tokens among others"
     Tips = "WinDbg extension for .NET heap analysis: !wheap, !wdo, !whttp, !wcookie and others. Load the DLL matching the bitness of the dump."

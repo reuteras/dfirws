@@ -27,6 +27,10 @@
 .PARAMETER Run
     Run every verb that has a sample file. Without it only steps 1 and 2 run.
 
+.PARAMETER CheckSamples
+    Resolve samples and record availability without running menu actions.
+    This may create fixtures and unpack sample archives with 7-Zip.
+
 .PARAMETER Filter
     Only test verbs whose extension, group or name matches this wildcard, for example
     "*.evtx*" or "*hayabusa*".
@@ -43,8 +47,10 @@
     & "$HOME\Documents\tools\utils\test-context-menus.ps1" -Run -Filter "*.pdf*"
     & "$HOME\Documents\tools\utils\test-context-menus.ps1" -ExpectNone
 #>
+[CmdletBinding(DefaultParameterSetName = "Run")]
 param (
-    [switch]$Run,
+    [Parameter(ParameterSetName = "Run")][switch]$Run,
+    [Parameter(ParameterSetName = "Samples")][switch]$CheckSamples,
     [string]$Filter = "*",
     [switch]$ExpectNone,
     [int]$TimeoutSeconds = 180,
@@ -157,6 +163,12 @@ function Get-SampleFile {
     if ($resolvedSamples.ContainsKey($Extension)) { return $resolvedSamples[$Extension] }
     # Small local fixtures also exercise the literal argument handling.
     $textSamples = @{
+        ".txt" = "DFIRWS sample"
+        ".log" = "2026-01-01T00:00:00Z sample"
+        ".tsv" = "id`tvalue`n1`texample"
+        ".yar" = 'rule Example { condition: false }'
+        ".yara" = 'rule Example { condition: false }'
+        ".gv" = 'digraph Example { a -> b }'
         ".json" = '{"case":1}'
         ".jsonl" = '{"case":1}'
         ".ndjson" = '{"case":1}'
@@ -171,7 +183,8 @@ function Get-SampleFile {
         $resolvedSamples[$Extension] = $file
         return $file
     }
-    if ($Extension -in @(".zip", ".7z")) {
+    $archiveSamples = @(".zip", ".7z")
+    if ($Extension -in $archiveSamples) {
         $file = Join-Path $OUT_DIR "archive$Extension"
         & $SEVENZIP a $file (Get-SampleFile ".json") | Out-Null
         if ($LASTEXITCODE -ne 0) { return $null }
@@ -422,14 +435,18 @@ foreach ($verb in ($verbs | Sort-Object Extension, Group, Name)) {
 
     if ($Run -and $pathOk -and $verb.Command -match 'Set-Clipboard') {
         $status = "SKIP (preserve clipboard)"
-    } elseif ($Run -and $pathOk) {
+    } elseif ($CheckSamples -or ($Run -and $pathOk)) {
         $override = $VERB_SAMPLE_MAP.Keys | Where-Object { $verb.Name -like $_ } | Select-Object -First 1
         if ($override -and (Test-Path -LiteralPath $VERB_SAMPLE_MAP[$override])) {
             $sample = $VERB_SAMPLE_MAP[$override]
         } else {
             $sample = Get-SampleFile -Extension $verb.Extension
         }
-        if (-not $sample) {
+        if ($CheckSamples) {
+            if ($pathOk) {
+                $status = if ($sample) { "SAMPLE OK" } else { "MISSING SAMPLE" }
+            }
+        } elseif (-not $sample) {
             $status = "SKIP (no sample)"
         } else {
             $safeName = ("{0:000}_{1}_{2}" -f $index, $verb.Extension.TrimStart("."), $verb.Name) -replace '[^A-Za-z0-9_.-]', '_'
@@ -452,6 +469,7 @@ foreach ($verb in ($verbs | Sort-Object Extension, Group, Name)) {
         Status    = $status
         Program   = $plan.Program
         Sample    = $sample
+        SampleAvailable = if ($CheckSamples) { [bool]$sample } else { $null }
         Log       = $log
         Command   = $verb.Command
     }

@@ -364,7 +364,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @("dotnet10")
     LicenseUrl = "https://ericzimmerman.github.io/"
     Tags = @("forensics", "windows", "registry", "event-log", "artifact-extraction")
-    FileExtensions = @()
+    FileExtensions = @(".csv", ".lnk", ".pf", ".evtx", ".automaticdestinations-ms", ".customdestinations-ms")
     ContextMenu = @(
         @{
             Extension = ".csv"

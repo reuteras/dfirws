@@ -9,16 +9,17 @@
 #   warning - empty Homepage, Vendor, License, LicenseUrl;
 #             duplicate Names across files (some tools are intentionally
 #             delivered via two channels, e.g. a git clone and a release binary)
-#   info    - empty Usage, Tips and file extensions without menus (see -ShowInfo)
+#   info    - empty Usage, Tips, missing menus and unmapped samples (see -ShowInfo)
 #
 # Exit code is non-zero when errors are found; -Strict also fails on warnings.
 # CI runs with -Strict.
-# Run from anywhere: pwsh ./scripts/validate-tool-metadata.ps1 [-Strict]
+# Run from anywhere: pwsh ./scripts/validate-tool-metadata.ps1 [-Strict] [-ShowInfo] [-CoveragePath report.json]
 # -RepoRoot points at another tree (used by tests/validate-tool-metadata.Tests.ps1).
 
 param (
     [switch]$Strict,
     [switch]$ShowInfo,
+    [string]$CoveragePath,
     [string]$RepoRoot = ""
 )
 
@@ -58,6 +59,36 @@ function Get-MenuValues {
     }
 }
 
+# Read the sandbox runner's fixture declarations without executing it.
+# A mapping means that the runner knows where to look, not that the sample
+# repository has been downloaded or contains a suitable file for every verb.
+$sampleExtensions = @('directory')
+$sampleVerbs = @()
+$runner = Join-Path $repoRoot 'setup/utils/test-context-menus.ps1'
+if (Test-Path $runner) {
+    $runnerAst = [System.Management.Automation.Language.Parser]::ParseFile($runner, [ref]$null, [ref]$null)
+    foreach ($assignment in $runnerAst.FindAll({
+        param($node)
+        $node -is [System.Management.Automation.Language.AssignmentStatementAst]
+    }, $true)) {
+        $variable = $assignment.Left.Extent.Text
+        if ($variable -in '$SAMPLE_MAP', '$VERB_SAMPLE_MAP', '$textSamples') {
+            $map = $assignment.Right.Find({ param($n) $n -is [System.Management.Automation.Language.HashtableAst] }, $true)
+            foreach ($pair in $map.KeyValuePairs) {
+                if ($variable -eq '$VERB_SAMPLE_MAP') { $sampleVerbs += $pair.Item1.Value }
+                else { $sampleExtensions += $pair.Item1.Value }
+            }
+        } elseif ($variable -in '$office', '$archiveSamples') {
+            $sampleExtensions += $assignment.Right.FindAll({
+                param($n)
+                $n -is [System.Management.Automation.Language.StringConstantExpressionAst]
+            }, $true) | ForEach-Object Value
+        }
+    }
+}
+
+$coverage = [System.Collections.Generic.List[object]]::new()
+$registryKeys = @{}
 $menuNames = @{}
 $menuCoverage = @{ WithMenu = 0; Skipped = 0; Review = 0 }
 $installer = Join-Path $repoRoot 'setup/utils/dfirws-install.ps1'
@@ -91,7 +122,17 @@ if (Test-Path $common) {
 }
 
 function Test-MenuDefinition {
-    param($Definition, $Location)
+    param($Definition, $Location, $Source)
+    $state = 'NoExtensions'
+    $reasonText = ''
+    $declared = @()
+    if ($Definition.Keys.Contains('FileExtensions')) {
+        $declared = @($Definition.Keys.FileExtensions.Ast.FindAll({
+            param($node)
+            $node -is [System.Management.Automation.Language.StringConstantExpressionAst]
+        }, $true) | ForEach-Object Value)
+    }
+    $actions = [System.Collections.Generic.List[object]]::new()
     $entries = @()
     if ($Definition.Keys.Contains('ContextMenu')) {
         $entries = @($Definition.Keys.ContextMenu.Ast.FindAll({
@@ -105,11 +146,14 @@ function Test-MenuDefinition {
             $errors.Add("$Location ContextMenuSkipReason must be a non-empty literal string")
         }
         if ($entries.Count) { $errors.Add("$Location declares both a menu and ContextMenuSkipReason") }
+        $state = 'Skipped'
+        $reasonText = $reason.Value
         $menuCoverage.Skipped++
     } elseif ($entries.Count) {
+        $state = 'WithMenu'
         $menuCoverage.WithMenu++
-    } elseif ($Definition.Keys.Contains('FileExtensions') -and
-        $Definition.Keys.FileExtensions.Ast.Extent.Text -match '\.[a-z0-9]') {
+    } elseif ($declared -match '^\.[a-z0-9]') {
+        $state = 'Review'
         $menuCoverage.Review++
         $infos.Add("$Location has file extensions but no context menu")
     }
@@ -123,6 +167,7 @@ function Test-MenuDefinition {
                 $errors.Add("$Location unknown menu field '$field'")
             }
         }
+        $groupName = ''
         if ($fields.ContainsKey('Group')) {
             $group = $fields.Group
             if ($group -isnot [System.Management.Automation.Language.PipelineAst] -or
@@ -130,10 +175,21 @@ function Test-MenuDefinition {
                 $group.PipelineElements[0].Expression -isnot [System.Management.Automation.Language.StringConstantExpressionAst] -or
                 $group.PipelineElements[0].Expression.Value -notmatch '^[a-z0-9]+(?: [a-z0-9]+)*$') {
                 $errors.Add("$Location invalid menu group. Use a literal label containing letters, digits and single spaces.")
+            } else {
+                $groupName = $group.PipelineElements[0].Expression.Value
+                if ($groupName -cnotmatch '^[A-Z0-9]') { $errors.Add("$Location invalid menu group capitalization '$groupName'") }
             }
         }
         $command = [string]$fields['Command']
         if ($command -match '^\(New-ExplorerCommand\b') {
+            $literal = $fields.Command.Find({
+                param($n)
+                $n -is [System.Management.Automation.Language.StringConstantExpressionAst] -and
+                    $n.StringConstantType -ne 'BareWord'
+            }, $true)
+            if (!$literal -or $literal.Value -notmatch "^(?:& ')?[A-Za-z]:\\") {
+                $errors.Add("$Location terminal command must use an absolute program path")
+            }
             if ($command -match '%1|;') { $errors.Add("$Location unsafe Explorer placeholder or Terminal separator") }
             if (!$command.Contains('$args[0]')) { $errors.Add("$Location missing path argument") }
         } else {
@@ -159,13 +215,33 @@ function Test-MenuDefinition {
                 $fields[$key] = @()
                 continue
             }
-            $fields[$key] = @(Get-MenuValues $fields[$key].PipelineElements[0].Expression $entry)
+            $value = $fields[$key]
+            $fields[$key] = @()
+            if ($value -is [System.Management.Automation.Language.PipelineAst] -and
+                $value.PipelineElements[0] -is [System.Management.Automation.Language.CommandExpressionAst]) {
+                $fields[$key] = @(Get-MenuValues $value.PipelineElements[0].Expression $entry)
+            }
+            if (!$fields[$key].Count) { $errors.Add("$Location cannot resolve menu $key from a literal or foreach list") }
         }
         foreach ($extension in $fields.Extension) {
             if ($extension -notin '*', 'directory' -and $extension -notmatch '^\.[a-z0-9_-]+$') {
                 $errors.Add("$Location invalid menu extension '$extension'")
             }
+            if ($extension -notin '*', 'directory' -and $extension -notin $declared) {
+                $errors.Add("$Location menu extension '$extension' missing from FileExtensions")
+            }
             foreach ($name in $fields.Name) {
+                $verbKey = $name -replace '[^A-Za-z0-9_]', '_'
+                $registryId = "$extension/$groupName/$verbKey"
+                if ($registryKeys.ContainsKey($registryId) -and $registryKeys[$registryId].File -ne $Definition.File) {
+                    $errors.Add("$Location registry key collision '$registryId' with $($registryKeys[$registryId].Location)")
+                }
+                $registryKeys[$registryId] = @{ File = $Definition.File; Location = $Location }
+                $mapped = $extension -in $sampleExtensions
+                foreach ($pattern in $sampleVerbs) {
+                    if ($name -like $pattern) { $mapped = $true }
+                }
+                $actions.Add([pscustomobject]@{ Extension = $extension; Group = $groupName; Name = $name; SampleMapped = $mapped })
                 if ([string]::IsNullOrWhiteSpace($name)) { $errors.Add("$Location empty menu name") }
                 $id = "$extension/$name"
                 if ($menuNames.ContainsKey($id)) { $errors.Add("$Location duplicate menu '$id' also in $($menuNames[$id])") }
@@ -173,6 +249,15 @@ function Test-MenuDefinition {
             }
         }
     }
+    $category = if ($Definition.Keys.Contains('Category')) { $Definition.Keys.Category.Value } else { '' }
+    $coverage.Add([pscustomobject]@{
+        Name = $Definition.Name
+        Source = $Source
+        Category = $category
+        Status = $state
+        Reason = $reasonText
+        Actions = $actions.ToArray()
+    })
 }
 
 # Canonical categories and tags: the backticked first column of the tables in
@@ -206,10 +291,13 @@ foreach ($dir in $scanDirs) {
         }
         $fileText = [System.IO.File]::ReadAllText($file.FullName)
 
+        $source = if ($fileText -match 'New-CreateToolFiles\s+-ToolDefinitions\s+\$TOOL_DEFINITIONS\s+-Source\s+"([^"]+)"') {
+            $Matches[1]
+        } else { $file.BaseName }
         foreach ($def in $definitions) {
             $allDefinitions.Add($def)
             $where = "$($file.Name):$($def.Line)"
-            Test-MenuDefinition $def "$where ($($def.Name))"
+            Test-MenuDefinition $def "$where ($($def.Name))" $source
             $label = if ($def.Name) { $def.Name } else { "<unnamed>" }
 
             if (-not $def.Name) {
@@ -280,6 +368,37 @@ $allDefinitions | Where-Object { $_.Name } | Group-Object Name |
         $locations = ($_.Group | ForEach-Object { "$(Split-Path $_.File -Leaf):$($_.Line)" }) -join ", "
         $warnings.Add("duplicate tool name '$($_.Name)' defined at: $locations")
     }
+
+function Get-CoverageSummary {
+    param([string]$Property)
+    foreach ($bucket in ($coverage | Group-Object -Property $Property | Sort-Object Name)) {
+        $counts = @{ WithMenu = 0; Skipped = 0; Review = 0; NoExtensions = 0 }
+        foreach ($tool in $bucket.Group) { $counts[$tool.Status]++ }
+        [pscustomobject]@{
+            Name = $bucket.Name
+            Total = $bucket.Count
+            WithMenu = $counts.WithMenu
+            Skipped = $counts.Skipped
+            Review = $counts.Review
+            NoExtensions = $counts.NoExtensions
+        }
+    }
+}
+
+$unmapped = @($coverage | ForEach-Object { $_.Actions } | Where-Object { !$_.SampleMapped } |
+    Group-Object Extension | Sort-Object Name | ForEach-Object {
+        $infos.Add("No sample mapping for $($_.Name) ($($_.Count) actions)")
+        $_.Name
+    })
+if ($CoveragePath) {
+    [pscustomobject]@{
+        Total = $coverage.Count
+        BySource = @(Get-CoverageSummary Source)
+        ByCategory = @(Get-CoverageSummary Category)
+        UnmappedExtensions = $unmapped
+        Tools = $coverage.ToArray()
+    } | ConvertTo-Json -Depth 7 | Set-Content -LiteralPath $CoveragePath -Encoding utf8 -ErrorAction Stop
+}
 
 Write-Output "Scanned $($allDefinitions.Count) tool definitions."
 Write-Output "Menus declared for $($menuCoverage.WithMenu) tools, $($menuCoverage.Skipped) intentionally skipped, $($menuCoverage.Review) with file extensions to review."

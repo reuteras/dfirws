@@ -449,7 +449,7 @@ Regenerate the tool files with `downloadFiles.ps1` and start a fresh sandbox aft
 & "$HOME\Documents\tools\utils\test-context-menus.ps1" -Run
 ```
 
-It follows nested menus and skips clipboard writes. Use `-Filter "Managed code"` to check a single group. It tests available actions with local fixtures and samples from [dfirws-sample-files](https://github.com/reuteras/dfirws-sample-files) and writes `Desktop\readwrite\context-menu-test\<time>\results.csv`. The files the tools create go to `output\` in the same folder. Remove `Desktop\readwrite\context-menu-test` to clean up after testing.
+Use `-CheckSamples` in place of `-Run` to check local sample availability without launching menu actions. The [coverage report](docs/tool-inclusion-guidelines.md#reviewing-explorer-coverage) lists actions and pending reviews by source and category. The checker follows nested menus and skips clipboard writes. Use `-Filter "Managed code"` to check a single group. It tests available actions with local fixtures and samples from [dfirws-sample-files](https://github.com/reuteras/dfirws-sample-files) and writes `Desktop\readwrite\context-menu-test\<time>\results.csv`. The files the tools create go to `output\` in the same folder. Remove `Desktop\readwrite\context-menu-test` to clean up after testing.
 
 **Report problems with the right-click menus as [issues](https://github.com/reuteras/dfirws/issues).** Please include:
 

@@ -876,6 +876,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".bin")
+    ContextMenuSkipReason = "Collection of separate utilities requiring a choice of operation."
     Tags = @("malware-analysis", "deobfuscation", "data-extraction", "scripting")
     Notes = "The Binary Refinery is a collection of Python scripts that implement transformations of binary data such as compression and encryption. We will often refer to it simply by refinery, which is also the name of the corresponding package."
     Tips = "A pipeline of small units (binref -h lists them): carve, xor, aes, zl, pemeta, vstack, xtzip and hundreds more. Every unit has --help; chain them with pipes like CyberChef on the command line. Excluded from the Basic profile."
@@ -917,7 +918,7 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".reg", ".dat")
+    FileExtensions = @(".reg", ".dat", ".hiv")
     ContextMenu = @(
         foreach ($extension in @(".dat", ".hiv")) {
             @{
@@ -995,6 +996,7 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".md", ".toml")
+    ContextMenuSkipReason = "Builds documentation from a configured project."
     Tags = @("documentation", "markdown")
     Notes = "Project documentation with Markdown."
     Tips = "Static site generator used for the dfirws documentation. Run it in a project folder containing zensical.toml."
@@ -1246,6 +1248,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".docx")
+    ContextMenuSkipReason = "Text extraction is already available through MarkItDown."
     Tags = @("office", "data-extraction")
     Notes = "A pure python-based utility to extract text and images from docx files."
     Tips = "Dumps the text of a DOCX without opening it in Word. Extract embedded images with -i <dir>."
@@ -1328,6 +1331,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".pcap", ".pcapng")
+    ContextMenuSkipReason = "Requires a filter expression as input."
     Tags = @("network-analysis", "network", "pcap")
     Notes = "filterforge from Cloudflare solves BPF filters with the z3 SMT solver and crafts packets that match (or do not match) a given filter expression."
     Tips = "The command is ff. Useful for validating capture and firewall filters and generating test packets for them. Requires Python 3.13 and is skipped when python3.13 is excluded by the profile."
@@ -1443,6 +1447,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".elf")
+    ContextMenuSkipReason = "Compares multiple binaries."
     Tags = @("reverse-engineering", "binary-diffing")
     Notes = "Ghidra Binary Diffing Engine."
     Tips = "Binary diffing with Ghidra headless. Produces Markdown and JSON diffs of changed, added and removed functions; useful for patch analysis and variant comparison."
@@ -1504,7 +1509,7 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".exe", ".dll", ".png", ".jpg", ".zip", ".tar", ".gz")
+    FileExtensions = @(".exe", ".dll", ".png", ".jpg", ".zip", ".tar", ".gz", ".mp4", ".avi", ".mkv", ".mov", ".mp3", ".wav", ".flac", ".jpeg")
     ContextMenu = @(
         foreach ($extension in @(".mp4", ".avi", ".mkv", ".mov", ".mp3", ".wav", ".flac", ".png", ".jpg", ".jpeg")) {
             @{
@@ -1549,6 +1554,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".json")
+    ContextMenuSkipReason = "Interactive session with no default evidence-processing operation."
     Tags = @("python", "data-processing", "tui")
     Notes = "Jupyter in the terminal."
     Tips = "Jupyter notebooks in the terminal. Open or create .ipynb files and run cells without a browser. Excluded from the Basic profile."
@@ -1981,7 +1987,7 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx")
+    FileExtensions = @(".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".docm", ".xlsm", ".pptm")
     ContextMenu = @(
         foreach ($extension in @(".doc", ".docx", ".docm", ".xls", ".xlsx", ".xlsm", ".ppt", ".pptx", ".pptm")) {
             @{
@@ -2173,7 +2179,7 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".rtf")
+    FileExtensions = @(".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".rtf", ".docm", ".dot", ".dotm", ".dotx", ".xlsm", ".xlt", ".xltm", ".xltx", ".pptm", ".pot", ".potm", ".potx")
     ContextMenu = @(
         @{
             Extension = "*"
@@ -2324,6 +2330,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".py")
+    ContextMenuSkipReason = "Interactive session with no default evidence-processing operation."
     Tags = @("python", "scripting")
     Notes = "Python REPL build on top of prompt_toolkit."
     Tips = "Better Python REPL with completion and history. Use it for quick experiments with the installed libraries such as pefile, lief and dissect."
@@ -2488,6 +2495,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".png")
+    ContextMenuSkipReason = "Library used from scripts or other applications."
     Tags = @("steganography", "library")
     Notes = "Pure Python library for reading and writing PNG images."
     Tips = "Pure Python PNG library. The bundled scripts inspect and rewrite chunks, which helps with steganography and corrupt PNG files."
@@ -2819,6 +2827,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".xls")
+    ContextMenuSkipReason = "Library used from scripts or other applications."
     Tags = @("office", "data-extraction")
     Notes = "Python library for reading data from legacy Excel .xls spreadsheets."
     Tips = "Reads legacy .xls files. runxlrd.py dumps sheets and cells from the command line without Excel."
@@ -3102,6 +3111,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".dd", ".raw", ".tar")
+    ContextMenuSkipReason = "Direct image and folder actions are provided by dissect.target."
     Tags = @("forensics", "incident-response", "data-extraction")
     Notes = "Dissect is Fox-IT's digital forensics and incident response framework for accessing and analysing artifacts from many disk, file system and file formats."
     Tips = "The Dissect framework: target-query runs plugins against images (E01, VMDK, VHDX, tar, acquire collections) without mounting, target-shell browses the file system and target-dump exports records. Pipe records into rdump for CSV or JSON."
@@ -3531,6 +3541,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".doc", ".xls", ".ppt", ".msg")
+    ContextMenuSkipReason = "Use the existing oletools and oledump actions for structured storage."
     Tags = @("office", "ole", "data-extraction")
     Notes = "Python library for parsing and reading Microsoft OLE2 files (Compound File Binary Format), such as legacy Office documents and MSI files."
     Tips = "Lists OLE streams and storages and is the underlying library for oletools. oledump.py gives more detail and can dump streams."

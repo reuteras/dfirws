@@ -74,9 +74,17 @@ jobs:
 
       - name: Validate tool metadata
         shell: pwsh
-        run: ./scripts/validate-tool-metadata.ps1 -Strict
+        run: ./scripts/validate-tool-metadata.ps1 -Strict -CoveragePath menu-coverage.json
 
-      - name: Run changelog tests
+      - name: Publish Explorer menu coverage
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: menu-coverage
+          path: menu-coverage.json
+          if-no-files-found: error
+
+      - name: Run Pester tests
         shell: pwsh
         run: Invoke-Pester -Path tests -CI
 
