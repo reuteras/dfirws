@@ -122,11 +122,22 @@ To only update the runtimes, build tools and installers in **basic.ps1**, such a
 .\downloadFiles.ps1 -Basic
 ```
 
-To run the verify code you can run the following command:
+### Verification
+
+Run verification from PowerShell 7 with Pester 5 installed on the host. If needed, install it once with `Install-Module Pester -MinimumVersion 5.0 -Scope CurrentUser`.
 
 ```PowerShell
-.\downloadFiles.ps1 -Verify
+.\downloadFiles.ps1 -Verify                        # Check the existing cache
+.\downloadFiles.ps1 -AllTools -VerifyOnSuccess     # Check only after a clean download
+.\downloadFiles.ps1 -Verify -SkipFunctionalTests   # Check paths and samples without launching menu commands
+.\downloadFiles.ps1 -ShowErrors                    # Review recorded issues
 ```
+
+`-VerifyOnSuccess` skips verification after download warnings, errors or failures. `-Verify` takes precedence when both switches are supplied. Errors and failures return exit code 1. Warnings and skips alone return 0.
+
+The host checks PowerShell syntax, strict metadata, menu coverage, the Pester suite and generated files for the active profile. The offline sandbox installs tools, checks commands and file types, checks .NET, Java and Python compatibility, generates the environment report and inspects desktop and Start Menu shortcut targets. It checks Explorer registrations, programs and sample availability. Automatic launches use local fixtures and selected benign samples. Missing samples produce warnings. Clipboard actions are skipped. A GUI launch check cannot verify what the window displays. ClamAV and YARA scans remain opt-in.
+
+Check `log/verify.txt` and `log/verify-summary.json` for results. The same directory contains `metadata-validation.txt`, `menu-coverage.json`, `pester-results.xml`, `pester-output.txt`, `shortcut-results.csv`, `context-menu-results.csv`, `menu-output.txt` and the runtime reports.
 
 If you like to cache a local copy of Visual Studio Build Tools you can run. **Important: The Visual Studio Build Tools downloader runs on the host and not in a sandbox!**
 
@@ -249,7 +260,7 @@ downloadFiles.ps1
 │
 ├─[optional verify]  (-Verify)
 │   └── resources\download\verify.ps1
-│        └── checks tool availability, writes  log\verify.txt
+│        └── checks installed tools, runtimes, shortcuts and Explorer menus
 │
 ├─[cleanup]
 │   └── Remove  tmp\downloads\  tmp\enrichment\  tmp\mount\  tmp\msys2\

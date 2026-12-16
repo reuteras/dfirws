@@ -24,7 +24,12 @@ if ($env:USERNAME -eq "WDAGUtilityAccount") {
 $PSDefaultParameterValues['Out-File:Encoding'] = 'utf8'
 
 Write-DateLog "Start $TARGET_ENVIRONMENT configuration" | Tee-Object -FilePath "${WSDFIR_TEMP}\start_sandbox.log"
-filter Write-SetupLog { $_ | Tee-Object -FilePath "${WSDFIR_TEMP}\start_sandbox.log" -Append }
+filter Write-SetupLog {
+    if ($_ -match ' - ((?:WARNING|ERROR): .+)' -and (Test-Path C:\log\log.txt)) {
+        Write-SynchronizedLog $Matches[1]
+    }
+    $_ | Tee-Object -FilePath "$WSDFIR_TEMP\start_sandbox.log" -Append
+}
 
 $SANDBOX_PROGRESS_STEPS = (Select-String -Pattern 'Update-SandboxProgress' -Path $PSCommandPath).Count - 1
 if ($TARGET_ENVIRONMENT -eq "VM") {
@@ -35,6 +40,7 @@ if ($TARGET_ENVIRONMENT -eq "VM") {
 
 # Check if running in verify mode
 if (Test-Path "C:\log\log.txt") {
+    New-Item -ItemType Directory -Force -Path "$HOME\Desktop\readwrite" | Out-Null
 	Add-Shortcut -SourceLnk "${HOME}\Desktop\progress.lnk" -DestinationPath "${POWERSHELL_EXE}" -WorkingDirectory "${HOME}\Desktop" -Arguments "-NoExit -command Get-Content C:\log\verify.txt -Wait"
 	Write-DateLog "Sandbox started in verify mode." | Write-SetupLog
 }
@@ -748,8 +754,9 @@ if (Test-Path "C:\log\log.txt") {
     # Spawn an independent watchdog process that ensures verify_done is written
     # even if start_sandbox.ps1 hangs (e.g., if an installer blocks indefinitely).
     $watchdogScript = @'
-Start-Sleep -Seconds 5400
+Start-Sleep -Seconds 12600
 if (-not (Test-Path "C:\log\verify_done")) {
+    Add-Content C:\log\verify.txt "ERROR: Verification watchdog timed out."
     New-Item -ItemType File -Path "C:\log\verify_done" -Force | Out-Null
 }
 '@
@@ -757,63 +764,37 @@ if (-not (Test-Path "C:\log\verify_done")) {
     Set-Content -Path $watchdogPath -Value $watchdogScript -Encoding UTF8
     Start-Process -WindowStyle Hidden "${POWERSHELL_EXE}" -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$watchdogPath`""
 
-    try {
-        Write-SynchronizedLog "Running install_all.ps1 script."
-        $env:Path = [System.Environment]::GetEnvironmentVariable("Path","User")
-        # Run in a separate process so that any exit call in a child script
-        # only terminates that subprocess and cannot bypass this finally block.
-        $installAllProc = Start-Process -Wait -PassThru "${POWERSHELL_EXE}" -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"${HOME}\Documents\tools\install\install_all.ps1`""
-        Write-SynchronizedLog "install_all.ps1 finished with exit code $($installAllProc.ExitCode)."
-        Write-SynchronizedLog "Running install_verify.ps1 script."
-        $env:Path = [System.Environment]::GetEnvironmentVariable("Path","User")
-        $installVerifyProc = Start-Process -Wait -PassThru "${POWERSHELL_EXE}" -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"${HOME}\Documents\tools\install\install_verify.ps1`""
-        Write-SynchronizedLog "install_verify.ps1 finished with exit code $($installVerifyProc.ExitCode)."
-        Get-Job | Wait-Job | Out-Null
-        Get-Job | Receive-Job 2>&1 >> "${WSDFIR_TEMP}\jobs.txt"
-        Get-Job | Remove-Job | Out-Null
-
-        # Run last, when everything is installed: fail if any program needs a .NET runtime that is not installed.
-        Write-SynchronizedLog "Running Get-DotNetToolVersions.ps1."
-        $global:LASTEXITCODE = 0
-        & "${HOME}\Documents\scripts\Get-DotNetToolVersions.ps1" -Path "C:\Tools", "C:\git", "C:\venv", "${env:ProgramFiles}", "${env:ProgramFiles(x86)}" -FailOnMissing -CsvPath "C:\log\dotnet-tools.csv" 6>&1 |
-            Where-Object { $_ -is [System.Management.Automation.InformationRecord] } |
-            ForEach-Object { "$_" } | Out-File -FilePath "C:\log\dotnet-tools.txt" -Encoding utf8
-        if ($LASTEXITCODE -ne 0) {
-            Write-SynchronizedLog "ERROR: Some programs need a .NET runtime that is not installed. See C:\log\dotnet-tools.txt and C:\log\dotnet-tools.csv."
-        } else {
-            Write-SynchronizedLog "Get-DotNetToolVersions.ps1: all programs run with the installed .NET runtimes."
-        }
-
-        # Fail if any jar or Ghidra needs a newer Java than the installed Amazon Corretto.
-        Write-SynchronizedLog "Running Get-JavaToolVersions.ps1."
-        $global:LASTEXITCODE = 0
-        & "${HOME}\Documents\scripts\Get-JavaToolVersions.ps1" -Path "C:\Tools", "C:\git", "C:\venv", "${env:ProgramFiles}", "${env:ProgramFiles(x86)}" -FailOnMissing -CsvPath "C:\log\java-tools.csv" 6>&1 |
-            Where-Object { $_ -is [System.Management.Automation.InformationRecord] } |
-            ForEach-Object { "$_" } | Out-File -FilePath "C:\log\java-tools.txt" -Encoding utf8
-        if ($LASTEXITCODE -ne 0) {
-            Write-SynchronizedLog "ERROR: Some programs need a newer Java than the installed Amazon Corretto. See C:\log\java-tools.txt and C:\log\java-tools.csv."
-        } else {
-            Write-SynchronizedLog "Get-JavaToolVersions.ps1: all programs run with the installed Amazon Corretto."
-        }
-
-        # Fail if a venv is broken with the Python it uses. The report also shows what blocks newer Python versions.
-        Write-SynchronizedLog "Running Get-PythonToolVersions.ps1."
-        $global:LASTEXITCODE = 0
-        & "${HOME}\Documents\scripts\Get-PythonToolVersions.ps1" -Path "C:\venv", "C:\git" -CheckInterpreter -FailOnMissing -CsvPath "C:\log\python-tools.csv" 6>&1 |
-            Where-Object { $_ -is [System.Management.Automation.InformationRecord] } |
-            ForEach-Object { "$_" } | Out-File -FilePath "C:\log\python-tools.txt" -Encoding utf8
-        if ($LASTEXITCODE -ne 0) {
-            Write-SynchronizedLog "ERROR: Some Python venvs are broken. See C:\log\python-tools.txt and C:\log\python-tools.csv."
-        } else {
-            Write-SynchronizedLog "Get-PythonToolVersions.ps1: all Python venvs match the Python they use."
-        }
+    foreach ($scriptName in 'install_all','install_verify') {
+        try {
+            Write-SynchronizedLog "Running $scriptName.ps1"
+            $env:Path = [System.Environment]::GetEnvironmentVariable("Path","User")
+            $child = Start-Process -ErrorAction Stop -Wait -PassThru $POWERSHELL_EXE -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File ""$HOME\Documents\tools\install\$scriptName.ps1"""
+            if ($child.ExitCode -ne 0) { throw "Exit code $($child.ExitCode)" }
+            Write-SynchronizedLog "SUCCESS: $scriptName.ps1 completed."
+        } catch { Write-SynchronizedLog "ERROR: $scriptName.ps1 $_" }
     }
-    catch {
-        Write-SynchronizedLog "ERROR in verify block: $_"
+    Get-Job | Wait-Job | Out-Null
+    foreach ($job in Get-Job) {
+        if ($job.State -ne 'Completed') { Write-SynchronizedLog "ERROR: $($job.Name) ended in state $($job.State)" }
+        Receive-Job $job 2>&1 >> "$WSDFIR_TEMP\jobs.txt"
+        Remove-Job $job
     }
-    finally {
-        Write-SynchronizedLog "Writing verify_done signal file."
-        New-Item -ItemType File -Path "C:\log\verify_done" -Force | Out-Null
+
+    # Keep the runtime checks independent, including when a script throws.
+    foreach ($runtime in 'DotNet','Java','Python') {
+        $report = "C:\log\$($runtime.ToLowerInvariant())-tools"
+        $options = @{ Path = @("C:\Tools", "C:\git", "C:\venv", $env:ProgramFiles, ${env:ProgramFiles(x86)}) }
+        if ($runtime -eq 'Python') { $options = @{ Path = @("C:\venv", "C:\git"); CheckInterpreter = $true } }
+        try {
+            $global:LASTEXITCODE = 0
+            & "$HOME\Documents\scripts\Get-$($runtime)ToolVersions.ps1" @options -FailOnMissing -CsvPath "$report.csv" 6>&1 2>&1 |
+                ForEach-Object {
+                    if ($_ -is [System.Management.Automation.ErrorRecord]) { Write-SynchronizedLog "ERROR: $runtime $_" }
+                    if ($_ -is [System.Management.Automation.InformationRecord]) { "$_" }
+                } | Out-File -FilePath "$report.txt" -Encoding utf8 -ErrorAction Stop
+            if ($LASTEXITCODE -ne 0) { throw "Check $report.txt and $report.csv" }
+            Write-SynchronizedLog "SUCCESS: $runtime compatibility check completed."
+        } catch { Write-SynchronizedLog "ERROR: $runtime compatibility check failed. $_" }
     }
 }
 
@@ -828,6 +809,7 @@ Write-DateLog "Setup done." | Write-SetupLog
 $dfirwsFolderDeadline = (Get-Date).AddMinutes(30)
 While (! (Test-Path "${WSDFIR_TEMP}\dfirws_folder_done.txt")) {
     if ((Get-Date) -gt $dfirwsFolderDeadline) {
+        if (Test-Path C:\log\log.txt) { Write-SynchronizedLog "ERROR: Shortcut creation timed out." }
         Write-DateLog "WARNING: Timed out waiting for dfirws_folder_done.txt. Continuing." | Write-SetupLog
         break
     }
@@ -842,7 +824,26 @@ if (("${WSDFIR_REPORT}" -eq "Yes") -or (Test-Path "C:\log\log.txt")) {
         & "${HOME}\Documents\tools\utils\environment-report.ps1" -LogPath "${WSDFIR_TEMP}\start_sandbox.log"
         Write-DateLog "Environment report generated." | Write-SetupLog
     } catch {
+        if (Test-Path C:\log\log.txt) { Write-SynchronizedLog "ERROR: Environment report failed. $_" }
         Write-DateLog "WARNING: Could not generate the environment report: $_" | Write-SetupLog
+    }
+}
+
+if (Test-Path C:\log\log.txt) {
+    try {
+        $menuMode = if ($WSDFIR_RIGHTCLICK -ne 'Yes') { '-ExpectNone' }
+                    elseif (Test-Path C:\log\skip-functional-tests) { '-CheckSamples' }
+                    else { '-Run' }
+        $shortcutArgs = if ($WSDFIR_START_MENU -eq 'Yes') { @('-StartMenu') } else { @() }
+        & $POWERSHELL_EXE -NoProfile -File "$HOME\Documents\tools\utils\test-shortcuts.ps1" @shortcutArgs
+        if ($LASTEXITCODE -ne 0) { Write-SynchronizedLog "ERROR: Shortcut verification failed. See shortcut-results.csv." }
+        & $POWERSHELL_EXE -NoProfile -File "$HOME\Documents\tools\utils\test-context-menus.ps1" -Automated $menuMode *> C:\log\menu-output.txt
+        if ($LASTEXITCODE -ne 0) { Write-SynchronizedLog "ERROR: Menu verification failed. See menu-output.txt and context-menu-results.csv." }
+        Set-Content C:\log\verify-complete 'Complete' -ErrorAction Stop
+    } catch {
+        Write-SynchronizedLog "ERROR: Explorer verification failed. $_"
+    } finally {
+        New-Item -ItemType File -Path "C:\log\verify_done" -Force | Out-Null
     }
 }
 

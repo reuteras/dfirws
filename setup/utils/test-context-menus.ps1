@@ -17,7 +17,7 @@
        their output is saved. GUI programs are started, checked to still be
        running after a few seconds and then closed.
 
-    Everything is written under Desktop\readwrite\context-menu-test\: the
+    In manual mode, everything is written under Desktop\readwrite\context-menu-test\: the
     extracted samples in samples\ and for each run a <time>\ folder with
     results.csv, one log file per verb and, in output\, the files the tools
     write (commands that write to readwrite are redirected there). Remove
@@ -34,6 +34,10 @@
 .PARAMETER Filter
     Only test verbs whose extension, group or name matches this wildcard, for example
     "*.evtx*" or "*hayabusa*".
+
+.PARAMETER Automated
+    Offline verification only. Use local temporary storage and benign fixtures,
+    compare registrations with the imported fragments and export results to C:\log.
 
 .PARAMETER ExpectNone
     Use with WSDFIR_RIGHTCLICK="No": passes when no dfirws verbs are found.
@@ -53,6 +57,7 @@ param (
     [Parameter(ParameterSetName = "Samples")][switch]$CheckSamples,
     [string]$Filter = "*",
     [switch]$ExpectNone,
+    [switch]$Automated,
     [int]$TimeoutSeconds = 180,
     [int]$GuiWaitSeconds = 6
 )
@@ -68,6 +73,7 @@ $STAMP = Get-Date -Format "yyyyMMdd-HHmmss"
 # extracted samples (kept between runs) and one folder per run with the results,
 # the logs and, in output\, the files the tools write.
 $TEST_ROOT = "$READWRITE\context-menu-test"
+if ($Automated) { $TEST_ROOT = "$env:TEMP\context-menu-test" }
 $OUT_DIR = "$TEST_ROOT\$STAMP"
 $WORK_DIR = "$OUT_DIR\output"
 $SAMPLE_DIR = "$TEST_ROOT\samples"
@@ -118,6 +124,16 @@ $VERB_SAMPLE_MAP = [ordered]@{
     "pyinstxtractor*" = "$SAMPLES\PYINSTALLER\Benign-Hello\hello_pyinstaller.exe"
 }
 
+if ($Automated) {
+    # Never extract the malware archives or use the wildcard executable fallback.
+    $allowed = '.evtx','.csv','.pf','.exe','.dll','.pyc','.eml','.mbox','.pcapng',
+               '.dylib','.apk','.dex','.sqlite','.sqlite3','.db'
+    foreach ($key in @($SAMPLE_MAP.Keys)) {
+        if ($key -notin $allowed) { $SAMPLE_MAP.Remove($key) }
+    }
+    $SAMPLE_MAP['.exe'] = @("$SAMPLES\NET\Benign-Hello\Hello.exe")
+}
+
 $resolvedSamples = @{}
 
 function Expand-SampleArchive {
@@ -149,7 +165,7 @@ function Expand-SampleArchive {
 function Get-SampleFile {
     param([string]$Extension)
 
-    if ($Extension -eq 'hash') { return Get-SampleFile '.json' }
+    if ($Extension -eq 'hash' -or ($Automated -and $Extension -eq '*')) { return Get-SampleFile '.json' }
     if ($Extension -eq 'directory') {
         $folder = Join-Path $OUT_DIR 'folder-sample'
         if (!(Test-Path -LiteralPath $folder)) {
@@ -201,6 +217,7 @@ function Get-SampleFile {
             $resolvedSamples[$Extension] = $variant
             return $variant
         }
+        if ($Automated) { return $null }
         $office = @(".doc", ".dot", ".dotm", ".dotx", ".xlsm", ".xlsx", ".xlt", ".xltm", ".xltx", ".ppt", ".pptm", ".pptx", ".pot", ".potm", ".potx", ".xlsb")
         if ($Extension -in $office) {
             $base = Get-SampleFile -Extension ".docx"
@@ -350,7 +367,7 @@ function Invoke-TerminalVerb {
     $process = Start-Process -FilePath "C:\Program Files\PowerShell\7\pwsh.exe" `
         -ArgumentList @("-NoProfile", "-NonInteractive", $parameters) `
         -WorkingDirectory $WORK_DIR -RedirectStandardOutput $LogFile `
-        -RedirectStandardError "$LogFile.err" -WindowStyle Hidden -PassThru
+        -RedirectStandardError "$LogFile.err" -WindowStyle Hidden -PassThru -ErrorAction Stop
     if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
         Stop-ProcessTree -ProcessId $process.Id
         Stop-NewToolProcess -Before $toolsBefore | Out-Null
@@ -379,7 +396,7 @@ function Invoke-GuiVerb {
 
     $toolsBefore = Get-ToolProcessId
     $argumentLine = (ConvertTo-TestCommand -Command $Arguments).Replace("%1", $Sample)
-    $process = Start-Process -FilePath $Program -ArgumentList $argumentLine -WorkingDirectory $WORK_DIR -PassThru
+    $process = Start-Process -FilePath $Program -ArgumentList $argumentLine -WorkingDirectory $WORK_DIR -PassThru -ErrorAction Stop
     Start-Sleep -Seconds $GuiWaitSeconds
     $exited = $process.HasExited
     $started = Stop-NewToolProcess -Before $toolsBefore
@@ -408,6 +425,11 @@ if ($ExpectNone) {
         $verbs | Format-Table Extension, Group, Name -AutoSize | Out-String | Write-Output
         $problems++
     }
+    if ($Automated) {
+        $status = if ($problems) { 'FAIL (unexpected menus)' } else { 'SKIP (menus disabled)' }
+        [pscustomobject]@{ Name = 'Explorer'; Status = $status } |
+            Export-Csv C:\log\context-menu-results.csv -NoTypeInformation -ErrorAction Stop
+    }
     exit $problems
 }
 
@@ -424,12 +446,47 @@ if (Test-Path "HKLM:\Software\Classes\lnkfile\shell\lnk") {
 
 # Step 2 and 3: paths and runs
 $results = @()
+if ($Automated) {
+    $terminal = (Get-ChildItem "$env:ProgramFiles\Windows Terminal" -Directory |
+        Where-Object Name -like '*terminal*' | Select-Object -Last 1).Name
+    $expected = @{}
+    $fragments = @(Get-Item "$PSScriptRoot\..\reg\right-click.reg" -ErrorAction Stop)
+    $fragments += Get-ChildItem C:\downloads\dfirws -File -Filter '*right_click_*.reg' -ErrorAction Stop
+    foreach ($fragment in $fragments) {
+        $key = $null
+        foreach ($line in Get-Content -LiteralPath $fragment.FullName -ErrorAction Stop) {
+            if ($line -match '^\[(HKEY_.+\\command)\]$') { $key = "Registry::$($Matches[1])" }
+            elseif ($key -and $line -match '^@="(.+)"$') {
+                $command = $Matches[1].Replace('\"','"').Replace('\\','\').Replace('TERMINAL_INSTALL_DIR',"$terminal")
+                $registered = (Get-ItemProperty -LiteralPath $key -ErrorAction SilentlyContinue).'(default)'
+                if ($registered -cne $command) {
+                    $results += [pscustomobject]@{ Extension=''; Group=''; Name=$key; Kind='registry'
+                        Status='FAIL (missing or changed registration)'; Program=''; Sample=''; SampleAvailable=$null; Log=''; Command=$command }
+                    $problems++
+                }
+                $expected[$command] = $true
+                $key = $null
+            }
+        }
+    }
+    if (!$verbs) {
+        Write-Output 'FAIL: No Explorer verbs found.'
+        $problems++
+    }
+}
+
 $index = 0
 foreach ($verb in ($verbs | Sort-Object Extension, Group, Name)) {
     $index++
     $plan = Get-CommandPlan -Command $verb.Command
     $pathOk = Test-ProgramPath -Program $plan.Program
+    $unexpected = $Automated -and (!$verb.Command -or !$expected.ContainsKey($verb.Command))
+    if ($unexpected) { $pathOk = $false }
+    if ($verb.Command -match '^"([^"]+\\wt.exe)"') {
+        $pathOk = $pathOk -and (Test-Path -LiteralPath $Matches[1])
+    }
     $status = if ($pathOk) { "PATH OK" } else { "MISSING PROGRAM" }
+    if ($unexpected) { $status = "FAIL (unexpected registration)" }
     $sample = ""
     $log = ""
 
@@ -447,20 +504,22 @@ foreach ($verb in ($verbs | Sort-Object Extension, Group, Name)) {
                 $status = if ($sample) { "SAMPLE OK" } else { "MISSING SAMPLE" }
             }
         } elseif (-not $sample) {
-            $status = "SKIP (no sample)"
+            $status = "MISSING SAMPLE"
         } else {
             $safeName = ("{0:000}_{1}_{2}" -f $index, $verb.Extension.TrimStart("."), $verb.Name) -replace '[^A-Za-z0-9_.-]', '_'
             Write-Output "[$index/$($verbs.Count)] $($verb.Extension) $($verb.Name)"
-            if ($plan.Kind -eq "terminal") {
-                $log = Join-Path $OUT_DIR "$safeName.log"
-                $status = Invoke-TerminalVerb -Program $plan.Program -Inner $plan.Inner -Sample $sample -LogFile $log
-            } else {
-                $status = Invoke-GuiVerb -Program $plan.Program -Arguments $plan.Inner -Sample $sample
-            }
+            try {
+                if ($plan.Kind -eq "terminal") {
+                    $log = Join-Path $OUT_DIR "$safeName.log"
+                    $status = Invoke-TerminalVerb -Program $plan.Program -Inner $plan.Inner -Sample $sample -LogFile $log
+                } else {
+                    $status = Invoke-GuiVerb -Program $plan.Program -Arguments $plan.Inner -Sample $sample
+                }
+            } catch { $status = "FAIL ($_)" }
         }
     }
 
-    if ($status -like "FAIL*" -or $status -eq "MISSING PROGRAM") { $problems++ }
+    if ($status -like "FAIL*" -or $status -in "MISSING PROGRAM", "TIMEOUT") { $problems++ }
     $results += [PSCustomObject]@{
         Extension = $verb.Extension
         Group     = $verb.Group
@@ -469,13 +528,16 @@ foreach ($verb in ($verbs | Sort-Object Extension, Group, Name)) {
         Status    = $status
         Program   = $plan.Program
         Sample    = $sample
-        SampleAvailable = if ($CheckSamples) { [bool]$sample } else { $null }
+        SampleAvailable = if ($CheckSamples -or $Run) { [bool]$sample } else { $null }
         Log       = $log
         Command   = $verb.Command
     }
 }
 
 $results | Export-Csv -NoTypeInformation -Encoding utf8 -Path "$OUT_DIR\results.csv"
+if ($Automated) {
+    $results | Export-Csv C:\log\context-menu-results.csv -NoTypeInformation -Encoding utf8 -ErrorAction Stop
+}
 $results | Format-Table Extension, Group, Name, Kind, Status -AutoSize | Out-String -Width 200 | Write-Output
 $results | Group-Object { ($_.Status -split ' ')[0] } | Sort-Object Name |
     ForEach-Object { Write-Output ("{0,-10} {1}" -f $_.Name, $_.Count) }

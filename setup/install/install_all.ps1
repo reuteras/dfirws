@@ -7,14 +7,22 @@ $PSDefaultParameterValues['Out-File:Encoding'] = 'utf8'
 # script (an installer that terminates its parent process, an `exit` call in
 # a generated helper, etc.) cannot prevent the next script from running.
 $INSTALL_SCRIPTS = Get-ChildItem -Path "${SETUP_PATH}\dfirws" -Filter "install_*.ps1" -ErrorAction SilentlyContinue
+if (!$INSTALL_SCRIPTS) { Write-SynchronizedLog "ERROR: No generated install scripts found." }
 foreach ($script in $INSTALL_SCRIPTS) {
     Write-SynchronizedLog "Started install script: $($script.Name)"
     try {
-        $proc = Start-Process -Wait -PassThru "${POWERSHELL_EXE}" -ArgumentList @(
+        $output = Join-Path $env:TEMP "$($script.Name).out"
+        $proc = Start-Process -RedirectStandardOutput $output -RedirectStandardError "$output.err" -ErrorAction Stop -Wait -PassThru "${POWERSHELL_EXE}" -ArgumentList @(
             "-NoProfile",
             "-ExecutionPolicy", "Bypass",
             "-File", "`"$($script.FullName)`""
         )
+        Get-Content -LiteralPath $output | Where-Object { $_ -match '^ERROR\b' } | ForEach-Object {
+            Write-SynchronizedLog "ERROR: $($script.Name) $_"
+        }
+        if ((Get-Item "$output.err").Length) {
+            Write-SynchronizedLog "WARNING: $($script.Name) wrote to stderr. $(Get-Content "$output.err" -First 1)"
+        }
         Write-SynchronizedLog "Finished install script: $($script.Name) (exit code $($proc.ExitCode))"
         if ($proc.ExitCode -ne 0) {
             Write-SynchronizedLog "ERROR: $($script.Name) exited with code $($proc.ExitCode)."
@@ -32,6 +40,3 @@ if (Test-Path -Path C:\venv\visualstudio.txt) {
 }
 
 Write-SynchronizedLog "Install all tools in the sandbox completed."
-if (Test-Path -Path "${TOOLS}\Debug") {
-    Read-Host "Press Enter to continue"
-}

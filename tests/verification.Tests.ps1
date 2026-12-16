@@ -1,0 +1,134 @@
+BeforeAll {
+    . "$PSScriptRoot/../scripts/lib/Verification.ps1"
+    . "$PSScriptRoot/../setup/shared.ps1"
+    function Write-SynchronizedLog { param($Message) }
+}
+
+Describe 'Generated verification files' {
+    BeforeEach {
+        Push-Location $TestDrive
+        $DFIRWS_EXCLUDE_TOOLS = @('excluded')
+        New-CreateToolFiles -Source test -ToolDefinitions @(
+            @{ Name = 'included'
+               Verify = @(@{ Type = 'command'; Name = 'tool.exe'; Expect = 'PE32' })
+               ContextMenu = @(@{ Extension = '.txt'; Name = 'Open'; Command = 'tool "%1"'; RequiresInstall = 'Tool' })
+            }
+            @{ Name = 'excluded'; Verify = @(@{ Type = 'command'; Name = 'skip.exe'; Expect = 'PE32' }) }
+        )
+    }
+    AfterEach { Pop-Location }
+
+    It 'checks generated scripts against the active profile' {
+        $results = Test-GeneratedFiles downloads/dfirws $DFIRWS_EXCLUDE_TOOLS
+        $results[0].Detail | Should -Be '1 included tools'
+        $results[1].Status | Should -Be Skipped
+    }
+
+    It 'accepts a source without commands or menus' {
+        New-CreateToolFiles -Source data -ToolDefinitions @(@{ Name = 'data' })
+        (Test-GeneratedFiles downloads/dfirws $DFIRWS_EXCLUDE_TOOLS).Status | Should -Not -Contain Failed
+    }
+
+    It 'rejects incomplete or malformed <file>' -ForEach @(
+        @{ file = 'verify_test.ps1' }
+        @{ file = 'install_test.ps1' }
+        @{ file = 'dfirws_folder_test.ps1' }
+        @{ file = 'tools_test.json' }
+        @{ file = 'ondemand_right_click_test_tool.reg' }
+    ) {
+        Set-Content "downloads/dfirws/$file" $(if ($file -like 'verify*') { '# empty' } else { '{' })
+        (Test-GeneratedFiles downloads/dfirws $DFIRWS_EXCLUDE_TOOLS).Status | Should -Contain Failed
+    }
+}
+
+Describe 'Verification pipeline' {
+    BeforeEach {
+        Push-Location $TestDrive
+        New-Item log,resources/download -ItemType Directory -Force | Out-Null
+        Set-Content log/verify.txt ''
+        Mock Invoke-HostVerification { New-VerificationResult Metadata Passed 'OK' }
+        Set-Content resources/download/verify.ps1 @'
+Set-Content log/verify-complete 'Complete'
+Set-Content log/shortcut-results.csv @('Name,Status','Desktop,OK')
+Set-Content log/context-menu-results.csv @('Name,Status','Open,MISSING SAMPLE','Copy,SKIP (clipboard)')
+'@
+    }
+    AfterEach { Pop-Location }
+
+    It 'gates verification on download warnings and removes stale results' {
+        Set-Content log/verify-complete 'stale'
+        $summary = Invoke-Verification -OnlyOnSuccess -DownloadIssues @{ Warnings = 'warning' }
+        Should -Invoke Invoke-HostVerification -Times 0
+        Test-Path log/verify-complete | Should -BeFalse
+        $summary.Counts.Warning | Should -Be 1
+        $summary.Counts.Skipped | Should -Be 1
+        $summary.Counts.Failed | Should -Be 0
+    }
+
+    It 'runs after clean downloads and reports missing fixtures without failing' {
+        $summary = Invoke-Verification -OnlyOnSuccess -SkipFunctionalTests
+        Test-Path log/skip-functional-tests | Should -BeTrue
+        $summary.Counts.Warning | Should -Be 1
+        $summary.Counts.Failed | Should -Be 0
+        $summary.Counts.Skipped | Should -Be 2
+    }
+
+    It 'keeps download and host failures and still checks the sandbox under Verify' {
+        Mock Invoke-HostVerification { New-VerificationResult Pester Failed 'broken test' }
+        $summary = Invoke-Verification -DownloadIssues @{ Errors = 'error' }
+        $summary.Counts.Failed | Should -Be 2
+        $summary.Results.Check | Should -Contain 'shortcut'
+        Get-Content log/verify.txt -Raw | Should -Match 'ERROR - Pester'
+        (Get-Content log/verify-summary.json -Raw | ConvertFrom-Json).Counts.Failed | Should -Be 2
+    }
+
+    It 'rejects a watchdog signal without a completion record' {
+        Set-Content resources/download/verify.ps1 'Set-Content log/verify_done done'
+        (Invoke-Verification).Counts.Failed | Should -Be 1
+    }
+
+    It 'recognizes tool and runtime errors, missing programs, broken links and timeouts' {
+        Add-Content resources/download/verify.ps1 @'
+Add-Content log/verify.txt @('2026-01-01 01:23:45 - SUCCESS: good','2026-01-01 01:23:46 - ERROR: runtime','ERROR in verify script')
+Add-Content log/context-menu-results.csv @('View,TIMEOUT','Read,MISSING PROGRAM','Parse,FAIL (exit 1)')
+Add-Content log/shortcut-results.csv 'Tool,FAIL (missing target)'
+'@
+        (Invoke-Verification).Counts.Failed | Should -Be 6
+    }
+}
+
+Describe 'Log filtering' {
+    BeforeAll {
+        $ast = [scriptblock]::Create((Get-Content "$PSScriptRoot/../downloadFiles.ps1" -Raw)).Ast
+        $function = $ast.Find({
+            param($node)
+            $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Get-LogIssues'
+        }, $true)
+        . ([scriptblock]::Create($function.Extent.Text))
+    }
+    It 'uses severity instead of matching test names, report content or -ShowErrors' {
+        Push-Location $TestDrive
+        try {
+            New-Item log -ItemType Directory -Force | Out-Null
+            Set-Content log/verify.txt @('Warning - Downloads - Run -ShowErrors','Passed - Pester - reports failed tools')
+            Set-Content log/pester-output.txt 'Tests failed: 0, errors: 0'
+            Set-Content log/verify-summary.json '{"Failed":0,"Warning":1}'
+            $issues = Get-LogIssues
+            $issues.Errors | Should -BeNullOrEmpty
+            $issues.Failed | Should -BeNullOrEmpty
+            $issues.Warnings.Count | Should -Be 1
+            Add-Content log/verify.txt '2026-01-01 01:23:46 - ERROR: missing tool'
+            (Get-LogIssues).Errors.Count | Should -Be 1
+        } finally { Pop-Location }
+    }
+}
+
+Describe 'Verification sandbox' {
+    It 'keeps test output off the host case directory and disables networking' {
+        [xml]$template = Get-Content "$PSScriptRoot/../resources/templates/generate_verify.wsb.template" -Raw
+        $template.Configuration.Networking | Should -Be Disable
+        $writable = @($template.Configuration.MappedFolders.MappedFolder | Where-Object ReadOnly -eq 'false')
+        $writable.Count | Should -Be 1
+        $writable[0].SandboxFolder | Should -Be 'C:\log'
+    }
+}
