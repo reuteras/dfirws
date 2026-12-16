@@ -2723,6 +2723,21 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".dd", ".raw", ".E01", ".img")
+    ContextMenu = @(
+        @{
+            Extension = "directory"
+            Group     = "Disk and filesystem"
+            Name      = "bulk_extractor (recursive features)"
+            Command   = (New-ExplorerCommand 'C:\Tools\bulk_extractor\bulk_extractor64.exe -R -o features-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) $args[0]')
+        }
+        foreach ($extension in @(".dd", ".raw", ".E01", ".img")) {
+            @{
+                Extension = $extension
+                Name      = "bulk_extractor (extract features)"
+                Command   = (New-ExplorerCommand 'C:\Tools\bulk_extractor\bulk_extractor64.exe -o features-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) $args[0]')
+            }
+        }
+    )
     Tags = @("forensics", "carving", "data-extraction")
     Notes = "bulk_extractor extracts features such as email addresses and URLs from disk images."
     Tips = "bulk_extractor is installed in ${TOOLS}\bulk_extractor."
@@ -2774,6 +2789,14 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".bin")
+    ContextMenu = @(
+        @{
+            Extension = "directory"
+            Group     = "Scan"
+            Name      = "DensityScout (recursive density report)"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\densityscout.exe -r -d -o density-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).txt $args[0]')
+        }
+    )
     Tags = @("malware-analysis", "entropy-analysis")
     Notes = "DensityScout calculates file entropy and density."
     Tips = "DensityScout is installed in ${TOOLS}\bin."

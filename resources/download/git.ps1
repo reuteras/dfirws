@@ -416,13 +416,21 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".evtx")
+    ContextMenu = @(
+        @{
+            Extension = "directory"
+            Group     = "Event logs"
+            Name      = "APT-Hunter (EVTX reports)"
+            Command   = (New-ExplorerCommand 'C:\venv\apt-hunter\Scripts\python.exe C:\git\APT-Hunter\APT-Hunter.py -p $args[0] -o apt-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -allreport')
+        }
+    )
     Tags = @("event-log", "threat-hunting")
     Notes = "APT-Hunter is Threat Hunting tool for windows event logs which made by purple team mindset to provide detect APT movements hidden in the sea of windows event logs to decrease the time to uncover suspicious activity."
     Tips = "Feed it a folder of exported EVTX files (Security, System, PowerShell, Sysmon, TerminalServices and others). Output is CSV and Excel with detections plus a timeline; combine with hayabusa or chainsaw for broader Sigma coverage."
-    Usage = "python C:\git\APT-Hunter\APT-Hunter.py -p <folder with evtx files> -o <output name> -allreport"
+    Usage = "C:\venv\apt-hunter\Scripts\python.exe C:\git\APT-Hunter\APT-Hunter.py -p <EVTX folder> -o report -allreport"
     SampleCommands = @()
     SampleFiles = @()
-    Dependencies = @()
+    Dependencies = @("python")
     Homepage = "https://github.com/ahmedkhlief/APT-Hunter"
     Vendor = "ahmedkhlief"
     License = "GPL-3.0 License"
@@ -637,6 +645,13 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".DS_Store")
+    ContextMenu = @(
+        @{
+            Extension = ".DS_Store"
+            Name      = "DS Store (list recorded names)"
+            Command   = (New-ExplorerCommand 'C:\venv\default\Scripts\python.exe C:\git\Python-dsstore\main.py $args[0]')
+        }
+    )
     Tags = @("forensics", "macos", "data-extraction")
     Notes = "A library for parsing .DS_Store files and extracting file names"
     Tips = "Lists the file names recorded in macOS .DS_Store files, which often reveal directory contents on web servers or in archives created on a Mac."
@@ -737,6 +752,19 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".db")
+    ContextMenu = @(
+        @{
+            Extension = "directory"
+            Group     = "Windows artifacts"
+            Name      = "Defender (folder containing mpenginedb.db)"
+            Command   = (New-ExplorerCommand 'C:\venv\default\Scripts\python.exe C:\git\mpenginedb_parser\mpenginedb_parser.py -f $args[0] -o (New-Item -ItemType Directory -Path defender-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop).FullName')
+        }
+        @{
+            Extension = ".db"
+            Name      = "Defender (parse mpenginedb.db)"
+            Command   = (New-ExplorerCommand 'C:\venv\default\Scripts\python.exe C:\git\mpenginedb_parser\mpenginedb_parser.py -f $args[0] -o (New-Item -ItemType Directory -Path defender-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop).FullName')
+        }
+    )
     Tags = @("forensics", "windows", "sqlite", "decryption", "timeline")
     Notes = "Forensic parser for Microsoft Defender's MpEngineDb (mpenginedb.db). The database is SQLite with every page RC4 encrypted, so normal SQLite tools can't open it. The parser decrypts it, replays the WAL, carves deleted rows and writes a timeline. The project is new (first commits in November 2026)."
     Tips = "Collect mpenginedb.db together with its -wal file from C:\ProgramData\Microsoft\Windows Defender\Scans, or the newest changes are missing. Write the output folder to Desktop\readwrite. Python standard library only. defender-detectionhistory-parser covers a different Defender artifact."

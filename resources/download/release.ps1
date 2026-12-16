@@ -215,6 +215,14 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".tar", ".zip")
+    ContextMenu = @(
+        @{
+            Extension = "directory"
+            Group     = "Mobile forensics"
+            Name      = "aLEAPP (Android filesystem)"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\aleapp.exe -t fs -i $args[0] -o (New-Item -ItemType Directory -Path aleapp-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop).FullName')
+        }
+    )
     Tags = @("mobile-forensics", "android", "artifact-extraction")
     Notes = "ALEAPP is a tool for parsing and analyzing Android logs, events, and protobuf files. It can be used to extract artifacts from Android devices and analyze them in a structured way."
     Tips = "Accepts tar, zip or extracted folders from Android devices. Use aleappGUI for point and click; reports are HTML under the output folder. Artifact support changes fast, so keep it updated."
@@ -276,6 +284,14 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".tar", ".zip")
+    ContextMenu = @(
+        @{
+            Extension = "directory"
+            Group     = "Mobile forensics"
+            Name      = "iLEAPP (iOS filesystem)"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\ileapp.exe -t fs -i $args[0] -o (New-Item -ItemType Directory -Path ileapp-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop).FullName')
+        }
+    )
     Tags = @("mobile-forensics", "artifact-extraction")
     Notes = "iLEAPP is a tool for parsing and analyzing iOS logs, events, and plists. It can be used to extract artifacts from iOS devices and analyze them in a structured way."
     Tips = "Works on iTunes backups, full file system extractions and sysdiagnose archives. Use ileappGUI for point and click and pair with iShutdown for shutdown.log analysis."
@@ -727,10 +743,10 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".bmc", ".bin")
+    FileExtensions = @()
     Tags = @("network", "forensics", "windows")
     Notes = "RdpCacheStitcher is a tool for analyzing RDP cache files."
-    Tips = "Reassembles RDP bitmap cache tiles into screenshots of what the attacker saw over RDP. Extract the tiles with bmc-tools first."
+    Tips = "Open a folder of extracted RDP bitmap tiles. Extract the tiles from the cache with bmc-tools first."
     Usage = "GUI: start from the desktop shortcut and open the tiles extracted with bmc-tools."
     SampleCommands = @()
     SampleFiles = @()
@@ -1494,11 +1510,20 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".bin")
+    FileExtensions = @(".dd", ".raw", ".img", ".001")
+    ContextMenu = @(
+        foreach ($extension in @(".dd", ".raw", ".img", ".001")) {
+            @{
+                Extension = $extension
+                Name      = "INDXRipper (NTFS partition to CSV)"
+                Command   = (New-ExplorerCommand 'C:\Tools\INDXRipper\INDXRipper.exe $args[0] indx-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).csv')
+            }
+        }
+    )
     Tags = @("ntfs", "filesystem", "forensics", "metadata")
     Notes = "Carve file metadata from NTFS index (`$I30) attributes"
-    Tips = "Carves file names, sizes and timestamps from NTFS index (I30) slack, recovering entries for deleted files that are gone from the MFT. Works on raw images, E01 and extracted MFT files."
-    Usage = "INDXRipper.exe <image or MFT file> output.csv"
+    Tips = "Select an NTFS partition image. For a whole disk use the CLI and supply the partition offset with -o."
+    Usage = "INDXRipper.exe ntfs.001 output.csv"
     SampleCommands = @()
     SampleFiles = @()
     Dependencies = @()
@@ -2920,10 +2945,17 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".dat")
+    ContextMenu = @(
+        @{
+            Extension = ".dat"
+            Name      = "srum_dump (SRUDB.dat to Excel)"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\srum_dump.exe -i $args[0] -o (New-Item -ItemType Directory -Path srum-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop).FullName -f xls -q')
+        }
+    )
     Tags = @("windows", "forensics", "filesystem")
     Notes = "A forensics tool to convert the data in the Windows srum (System Resource Usage Monitor) database to an xlsx spreadsheet."
     Tips = "Converts SRUM to Excel with per application network usage, energy and push notification data. Provide the SOFTWARE hive to resolve names and use the dirty file option for an unclean ESE database."
-    Usage = "srum_dump.exe -i SRUDB.dat -o srum.xlsx -r <SOFTWARE hive>"
+    Usage = "srum_dump.exe -i SRUDB.dat -o srum-report -f xls -r <SOFTWARE hive>"
     SampleCommands = @()
     SampleFiles = @()
     Dependencies = @()
@@ -2998,6 +3030,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".json", ".csv", ".tsv", ".parquet")
+    ContextMenu = @(
+        foreach ($extension in @(".json", ".csv", ".tsv", ".parquet")) {
+            @{
+                Extension = $extension
+                Name      = "dsq (preview first 20 rows)"
+                Command   = (New-ExplorerCommand 'C:\Tools\bin\dsq.exe $args[0] ''SELECT * FROM {} LIMIT 20''')
+            }
+        }
+    )
     Tags = @("data-processing", "database", "json", "csv")
     Notes = "Commandline tool for running SQL queries against JSON, CSV, Excel, Parquet, and more."
     Tips = "Run SQL directly against CSV, JSON, Excel and Parquet files without a database. Combine files by referring to them as {0}, {1} and use -p for a pretty table."
@@ -3288,6 +3329,14 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".db", ".sqlite")
+    ContextMenu = @(
+        @{
+            Extension = "directory"
+            Group     = "Browser artifacts"
+            Name      = "HindSight (Chromium profile)"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\hindsight.exe -i $args[0] -o hindsight-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff)')
+        }
+    )
     Tags = @("browser-forensics", "browser", "artifact-extraction")
     Notes = "Browser forensics tool for Google Chrome (and other Chromium-based browsers)."
     Tips = "Parses Chromium history, downloads, cookies, cache, autofill and more into XLSX, SQLite or JSONL. hindsight_gui starts a local web interface. See forensic-webhistory for Firefox and IE."
@@ -3856,7 +3905,15 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".db", ".sqlite")
+    FileExtensions = @(".edb", ".db")
+    ContextMenu = @(
+        @{
+            Extension = "directory"
+            Group     = "Windows artifacts"
+            Name      = "sidr (Windows Search index)"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\sidr.exe -f csv -o (New-Item -ItemType Directory -Path search-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop).FullName $args[0]')
+        }
+    )
     Tags = @("browser-forensics", "forensics")
     Notes = "Search Index Database Reporter"
     Tips = "Reports on the Windows Search index (files, emails, activity history) from Windows.edb or the newer SQLite based Windows.db. Copy the database from the image first."
@@ -4342,6 +4399,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".pcap", ".pcapng", ".mp4", ".mp3", ".flac", ".zip", ".tar", ".gif", ".png")
+    ContextMenu = @(
+        foreach ($extension in @(".pcap", ".pcapng", ".mp4", ".mp3", ".flac", ".zip", ".tar", ".gif", ".png")) {
+            @{
+                Extension = $extension
+                Name      = "fq (decode binary structure)"
+                Command   = (New-ExplorerCommand 'C:\Tools\bin\fq.exe d $args[0]')
+            }
+        }
+    )
     Tags = @("data-processing", "binary-analysis", "file-analysis")
     Notes = "jq for binary formats - tool, language and decoders for working with binary and text formats"
     Tips = "jq for binary formats: decodes PE, ELF, PCAP, ZIP, PNG, MP4 and many more into a queryable tree. Use -d <format> to force a decoder and jq expressions to extract fields."
@@ -4596,9 +4662,18 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".yar", ".yara", ".exe", ".dll", ".bin")
+    ContextMenu = @(
+        foreach ($extension in @(".yar", ".yara")) {
+            @{
+                Extension = $extension
+                Name      = "YARA-X (validate and compile)"
+                Command   = (New-ExplorerCommand 'C:\Tools\bin\yr.exe compile --output rules-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).yarc $args[0]')
+            }
+        }
+    )
     Tags = @("yara", "malware-analysis", "detection", "detection-rules")
     Notes = "yara-x is a faster and more flexible version of YARA."
-    Tips = "The Rust rewrite of YARA with better performance and error messages. 'yr check' validates rules, 'yr fmt' formats them and 'yr dump' shows parsed module data."
+    Tips = "Use yr compile to validate rules and save a compiled ruleset. Use yr scan for matching."
     Usage = "yr scan rules.yar <file or dir>"
     SampleCommands = @()
     SampleFiles = @()
@@ -4786,7 +4861,14 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".json")
+    FileExtensions = @(".jsonl")
+    ContextMenu = @(
+        @{
+            Extension = ".jsonl"
+            Name      = "Takajo (analyze Hayabusa JSONL)"
+            Command   = (New-ExplorerCommand 'C:\Tools\takajo\takajo.exe automagic -t $args[0] -o takajo-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff)')
+        }
+    )
     Tags = @("log-analysis", "timeline")
     Notes = "Takajō (鷹匠) is a Hayabusa results analyzer."
     Tips = "Post processes hayabusa JSONL output: automagic runs every analyser, or use timeline-logon, timeline-suspicious-processes, list-domains and extract-vt individually."
@@ -5177,9 +5259,9 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".exe", ".dll")
+    FileExtensions = @(".log", ".txt")
     Tags = @("log-analysis", "viewer")
-    Notes = "ULogViewer is a log viewer for ULog files."
+    Notes = "ULogViewer displays and filters logs using a selected log profile."
     Tips = "Views and filters many log types (Windows event logs, Android logcat, iOS logs via libimobiledevice, Azure, Apache) with built in profiles. Add a custom profile for new formats."
     Usage = "GUI: start from the desktop shortcut and choose a log profile."
     SampleCommands = @()
@@ -5568,6 +5650,14 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".sqlite", ".dat")
+    ContextMenu = @(
+        @{
+            Extension = "directory"
+            Group     = "Browser artifacts"
+            Name      = "Browser history (scan triage folder)"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\forensic-webhistory.exe scan -d $args[0] -o (New-Item -ItemType Directory -Path history-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop).FullName')
+        }
+    )
     Tags = @("browser-forensics", "forensics", "data-extraction")
     Notes = "forensic-webhistory is a Rust command line tool that extracts browser artifacts (history, downloads, keyword searches, cookies, autofill, bookmarks, login metadata and extensions) from Chromium based browsers, Firefox, Safari and IE/Edge Legacy ESE databases, and can carve deleted history from freelist pages and WAL files."
     Tips = "Point the scan subcommand at a KAPE or Velociraptor triage folder and it finds every browser profile by itself; output is one CSV per browser, artifact and profile. Use extract for a single History or places.sqlite file and carve to recover deleted rows. Run without arguments for an interactive menu."

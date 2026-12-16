@@ -497,6 +497,15 @@ Write-DateLog "Python venv scare done." >> "C:\log\python.txt"
 
 
 #
+# Prepare APT-Hunter independently of the default forensic Python environment.
+if ((Test-ToolIncludedSandbox -ToolName "APT-Hunter") -and (Test-Path "C:\git\APT-Hunter\requirements.txt")) {
+    uv venv --python $PYTHON_INTERPRETERS[$PYTHON_UPGRADED] "C:\venv\apt-hunter" >> "C:\log\python.txt"
+    $null = Invoke-UvWithRetry -Label "APT-Hunter" -UvArgs @(
+        "pip", "install", "--python", "C:\venv\apt-hunter\Scripts\python.exe", "-r", "C:\git\APT-Hunter\requirements.txt"
+    )
+    Save-VenvPackageMetadata -Venv "apt-hunter" -Python "C:\venv\apt-hunter\Scripts\python.exe" 2>&1 >> "C:\log\python.txt"
+}
+
 # venv eventhawk - EVTX analysis with ATT&CK mapping, IOC extraction and a Qt GUI.
 # Cloned by git.ps1; the repository has no package, so it runs from the checkout.
 #
@@ -2224,6 +2233,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".doc", ".xls", ".ppt")
+    ContextMenu = @(
+        foreach ($extension in @(".doc", ".xls", ".ppt")) {
+            @{
+                Extension = $extension
+                Name      = "pcode2code (inspect VBA p-code)"
+                Command   = (New-ExplorerCommand 'C:\venv\bin\pcode2code.exe $args[0]')
+            }
+        }
+    )
     Tags = @("office", "vba", "decompiler")
     Notes = "A vba p-code decompiler based on pcodedmp"
     Tips = "Decompiles VBA p-code, recovering macros whose source was stomped (VBA stomping). Compare with olevba output to detect stomping."
@@ -2436,6 +2454,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".one")
+    ContextMenu = @(
+        @{
+            Extension = ".one"
+            Name      = "pyOneNote (extract embedded files)"
+            Command   = (New-ExplorerCommand 'C:\venv\bin\pyonenote.exe -f $args[0] -o (New-Item -ItemType Directory -Path onenote-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop).FullName')
+        }
+    )
     Tags = @("office", "data-extraction")
     Notes = "pyOneNote parses OneNote files and extracts embedded files and metadata, which helps when analysing malicious OneNote attachments."
     Tips = "Parses OneNote files and extracts embedded files and images. Compare with onedump.py and one-extract when a file is malformed."
@@ -2829,6 +2854,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".xls", ".xlsm", ".xlsb")
+    ContextMenu = @(
+        foreach ($extension in @(".xls", ".xlsm", ".xlsb")) {
+            @{
+                Extension = $extension
+                Name      = "XLM (inspect Excel 4 macros)"
+                Command   = (New-ExplorerCommand 'C:\venv\bin\xlmdeobfuscator.exe --no-ms-excel -f $args[0]')
+            }
+        }
+    )
     Tags = @("office", "vba", "deobfuscation", "malware-analysis")
     Notes = "XLMMacroDeobfuscator emulates and deobfuscates malicious Excel 4.0 (XLM) macros in XLS, XLSM and XLSB files."
     Tips = "Emulates Excel 4.0 (XLM) macros to reveal the hidden commands. --no-ms-excel forces the internal emulator and -x extracts the macros only."
@@ -3110,6 +3144,21 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".dd", ".raw", ".tar", ".vmdk", ".E01")
+    ContextMenu = @(
+        @{
+            Extension = "directory"
+            Group     = "Disk and filesystem"
+            Name      = "Dissect (open collected filesystem)"
+            Command   = (New-ExplorerCommand 'C:\venv\default\Scripts\target-shell.exe $args[0]')
+        }
+        foreach ($extension in @(".dd", ".raw", ".tar", ".vmdk", ".E01")) {
+            @{
+                Extension = $extension
+                Name      = "Dissect (open target shell)"
+                Command   = (New-ExplorerCommand 'C:\venv\default\Scripts\target-shell.exe $args[0]')
+            }
+        }
+    )
     Tags = @("forensics", "incident-response", "artifact-extraction")
     Notes = "dissect.target ties the Dissect modules together and provides the target-query, target-shell and other command line tools for disk images and file collections."
     Tips = "Interactive shell over a disk image or collection, and target-query -l lists the plugins (evtx, registry, prefetch, mft, browser history and more). Records pipe into rdump."
@@ -4011,6 +4060,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".yml", ".yaml")
+    ContextMenu = @(
+        foreach ($extension in @(".yml", ".yaml")) {
+            @{
+                Extension = $extension
+                Name      = "Sigma (validate rule)"
+                Command   = (New-ExplorerCommand 'C:\venv\default\Scripts\sigma.exe check $args[0]')
+            }
+        }
+    )
     Tags = @("sigma", "detection", "log-analysis")
     Notes = "sigma-cli converts Sigma detection rules to queries for SIEMs and other backends and checks rules for errors. It uses pySigma and the installed backends."
     Tips = "Converts Sigma rules using the installed backends (elasticsearch, loki, splunk, sqlite) and pipelines (sysmon, windows). 'sigma list targets' shows what is available and 'sigma check' validates rules."
