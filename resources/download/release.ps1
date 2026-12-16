@@ -620,6 +620,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".wav", ".mp3", ".flac", ".ogg", ".aiff")
+    ContextMenu = @(
+        foreach ($extension in @(".wav", ".mp3", ".flac", ".ogg", ".aiff")) {
+            @{
+                Extension = $extension
+                Name      = "Audacity (open audio)"
+                Command   = '"C:\Tools\Audacity\audacity.exe" "%1"'
+            }
+        }
+    )
     Tags = @("audio", "steganography")
     Notes = "Audacity is a free and open-source audio editing software."
     Tips = "Use the spectrogram view to find hidden data in audio (CTF steganography) and to review recordings. Export with File -> Export Audio."
@@ -960,6 +969,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".class", ".jar")
+    ContextMenu = @(
+        foreach ($extension in @(".class", ".jar")) {
+            @{
+                Extension = $extension
+                Name      = "Recaf (open bytecode)"
+                Command   = (New-ExplorerCommand 'C:\Users\WDAGUtilityAccount\Documents\tools\utils\Open-JavaViewer.ps1 Recaf $args[0]')
+            }
+        }
+    )
     Tags = @("reverse-engineering", "java", "decompiler", "deobfuscation")
     Notes = "Recaf is a modern Java bytecode editor."
     Tips = "Modern Java bytecode editor and decompiler. Open a JAR or class file and switch the decompiler in the configuration if one fails on obfuscated code."
@@ -2209,6 +2227,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".class", ".jar", ".apk", ".dex")
+    ContextMenu = @(
+        foreach ($extension in @(".class", ".jar", ".apk", ".dex")) {
+            @{
+                Extension = $extension
+                Name      = "bytecode-viewer (open bytecode)"
+                Command   = (New-ExplorerCommand 'C:\Users\WDAGUtilityAccount\Documents\tools\utils\Open-JavaViewer.ps1 BCV $args[0]')
+            }
+        }
+    )
     Tags = @("reverse-engineering", "java", "decompiler", "deobfuscation")
     Notes = "A Java 8+ Jar & Android APK Reverse Engineering Suite (Decompiler, Editor, Debugger & More)"
     Tips = "Bundles several Java decompilers (Procyon, CFR, FernFlower) plus APK and DEX support. Switch decompiler in the View menu when the output is poor."

@@ -422,12 +422,16 @@ Tool entries follow the selected profile. Groups appear when at least one action
 
 | Menu | Actions |
 | --- | --- |
-| **dfirws - all files** | Identify, View, Binary analysis, Strings and hashes, Scan |
+| **dfirws - all files** | Identify, View, Binary analysis, Strings and hashes, Scan, Windows metadata, Copy |
 | **dfirws - PE (EXE)** | Headers and imports, Signatures and resources, Managed code, Extract |
 | **dfirws - PE (DLL)** | Headers and imports, Signatures and resources, Managed code, FLOSS |
 | **dfirws - Folder** | Inventory, Hashes and duplicates, File types and metadata, Event logs, Scan, Disk and filesystem, Browser artifacts, Windows artifacts, Mobile forensics |
 
 To inspect a renamed executable, use **all files → Binary analysis**. To copy a digest, use **Hash → Copy to clipboard**. **dfirws - Hash** calculates individual hashes or all five at once. **dfirws - Folder** exports a recursive inventory, SHA256 manifest or duplicate groups to timestamped CSV files in `Desktop\readwrite`. Reports include byte counts and UTC modification times. Files with matching SHA256 values appear together in duplicate reports.
+
+**Windows metadata** shows file times, permissions, Authenticode information, alternate streams and Mark of the Web. **View** includes the first 256 bytes in hex and Base64 for files up to 1 MiB. **Copy** puts the filename or full path on the clipboard. **Folder → File types and metadata** can export a recursive stream inventory. These actions report what the sandbox can see. A mapped folder may hide NTFS streams, so a missing Zone.Identifier does not establish that the original file lacked one.
+
+Audacity opens audio files, and Recaf and Bytecode Viewer inspect Java artifacts. Installing Foxit Reader or PDFStreamDumper adds the corresponding PDF actions. PDFStreamDumper extracts objects to a new directory in `Desktop\readwrite`.
 
 Folder reports also cover extension counts and sizes, empty files and directories, and a text tree of relative paths. ExifTool can export recursive metadata, list detected types or flag possible extension mismatches. Treat mismatches as leads because formats can share a container or use several valid suffixes. Sigcheck inventories signatures offline with revocation checks disabled. Hayabusa and Chainsaw process folders of event logs.
 
