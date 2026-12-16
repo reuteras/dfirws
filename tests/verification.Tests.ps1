@@ -46,7 +46,7 @@ Describe 'Verification pipeline' {
         Push-Location $TestDrive
         New-Item log,resources/download -ItemType Directory -Force | Out-Null
         Set-Content log/verify.txt ''
-        Mock Invoke-HostVerification { New-VerificationResult Metadata Passed 'OK' }
+        Mock Invoke-HostVerification { New-VerificationResult -Check Metadata -Status Passed -Detail 'OK' }
         Set-Content resources/download/verify.ps1 @'
 Set-Content log/verify-complete 'Complete'
 Set-Content log/shortcut-results.csv @('Name,Status','Desktop,OK')
@@ -74,7 +74,7 @@ Set-Content log/context-menu-results.csv @('Name,Status','Open,MISSING SAMPLE','
     }
 
     It 'keeps download and host failures and still checks the sandbox under Verify' {
-        Mock Invoke-HostVerification { New-VerificationResult Pester Failed 'broken test' }
+        Mock Invoke-HostVerification { New-VerificationResult -Check Pester -Status Failed -Detail 'broken test' }
         $summary = Invoke-Verification -DownloadIssues @{ Errors = 'error' }
         $summary.Counts.Failed | Should -Be 2
         $summary.Results.Check | Should -Contain 'shortcut'

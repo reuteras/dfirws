@@ -53,7 +53,7 @@ function Test-GeneratedFiles {
             if ($links.Count -ne $expectedLinks.Count) { throw "Incomplete dfirws_folder_$source.ps1" }
             $menus = @(foreach ($tool in $tools) { $tool.ContextMenu | Where-Object { $_.Name } })
             $menus = @($menus | Sort-Object RequiresInstall, Extension, Name, Command -Unique)
-            $groups = @('') + @($menus.RequiresInstall | Where-Object { $_ } | Sort-Object -Unique)
+            $groups = @('') + @($menus.RequiresInstall | Where-Object { $_ } | ForEach-Object { ([string]$_).ToLower() } | Sort-Object -Unique)
             foreach ($group in $groups) {
                 $name = if ($group) { "ondemand_right_click_$($source)_$group.reg" } else { "right_click_$source.reg" }
                 $lines = @(Get-Content -LiteralPath "$Directory/$name")
@@ -61,11 +61,11 @@ function Test-GeneratedFiles {
                 if ($lines[0] -ne 'Windows Registry Editor Version 5.00' -or
                     @($lines -match '^@=".+?"$').Count -ne $count) { throw "Invalid or incomplete $name" }
             }
-            New-VerificationResult "Generated $source" Passed "$($tools.Count) included tools"
+            New-VerificationResult -Check "Generated $source" -Status Passed -Detail "$($tools.Count) included tools"
             foreach ($tool in $doc.Tools) {
-                if ($tool.Name -in $ExcludedTools) { New-VerificationResult $tool.Name Skipped 'Excluded by profile' }
+                if ($tool.Name -in $ExcludedTools) { New-VerificationResult -Check $tool.Name -Status Skipped -Detail 'Excluded by profile' }
             }
-        } catch { New-VerificationResult "Generated $source" Failed "$_" }
+        } catch { New-VerificationResult -Check "Generated $source" -Status Failed -Detail "$_" }
     }
 }
 
@@ -77,14 +77,14 @@ function Invoke-HostVerification {
         $files += Get-ChildItem resources,setup,scripts,tests,local/defaults -File -Recurse -Filter '*.ps1'
         $issues = @(Test-ScriptSyntax $files)
         if ($issues) { throw ($issues -join [Environment]::NewLine) }
-        New-VerificationResult Syntax Passed "$($files.Count) scripts"
-    } catch { New-VerificationResult Syntax Failed "$_" }
+        New-VerificationResult -Check Syntax -Status Passed -Detail "$($files.Count) scripts"
+    } catch { New-VerificationResult -Check Syntax -Status Failed -Detail "$_" }
 
     try {
         & pwsh -NoProfile -File scripts/validate-tool-metadata.ps1 -Strict -CoveragePath log/menu-coverage.json *> log/metadata-validation.txt
         if ($LASTEXITCODE -ne 0 -or !(Test-Path log/menu-coverage.json)) { throw 'See log/metadata-validation.txt' }
-        New-VerificationResult Metadata Passed 'See log/menu-coverage.json'
-    } catch { New-VerificationResult Metadata Failed "$_" }
+        New-VerificationResult -Check Metadata -Status Passed -Detail 'See log/menu-coverage.json'
+    } catch { New-VerificationResult -Check Metadata -Status Failed -Detail "$_" }
 
     try {
         & pwsh -NoProfile -NonInteractive -File scripts/Invoke-VerificationTests.ps1 *> log/pester-output.txt
@@ -95,13 +95,13 @@ function Invoke-HostVerification {
             $status = if ($case.result -in 'Ignored','Skipped','Inconclusive') { 'Skipped' }
                       elseif ($case.success -eq 'True' -or $case.result -eq 'Passed') { 'Passed' }
                       else { 'Failed' }
-            New-VerificationResult Pester $status $case.name
+            New-VerificationResult -Check Pester -Status $status -Detail $case.name
         }
         if ($pesterExit -ne 0) { throw 'See log/pester-output.txt and log/pester-results.xml' }
-    } catch { New-VerificationResult Pester Failed "$_" }
+    } catch { New-VerificationResult -Check Pester -Status Failed -Detail "$_" }
 
     try { Test-GeneratedFiles downloads/dfirws $ExcludedTools }
-    catch { New-VerificationResult 'Generated files' Failed "$_" }
+    catch { New-VerificationResult -Check 'Generated files' -Status Failed -Detail "$_" }
 }
 
 function Get-SandboxVerification {
@@ -110,20 +110,20 @@ function Get-SandboxVerification {
     foreach ($line in Get-Content -LiteralPath "$Directory/verify.txt") {
         if ($line -match '^(?:[\d: -]+ - )?(ERROR|WARNING|SUCCESS)\b') {
             $status = @{ ERROR = 'Failed'; WARNING = 'Warning'; SUCCESS = 'Passed' }[$Matches[1]]
-            New-VerificationResult Sandbox $status $line
+            New-VerificationResult -Check Sandbox -Status $status -Detail $line
         }
     }
     if (!(Test-Path "$Directory/verify-complete")) {
-        New-VerificationResult Sandbox Failed 'No completion record. Check for an interrupted or timed-out sandbox.'
+        New-VerificationResult -Check Sandbox -Status Failed -Detail 'No completion record. Check for an interrupted or timed-out sandbox.'
         return
     }
     foreach ($report in 'shortcut','context-menu') {
         try { $rows = @(Import-Csv -LiteralPath "$Directory/$report-results.csv") }
         catch {
-            New-VerificationResult $report Failed "$_"
+            New-VerificationResult -Check $report -Status Failed -Detail "$_"
             continue
         }
-        if (!$rows) { New-VerificationResult $report Failed 'Empty report' }
+        if (!$rows) { New-VerificationResult -Check $report -Status Failed -Detail 'Empty report' }
         foreach ($row in $rows) {
             $status = switch -Regex ([string]$row.Status) {
                 '^(OK|SAMPLE OK|PATH OK)' { 'Passed' }
@@ -131,10 +131,10 @@ function Get-SandboxVerification {
                 '^SKIP' { 'Skipped' }
                 default { 'Failed' }
             }
-            New-VerificationResult $report $status "$($row.Extension) $($row.Name) $($row.Status) $($row.Program)"
+            New-VerificationResult -Check $report -Status $status -Detail "$($row.Extension) $($row.Name) $($row.Status) $($row.Program)"
         }
     }
-    New-VerificationResult Sandbox Passed 'Reached end of sandbox checks'
+    New-VerificationResult -Check Sandbox -Status Passed -Detail 'Reached end of sandbox checks'
 }
 
 function Invoke-Verification {
@@ -147,21 +147,21 @@ function Invoke-Verification {
     }
     $results = @(
         if ($DownloadIssues.Errors -or $DownloadIssues.Failed) {
-            New-VerificationResult Downloads Failed 'Download errors or failures. Run -ShowErrors for details.'
+            New-VerificationResult -Check Downloads -Status Failed -Detail 'Download errors or failures. Run -ShowErrors for details.'
         }
-        if ($DownloadIssues.Warnings) { New-VerificationResult Downloads Warning 'Download warnings. Run -ShowErrors for details.' }
+        if ($DownloadIssues.Warnings) { New-VerificationResult -Check Downloads -Status Warning -Detail 'Download warnings. Run -ShowErrors for details.' }
         if ($OnlyOnSuccess -and ($DownloadIssues.Errors -or $DownloadIssues.Failed -or $DownloadIssues.Warnings)) {
-            New-VerificationResult Verification Skipped 'Download issues prevented verification'
+            New-VerificationResult -Check Verification -Status Skipped -Detail 'Download issues prevented verification'
         } else {
             Invoke-HostVerification $ExcludedTools
             try {
                 if ($SkipFunctionalTests) {
                     Set-Content log/skip-functional-tests 'Skip'
-                    New-VerificationResult 'Functional tests' Skipped 'Requested with -SkipFunctionalTests'
+                    New-VerificationResult -Check 'Functional tests' -Status Skipped -Detail 'Requested with -SkipFunctionalTests'
                 }
                 & ./resources/download/verify.ps1 | Out-Null
                 Get-SandboxVerification log
-            } catch { New-VerificationResult Sandbox Failed "$_" }
+            } catch { New-VerificationResult -Check Sandbox -Status Failed -Detail "$_" }
         }
     )
     $counts = [ordered]@{}
