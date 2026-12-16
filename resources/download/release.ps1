@@ -1135,12 +1135,14 @@ $TOOL_DEFINITIONS += @{
     ContextMenu = @(
         @{
             Extension = ".exe"
+            Group     = "Managed code"
             Name      = "dnSpy (.NET)"
             Command   = "`"C:\Tools\dnSpy64\dnSpy.exe`" `"%1`""
             Icon      = "C:\Tools\dnSpy64\dnSpy.exe"
         }
         @{
             Extension = ".dll"
+            Group     = "Managed code"
             Name      = "dnSpy (.NET)"
             Command   = "`"C:\Tools\dnSpy64\dnSpy.exe`" `"%1`""
             Icon      = "C:\Tools\dnSpy64\dnSpy.exe"
@@ -1611,6 +1613,7 @@ $TOOL_DEFINITIONS += @{
     ContextMenu = @(
         @{
             Extension = "*"
+            Group     = "Binary analysis"
             Name      = "PE-bear"
             Command   = '"C:\Tools\pebear\PE-bear.exe" "%1"'
         }
@@ -1794,6 +1797,7 @@ $TOOL_DEFINITIONS += @{
     ContextMenu = @(
         @{
             Extension = "*"
+            Group     = "Identify"
             Name      = "Detect It Easy"
             Command   = '"C:\Tools\die\die.exe" "%1"'
         }
@@ -2361,6 +2365,7 @@ $TOOL_DEFINITIONS += @{
     ContextMenu = @(
         @{
             Extension = "*"
+            Group     = "Binary analysis"
             Name      = "capa"
             Command   = (New-ExplorerCommand 'C:\Tools\capa\capa.exe $args[0]')
         }
@@ -2602,6 +2607,7 @@ $TOOL_DEFINITIONS += @{
     ContextMenu = @(
         @{
             Extension = ".exe"
+            Group     = "Extract"
             Name      = "FLOSS (strings, saved to readwrite)"
             Command   = (New-ExplorerCommand 'C:\Tools\floss\floss.exe $args[0] | Tee-Object -FilePath C:\Users\WDAGUtilityAccount\Desktop\readwrite\floss-$(Get-Date -Format yyyyMMdd-HHmmss).txt')
         }
@@ -2817,12 +2823,18 @@ $TOOL_DEFINITIONS += @{
     )
     FileExtensions = @(".exe", ".dll", ".sys")
     ContextMenu = @(
-        foreach ($extension in @(".exe", ".dll", ".sys")) {
+        foreach ($extension in @(".exe", ".dll")) {
             @{
                 Extension = $extension
+                Group     = "Headers and imports"
                 Name      = "readpe (headers)"
                 Command   = (New-ExplorerCommand 'C:\Tools\pev\readpe.exe $args[0]')
             }
+        }
+        @{
+            Extension = ".sys"
+            Name      = "readpe (headers)"
+            Command   = (New-ExplorerCommand 'C:\Tools\pev\readpe.exe $args[0]')
         }
     )
     Tags = @("pe-analysis", "reverse-engineering")
@@ -3733,6 +3745,7 @@ $TOOL_DEFINITIONS += @{
     ContextMenu = @(
         @{
             Extension = "*"
+            Group     = "Binary analysis"
             Name      = "Cutter"
             Command   = '"C:\Tools\cutter\cutter.exe" "%1"'
         }
@@ -4418,6 +4431,7 @@ $TOOL_DEFINITIONS += @{
     ContextMenu = @(
         @{
             Extension = "*"
+            Group     = "View"
             Name      = "ImHex (hex editor)"
             Command   = '"C:\Tools\imhex\imhex-gui.exe" "%1"'
         }
@@ -4466,6 +4480,7 @@ $TOOL_DEFINITIONS += @{
     ContextMenu = @(
         @{
             Extension = "directory"
+            Group     = "Event logs"
             Name      = "Chainsaw (recursive Sigma hunt to CSV)"
             Command   = (New-ExplorerCommand 'C:\Tools\chainsaw\chainsaw.exe hunt $args[0] -s C:\git\sigma\rules --mapping C:\Tools\chainsaw\mappings\sigma-event-logs-all.yml --csv --output chainsaw-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff)')
         }
@@ -4717,6 +4732,7 @@ $TOOL_DEFINITIONS += @{
     ContextMenu = @(
         @{
             Extension = "directory"
+            Group     = "Event logs"
             Name      = "Hayabusa (recursive EVTX timeline to CSV)"
             Command   = (New-ExplorerCommand 'C:\Tools\hayabusa\hayabusa.exe dfir-timeline -w -d $args[0] -o hayabusa-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).csv')
         }
@@ -5108,12 +5124,14 @@ $TOOL_DEFINITIONS += @{
     ContextMenu = @(
         @{
             Extension = ".exe"
+            Group     = "Managed code"
             Name      = "ILSpy (.NET)"
             Command   = "`"C:\Tools\ILSpy\ILSpy.exe`" `"%1`""
             Icon      = "C:\Tools\ILSpy\ILSpy.exe"
         }
         @{
             Extension = ".dll"
+            Group     = "Managed code"
             Name      = "ILSpy (.NET)"
             Command   = "`"C:\Tools\ILSpy\ILSpy.exe`" `"%1`""
             Icon      = "C:\Tools\ILSpy\ILSpy.exe"
@@ -5212,6 +5230,7 @@ $TOOL_DEFINITIONS += @{
         foreach ($extension in @(".exe", ".dll")) {
             @{
                 Extension = $extension
+                Group     = "Headers and imports"
                 Name      = "Dependencies (import viewer)"
                 Command   = '"C:\Tools\Dependencies\DependenciesGui.exe" "%1"'
             }

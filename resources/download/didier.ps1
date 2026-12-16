@@ -615,21 +615,25 @@ $TOOL_DEFINITIONS += @{
     ContextMenu = @(
         @{
             Extension = "*"
+            Group     = "Identify"
             Name      = "file-magic.py"
             Command   = (New-ExplorerCommand 'C:\Tools\bin\file-magic.py $args[0]')
         }
         @{
             Extension = "*"
+            Group     = "Strings and hashes"
             Name      = "ssdeep.py"
             Command   = (New-ExplorerCommand 'C:\Tools\bin\ssdeep.py $args[0]')
         }
         @{
             Extension = "*"
+            Group     = "Strings and hashes"
             Name      = "strings.py"
             Command   = (New-ExplorerCommand 'C:\Tools\bin\strings.py $args[0]')
         }
         @{
             Extension = "*"
+            Group     = "Strings and hashes"
             Name      = "strings.py (save to readwrite)"
             Command   = (New-ExplorerCommand 'C:\Tools\bin\strings.py $args[0] > strings-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).txt')
         }

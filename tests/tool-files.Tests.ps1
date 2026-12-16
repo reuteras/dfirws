@@ -358,3 +358,87 @@ exit 0
         }
     }
 }
+
+Describe "Grouped Explorer actions" {
+    It "merges groups across sources and on-demand installs without grouping short menus" {
+        $root = Initialize-ToolFilesWorkDir
+        $defs = @(@{ Name = 'first'; ContextMenu = @(
+            @{ Extension = '.exe'; Group = 'Managed code'; Name = 'A'; Command = 'a "%1"'; Icon = 'a.exe' }
+            @{ Extension = '.exe'; Group = 'Managed code'; Name = 'B'; Command = 'b "%1"' }
+            @{ Extension = '.exe'; Name = 'Direct'; Command = 'direct "%1"' }
+            @{ Extension = '.exe'; Group = 'Managed code'; Name = 'C'; Command = 'c "%1"'; RequiresInstall = 'Viewer' }
+            @{ Extension = '.exe'; Group = 'Hidden'; Name = 'D'; Command = 'd "%1"'; RequiresInstall = 'Viewer' }
+        ) })
+        $reg = Get-GeneratedContextMenuReg -Root $root -ToolDefinitions $defs
+        $key = 'HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.exe\shell\dfirws\shell'
+        $group = "$key\group-Managed_code"
+        @($reg | Where-Object { $_ -eq "[$group]" }).Count | Should -Be 1
+        $reg | Should -Contain '"MUIVerb"="dfirws - PE (EXE)"'
+        $reg | Should -Contain '"MUIVerb"="Managed code"'
+        $reg | Should -Contain "[$group\shell\A\command]"
+        $reg | Should -Contain '"Icon"="a.exe"'
+        $reg | Should -Contain "[$group\shell\B\command]"
+        $reg | Should -Contain "[$key\Direct\command]"
+        $reg | Should -Not -Contain "[$group\shell\C\command]"
+        $reg | Should -Not -Contain "[$key\group-Hidden]"
+        $optional = Get-Content "$root/downloads/dfirws/ondemand_right_click_test_viewer.reg"
+        $optional | Should -Contain "[$group\shell\C\command]"
+        $optional | Should -Contain "[$key\group-Hidden\shell\D\command]"
+        $other = @(@{ Name = 'second'; ContextMenu = @(
+            @{ Extension = '.exe'; Group = 'Managed code'; Name = 'E'; Command = 'e "%1"' }
+        ) })
+        $second = Get-GeneratedContextMenuReg -Root $root -ToolDefinitions $other -Source 'second'
+        $second | Should -Contain "[$group\shell\E\command]"
+        $json = Get-Content "$root/downloads/dfirws/tools_second.json" -Raw | ConvertFrom-Json
+        $json.Tools[0].ContextMenu[0].Group | Should -Be 'Managed code'
+    }
+
+    It "omits invalid registry paths and groups belonging to excluded tools" {
+        $DFIRWS_EXCLUDE_TOOLS = @('excluded')
+        $defs = @(
+            @{ Name = 'excluded'; ContextMenu = @(@{ Extension = '*'; Group = 'Scan'; Name = 'A'; Command = 'a "%1"' }) }
+            @{ Name = 'included'; ContextMenu = @(
+                @{ Extension = '*'; Group = 'Bad\Path'; Name = 'B'; Command = 'b "%1"' }
+                @{ Extension = 'directory'; Group = 'Inventory'; Name = 'C'; Command = 'c "%1"' }
+            ) }
+        )
+        $reg = Get-GeneratedContextMenuReg -Root (Initialize-ToolFilesWorkDir) -ToolDefinitions $defs
+        $reg | Should -Contain '[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\C\command]'
+        ($reg -join ' ') | Should -Not -Match 'dfirws_all|group-Scan|Bad'
+    }
+}
+
+Describe "Sandbox menu discovery" {
+    BeforeAll {
+        # Load the discovery helpers without starting the Windows-only test run.
+        $runner = (Resolve-Path "$PSScriptRoot/../setup/utils/test-context-menus.ps1").Path
+        $ast = [System.Management.Automation.Language.Parser]::ParseFile($runner, [ref]$null, [ref]$null)
+        foreach ($fn in $ast.FindAll({
+            param($node)
+            $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and
+                $node.Name -in 'Get-MenuLeaf', 'Get-CommandPlan'
+        }, $true)) {
+            . ([scriptblock]::Create($fn.Extent.Text))
+        }
+    }
+
+    It "discovers direct and grouped commands without counting submenu containers" {
+        # A directory tree stands in for registry keys on non-Windows hosts.
+        New-Item -ItemType Directory -Force -Path "$TestDrive/verbs/Direct/command", "$TestDrive/verbs/Scan/shell/Tool/command" | Out-Null
+        Mock Get-ItemProperty {
+            @{ MUIVerb = Split-Path $LiteralPath -Leaf; '(default)' = 'tool "%1"' }
+        }
+        $actions = @(Get-MenuLeaf -Key "$TestDrive/verbs" -Extension '*')
+        $actions.Count | Should -Be 2
+        ($actions | Where-Object Name -eq 'Tool').Group | Should -Be 'Scan'
+        ($actions | Where-Object Name -eq 'Direct').Group | Should -Be ''
+    }
+
+    It "recognizes folder reports and PowerShell hash commands" {
+        $plan = Get-CommandPlan 'pwsh.exe -File C:\tools\Export-FolderReport.ps1 inventory "%1"'
+        $plan.Program | Should -Be 'C:\tools\Export-FolderReport.ps1'
+        $plan.Inner | Should -Be 'C:\tools\Export-FolderReport.ps1 inventory $args[0]'
+        $hash = Get-CommandPlan (New-ExplorerCommand 'Get-FileHash -LiteralPath $args[0]')
+        $hash.Program | Should -Be 'Get-FileHash'
+    }
+}

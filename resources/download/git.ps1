@@ -582,6 +582,7 @@ $TOOL_DEFINITIONS += @{
     ContextMenu = @(
         @{
             Extension = "*"
+            Group     = "Binary analysis"
             Name      = "ExeinfoPE"
             Command   = '"C:\Tools\exeinfope\exeinfope.exe" "%1"'
         }

@@ -20,10 +20,14 @@ Windows Registry Editor Version 5.00
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA1\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Get-FileHash -LiteralPath $args[0] -Algorithm SHA1 | Format-List\" \"%1\""
 
-[HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA1Copy]
-"MUIVerb"="SHA1 to clipboard"
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\group-Copy_to_clipboard]
+"MUIVerb"="Copy to clipboard"
+"SubCommands"=""
 
-[HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA1Copy\command]
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\group-Copy_to_clipboard\shell\SHA1Copy]
+"MUIVerb"="SHA1"
+
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\group-Copy_to_clipboard\shell\SHA1Copy\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"(Get-FileHash -LiteralPath $args[0] -Algorithm SHA1).Hash | Set-Clipboard -PassThru\" \"%1\""
 
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA256]
@@ -32,10 +36,10 @@ Windows Registry Editor Version 5.00
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA256\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Get-FileHash -LiteralPath $args[0] -Algorithm SHA256 | Format-List\" \"%1\""
 
-[HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA256Copy]
-"MUIVerb"="SHA256 to clipboard"
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\group-Copy_to_clipboard\shell\SHA256Copy]
+"MUIVerb"="SHA256"
 
-[HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA256Copy\command]
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\group-Copy_to_clipboard\shell\SHA256Copy\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"(Get-FileHash -LiteralPath $args[0] -Algorithm SHA256).Hash | Set-Clipboard -PassThru\" \"%1\""
 
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA384]
@@ -56,10 +60,10 @@ Windows Registry Editor Version 5.00
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\MD5\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Get-FileHash -LiteralPath $args[0] -Algorithm MD5 | Format-List\" \"%1\""
 
-[HKEY_CLASSES_ROOT\*\shell\hash\shell\MD5Copy]
-"MUIVerb"="MD5 to clipboard"
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\group-Copy_to_clipboard\shell\MD5Copy]
+"MUIVerb"="MD5"
 
-[HKEY_CLASSES_ROOT\*\shell\hash\shell\MD5Copy\command]
+[HKEY_CLASSES_ROOT\*\shell\hash\shell\group-Copy_to_clipboard\shell\MD5Copy\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"(Get-FileHash -LiteralPath $args[0] -Algorithm MD5).Hash | Set-Clipboard -PassThru\" \"%1\""
 
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\All]
@@ -85,38 +89,46 @@ Windows Registry Editor Version 5.00
 "Position"="Top"
 "SubCommands"=""
 
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\sha256]
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Hashes_and_duplicates]
+"MUIVerb"="Hashes and duplicates"
+"SubCommands"=""
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Hashes_and_duplicates\shell\sha256]
 "MUIVerb"="SHA256 all files (CSV to readwrite)"
 
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\sha256\command]
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Hashes_and_duplicates\shell\sha256\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 sha256 \"%1\""
 
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\inventory]
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory]
+"MUIVerb"="Inventory"
+"SubCommands"=""
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\inventory]
 "MUIVerb"="Recursive file inventory (CSV to readwrite)"
 
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\inventory\command]
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\inventory\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 inventory \"%1\""
 
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\duplicates]
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Hashes_and_duplicates\shell\duplicates]
 "MUIVerb"="Duplicate files by SHA256 (CSV to readwrite)"
 
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\duplicates\command]
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Hashes_and_duplicates\shell\duplicates\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 duplicates \"%1\""
 
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\extensions]
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\extensions]
 "MUIVerb"="File extension counts and sizes (CSV to readwrite)"
 
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\extensions\command]
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\extensions\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 extensions \"%1\""
 
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\empty]
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\empty]
 "MUIVerb"="Empty files and directories (CSV to readwrite)"
 
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\empty\command]
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\empty\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 empty \"%1\""
 
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\tree]
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\tree]
 "MUIVerb"="Directory tree (text to readwrite)"
 
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\tree\command]
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\tree\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 tree \"%1\""

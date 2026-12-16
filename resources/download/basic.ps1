@@ -131,12 +131,14 @@ $TOOL_DEFINITIONS += @{
     ContextMenu = @(
         @{
             Extension       = "*"
+            Group     = "Scan"
             Name            = "ClamAV (scan file)"
             Command         = (New-ExplorerCommand '& ''C:\Program Files\ClamAV\clamscan.exe'' --database=C:\Tools\ClamAV\db $args[0]')
             RequiresInstall = "ClamAV"
         }
         @{
             Extension       = "directory"
+            Group     = "Scan"
             Name            = "ClamAV (recursive scan)"
             Command         = (New-ExplorerCommand '& ''C:\Program Files\ClamAV\clamscan.exe'' --database=C:\Tools\ClamAV\db --recursive=yes $args[0]')
             RequiresInstall = "ClamAV"

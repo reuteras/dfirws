@@ -184,3 +184,17 @@ Describe "On-demand menu validation" {
         (Invoke-Validator $root).ExitCode | Should -Be 0
     }
 }
+
+Describe "Context menu groups" {
+    It "accepts a group label and rejects registry separators and ambiguous labels" {
+        $definition = (New-Definition).Replace('    Tips =', @'
+    ContextMenu = @(@{ Name = "Inspect"; Extension = ".csv"; Group = "File types"; Command = 'tool "%1"' })
+    Tips =
+'@)
+        (Invoke-Validator (New-FixtureRepo $definition)).ExitCode | Should -Be 0
+        $invalid = $definition.Replace('File types', 'File\types')
+        $result = Invoke-Validator (New-FixtureRepo $invalid)
+        $result.Output | Should -Match 'invalid menu group'
+        $result.ExitCode | Should -Be 1
+    }
+}

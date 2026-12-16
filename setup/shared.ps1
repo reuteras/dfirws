@@ -42,15 +42,31 @@ function ConvertTo-ContextMenuRegLines {
             $menuLabel = "dfirws - all files"
         } else {
             $menuKey = "HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\$($menuGroup.Name)\shell\dfirws"
-            $menuLabel = "dfirws - " + $menuGroup.Name.Substring(1).ToUpper()
+            $suffix = $menuGroup.Name.Substring(1).ToUpperInvariant()
+            $menuLabel = if ($suffix -in "EXE", "DLL") { "dfirws - PE ($suffix)" } else { "dfirws - $suffix" }
         }
         $regLines.Add("[$menuKey]")
         $regLines.Add('"MUIVerb"="' + (ConvertTo-RegEscaped $menuLabel) + '"')
         $regLines.Add('"Position"="Top"')
         $regLines.Add('"SubCommands"=""')
         $regLines.Add("")
+        # Multiple sources and on-demand installs can contribute to one group.
+        # Derive the registry path from the label so imports merge in any order.
+        $writtenGroups = @{}
         $usedVerbKeys = @{}
         foreach ($entry in ($menuGroup.Group | Sort-Object -Property Name)) {
+            $parentKey = "$menuKey\shell"
+            if ($entry.Group) {
+                $groupKey = "group-" + $entry.Group.Replace(" ", "_")
+                if (!$writtenGroups.ContainsKey($groupKey)) {
+                    $regLines.Add("[$parentKey\$groupKey]")
+                    $regLines.Add('"MUIVerb"="' + (ConvertTo-RegEscaped $entry.Group) + '"')
+                    $regLines.Add('"SubCommands"=""')
+                    $regLines.Add("")
+                    $writtenGroups[$groupKey] = $true
+                }
+                $parentKey += "\$groupKey\shell"
+            }
             $verbKey = $entry.Name -replace "[^A-Za-z0-9_]", "_"
             if ($verbKey -eq "") {
                 $verbKey = "verb"
@@ -61,13 +77,13 @@ function ConvertTo-ContextMenuRegLines {
                 $verbSuffix++
             }
             $usedVerbKeys[$verbKey] = $true
-            $regLines.Add("[$menuKey\shell\$verbKey]")
+            $regLines.Add("[$parentKey\$verbKey]")
             $regLines.Add('"MUIVerb"="' + (ConvertTo-RegEscaped $entry.Name) + '"')
             if ($entry.Icon -ne "") {
                 $regLines.Add('"Icon"="' + (ConvertTo-RegEscaped $entry.Icon) + '"')
             }
             $regLines.Add("")
-            $regLines.Add("[$menuKey\shell\$verbKey\command]")
+            $regLines.Add("[$parentKey\$verbKey\command]")
             $regLines.Add('@="' + (ConvertTo-RegEscaped $entry.Command) + '"')
             $regLines.Add("")
         }
@@ -130,6 +146,7 @@ function Normalize-ToolDefinitions {
             if (! $menu.ContainsKey("Extension") -or $null -eq $menu.Extension) { $menu["Extension"] = "" }
             if (! $menu.ContainsKey("Name") -or $null -eq $menu.Name) { $menu["Name"] = "" }
             if (! $menu.ContainsKey("Command") -or $null -eq $menu.Command) { $menu["Command"] = "" }
+            if (! $menu.ContainsKey("Group") -or $null -eq $menu.Group) { $menu["Group"] = "" }
             if (! $menu.ContainsKey("Icon") -or $null -eq $menu.Icon) { $menu["Icon"] = "" }
         }
     }
@@ -278,6 +295,11 @@ function New-CreateToolFiles {
             }
             $menuExtension = ("$($menu.Extension)").ToLower()
             $menuName = "$($menu.Name)"
+            $menuGroup = "$($menu.Group)"
+            if ($menuGroup -and $menuGroup -notmatch '^[a-z0-9]+(?: [a-z0-9]+)*$') {
+                Write-SynchronizedLog "Warning: Invalid context menu group '$menuGroup' for '$menuName', skipping."
+                continue
+            }
             $menuCommand = "$($menu.Command)"
             $menuIcon = "$($menu.Icon)"
             $menuRequiresInstall = ("$($menu.RequiresInstall)").ToLower()
@@ -295,6 +317,7 @@ function New-CreateToolFiles {
             }
             $contextMenuEntries += [PSCustomObject]@{
                 Extension = $menuExtension
+                Group     = $menuGroup
                 Name      = $menuName
                 Command   = $menuCommand
                 Icon      = $menuIcon

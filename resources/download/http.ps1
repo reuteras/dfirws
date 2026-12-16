@@ -1069,15 +1069,22 @@ $TOOL_DEFINITIONS += @{
     ContextMenu = @(
         @{
             Extension = "directory"
+            Group     = "Scan"
             Name      = "Sigcheck (recursive signatures to CSV)"
             Command   = (New-ExplorerCommand 'C:\Tools\sysinternals\sigcheck64.exe -accepteula -nobanner -r -s -e -c $args[0] > signatures-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).csv')
         }
-        foreach ($extension in @(".exe", ".dll", ".sys")) {
+        foreach ($extension in @(".exe", ".dll")) {
             @{
                 Extension = $extension
+                Group     = "Signatures and resources"
                 Name      = "Sigcheck (version and signature)"
                 Command   = (New-ExplorerCommand 'C:\Tools\sysinternals\sigcheck64.exe -accepteula -nobanner -r -a $args[0]')
             }
+        }
+        @{
+            Extension = ".sys"
+            Name      = "Sigcheck (version and signature)"
+            Command   = (New-ExplorerCommand 'C:\Tools\sysinternals\sigcheck64.exe -accepteula -nobanner -r -a $args[0]')
         }
     )
     Tags = @("windows", "debugging", "monitoring")
@@ -1213,21 +1220,25 @@ $TOOL_DEFINITIONS += @{
     ContextMenu = @(
         @{
             Extension = "directory"
+            Group     = "File types and metadata"
             Name      = "Possible extension mismatches (CSV to readwrite)"
             Command   = (New-ExplorerCommand 'C:\Users\WDAGUtilityAccount\Documents\tools\utils\Export-FolderReport.ps1 mismatch $args[0]')
         }
         @{
             Extension = "directory"
+            Group     = "File types and metadata"
             Name      = "File types by content (CSV to readwrite)"
             Command   = (New-ExplorerCommand 'C:\Users\WDAGUtilityAccount\Documents\tools\utils\Export-FolderReport.ps1 types $args[0]')
         }
         @{
             Extension = "directory"
+            Group     = "File types and metadata"
             Name      = "ExifTool (recursive metadata to CSV)"
             Command   = (New-ExplorerCommand 'C:\Tools\exiftool\exiftool.exe -r -csv -ext * $args[0] > metadata-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).csv')
         }
         @{
             Extension = "*"
+            Group     = "Identify"
             Name      = "ExifTool (show metadata)"
             Command   = (New-ExplorerCommand 'C:\Tools\exiftool\exiftool.exe -a -u -G1 $args[0]')
         }
@@ -1380,6 +1391,7 @@ $TOOL_DEFINITIONS += @{
     ContextMenu = @(
         @{
             Extension = "*"
+            Group     = "Identify"
             Name      = "TrID"
             Command   = (New-ExplorerCommand 'C:\Tools\trid\trid.exe $args[0]')
         }
@@ -3470,12 +3482,18 @@ $TOOL_DEFINITIONS += @{
     )
     FileExtensions = @(".exe", ".dll", ".res")
     ContextMenu = @(
-        foreach ($extension in @(".exe", ".dll", ".res")) {
+        foreach ($extension in @(".exe", ".dll")) {
             @{
                 Extension = $extension
+                Group     = "Signatures and resources"
                 Name      = "Resource Hacker (view resources)"
                 Command   = '"C:\Tools\ResourceHacker\ResourceHacker.exe" "%1"'
             }
+        }
+        @{
+            Extension = ".res"
+            Name      = "Resource Hacker (view resources)"
+            Command   = '"C:\Tools\ResourceHacker\ResourceHacker.exe" "%1"'
         }
     )
     Tags = @("pe-analysis", "reverse-engineering")

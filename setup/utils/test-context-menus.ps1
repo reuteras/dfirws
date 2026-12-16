@@ -8,7 +8,8 @@
 
     1. Registry: lists every verb under
        HKLM:\Software\Classes\SystemFileAssociations\<ext>\shell\dfirws and
-       HKLM:\Software\Classes\*\shell\dfirws_all, and reports leftovers from
+       HKLM:\Software\Classes\*\shell\dfirws_all, including nested groups.
+       Also checks Hash and Folder actions and reports leftovers from
        the old menus (the "dfirws office" submenu and the lnkfile menu).
     2. Paths: checks that the program each verb starts exists.
     3. Run (-Run): runs each verb against a sample file. Terminal commands are
@@ -27,7 +28,7 @@
     Run every verb that has a sample file. Without it only steps 1 and 2 run.
 
 .PARAMETER Filter
-    Only test verbs whose extension or name matches this wildcard, for example
+    Only test verbs whose extension, group or name matches this wildcard, for example
     "*.evtx*" or "*hayabusa*".
 
 .PARAMETER ExpectNone
@@ -142,6 +143,17 @@ function Expand-SampleArchive {
 function Get-SampleFile {
     param([string]$Extension)
 
+    if ($Extension -eq 'hash') { return Get-SampleFile '.json' }
+    if ($Extension -eq 'directory') {
+        $folder = Join-Path $OUT_DIR 'folder-sample'
+        if (!(Test-Path -LiteralPath $folder)) {
+            New-Item -ItemType Directory -Path $folder | Out-Null
+            Copy-Item -LiteralPath (Get-SampleFile '.json') -Destination $folder
+            $log = Get-SampleFile '.evtx'
+            if ($log) { Copy-Item -LiteralPath $log -Destination $folder }
+        }
+        return $folder
+    }
     if ($resolvedSamples.ContainsKey($Extension)) { return $resolvedSamples[$Extension] }
     # Small local fixtures also exercise the literal argument handling.
     $textSamples = @{
@@ -202,37 +214,53 @@ function Get-SampleFile {
     return $result
 }
 
+function Get-MenuLeaf {
+    param([string]$Key, [string]$Extension, [string]$Group = '')
+
+    foreach ($verbKey in Get-ChildItem -LiteralPath $Key) {
+        $label = (Get-ItemProperty -LiteralPath $verbKey.PSPath).MUIVerb
+        if (!$label) { $label = $verbKey.PSChildName }
+        $children = "$($verbKey.PSPath)\shell"
+        if (Test-Path -LiteralPath $children) {
+            Get-MenuLeaf -Key $children -Extension $Extension -Group $label
+            continue
+        }
+        $commandKey = "$($verbKey.PSPath)\command"
+        [PSCustomObject]@{
+            Extension = $Extension
+            Group     = $Group
+            Name      = $label
+            Command   = (Get-ItemProperty -LiteralPath $commandKey -ErrorAction SilentlyContinue).'(default)'
+        }
+    }
+}
+
 function Get-MenuVerb {
-    $verbs = @()
     $roots = @()
     $roots += Get-ChildItem -Path "HKLM:\Software\Classes\SystemFileAssociations" -ErrorAction SilentlyContinue |
         ForEach-Object { [PSCustomObject]@{ Extension = $_.PSChildName; Key = "$($_.PSPath)\shell\dfirws\shell" } }
     $roots += [PSCustomObject]@{ Extension = "*"; Key = "HKLM:\Software\Classes\*\shell\dfirws_all\shell" }
 
+    $roots += [PSCustomObject]@{ Extension = "directory"; Key = "Registry::HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell" }
+    $roots += [PSCustomObject]@{ Extension = "hash"; Key = "Registry::HKEY_CLASSES_ROOT\*\shell\hash\shell" }
     foreach ($root in $roots) {
-        if (-not (Test-Path -LiteralPath $root.Key)) { continue }
-        foreach ($verbKey in Get-ChildItem -LiteralPath $root.Key) {
-            $commandKey = Join-Path $verbKey.PSPath "command"
-            $command = (Get-ItemProperty -LiteralPath $commandKey -ErrorAction SilentlyContinue).'(default)'
-            $label = (Get-ItemProperty -LiteralPath $verbKey.PSPath -ErrorAction SilentlyContinue).MUIVerb
-            if (-not $label) { $label = $verbKey.PSChildName }
-            $verbs += [PSCustomObject]@{
-                Extension = $root.Extension
-                Name      = $label
-                Command   = $command
-            }
+        if (Test-Path -LiteralPath $root.Key) {
+            Get-MenuLeaf -Key $root.Key -Extension $root.Extension
         }
     }
-    return $verbs
 }
 
 # Splits a menu command into the program and how it should be run.
 function Get-CommandPlan {
     param([string]$Command)
 
+    if ($Command -match ' -File (\S+Export-FolderReport\.ps1) (\w+) "%1"$') {
+        return [PSCustomObject]@{ Kind = "terminal"; Program = $Matches[1]; Inner = $Matches[1] + ' ' + $Matches[2] + ' $args[0]' }
+    }
     if ($Command -match '-CommandWithArgs "([^"]+)" "%1"$') {
         $inner = $Matches[1]
         $program = if ($inner -match "^& '([^']+)'") { $Matches[1] } else { ($inner -split '\s+')[0] }
+        if ($inner -match 'Get-FileHash ') { $program = 'Get-FileHash' }
         return [PSCustomObject]@{ Kind = "terminal"; Program = $program; Inner = $inner }
     }
     if ($Command -match '-Command\s+(.+)$') {
@@ -354,7 +382,7 @@ function Invoke-GuiVerb {
 New-Item -ItemType Directory -Force -Path $WORK_DIR | Out-Null
 
 # Step 1: registry
-$verbs = @(Get-MenuVerb | Where-Object { $_.Extension -like $Filter -or $_.Name -like $Filter })
+$verbs = @(Get-MenuVerb | Where-Object { $_.Extension -like $Filter -or $_.Group -like $Filter -or $_.Name -like $Filter })
 Write-Output "Found $($verbs.Count) dfirws menu verbs on $(@($verbs.Extension | Sort-Object -Unique).Count) extensions."
 
 $problems = 0
@@ -363,7 +391,7 @@ if ($ExpectNone) {
         Write-Output "OK: no dfirws menus, as expected with WSDFIR_RIGHTCLICK=No."
     } else {
         Write-Output "FAIL: dfirws menus found although WSDFIR_RIGHTCLICK=No:"
-        $verbs | Format-Table Extension, Name -AutoSize | Out-String | Write-Output
+        $verbs | Format-Table Extension, Group, Name -AutoSize | Out-String | Write-Output
         $problems++
     }
     exit $problems
@@ -383,7 +411,7 @@ if (Test-Path "HKLM:\Software\Classes\lnkfile\shell\lnk") {
 # Step 2 and 3: paths and runs
 $results = @()
 $index = 0
-foreach ($verb in ($verbs | Sort-Object Extension, Name)) {
+foreach ($verb in ($verbs | Sort-Object Extension, Group, Name)) {
     $index++
     $plan = Get-CommandPlan -Command $verb.Command
     $pathOk = Test-ProgramPath -Program $plan.Program
@@ -391,7 +419,9 @@ foreach ($verb in ($verbs | Sort-Object Extension, Name)) {
     $sample = ""
     $log = ""
 
-    if ($Run -and $pathOk) {
+    if ($Run -and $pathOk -and $verb.Command -match 'Set-Clipboard') {
+        $status = "SKIP (preserve clipboard)"
+    } elseif ($Run -and $pathOk) {
         $override = $VERB_SAMPLE_MAP.Keys | Where-Object { $verb.Name -like $_ } | Select-Object -First 1
         if ($override -and (Test-Path -LiteralPath $VERB_SAMPLE_MAP[$override])) {
             $sample = $VERB_SAMPLE_MAP[$override]
@@ -415,6 +445,7 @@ foreach ($verb in ($verbs | Sort-Object Extension, Name)) {
     if ($status -like "FAIL*" -or $status -eq "MISSING PROGRAM") { $problems++ }
     $results += [PSCustomObject]@{
         Extension = $verb.Extension
+        Group     = $verb.Group
         Name      = $verb.Name
         Kind      = $plan.Kind
         Status    = $status
@@ -426,7 +457,7 @@ foreach ($verb in ($verbs | Sort-Object Extension, Name)) {
 }
 
 $results | Export-Csv -NoTypeInformation -Encoding utf8 -Path "$OUT_DIR\results.csv"
-$results | Format-Table Extension, Name, Kind, Status -AutoSize | Out-String -Width 200 | Write-Output
+$results | Format-Table Extension, Group, Name, Kind, Status -AutoSize | Out-String -Width 200 | Write-Output
 $results | Group-Object { ($_.Status -split ' ')[0] } | Sort-Object Name |
     ForEach-Object { Write-Output ("{0,-10} {1}" -f $_.Name, $_.Count) }
 Write-Output "Results: $OUT_DIR\results.csv"
