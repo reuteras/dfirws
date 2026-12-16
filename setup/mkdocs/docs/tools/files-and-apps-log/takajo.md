@@ -12,7 +12,7 @@
 
 **Profiles:** Full, Basic
 
-**File Extensions:** `.json`
+**File Extensions:** `.jsonl`
 
 **Tags:** log-analysis, timeline
 

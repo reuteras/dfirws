@@ -22,5 +22,5 @@
 | [gron](gron.md) | GitHub Release | gron makes JSON greppable by transforming it into discrete assignments that can be easily searched and filtered using standard command-line tools. | json, data-processing, search | `.json` |  |
 | [hayabusa](hayabusa.md) | GitHub Release | Hayabusa (隼) is a sigma-based threat hunting and fast forensics timeline generator for Windows event logs. | log-analysis, event-log, sigma, detection, timeline, incident-response | `.evtx` |  |
 | [hayabusa-rules](hayabusa-rules.md) | Git | Curated Windows event log Sigma rules used in Hayabusa and Velociraptor. | event-log, detection-rules, sigma | `.evtx` |  |
-| [takajo](takajo.md) | GitHub Release | Takajō (鷹匠) is a Hayabusa results analyzer. | log-analysis, timeline | `.json` |  |
+| [takajo](takajo.md) | GitHub Release | Takajō (鷹匠) is a Hayabusa results analyzer. | log-analysis, timeline | `.jsonl` |  |
 | [toolong](toolong.md) | Python | Toolong is a terminal viewer, tailer and analyzer for log files, including large and JSON lines logs. | log-analysis, tui | `.log`, `.txt` |  |

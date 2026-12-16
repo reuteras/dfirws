@@ -22,4 +22,4 @@ A forensics tool to convert the data in the Windows srum (System Resource Usage 
 Converts SRUM to Excel with per application network usage, energy and push notification data. Provide the SOFTWARE hive to resolve names and use the dirty file option for an unclean ESE database.
 
 ## Usage
-srum_dump.exe -i SRUDB.dat -o srum.xlsx -r <SOFTWARE hive>
+srum_dump.exe -i SRUDB.dat -o srum-report -f xls -r <SOFTWARE hive>

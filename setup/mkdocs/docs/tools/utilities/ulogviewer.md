@@ -12,11 +12,11 @@
 
 **Profiles:** Full, Basic
 
-**File Extensions:** `.exe`, `.dll`
+**File Extensions:** `.log`, `.txt`
 
 **Tags:** log-analysis, viewer
 
-ULogViewer is a log viewer for ULog files.
+ULogViewer displays and filters logs using a selected log profile.
 
 ## Tips
 Views and filters many log types (Windows event logs, Android logcat, iOS logs via libimobiledevice, Azure, Apache) with built in profiles. Add a custom profile for new formats.

@@ -12,7 +12,7 @@
 
 **Profiles:** Full, Basic
 
-**File Extensions:** `.elf`, `.mach-o`
+**File Extensions:** `.elf`, `.mach-o`, `.so`
 
 **Tags:** reverse-engineering, elf-analysis
 
