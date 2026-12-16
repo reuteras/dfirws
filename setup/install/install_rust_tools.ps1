@@ -178,6 +178,11 @@ $TOOL_DEFINITIONS += @{
         }
         @{
             Type = "command"
+            Name = "mft2bodyfile"
+            Expect = "PE32"
+        }
+        @{
+            Type = "command"
             Name = "evtx2bodyfile"
             Expect = "PE32"
         }
@@ -248,6 +253,28 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".evtx", ".reg", ".dat", ".lnk", ".pf", ".mft", ".zip")
+    ContextMenu = @(
+        @{
+            Extension = ".pf"
+            Name      = "pf2bodyfile (timeline to readwrite)"
+            Command   = (New-ExplorerCommand 'C:\Tools\cargo\bin\pf2bodyfile.exe $args[0] > pf-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).bodyfile')
+        }
+        @{
+            Extension = ".lnk"
+            Name      = "lnk2bodyfile (timeline to readwrite)"
+            Command   = (New-ExplorerCommand 'C:\Tools\cargo\bin\lnk2bodyfile.exe $args[0] > lnk-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).bodyfile')
+        }
+        @{
+            Extension = ".evtx"
+            Name      = "evtx2bodyfile (timeline to readwrite)"
+            Command   = (New-ExplorerCommand 'C:\Tools\cargo\bin\evtx2bodyfile.exe $args[0] > evtx-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).bodyfile')
+        }
+        @{
+            Extension = ".mft"
+            Name      = "mft2bodyfile (timeline to readwrite)"
+            Command   = (New-ExplorerCommand 'C:\Tools\cargo\bin\mft2bodyfile.exe $args[0] > mft-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).bodyfile')
+        }
+    )
     Tags = @("forensics", "timeline", "log-analysis", "event-log", "registry", "filesystem")
     Notes = "The dfir-toolkit is a collection of command-line tools for digital forensics and incident response (DFIR) tasks. It includes various utilities for analyzing log files, registry hives, MFT files, and other artifacts commonly encountered in DFIR investigations."
     Tips = "A family of small tools: mft2bodyfile, usnjrnl_dump, evtx2bodyfile, evtxanalyze, evtxscan, regdump, cleanhive, pol_export, ipgrep, ts2date, zip2bodyfile. Chain the bodyfile outputs into mactime2 for a unified timeline."

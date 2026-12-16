@@ -425,11 +425,15 @@ Tool entries follow the selected profile. Groups appear when at least one action
 | **dfirws - all files** | Identify, View, Binary analysis, Strings and hashes, Scan |
 | **dfirws - PE (EXE)** | Headers and imports, Signatures and resources, Managed code, Extract |
 | **dfirws - PE (DLL)** | Headers and imports, Signatures and resources, Managed code, FLOSS |
-| **dfirws - Folder** | Inventory, Hashes and duplicates, File types and metadata, Event logs, Scan |
+| **dfirws - Folder** | Inventory, Hashes and duplicates, File types and metadata, Event logs, Scan, Disk and filesystem, Browser artifacts, Windows artifacts, Mobile forensics |
 
 To inspect a renamed executable, use **all files → Binary analysis**. To copy a digest, use **Hash → Copy to clipboard**. **dfirws - Hash** calculates individual hashes or all five at once. **dfirws - Folder** exports a recursive inventory, SHA256 manifest or duplicate groups to timestamped CSV files in `Desktop\readwrite`. Reports include byte counts and UTC modification times. Files with matching SHA256 values appear together in duplicate reports.
 
 Folder reports also cover extension counts and sizes, empty files and directories, and a text tree of relative paths. ExifTool can export recursive metadata, list detected types or flag possible extension mismatches. Treat mismatches as leads because formats can share a container or use several valid suffixes. Sigcheck inventories signatures offline with revocation checks disabled. Hayabusa and Chainsaw process folders of event logs.
+
+Choose **Browser artifacts** on a Chromium profile for HindSight or on a collection for forensic-webhistory. **Mobile forensics** takes an extracted Android or iOS filesystem. **Windows artifacts** expects a folder containing a Defender database or a Windows Search index. **Event logs** includes APT-Hunter, whose dependencies are installed during the Python build.
+
+Use **Disk and filesystem** to open a collection in Dissect or extract features recursively. Select an NTFS partition image for INDXRipper. Whole disks require an offset on the command line. The bodyfile actions for MFT, EVTX, LNK and Prefetch save timeline input under `Desktop\readwrite`.
 
 Use the file menus to inspect disk partitions, export MFT and USN records, run registry plugins, check Office encryption and examine email headers. QEMU image information and VLC playback appear after installing the respective applications with `dfirws-install.ps1`.
 
