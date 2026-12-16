@@ -45,6 +45,20 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Tags = @("compression", "decompression", "cli")
     FileExtensions = @(".7z", ".zip")
+    ContextMenu = @(
+        foreach ($extension in @(".7z", ".zip", ".rar", ".tar", ".gz", ".xz", ".bz2", ".cab", ".iso")) {
+            @{
+                Extension = $extension
+                Name      = "7-Zip (list contents)"
+                Command   = (New-ExplorerCommand '& ''C:\Program Files\7-Zip\7z.exe'' l -spd $args[0]')
+            }
+            @{
+                Extension = $extension
+                Name      = "7-Zip (test integrity)"
+                Command   = (New-ExplorerCommand '& ''C:\Program Files\7-Zip\7z.exe'' t -spd $args[0]')
+            }
+        }
+    )
     PythonVersion = ""
 }
 
@@ -112,6 +126,20 @@ $TOOL_DEFINITIONS += @{
             Type = "command"
             Name = "clamscan"
             Expect = "PE32"
+        }
+    )
+    ContextMenu = @(
+        @{
+            Extension       = "*"
+            Name            = "ClamAV (scan file)"
+            Command         = (New-ExplorerCommand '& ''C:\Program Files\ClamAV\clamscan.exe'' --database=C:\Tools\ClamAV\db $args[0]')
+            RequiresInstall = "ClamAV"
+        }
+        @{
+            Extension       = "directory"
+            Name            = "ClamAV (recursive scan)"
+            Command         = (New-ExplorerCommand '& ''C:\Program Files\ClamAV\clamscan.exe'' --database=C:\Tools\ClamAV\db --recursive=yes $args[0]')
+            RequiresInstall = "ClamAV"
         }
     )
     Notes = "ClamAV is an open-source antivirus engine for detecting malware."

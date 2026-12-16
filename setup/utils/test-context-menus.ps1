@@ -143,6 +143,29 @@ function Get-SampleFile {
     param([string]$Extension)
 
     if ($resolvedSamples.ContainsKey($Extension)) { return $resolvedSamples[$Extension] }
+    # Small local fixtures also exercise the literal argument handling.
+    $textSamples = @{
+        ".json" = '{"case":1}'
+        ".jsonl" = '{"case":1}'
+        ".ndjson" = '{"case":1}'
+        ".yaml" = "case: 1"
+        ".yml" = "case: 1"
+        ".xml" = "<case>1</case>"
+        ".toml" = "case = 1"
+    }
+    if ($textSamples.ContainsKey($Extension)) {
+        $file = Join-Path $OUT_DIR "Analyst's sample $Extension"
+        Set-Content -LiteralPath $file -Value $textSamples[$Extension]
+        $resolvedSamples[$Extension] = $file
+        return $file
+    }
+    if ($Extension -in @(".zip", ".7z")) {
+        $file = Join-Path $OUT_DIR "archive$Extension"
+        & $SEVENZIP a $file (Get-SampleFile ".json") | Out-Null
+        if ($LASTEXITCODE -ne 0) { return $null }
+        $resolvedSamples[$Extension] = $file
+        return $file
+    }
     $result = $null
     $keys = @($SAMPLE_MAP.Keys)
     $key = $keys | Where-Object { $_ -eq $Extension } | Select-Object -First 1
@@ -207,6 +230,11 @@ function Get-MenuVerb {
 function Get-CommandPlan {
     param([string]$Command)
 
+    if ($Command -match '-CommandWithArgs "([^"]+)" "%1"$') {
+        $inner = $Matches[1]
+        $program = if ($inner -match "^& '([^']+)'") { $Matches[1] } else { ($inner -split '\s+')[0] }
+        return [PSCustomObject]@{ Kind = "terminal"; Program = $program; Inner = $inner }
+    }
     if ($Command -match '-Command\s+(.+)$') {
         $inner = $Matches[1]
         $program = ($inner -replace "^\s*['`"]?", "") -split "['`"]?\s" | Select-Object -First 1
@@ -271,9 +299,14 @@ function Invoke-TerminalVerb {
 
     $toolsBefore = Get-ToolProcessId
     $filesBefore = Get-OutputEntry
-    $commandLine = (ConvertTo-TestCommand -Command $Inner).Replace("%1", $Sample.Replace("'", "''"))
+    $commandLine = ConvertTo-TestCommand -Command $Inner
+    $parameters = if ($Inner.Contains('$args[0]')) {
+        '-CommandWithArgs "{0}" "{1}"' -f $commandLine, $Sample
+    } else {
+        "-Command " + $commandLine.Replace("%1", $Sample.Replace("'", "''"))
+    }
     $process = Start-Process -FilePath "C:\Program Files\PowerShell\7\pwsh.exe" `
-        -ArgumentList @("-NoProfile", "-NonInteractive", "-Command", $commandLine) `
+        -ArgumentList @("-NoProfile", "-NonInteractive", $parameters) `
         -WorkingDirectory $WORK_DIR -RedirectStandardOutput $LogFile `
         -RedirectStandardError "$LogFile.err" -WindowStyle Hidden -PassThru
     if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {

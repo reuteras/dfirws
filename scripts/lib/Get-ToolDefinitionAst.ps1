@@ -101,6 +101,7 @@ function Get-ToolDefinitionsFromFile {
             }
 
             $keys[$keyName] = [PSCustomObject]@{
+                Ast         = $valueAst
                 Value       = $value
                 IsString    = $isString
                 IsEmpty     = ($isString -and [string]::IsNullOrWhiteSpace($value))

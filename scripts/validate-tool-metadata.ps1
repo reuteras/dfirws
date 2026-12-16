@@ -9,7 +9,7 @@
 #   warning - empty Homepage, Vendor, License, LicenseUrl;
 #             duplicate Names across files (some tools are intentionally
 #             delivered via two channels, e.g. a git clone and a release binary)
-#   info    - empty Usage, Tips (human-authored backlog)
+#   info    - empty Usage, Tips and file extensions without menus (see -ShowInfo)
 #
 # Exit code is non-zero when errors are found; -Strict also fails on warnings.
 # CI runs with -Strict.
@@ -39,6 +39,82 @@ $errors   = [System.Collections.Generic.List[string]]::new()
 $warnings = [System.Collections.Generic.List[string]]::new()
 $infos    = [System.Collections.Generic.List[string]]::new()
 $allDefinitions = [System.Collections.Generic.List[PSCustomObject]]::new()
+
+# Resolve the literal lists in foreach-based menus without running download scripts.
+function Get-MenuValues {
+    param($Expression, $Entry)
+    if ($Expression -is [System.Management.Automation.Language.VariableExpressionAst]) {
+        for ($node = $Entry.Parent; $node; $node = $node.Parent) {
+            if ($node -is [System.Management.Automation.Language.ForEachStatementAst] -and
+                $node.Variable.VariablePath.UserPath -eq $Expression.VariablePath.UserPath) {
+                return $node.Condition.FindAll({
+                    param($item)
+                    $item -is [System.Management.Automation.Language.StringConstantExpressionAst]
+                }, $true) | ForEach-Object Value
+            }
+        }
+    } elseif ($Expression -is [System.Management.Automation.Language.StringConstantExpressionAst]) {
+        return $Expression.Value
+    }
+}
+
+$menuNames = @{}
+$installer = Join-Path $repoRoot 'setup/utils/dfirws-install.ps1'
+$installSwitches = @()
+if (Test-Path $installer) {
+    $installerAst = [System.Management.Automation.Language.Parser]::ParseFile($installer, [ref]$null, [ref]$null)
+    $installSwitches = @($installerAst.ParamBlock.Parameters | Where-Object StaticType -eq ([switch]) |
+        ForEach-Object { $_.Name.VariablePath.UserPath })
+}
+
+function Test-MenuDefinition {
+    param($Definition, $Location)
+    $entries = @()
+    if ($Definition.Keys.Contains('ContextMenu')) {
+        $entries = @($Definition.Keys.ContextMenu.Ast.FindAll({
+            param($node)
+            $node -is [System.Management.Automation.Language.HashtableAst]
+        }, $true))
+    }
+    if (!$entries.Count -and $Definition.Keys.Contains('FileExtensions') -and
+        $Definition.Keys.FileExtensions.Ast.Extent.Text -match '\.[a-z0-9]') {
+        $infos.Add("$Location has file extensions but no context menu")
+    }
+    foreach ($entry in $entries) {
+        $fields = @{}
+        foreach ($pair in $entry.KeyValuePairs) {
+            $fields[$pair.Item1.SafeGetValue()] = $pair.Item2
+        }
+        $command = [string]$fields['Command']
+        if ($command -match '^\(New-ExplorerCommand\b') {
+            if (!$command.Contains('$args[0]')) { $errors.Add("$Location missing path argument") }
+        } else {
+            if (!$command.Contains('%1')) { $errors.Add("$Location missing %1 placeholder") }
+            if ($command -match 'wt\.exe|pwsh\.exe' -and $command -notmatch '-WorkingDirectory\s+\S*\\Desktop\\readwrite\b') {
+                $errors.Add("$Location missing readwrite working directory")
+            }
+        }
+        if ($fields.ContainsKey('RequiresInstall')) {
+            $switchName = $fields.RequiresInstall.Extent.Text.Trim('"', "'")
+            if ($switchName -notin $installSwitches) { $errors.Add("$Location invalid RequiresInstall '$switchName'") }
+        }
+        foreach ($key in 'Name', 'Extension') {
+            if (!$fields.ContainsKey($key)) {
+                $errors.Add("$Location missing menu $key")
+                $fields[$key] = @()
+                continue
+            }
+            $fields[$key] = @(Get-MenuValues $fields[$key].PipelineElements[0].Expression $entry)
+        }
+        foreach ($extension in $fields.Extension) {
+            foreach ($name in $fields.Name) {
+                $id = "$extension/$name"
+                if ($menuNames.ContainsKey($id)) { $errors.Add("$Location duplicate menu '$id' also in $($menuNames[$id])") }
+                $menuNames[$id] = $Location
+            }
+        }
+    }
+}
 
 # Canonical categories and tags: the backticked first column of the tables in
 # docs/categories-and-tags.md. Categories come before "## Canonical Tag List",
@@ -74,6 +150,7 @@ foreach ($dir in $scanDirs) {
         foreach ($def in $definitions) {
             $allDefinitions.Add($def)
             $where = "$($file.Name):$($def.Line)"
+            Test-MenuDefinition $def "$where ($($def.Name))"
             $label = if ($def.Name) { $def.Name } else { "<unnamed>" }
 
             if (-not $def.Name) {

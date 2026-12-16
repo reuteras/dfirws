@@ -416,7 +416,11 @@ dfirws.wsb  (or network_dfirws.wsb)
 
 When `WSDFIR_RIGHTCLICK` is `Yes` (the default) the sandbox adds a **dfirws** submenu to the right-click menu of the file types the tools handle, for example `.evtx`, `.lnk`, `.pdf`, Office files, `.msg`, `.pst`, `.msi` and `.pcap`. Set `WSDFIR_CLASSIC_MENU` to `No` to keep the Windows 11 menu, where the entries are under **Show more options**. Terminal entries start in *Desktop\readwrite* and tools that write files put their output there.
 
-The menus are generated from the tool definitions and are new, so some entries may not work for every file. To check them in a running sandbox, run:
+Use **dfirws - all files** for identification, metadata, strings and hex viewers. Tool entries follow the selected profile. **dfirws - Hash** calculates individual hashes or all five at once. **dfirws - Folder** exports a recursive inventory, SHA256 manifest or duplicate groups to timestamped CSV files in `Desktop\readwrite`. Reports include byte counts and UTC modification times. Files with matching SHA256 values appear together in duplicate reports.
+
+File-specific actions include read-only SQLite inspection, archive listing and integrity checks, JSON and CSV inspection, media metadata, QR decoding and exports to Markdown, JSONL or PCAPNG. YARA scans appear for available Forge core and extended rules. ClamAV scans appear after installation.
+
+Regenerate the tool files with `downloadFiles.ps1` and start a fresh sandbox after updating menus. To check them in a running sandbox, run:
 
 ```powershell
 & "$HOME\Documents\tools\utils\test-context-menus.ps1" -Run

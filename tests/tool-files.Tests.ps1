@@ -255,3 +255,54 @@ Describe "New-CreateToolFiles context menu generation" {
         $json.Tools[0].ContextMenu[0].Command | Should -Be "tool.exe '%1'"
     }
 }
+
+Describe "Explorer command handling" {
+    It "passes the selected file as one literal argument" {
+        $command = New-ExplorerCommand 'Write-Output $args[0]'
+        $command | Should -Match ' -WorkingDirectory .*\\Desktop\\readwrite -CommandWithArgs "([^"]+)" "%1"$'
+        $inner = ($command -split '"')[-4]
+        $path = "C:\Evidence\O'Brien [1] & sample.txt"
+        (& pwsh -NoProfile -CommandWithArgs $inner $path) | Should -BeExactly $path
+    }
+
+    It "rejects Terminal separators and interpolated Explorer placeholders" {
+        { New-ExplorerCommand 'tool $args[0]; tool' } | Should -Throw
+        { New-ExplorerCommand "tool '%1'" } | Should -Throw
+    }
+
+    It "keeps excluded tools out of the all-files menu and adds folder verbs separately" {
+        $DFIRWS_EXCLUDE_TOOLS = @('excluded')
+        $defs = @(
+            @{ Name = 'excluded'; ContextMenu = @(@{ Extension = '*'; Name = 'hidden'; Command = 'tool "%1"' }) }
+            @{ Name = 'included'; ContextMenu = @(@{ Extension = 'directory'; Name = 'scan'; Command = 'scan "%1"' }) }
+        )
+        $reg = Get-GeneratedContextMenuReg -Root (Initialize-ToolFilesWorkDir) -ToolDefinitions $defs
+        $reg | Should -Contain '[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\scan]'
+        ($reg -join ' ') | Should -Not -Match 'hidden'
+    }
+
+    It "reports nested files, UTC times and only matching duplicate hashes" {
+        $folder = Join-Path $TestDrive "O'Brien [1]"
+        [IO.Directory]::CreateDirectory("$folder/sub") | Out-Null
+        foreach ($name in 'a', 'sub/b', 'c') {
+            Set-Content -LiteralPath "$folder/$name" -Value ($name -eq 'c')
+        }
+        Push-Location $TestDrive
+        try {
+            foreach ($report in 'inventory', 'sha256', 'duplicates') {
+                & "$PSScriptRoot/../setup/utils/Export-FolderReport.ps1" $report $folder
+            }
+            @(Import-Csv inventory-*.csv).Count | Should -Be 3
+            $rows = Import-Csv sha256-*.csv
+            $rows.Count | Should -Be 3
+            $rows[0].LastWriteTimeUtc | Should -Match 'Z$'
+            [int]$rows[0].Length | Should -BeGreaterThan 0
+            $duplicates = Import-Csv duplicates-*.csv
+            $duplicates.Count | Should -Be 2
+            $duplicates[0].Hash | Should -Match '^[A-F0-9]{64}$'
+            $duplicates[0].Hash | Should -Be $duplicates[1].Hash
+        } finally {
+            Pop-Location
+        }
+    }
+}

@@ -739,6 +739,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".etl")
+    ContextMenu = @(
+        @{
+            Extension = ".etl"
+            Name      = "etl2pcapng (PCAPNG to readwrite)"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\etl2pcapng.exe $args[0] trace-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).pcapng')
+        }
+    )
     Tags = @("network-analysis", "pcap", "protocol-analysis")
     Notes = "Microsoft.etl2pcapng is a tool for converting ETL (Event Trace Log) files to PCAPNG format, allowing you to analyze network traffic captured in ETL files using tools like Wireshark."
     Tips = "Converts Windows network traces captured with 'netsh trace' or pktmon to PCAPNG for Wireshark and NetworkMiner. Only the packet capture provider events are converted."

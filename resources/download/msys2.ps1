@@ -107,12 +107,12 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".pyc"
             Name      = "pycdc (decompile)"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\pycdc.exe '%1'"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\pycdc.exe $args[0]')
         }
         @{
             Extension = ".pyc"
             Name      = "pycdas (disassemble)"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\pycdas.exe '%1'"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\pycdas.exe $args[0]')
         }
     )
     Tags = @("decompiler", "reverse-engineering", "python")

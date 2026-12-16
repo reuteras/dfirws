@@ -377,7 +377,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".evtx"
             Name      = "Zircolite (SIGMA detection)"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\zircolite\Zircolite.exe --events '%1' --ruleset C:\Tools\zircolite\rules\rules_windows_generic.json"
+            Command   = (New-ExplorerCommand 'C:\Tools\zircolite\Zircolite.exe --events $args[0] --ruleset C:\Tools\zircolite\rules\rules_windows_generic.json')
         }
     )
     Tags = @("log-analysis", "sigma", "detection", "incident-response")
@@ -427,12 +427,12 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".msi"
             Name      = "lessmsi (list files)"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\lessmsi\lessmsi.exe l -t File '%1'"
+            Command   = (New-ExplorerCommand 'C:\Tools\lessmsi\lessmsi.exe l -t File $args[0]')
         }
         @{
             Extension = ".msi"
             Name      = "lessmsi (extract to readwrite)"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\lessmsi\lessmsi.exe x '%1' C:\Users\WDAGUtilityAccount\Desktop\readwrite\lessmsi-`$(Get-Date -Format yyyyMMdd-HHmmss)\"
+            Command   = (New-ExplorerCommand 'C:\Tools\lessmsi\lessmsi.exe x $args[0] C:\Users\WDAGUtilityAccount\Desktop\readwrite\lessmsi-$(Get-Date -Format yyyyMMdd-HHmmss)\')
         }
         @{
             Extension = ".msi"
@@ -764,6 +764,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".mp4", ".avi", ".mkv", ".mov", ".mp3", ".wav", ".flac")
+    ContextMenu = @(
+        foreach ($extension in @(".mp4", ".avi", ".mkv", ".mov", ".mp3", ".wav", ".flac")) {
+            @{
+                Extension = $extension
+                Name      = "ffprobe (container and streams)"
+                Command   = (New-ExplorerCommand 'C:\Tools\ffmpeg\bin\ffprobe.exe -hide_banner -show_format -show_streams $args[0]')
+            }
+        }
+    )
     Tags = @("audio", "conversion")
     Notes = "ffmpeg is a free and open-source multimedia framework for processing video and audio files. It can be used to convert between different formats, extract audio from video files, and perform various other multimedia processing tasks."
     Tips = "Convert media or extract audio and frames from video evidence (ffmpeg -i in.mp4 -vf fps=1 frame%04d.png). ffprobe prints container and stream metadata."
@@ -1058,7 +1067,7 @@ $TOOL_DEFINITIONS += @{
             @{
                 Extension = $maldocExtension
                 Name      = "maldocTrace (analyze)"
-                Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\maldocTrace.exe analyze '%1'"
+                Command   = (New-ExplorerCommand 'C:\Tools\bin\maldocTrace.exe analyze $args[0]')
             }
         }
     )
@@ -1580,6 +1589,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".sys")
+    ContextMenu = @(
+        @{
+            Extension = "*"
+            Name      = "PE-bear"
+            Command   = '"C:\Tools\pebear\PE-bear.exe" "%1"'
+        }
+    )
     Tags = @("pe-analysis", "reverse-engineering")
     Notes = "A tool for analyzing PE files"
     Tips = "Visual PE editor with hex view, imports, resources, rich header and section tables. Useful for fixing dumped PEs (section alignment, imports) before loading them in a disassembler."
@@ -1756,6 +1772,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".elf", ".mach-o", ".bin")
+    ContextMenu = @(
+        @{
+            Extension = "*"
+            Name      = "Detect It Easy"
+            Command   = '"C:\Tools\die\die.exe" "%1"'
+        }
+    )
     Tags = @("pe-analysis", "file-analysis", "packer-detection")
     Notes = "Detect It Easy is a tool for identifying file types and detecting packers."
     Tips = "Identifies file type, compiler, linker, packer and protector. Use the GUI (die.exe) for entropy graphs and section views, 'diec -a' for a deep scan and -j for JSON."
@@ -1951,6 +1974,20 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".json", ".ndjson", ".jsonl")
+    ContextMenu = @(
+        foreach ($extension in @(".json", ".ndjson", ".jsonl")) {
+            @{
+                Extension = $extension
+                Name      = "jq (pretty-print)"
+                Command   = (New-ExplorerCommand 'C:\Tools\bin\jq.exe . $args[0]')
+            }
+            @{
+                Extension = $extension
+                Name      = "jq (list keys)"
+                Command   = (New-ExplorerCommand 'C:\Tools\bin\jq.exe keys $args[0]')
+            }
+        }
+    )
     Tags = @("json", "data-processing", "cli")
     Notes = "jq is a powerful command-line JSON processor that allows you to parse, filter, and manipulate JSON data with ease. It supports a wide range of operations, including selecting specific fields, transforming data, and performing complex queries. With its simple syntax and extensive functionality, jq is an essential tool for anyone working with JSON data in the command line."
     Tips = "Filter and reshape JSON on the command line. Use -r for raw strings, -c for compact output and 'jq keys' to explore; gron is handy when you do not know the structure."
@@ -2250,7 +2287,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".msg"
             Name      = "msgviewer"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\lib\msgviewer.jar '%1'"
+            Command   = (New-ExplorerCommand 'C:\Tools\lib\msgviewer.jar $args[0]')
         }
     )
     Tags = @("email", "forensics")
@@ -2299,6 +2336,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe")
+    ContextMenu = @(
+        @{
+            Extension = "*"
+            Name      = "capa"
+            Command   = (New-ExplorerCommand 'C:\Tools\capa\capa.exe $args[0]')
+        }
+    )
     Tags = @("malware-analysis", "pe-analysis", "reverse-engineering", "mitre-attack")
     Notes = "capa rules for identifying capabilities in binaries."
     Tips = "Identifies capabilities mapped to ATT&CK and MBC in PE, ELF, .NET, shellcode and sandbox reports. Use -vv for evidence, -j for JSON and the capa Explorer extension in Ghidra to navigate to the matches."
@@ -2532,12 +2576,12 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".exe"
             Name      = "FLOSS (strings, saved to readwrite)"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\floss\floss.exe '%1' | Tee-Object -FilePath C:\Users\WDAGUtilityAccount\Desktop\readwrite\floss-`$(Get-Date -Format yyyyMMdd-HHmmss).txt"
+            Command   = (New-ExplorerCommand 'C:\Tools\floss\floss.exe $args[0] | Tee-Object -FilePath C:\Users\WDAGUtilityAccount\Desktop\readwrite\floss-$(Get-Date -Format yyyyMMdd-HHmmss).txt')
         }
         @{
             Extension = ".dll"
             Name      = "FLOSS (strings, saved to readwrite)"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\floss\floss.exe '%1' | Tee-Object -FilePath C:\Users\WDAGUtilityAccount\Desktop\readwrite\floss-`$(Get-Date -Format yyyyMMdd-HHmmss).txt"
+            Command   = (New-ExplorerCommand 'C:\Tools\floss\floss.exe $args[0] | Tee-Object -FilePath C:\Users\WDAGUtilityAccount\Desktop\readwrite\floss-$(Get-Date -Format yyyyMMdd-HHmmss).txt')
         }
     )
     Tags = @("malware-analysis", "string-extraction", "deobfuscation")
@@ -3235,6 +3279,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".evtx")
+    ContextMenu = @(
+        @{
+            Extension = ".evtx"
+            Name      = "evtx_dump (JSONL to readwrite)"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\evtx_dump.exe -o jsonl --no-indent $args[0] > evtx-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).jsonl')
+        }
+    )
     Tags = @("log-analysis", "event-log", "windows")
     Notes = "A Fast (and safe) parser for the Windows XML Event Log (EVTX) format"
     Tips = "Fast EVTX to XML or JSON converter. Use -o jsonl with --no-indent for bulk processing with jq, and -t for multi threading on large files."
@@ -3354,7 +3405,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".pdf"
             Name      = "qpdf --json"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\qpdf\bin\qpdf --json '%1' | C:\Tools\bin\fx.exe"
+            Command   = (New-ExplorerCommand 'C:\Tools\qpdf\bin\qpdf --json $args[0] | C:\Tools\bin\fx.exe')
         }
     )
     Tags = @("pdf", "data-processing")
@@ -3641,6 +3692,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".elf", ".bin", ".so", ".dylib")
+    ContextMenu = @(
+        @{
+            Extension = "*"
+            Name      = "Cutter"
+            Command   = '"C:\Tools\cutter\cutter.exe" "%1"'
+        }
+    )
     Tags = @("reverse-engineering", "disassembler", "decompiler", "gui")
     Notes = "Cutter is a Qt and C++ GUI powered by Rizin that provides an intuitive interface for reverse engineering and analyzing binaries across multiple platforms."
     Tips = "Rizin based GUI with decompiler, graph view and plugin support (radare2-deep-graph, cutterref, cutter-jupyter). Excluded from the Basic profile."
@@ -3867,6 +3925,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".png", ".svg")
+    ContextMenu = @(
+        foreach ($extension in @(".png", ".jpg", ".jpeg", ".bmp", ".gif")) {
+            @{
+                Extension = $extension
+                Name      = "qrtool (decode QR code)"
+                Command   = (New-ExplorerCommand 'C:\Tools\qrtool\qrtool.exe decode $args[0]')
+            }
+        }
+    )
     Tags = @("encoding", "decoding")
     Notes = "Tool for decoding QR codes from images"
     Tips = "Decode QR codes from images found in phishing mails or screenshots, or encode text into a QR image with 'qrtool encode'."
@@ -3990,6 +4057,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".json")
+    ContextMenu = @(
+        @{
+            Extension = ".json"
+            Name      = "gron (flatten JSON)"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\gron.exe $args[0]')
+        }
+    )
     Tags = @("json", "data-processing", "search")
     Notes = "gron makes JSON greppable by transforming it into discrete assignments that can be easily searched and filtered using standard command-line tools."
     Tips = "Turns JSON into greppable assignments. Pipe the matching lines back through 'gron --ungron' to rebuild JSON from the selection."
@@ -4038,7 +4112,7 @@ $TOOL_DEFINITIONS += @{
             @{
                 Extension       = $memoryExtension
                 Name            = "MemProcFS (mount as M:)"
-                Command         = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\MemProcFS\MemProcFS.exe -device '%1'"
+                Command         = (New-ExplorerCommand 'C:\Tools\MemProcFS\MemProcFS.exe -device $args[0]')
                 RequiresInstall = "Dokany"
             }
         }
@@ -4287,6 +4361,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".bin", ".hex", ".elf")
+    ContextMenu = @(
+        @{
+            Extension = "*"
+            Name      = "ImHex (hex editor)"
+            Command   = '"C:\Tools\imhex\imhex-gui.exe" "%1"'
+        }
+    )
     Tags = @("hex-editor", "binary-analysis", "reverse-engineering")
     Notes = "ImHex is a hex editor for binary analysis and pattern language."
     Tips = "Hex editor with a pattern language for parsing structures, data inspector, entropy view and diffing. Patterns for common formats are included and can be applied from the pattern store when online."
@@ -4332,7 +4413,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".evtx"
             Name      = "chainsaw hunt (Sigma, CSV to readwrite)"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\chainsaw\chainsaw.exe hunt '%1' -s C:\git\sigma\rules --mapping C:\Tools\chainsaw\mappings\sigma-event-logs-all.yml --csv --output C:\Users\WDAGUtilityAccount\Desktop\readwrite\chainsaw-`$(Get-Date -Format yyyyMMdd-HHmmss)"
+            Command   = (New-ExplorerCommand 'C:\Tools\chainsaw\chainsaw.exe hunt $args[0] -s C:\git\sigma\rules --mapping C:\Tools\chainsaw\mappings\sigma-event-logs-all.yml --csv --output C:\Users\WDAGUtilityAccount\Desktop\readwrite\chainsaw-$(Get-Date -Format yyyyMMdd-HHmmss)')
         }
     )
     Tags = @("log-analysis", "incident-response", "sigma", "detection")
@@ -4482,6 +4563,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".yaml", ".yml", ".json", ".xml", ".toml")
+    ContextMenu = @(
+        foreach ($extension in @(".yaml", ".yml", ".xml", ".toml")) {
+            @{
+                Extension = $extension
+                Name      = "yq (display as JSON)"
+                Command   = (New-ExplorerCommand 'C:\Tools\bin\yq.exe -o=json . $args[0]')
+            }
+        }
+    )
     Tags = @("yaml", "data-processing", "cli")
     Notes = "yq is a portable command-line YAML, JSON, XML, CSV, TOML and properties processor."
     Tips = "jq style processing for YAML, JSON, XML, CSV and TOML. Use -o json to convert YAML to JSON and -p xml to read XML, for example exported event logs."
@@ -4569,7 +4659,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".evtx"
             Name      = "hayabusa dfir-timeline (to readwrite)"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\hayabusa\hayabusa.exe dfir-timeline -w -f '%1' -o C:\Users\WDAGUtilityAccount\Desktop\readwrite\hayabusa-`$(Get-Date -Format yyyyMMdd-HHmmss).csv"
+            Command   = (New-ExplorerCommand 'C:\Tools\hayabusa\hayabusa.exe dfir-timeline -w -f $args[0] -o C:\Users\WDAGUtilityAccount\Desktop\readwrite\hayabusa-$(Get-Date -Format yyyyMMdd-HHmmss).csv')
         }
     )
     Tags = @("log-analysis", "event-log", "sigma", "detection", "timeline", "incident-response")

@@ -725,7 +725,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".msi"
             Name      = "msidump.py"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\msidump.py '%1'"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\msidump.py $args[0]')
         }
     )
     Tags = @("ioc", "data-extraction", "enrichment", "parsing", "forensics")
@@ -767,12 +767,12 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".macho"
             Name      = "machofile.py -a"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\machofile.py -a -f '%1'"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\machofile.py -a -f $args[0]')
         }
         @{
             Extension = ".dylib"
             Name      = "machofile.py -a"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\machofile.py -a -f '%1'"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\machofile.py -a -f $args[0]')
         }
     )
     Tags = @("macos", "binary-analysis", "reverse-engineering")
@@ -941,12 +941,12 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".pdf"
             Name      = "peepdf"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\venv\bin\peepdf.exe '%1'"
+            Command   = (New-ExplorerCommand 'C:\venv\bin\peepdf.exe $args[0]')
         }
         @{
             Extension = ".pdf"
             Name      = "peepdf -i"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\venv\bin\peepdf.exe -i '%1'"
+            Command   = (New-ExplorerCommand 'C:\venv\bin\peepdf.exe -i $args[0]')
         }
     )
     Tags = @("pdf", "malware-analysis", "javascript")
@@ -1005,6 +1005,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".apk", ".dex")
+    ContextMenu = @(
+        foreach ($extension in @(".apk", ".dex")) {
+            @{
+                Extension = $extension
+                Name      = "APKiD (identify application)"
+                Command   = (New-ExplorerCommand 'C:\venv\bin\apkid.exe $args[0]')
+            }
+        }
+    )
     Tags = @("android", "packer-detection", "malware-analysis")
     Notes = "APKiD identifies the compiler, packer, protector and obfuscator used to build an Android APK or DEX file - PEiD for Android."
     Tips = "Run apkid before decompiling with jadx or apktool to know which packer or obfuscator you are dealing with. Use -r to scan recursively and -j for JSON output."
@@ -1146,6 +1155,18 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".csv")
+    ContextMenu = @(
+        @{
+            Extension = ".csv"
+            Name      = "csvcut (list columns)"
+            Command   = (New-ExplorerCommand 'C:\venv\bin\csvcut.exe -n $args[0]')
+        }
+        @{
+            Extension = ".csv"
+            Name      = "csvstat (column statistics)"
+            Command   = (New-ExplorerCommand 'C:\venv\bin\csvstat.exe $args[0]')
+        }
+    )
     Tags = @("csv", "data-processing", "cli")
     Notes = "A suite of command-line tools for working with CSV, the king of tabular file formats."
     Tips = "csvcut, csvgrep, csvsort, csvstat, csvsql (SQL on CSV), in2csv (Excel and JSON to CSV) and csvjson. Use -e for encoding problems and -t for tab separated input."
@@ -1239,12 +1260,12 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".msg"
             Name      = "extract_msg.exe (to readwrite)"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\venv\bin\extract_msg.exe '%1'"
+            Command   = (New-ExplorerCommand 'C:\venv\bin\extract_msg.exe $args[0]')
         }
         @{
             Extension = ".msg"
             Name      = "extract_msg.exe --dump-stdout"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\venv\bin\extract_msg.exe --dump-stdout '%1'"
+            Command   = (New-ExplorerCommand 'C:\venv\bin\extract_msg.exe --dump-stdout $args[0]')
         }
     )
     Tags = @("email", "data-extraction")
@@ -1459,6 +1480,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".png", ".jpg", ".zip", ".tar", ".gz")
+    ContextMenu = @(
+        foreach ($extension in @(".mp4", ".avi", ".mkv", ".mov", ".mp3", ".wav", ".flac", ".png", ".jpg", ".jpeg")) {
+            @{
+                Extension = $extension
+                Name      = "Hachoir (media metadata)"
+                Command   = (New-ExplorerCommand 'C:\venv\bin\hachoir-metadata.exe $args[0]')
+            }
+        }
+    )
     Tags = @("binary-analysis", "metadata", "file-analysis")
     Notes = "Hachoir is a Python library to view and edit a binary stream field by field. In other words, Hachoir allows you to `"browse`" any binary stream just like you browse directories and files."
     Tips = "hachoir-metadata extracts metadata from many formats, hachoir-urwid browses a file field by field, hachoir-subfile carves embedded files and hachoir-strip removes metadata."
@@ -1533,7 +1563,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".js"
             Name      = "js-beautify"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\venv\bin\js-beautify.exe '%1'"
+            Command   = (New-ExplorerCommand 'C:\venv\bin\js-beautify.exe $args[0]')
         }
     )
     Tags = @("javascript", "deobfuscation")
@@ -1629,7 +1659,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".lnk"
             Name      = "lnkparse"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\venv\bin\lnkparse.exe '%1'"
+            Command   = (New-ExplorerCommand 'C:\venv\bin\lnkparse.exe $args[0]')
         }
     )
     Tags = @("windows", "forensics", "file-analysis")
@@ -1667,6 +1697,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @()
+    ContextMenu = @(
+        @{
+            Extension = "*"
+            Name      = "Magika"
+            Command   = (New-ExplorerCommand 'C:\venv\bin\magika.exe $args[0]')
+        }
+    )
     Tags = @("file-analysis", "ai")
     Notes = "A tool to determine the content type of a file with deep learning."
     Tips = "Deep learning file type identification that works on renamed or partial files. Use -r for recursive scanning and --json for output; compare with file-magic.py for edge cases."
@@ -1771,6 +1808,15 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".docx", ".xlsx", ".pptx", ".pdf", ".html")
+    ContextMenu = @(
+        foreach ($extension in @(".docx", ".xlsx", ".pptx", ".pdf")) {
+            @{
+                Extension = $extension
+                Name      = "MarkItDown (Markdown to readwrite)"
+                Command   = (New-ExplorerCommand 'C:\venv\bin\markitdown.exe $args[0] -o document-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).md')
+            }
+        }
+    )
     Tags = @("conversion", "markdown", "data-extraction", "office")
     Notes = "Utility tool for converting various files to Markdown."
     Tips = "Converts PDF, Office, HTML, images and audio to Markdown for reading and for feeding LLMs. Use it to turn documents into notes for Obsidian."
@@ -2088,9 +2134,14 @@ $TOOL_DEFINITIONS += @{
     FileExtensions = @(".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".rtf")
     ContextMenu = @(
         @{
+            Extension = "*"
+            Name      = "ezhexviewer"
+            Command   = '"C:\venv\bin\ezhexviewer.exe" "%1"'
+        }
+        @{
             Extension = ".rtf"
             Name      = "rtfobj"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\venv\bin\rtfobj.exe '%1'"
+            Command   = (New-ExplorerCommand 'C:\venv\bin\rtfobj.exe $args[0]')
         }
         # mraptor, oleid and olevba for all Office extensions (previously a
         # separate "dfirws office" menu built in start_sandbox.ps1).
@@ -2099,7 +2150,7 @@ $TOOL_DEFINITIONS += @{
                 @{
                     Extension = $officeExtension
                     Name      = $oleTool
-                    Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\venv\bin\$oleTool.exe '%1'"
+                    Command   = (New-ExplorerCommand ('C:\venv\bin\{0}.exe $args[0]' -f $oleTool))
                 }
             }
         }
@@ -2164,7 +2215,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".pdf"
             Name      = "pdfalyze"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\venv\bin\pdfalyze.exe '%1'"
+            Command   = (New-ExplorerCommand 'C:\venv\bin\pdfalyze.exe $args[0]')
         }
     )
     Tags = @("pdf", "malware-analysis", "visualization")
@@ -2316,7 +2367,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".exe"
             Name      = "pyinstxtractor-ng (extract to readwrite)"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\venv\bin\pyinstxtractor-ng.exe '%1'"
+            Command   = (New-ExplorerCommand 'C:\venv\bin\pyinstxtractor-ng.exe $args[0]')
         }
     )
     Tags = @("reverse-engineering", "python", "data-extraction")
@@ -2663,6 +2714,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".csv", ".tsv", ".json", ".sqlite", ".xlsx", ".xls")
+    ContextMenu = @(
+        @{
+            Extension = "*"
+            Name      = "VisiData (tabular viewer)"
+            Command   = (New-ExplorerCommand 'C:\venv\bin\visidata.exe $args[0]')
+        }
+    )
     Tags = @("data-processing", "tui", "csv")
     Notes = "VisiData is a terminal interface for exploring and arranging tabular data such as CSV, JSON, SQLite and Excel files."
     Tips = "Terminal spreadsheet for CSV, JSON, SQLite, Excel and more. Press F for frequency tables, Shift+F to plot and Ctrl+S to save; excellent for large timelines."
@@ -2860,7 +2918,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".pst"
             Name      = "pst-extract.py (to readwrite)"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Users\WDAGUtilityAccount\Documents\tools\utils\pst-extract.py '%1'"
+            Command   = (New-ExplorerCommand 'C:\Users\WDAGUtilityAccount\Documents\tools\utils\pst-extract.py $args[0]')
         }
     )
     Tags = @("email", "forensics", "data-extraction", "library")
