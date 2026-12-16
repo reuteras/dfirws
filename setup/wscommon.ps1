@@ -914,7 +914,11 @@ function Install-ForensicTimeliner {
 function Install-FoxitReader {
     if (!(Test-Path "${env:ProgramFiles}\dfirws\installed-foxitreader.txt")) {
         Write-Output "Installing Foxit Reader"
-        & "${SETUP_PATH}\foxitreader.exe" /quiet /DisableInternet 2>&1 | Out-Null
+        Start-Process -Wait -FilePath "${SETUP_PATH}\foxitreader.exe" -ArgumentList "/quiet /DisableInternet"
+        if (!(Test-Path -LiteralPath "C:\Program Files\Foxit Software\Foxit PDF Reader\FoxitPDFReader.exe")) {
+            throw "FoxitReader installer did not produce the expected executable"
+        }
+        Import-OnDemandContextMenu -Name FoxitReader
         Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\Files and apps\PDF\Foxit Reader for pdf files (runs dfirws-install -FoxitReader).lnk"
         New-Item -ItemType File -Path "${env:ProgramFiles}\dfirws" -Name "installed-foxitreader.txt" | Out-Null
     } else {
@@ -1318,8 +1322,12 @@ function Install-Neovim {
 function Install-PDFStreamDumper {
     if (!(Test-Path "${env:ProgramFiles}\dfirws\installed-pdfstreamdumper.txt")) {
         Write-Output "Installing PDFStreamDumper"
-        & "${SETUP_PATH}\PDFStreamDumper.exe" /verysilent
+        Start-Process -Wait -FilePath "${SETUP_PATH}\PDFStreamDumper.exe" -ArgumentList "/verysilent"
         Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Files and apps\PDF\pdfstreamdumper.lnk" -DestinationPath "${PDFSTREAMDUMPER_PATH}\PDFStreamDumper.exe"
+        if (!(Test-Path -LiteralPath "${PDFSTREAMDUMPER_PATH}\PDFStreamDumper.exe")) {
+            throw "PDFStreamDumper installer did not produce the expected executable"
+        }
+        Import-OnDemandContextMenu -Name PDFStreamDumper
         Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\Files and apps\PDF\pdfstreamdumper install (runs dfirws-install -PDFStreamDumper).lnk"
         New-Item -ItemType File -Path "${env:ProgramFiles}\dfirws" -Name "installed-pdfstreamdumper.txt" | Out-Null
     } else {

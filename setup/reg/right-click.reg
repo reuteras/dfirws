@@ -132,3 +132,84 @@ Windows Registry Editor Version 5.00
 
 [HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\tree\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 tree \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all]
+"MUIVerb"="dfirws - all files"
+"Position"="Top"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Windows_metadata]
+"MUIVerb"="Windows metadata"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Windows_metadata\shell\Times]
+"MUIVerb"="Timestamps (local and UTC)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Windows_metadata\shell\Times\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Times $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Windows_metadata\shell\Streams]
+"MUIVerb"="Alternate data streams"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Windows_metadata\shell\Streams\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Streams $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Windows_metadata\shell\Zone]
+"MUIVerb"="Mark of the Web"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Windows_metadata\shell\Zone\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Zone $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Windows_metadata\shell\Permissions]
+"MUIVerb"="Owner and permissions"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Windows_metadata\shell\Permissions\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Permissions $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Windows_metadata\shell\Signature]
+"MUIVerb"="Authenticode signature"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Windows_metadata\shell\Signature\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Signature $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-View]
+"MUIVerb"="View"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-View\shell\Hex]
+"MUIVerb"="Hex preview (first 256 bytes)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-View\shell\Hex\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Hex $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-View\shell\Base64]
+"MUIVerb"="Base64 (up to 1 MiB)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-View\shell\Base64\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Base64 $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Copy]
+"MUIVerb"="Copy"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Copy\shell\CopyName]
+"MUIVerb"="Filename"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Copy\shell\CopyName\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Set-Clipboard -Value ([IO.Path]::GetFileName($args[0])) -PassThru\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Copy\shell\CopyPath]
+"MUIVerb"="Full path"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Copy\shell\CopyPath\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Set-Clipboard -Value $args[0] -PassThru\" \"%1\""
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-File_types_and_metadata]
+"MUIVerb"="File types and metadata"
+"SubCommands"=""
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-File_types_and_metadata\shell\StreamReport]
+"MUIVerb"="Alternate streams (recursive CSV)"
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-File_types_and_metadata\shell\StreamReport\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 StreamReport $args[0]\" \"%1\""

@@ -1732,6 +1732,14 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".pdf")
+    ContextMenu = @(
+        @{
+            Extension = ".pdf"
+            Name      = "PDFStreamDumper (extract objects)"
+            Command   = (New-ExplorerCommand 'C:\Sandsprite\PDFStreamDumper\PDFStreamDumper.exe $args[0] /extract (New-Item -ItemType Directory -Path pdf-objects-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop).FullName')
+            RequiresInstall = "PDFStreamDumper"
+        }
+    )
     Tags = @("pdf", "malware-analysis", "javascript")
     Notes = "PDFStreamDumper is a tool for inspecting PDF files."
     Tips = "After installation, the shortcut is replaced with the installed application."

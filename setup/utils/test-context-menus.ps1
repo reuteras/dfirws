@@ -260,6 +260,7 @@ function Get-CommandPlan {
     if ($Command -match '-CommandWithArgs "([^"]+)" "%1"$') {
         $inner = $Matches[1]
         $program = if ($inner -match "^& '([^']+)'") { $Matches[1] } else { ($inner -split '\s+')[0] }
+        if ($inner -match '^Set-Clipboard ') { $program = 'Set-Clipboard' }
         if ($inner -match 'Get-FileHash ') { $program = 'Get-FileHash' }
         return [PSCustomObject]@{ Kind = "terminal"; Program = $program; Inner = $inner }
     }

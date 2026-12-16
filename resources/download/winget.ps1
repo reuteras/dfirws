@@ -644,6 +644,14 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".pdf")
+    ContextMenu = @(
+        @{
+            Extension = ".pdf"
+            Name      = "Foxit PDF Reader"
+            Command   = '"C:\Program Files\Foxit Software\Foxit PDF Reader\FoxitPDFReader.exe" "%1"'
+            RequiresInstall = "FoxitReader"
+        }
+    )
     Tags = @("pdf", "viewer")
     Notes = "Foxit PDF Reader is a lightweight and fast PDF viewer that can be used to open and view PDF files. It is an alternative to Adobe Acrobat Reader and offers features such as annotation, form filling, and digital signatures."
     Tips = "Install on demand for reading PDF reports and documentation. Do not open suspicious PDFs in it; use pdfid, pdf-parser, peepdf or pdfalyzer for those."
