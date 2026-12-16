@@ -297,7 +297,7 @@ foreach ($dir in $scanDirs) {
         foreach ($def in $definitions) {
             $allDefinitions.Add($def)
             $where = "$($file.Name):$($def.Line)"
-            Test-MenuDefinition $def "$where ($($def.Name))" $source
+            Test-MenuDefinition -Definition $def -Location "$where ($($def.Name))" -Source $source
             $label = if ($def.Name) { $def.Name } else { "<unnamed>" }
 
             if (-not $def.Name) {
