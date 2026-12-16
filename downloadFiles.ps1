@@ -36,7 +36,11 @@
 
 .EXAMPLE
     .\downloadFiles.ps1 -VerifyOnSuccess
-    This will verify that tools are available, but only if no download errors, warnings or failures were found, saving time by skipping the verify sandbox when a download needs to be fixed first.
+    Run all checks only after clean downloads. -Verify takes precedence if both switches are supplied.
+
+.EXAMPLE
+    .\downloadFiles.ps1 -Verify -SkipFunctionalTests
+    Check the existing cache, run Pester and verify the offline sandbox without launching menu commands.
 
 .EXAMPLE
     .\downloadFiles.ps1 -ClamScan
@@ -116,10 +120,12 @@ param(
     [Switch]$Rust,
     [Parameter(HelpMessage = "Update tools downloaded via winget.")]
     [Switch]$Winget,
-    [Parameter(HelpMessage = "Verify that tools are available.")]
+    [Parameter(HelpMessage = "Run host checks and offline sandbox verification.")]
     [Switch]$Verify,
-    [Parameter(HelpMessage = "Verify that tools are available, but only if no errors, warnings or failures were found in the logs (skips the slow verify sandbox when a download needs to be fixed first).")]
+    [Parameter(HelpMessage = "Run verification only after downloads with no logged errors, warnings or failures.")]
     [Switch]$VerifyOnSuccess,
+    [Parameter(HelpMessage = "Check menu registrations, programs and samples without launching menu commands.")]
+    [Switch]$SkipFunctionalTests,
     [Parameter(HelpMessage = "Install and Update Visual Studio buildtools.")]
     [Switch]$VisualStudioBuildTools,
     [Parameter(HelpMessage = "Update Zimmerman tools.")]
@@ -132,11 +138,15 @@ param(
     [Switch]$ShowErrors
     )
 
+if ($SkipFunctionalTests -and !$Verify -and !$VerifyOnSuccess -and !$ShowErrors) {
+    throw 'Use -SkipFunctionalTests with -Verify or -VerifyOnSuccess.'
+}
+
 if (Test-Path ".\resources\download\common.ps1") {
     . ".\resources\download\common.ps1"
 } else {
     Write-DateLog "Error: common.ps1 not found. Please check your installation."
-    Exit
+    Exit 1
 }
 
 if (Test-Path ".\dfirws-config.ps1") {
@@ -145,7 +155,7 @@ if (Test-Path ".\dfirws-config.ps1") {
     . ".\dfirws-config.ps1.template"
 } else {
     Write-DateLog "Error: Neither dfirws-config.ps1 nor dfirws-config.ps1.template found. Please check your installation."
-    Exit
+    Exit 1
 }
 
 if (Test-Path ".\local\defaults\profiles.ps1") {
@@ -241,7 +251,9 @@ if ($activeProfileName -ne "" -and (Test-Path variable:DFIRWS_PROFILES) -and $DF
 function Get-LogIssues {
     # The tool reports list file names such as error_prone_annotations-2.35.1.jar. A failed
     # check is logged as ERROR in verify.txt.
-    $excludedLogs = "security.txt", "*-tools.txt", "*-tools.csv"
+    $excludedLogs = "verify.txt", "security.txt", "*-tools.txt", "*-tools.csv", "verify-summary.json", "menu-coverage.json",
+        "metadata-validation.txt", "pester-output.txt", "pester-results.xml", "menu-output.txt",
+        "shortcut-results.csv", "context-menu-results.csv"
 
     $warnings = Get-ChildItem .\log\* -Recurse -Exclude $excludedLogs | Select-String -Pattern "warning" | Where-Object {
         # npm audit advisory titles ("pkg: ... - https://github.com/advisories/GHSA-...") can
@@ -347,6 +359,13 @@ function Get-LogIssues {
         $_.Line -notmatch "LUMEN/src/sigma-master"
     }
 
+    # Match the severity only. A successful tool name or a reference to
+    # -ShowErrors in the details must never turn a warning into a failure.
+    if (Test-Path .\log\verify.txt) {
+        $errors = @($errors | Where-Object { $_ }) + @(Select-String -Path .\log\verify.txt -Pattern '^(?:[\d: -]+ - )?ERROR\b')
+        $warnings = @($warnings | Where-Object { $_ }) + @(Select-String -Path .\log\verify.txt -Pattern '^(?:[\d: -]+ - )?WARNING\b')
+    }
+
     return [PSCustomObject]@{
         Warnings = $warnings
         Errors   = $errors
@@ -361,25 +380,25 @@ $ProgressPreference = "SilentlyContinue"
 # Ensure that we have the necessary tools installed
 if (! (Get-Command "git.exe" -ErrorAction SilentlyContinue)) {
     Write-DateLog "Error: git.exe not found. Please install Git for Windows and add it to PATH."
-    Exit
+    Exit 1
 }
 
 if (! (Get-Command "rclone.exe" -ErrorAction SilentlyContinue)) {
     Write-DateLog "Error: rclone.exe not found. Please install rclone and add it to PATH."
-    Exit
+    Exit 1
 }
 
 if (! (Get-Command "7z.exe" -ErrorAction SilentlyContinue)) {
     $found = @("${env:ProgramFiles}\7-Zip\7z.exe", "${env:ProgramFiles(x86)}\7-Zip\7z.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
     if (! $found) {
         Write-DateLog "Error: 7z.exe not found. Please install 7-Zip."
-        Exit
+        Exit 1
     }
 }
 
 if (! (Get-Command "winget.exe" -ErrorAction SilentlyContinue)) {
     Write-DateLog "Error: winget.exe not found."
-    Exit
+    Exit 1
 }
 
 if (! $AllowCurlAlias.IsPresent) {
@@ -387,7 +406,7 @@ if (! $AllowCurlAlias.IsPresent) {
 
     if ($cmd.CommandType -eq "Alias") {
         Write-DateLog "Error: curl is an alias to $($cmd.Definition) which won't work in this script."
-        Exit
+        Exit 1
     }
 }
 
@@ -396,7 +415,7 @@ rclone.exe config touch | Out-Null
 
 if ( tasklist | Select-String "(WindowsSandboxClient|WindowsSandboxRemote)" ) {
     Write-DateLog "Sandbox can't be running while updating."
-    Exit
+    Exit 1
 }
 
 if ($AllTools.IsPresent) {
@@ -415,7 +434,7 @@ if ($AllTools.IsPresent) {
 if ($all -eq $false) {
     if (! (Test-Path "${TOOLS}\bin" )) {
         Write-DateLog "No tools directory found. You have to run this script without arguments first."
-        Exit
+        Exit 1
     }
 }
 
@@ -483,7 +502,7 @@ if (! (Test-Path -Path ".\log" )) {
 Get-Date > ".\log\log.txt"
 Get-Date > ".\log\logboost.txt"
 Get-Date > ".\log\jobs.txt"
-Get-Date > ".\log\verify.txt"
+Get-Date | Set-Content ".\log\verify.txt" -Encoding UTF8
 
 # install-logs no longer gets written to (it held per-script stdout/stderr
 # and event log exports added while diagnosing a since-fixed -verify issue).
@@ -512,7 +531,7 @@ if ($all -or $Basic.IsPresent -or $Didier.IsPresent -or $GoLang.IsPresent -or $H
     }
     if (("" -eq $GH_USER) -or ("" -eq $GH_PASS)) {
         Write-DateLog "Error: No GitHub username or token given. Can't continue."
-        Exit
+        Exit 1
     }
     switch (Test-GitHubToken -User $GH_USER -Token $GH_PASS) {
         "invalid" {
@@ -670,19 +689,10 @@ if (!(Test-Path ".\mount\golang")){
 }
 
 if ($Verify.IsPresent -or $VerifyOnSuccess.IsPresent) {
-    $runVerify = $true
-    if ($VerifyOnSuccess.IsPresent -and -not $Verify.IsPresent) {
-        $preVerifyIssues = Get-LogIssues
-        if ($preVerifyIssues.Warnings -or $preVerifyIssues.Errors -or $preVerifyIssues.Failed) {
-            $runVerify = $false
-            Write-DateLog "Skipping verify sandbox: errors, warnings or failures found in log files. Fix these first (see -ShowErrors), then re-run with -Verify."
-        }
-    }
-    if ($runVerify) {
-        Write-DateLog "Verify that tools are available."
-        .\resources\download\verify.ps1 -WorkingDirectory $PWD\resources\download | Out-Null
-        Write-DateLog "Verify done."
-    }
+    . .\scripts\lib\Verification.ps1
+    Write-DateLog "Checking downloads and preparing verification."
+    $verification = Invoke-Verification -OnlyOnSuccess:(!$Verify.IsPresent) -DownloadIssues (Get-LogIssues) `
+        -ExcludedTools $DFIRWS_EXCLUDE_TOOLS -SkipFunctionalTests:$SkipFunctionalTests
 }
 
 if ($ClamScan.IsPresent -and $YaraScan.IsPresent) {
@@ -775,4 +785,9 @@ if ($warnings -or $errors -or $failed) {
     Write-DateLog "No errors, warnings or failures found in log files."
 } elseif (-not $securityFindings) {
     Write-DateLog "Downloads and preparations done."
+}
+
+if (!$ShowErrors -and ($Verify -or $VerifyOnSuccess)) {
+    if (!$verification -or $verification.Counts.Failed -or $errors -or $failed) { exit 1 }
+    exit 0
 }

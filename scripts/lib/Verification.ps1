@@ -1,0 +1,181 @@
+# Host-side checks. Keep individual failures independent so one bad source
+# does not hide the rest of the report.
+function New-VerificationResult {
+    param([string]$Check, [ValidateSet('Passed','Failed','Warning','Skipped')]$Status, [string]$Detail)
+    [pscustomobject]@{ Check = $Check; Status = $Status; Detail = $Detail }
+}
+
+function Test-ScriptSyntax {
+    param([System.IO.FileInfo[]]$Files)
+    foreach ($file in $Files) {
+        $parseErrors = $null
+        $null = [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$null, [ref]$parseErrors)
+        foreach ($issue in $parseErrors) {
+            "$($file.FullName):$($issue.Extent.StartLineNumber) $($issue.Message)"
+        }
+    }
+}
+
+function Test-GeneratedFiles {
+    param([string]$Directory, [string[]]$ExcludedTools)
+    $ErrorActionPreference = 'Stop'
+    $files = Get-ChildItem -LiteralPath $Directory -File
+    $sources = @($files | ForEach-Object {
+        if ($_.Name -match '^(?:tools|verify|install|dfirws_folder|right_click)_(.+)\.(?:ps1|json|reg)$') { $Matches[1] }
+    } | Sort-Object -Unique)
+    if (!$sources) { throw "No generated tool files in $Directory" }
+    foreach ($source in $sources) {
+        try {
+            $doc = Get-Content -Raw -LiteralPath "$Directory/tools_$source.json" | ConvertFrom-Json
+            if ($doc.Tools -isnot [array] -or !$doc.Tools.Count) { throw 'Missing or empty Tools array' }
+            $tools = @($doc.Tools | Where-Object { $_.Name -notin $ExcludedTools })
+            $scripts = foreach ($prefix in 'install','verify','dfirws_folder') {
+                Get-Item -LiteralPath "$Directory/$($prefix)_$source.ps1"
+            }
+            $issues = @(Test-ScriptSyntax $scripts)
+            if ($issues) { throw ($issues -join [Environment]::NewLine) }
+            $commands = @(Get-Content -LiteralPath "$Directory/verify_$source.ps1" | Where-Object { $_ -match '^Test-Command ' })
+            $expected = @(foreach ($tool in $tools) {
+                foreach ($test in $tool.Verify) {
+                    if ($test.Type -eq 'command') { 'Test-Command "{0}" "{1}"' -f $test.Name, $test.Expect }
+                }
+            })
+            if (Compare-Object $expected $commands) { throw "verify_$source.ps1 does not match the included tools" }
+
+            $installs = @(Get-Content -LiteralPath "$Directory/install_$source.ps1" | ForEach-Object { $_.Trim() })
+            foreach ($tool in $tools) {
+                if ($tool.InstallVerifyCommand -and $tool.InstallVerifyCommand.Trim() -notin $installs) {
+                    throw "Missing install command for $($tool.Name)"
+                }
+            }
+            $links = @(Get-Content -LiteralPath "$Directory/dfirws_folder_$source.ps1" | Where-Object { $_ -match '^Add-Shortcut ' })
+            $expectedLinks = @(foreach ($tool in $tools) { $tool.Shortcuts | Where-Object { $_.Lnk } })
+            if ($links.Count -ne $expectedLinks.Count) { throw "Incomplete dfirws_folder_$source.ps1" }
+            $menus = @(foreach ($tool in $tools) { $tool.ContextMenu | Where-Object { $_.Name } })
+            $menus = @($menus | Sort-Object RequiresInstall, Extension, Name, Command -Unique)
+            $groups = @('') + @($menus.RequiresInstall | Where-Object { $_ } | ForEach-Object { ([string]$_).ToLower() } | Sort-Object -Unique)
+            foreach ($group in $groups) {
+                $name = if ($group) { "ondemand_right_click_$($source)_$group.reg" } else { "right_click_$source.reg" }
+                $lines = @(Get-Content -LiteralPath "$Directory/$name")
+                $count = @($menus | Where-Object { [string]$_.RequiresInstall -eq $group }).Count
+                if ($lines[0] -ne 'Windows Registry Editor Version 5.00' -or
+                    @($lines -match '^@=".+?"$').Count -ne $count) { throw "Invalid or incomplete $name" }
+            }
+            New-VerificationResult -Check "Generated $source" -Status Passed -Detail "$($tools.Count) included tools"
+            foreach ($tool in $doc.Tools) {
+                if ($tool.Name -in $ExcludedTools) { New-VerificationResult -Check $tool.Name -Status Skipped -Detail 'Excluded by profile' }
+            }
+        } catch { New-VerificationResult -Check "Generated $source" -Status Failed -Detail "$_" }
+    }
+}
+
+function Invoke-HostVerification {
+    param([string[]]$ExcludedTools)
+    $ErrorActionPreference = 'Stop'
+    try {
+        $files = @(Get-ChildItem -File -Filter '*.ps1')
+        $files += Get-ChildItem resources,setup,scripts,tests,local/defaults -File -Recurse -Filter '*.ps1'
+        $issues = @(Test-ScriptSyntax $files)
+        if ($issues) { throw ($issues -join [Environment]::NewLine) }
+        New-VerificationResult -Check Syntax -Status Passed -Detail "$($files.Count) scripts"
+    } catch { New-VerificationResult -Check Syntax -Status Failed -Detail "$_" }
+
+    try {
+        & pwsh -NoProfile -File scripts/validate-tool-metadata.ps1 -Strict -CoveragePath log/menu-coverage.json *> log/metadata-validation.txt
+        if ($LASTEXITCODE -ne 0 -or !(Test-Path log/menu-coverage.json)) { throw 'See log/metadata-validation.txt' }
+        New-VerificationResult -Check Metadata -Status Passed -Detail 'See log/menu-coverage.json'
+    } catch { New-VerificationResult -Check Metadata -Status Failed -Detail "$_" }
+
+    try {
+        & pwsh -NoProfile -NonInteractive -File scripts/Invoke-VerificationTests.ps1 *> log/pester-output.txt
+        $pesterExit = $LASTEXITCODE
+        if (!(Test-Path log/pester-results.xml)) { throw 'See log/pester-output.txt (requires Pester 5)' }
+        [xml]$tests = Get-Content -Raw log/pester-results.xml
+        foreach ($case in $tests.SelectNodes('//test-case')) {
+            $status = if ($case.result -in 'Ignored','Skipped','Inconclusive') { 'Skipped' }
+                      elseif ($case.success -eq 'True' -or $case.result -eq 'Passed') { 'Passed' }
+                      else { 'Failed' }
+            New-VerificationResult -Check Pester -Status $status -Detail $case.name
+        }
+        if ($pesterExit -ne 0) { throw 'See log/pester-output.txt and log/pester-results.xml' }
+    } catch { New-VerificationResult -Check Pester -Status Failed -Detail "$_" }
+
+    try { Test-GeneratedFiles downloads/dfirws $ExcludedTools }
+    catch { New-VerificationResult -Check 'Generated files' -Status Failed -Detail "$_" }
+}
+
+function Get-SandboxVerification {
+    param([string]$Directory)
+    $ErrorActionPreference = 'Stop'
+    foreach ($line in Get-Content -LiteralPath "$Directory/verify.txt") {
+        if ($line -match '^(?:[\d: -]+ - )?(ERROR|WARNING|SUCCESS)\b') {
+            $status = @{ ERROR = 'Failed'; WARNING = 'Warning'; SUCCESS = 'Passed' }[$Matches[1]]
+            New-VerificationResult -Check Sandbox -Status $status -Detail $line
+        }
+    }
+    if (!(Test-Path "$Directory/verify-complete")) {
+        New-VerificationResult -Check Sandbox -Status Failed -Detail 'No completion record. Check for an interrupted or timed-out sandbox.'
+        return
+    }
+    foreach ($report in 'shortcut','context-menu') {
+        try { $rows = @(Import-Csv -LiteralPath "$Directory/$report-results.csv") }
+        catch {
+            New-VerificationResult -Check $report -Status Failed -Detail "$_"
+            continue
+        }
+        if (!$rows) { New-VerificationResult -Check $report -Status Failed -Detail 'Empty report' }
+        foreach ($row in $rows) {
+            $status = switch -Regex ([string]$row.Status) {
+                '^(OK|SAMPLE OK|PATH OK)' { 'Passed' }
+                '^(MISSING SAMPLE|WARN)' { 'Warning' }
+                '^SKIP' { 'Skipped' }
+                default { 'Failed' }
+            }
+            New-VerificationResult -Check $report -Status $status -Detail "$($row.Extension) $($row.Name) $($row.Status) $($row.Program)"
+        }
+    }
+    New-VerificationResult -Check Sandbox -Status Passed -Detail 'Reached end of sandbox checks'
+}
+
+function Invoke-Verification {
+    param([switch]$OnlyOnSuccess, [switch]$SkipFunctionalTests, $DownloadIssues, [string[]]$ExcludedTools)
+    $ErrorActionPreference = 'Stop'
+    foreach ($file in 'dotnet-tools.txt','dotnet-tools.csv','java-tools.txt','java-tools.csv','python-tools.txt','python-tools.csv',
+        'verify-complete','verify-summary.json','shortcut-results.csv','context-menu-results.csv',
+        'menu-coverage.json','metadata-validation.txt','pester-results.xml','pester-output.txt','menu-output.txt','skip-functional-tests') {
+        if (Test-Path "log/$file") { Remove-Item -LiteralPath "log/$file" }
+    }
+    $results = @(
+        if ($DownloadIssues.Errors -or $DownloadIssues.Failed) {
+            New-VerificationResult -Check Downloads -Status Failed -Detail 'Download errors or failures. Run -ShowErrors for details.'
+        }
+        if ($DownloadIssues.Warnings) { New-VerificationResult -Check Downloads -Status Warning -Detail 'Download warnings. Run -ShowErrors for details.' }
+        if ($OnlyOnSuccess -and ($DownloadIssues.Errors -or $DownloadIssues.Failed -or $DownloadIssues.Warnings)) {
+            New-VerificationResult -Check Verification -Status Skipped -Detail 'Download issues prevented verification'
+        } else {
+            Invoke-HostVerification $ExcludedTools
+            try {
+                if ($SkipFunctionalTests) {
+                    Set-Content log/skip-functional-tests 'Skip'
+                    New-VerificationResult -Check 'Functional tests' -Status Skipped -Detail 'Requested with -SkipFunctionalTests'
+                }
+                & ./resources/download/verify.ps1 | Out-Null
+                Get-SandboxVerification log
+            } catch { New-VerificationResult -Check Sandbox -Status Failed -Detail "$_" }
+        }
+    )
+    $counts = [ordered]@{}
+    foreach ($status in 'Passed','Failed','Warning','Skipped') {
+        $counts[$status] = @($results | Where-Object Status -eq $status).Count
+    }
+    $summary = [pscustomobject]@{ Counts = $counts; Results = $results }
+    $summary | ConvertTo-Json -Depth 5 | Set-Content log/verify-summary.json -Encoding UTF8
+    $messages = foreach ($result in $results) {
+        if ($result.Check -eq 'Sandbox' -and $result.Detail -match '^[\d: -]+ - ') { continue }
+        $label = if ($result.Status -eq 'Failed') { 'ERROR' } else { $result.Status }
+        "$label - $($result.Check) - $($result.Detail)"
+    }
+    if ($messages) { Add-Content log/verify.txt -Value $messages }
+    Write-Host "Verification $($counts.Passed) passed, $($counts.Failed) failed, $($counts.Warning) warnings, $($counts.Skipped) skipped. See log/verify-summary.json."
+    return $summary
+}

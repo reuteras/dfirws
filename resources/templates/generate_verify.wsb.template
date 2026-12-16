@@ -53,11 +53,7 @@
       <SandboxFolder>C:\Users\WDAGUtilityAccount\Desktop\readonly</SandboxFolder>
       <ReadOnly>true</ReadOnly>
     </MappedFolder>
-    <MappedFolder>
-      <HostFolder>__SANDBOX__\readwrite</HostFolder>
-      <SandboxFolder>C:\Users\WDAGUtilityAccount\Desktop\readwrite</SandboxFolder>
-      <ReadOnly>false</ReadOnly>
-    </MappedFolder>
+    <!-- Verification uses a sandbox-local readwrite folder for test output. -->
     <MappedFolder>
       <HostFolder>__SANDBOX__\mount\golang</HostFolder>
       <SandboxFolder>C:\Users\WDAGUtilityAccount\go</SandboxFolder>
