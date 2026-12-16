@@ -135,7 +135,11 @@ Run verification from PowerShell 7 with Pester 5 installed on the host. If neede
 
 `-VerifyOnSuccess` skips verification after download warnings, errors or failures. `-Verify` takes precedence when both switches are supplied. Errors and failures return exit code 1. Warnings and skips alone return 0.
 
-The host checks PowerShell syntax, strict metadata, menu coverage, the Pester suite and generated files for the active profile. The offline sandbox installs tools, checks commands and file types, checks .NET, Java and Python compatibility, generates the environment report and inspects desktop and Start Menu shortcut targets. It checks Explorer registrations, programs and sample availability. The host compares menu registry keys and values with the generated tool metadata and flags stale on-demand fragments. If generated file validation fails, verification skips automatic menu launches and continues the other sandbox checks. Automatic launches use local fixtures and selected benign samples. Missing samples produce warnings. Clipboard actions are skipped. A GUI launch check cannot verify what the window displays. ClamAV and YARA scans remain opt-in.
+The host checks PowerShell syntax, strict metadata, menu coverage, the Pester suite and generated files for the active profile.
+
+The offline sandbox installs tools, checks commands and file types, checks .NET, Java and Python compatibility, generates the environment report and inspects desktop and Start Menu shortcut targets. It checks Explorer registrations, programs and sample availability.
+
+The host compares menu registry keys and values with the generated tool metadata and flags stale on-demand fragments. If generated file validation fails, verification skips automatic menu launches and continues the other sandbox checks. Automatic launches use local fixtures and selected benign samples. Missing samples produce warnings. Clipboard actions are skipped. A GUI launch check cannot verify what the window displays. ClamAV and YARA scans remain opt-in.
 
 Check `log/verify.txt` and `log/verify-summary.json` for results. The same directory contains `metadata-validation.txt`, `menu-coverage.json`, `pester-results.xml`, `pester-output.txt`, `shortcut-results.csv`, `context-menu-results.csv`, `menu-output.txt` and the runtime reports.
 
