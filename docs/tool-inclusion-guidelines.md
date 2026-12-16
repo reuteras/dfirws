@@ -124,7 +124,8 @@ A tool is not complete until its `TOOL_DEFINITIONS` entry is. `scripts/validate-
 - `ContextMenu` entries whenever the tool can take a file on the command line, so it shows up in the right-click menu of the file types it handles (`FileExtensions` is a good starting point). Follow these rules:
   - Use full paths to the tool. The shell started by Explorer does not have the sandbox PATH.
   - When a file association would be inappropriate or duplicates a separate handler, document why with a literal `ContextMenuSkipReason` string. Leave this field out for pending reviews. The validator reports these with `-ShowInfo` and rejects blank reasons or definitions that also declare menu actions.
-  - Set an optional `Group` on a menu entry to put it in a submenu, for example `Group = "Binary analysis"`. Use the same literal label across sources, with letters, digits and single spaces. Groups are created separately for each extension and only when a verb is included. Omit the field for a direct action. Keep short menus flat.
+  - List every extension handled by a menu in `FileExtensions`. The special targets `*` and `directory` do not need entries. Keep action names distinct after punctuation and spaces are replaced by underscores, since Windows merges registry keys from different sources.
+  - Set an optional `Group` on a menu entry to put it in a submenu, for example `Group = "Binary analysis"`. Use the same literal label across sources, starting with a capital letter or digit and using letters, digits and single spaces. Groups are created separately for each extension and only when a verb is included. Omit the field for a direct action. Keep short menus flat.
   - For a terminal verb use `Command = (New-ExplorerCommand 'C:\Tools\bin\example.exe $args[0]')`. PowerShell receives the selected path as a separate argument. GUI programs use a quoted executable and quoted `"%1"`. Use `Extension = "*"` for all files or `"directory"` for folders.
   - Terminal tools run through Windows Terminal and start in `Desktop\readwrite` (`-WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite`). Point output files there, with a timestamp in the name where the tool takes an output path. Avoid `;` in commands, since Windows Terminal treats it as a separator.
   - For tools installed on demand with `dfirws-install.ps1`, set `RequiresInstall` to the install switch name. Make sure `Install-<Name>` in `setup/wscommon.ps1` calls `Import-OnDemandContextMenu -Name <Name>` after a successful install.
@@ -134,6 +135,16 @@ A tool is not complete until its `TOOL_DEFINITIONS` entry is. `scripts/validate-
 - `Shortcuts` placed in the right desktop category folder, so the `Category` matches.
 
 Use `scripts/update-tool-metadata.ps1` to fill empty `Homepage`, `Vendor` and `License` fields.
+
+### Reviewing Explorer coverage
+
+Run `pwsh ./scripts/validate-tool-metadata.ps1 -Strict -ShowInfo -CoveragePath menu-coverage.json`. The metadata job publishes the same JSON as the `menu-coverage` artifact. The report counts tool definitions before profile filtering. It excludes static Windows verbs.
+
+- `ByCategory` and `BySource` count definitions with menus, documented exclusions, pending reviews and definitions without extensions.
+- `Tools` lists individual decisions, reasons and actions. A rule attached to multiple extensions counts once per extension.
+- `UnmappedExtensions` identifies gaps in the sandbox tester. `SampleMapped` means the tester has a lookup or fixture for that extension or action. A generic sample may be unsuitable for a specialized parser.
+
+In a fresh sandbox, run `& "$HOME\Documents\tools\utils\test-context-menus.ps1" -CheckSamples` to resolve local samples and write availability to `results.csv`. This step can unpack archives and create fixtures. It does not launch menu actions. Missing samples are advisory.
 
 ## 9. Proposing a tool
 

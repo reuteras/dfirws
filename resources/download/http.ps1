@@ -1482,6 +1482,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".dd", ".raw", ".E01", ".img", ".vmdk", ".iso")
+    ContextMenuSkipReason = "Mounting requires deliberate device and access settings."
     Tags = @("disk-forensics", "filesystem")
     Notes = "OSFMount is a tool for mounting disk images and virtual hard disks as virtual drives. It can be used for analyzing disk images, accessing files within them, and performing forensic analysis on the mounted images."
     Tips = "Install on demand. Mounts E01, raw, VHD, VMDK and ISO images read-only as drive letters so other tools can parse the file system. Use the write cache option only when you need to boot or modify a copy."
@@ -2110,6 +2111,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".db", ".sqlite")
+    ContextMenuSkipReason = "Collection of separate utilities requiring a choice of operation."
     Tags = @("browser-forensics", "artifact-extraction")
     Notes = "NirSoft browser utilities for cache and history analysis."
     Tips = "Tools are installed in ${TOOLS}\nirsoft."
@@ -2144,6 +2146,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".raw", ".aff4")
+    ContextMenuSkipReason = "Collects memory from a live machine. A memory image is output."
     Tags = @("memory-forensics", "acquisition")
     Notes = "winpmem is a Windows memory acquisition driver."
     Tips = "The driver is downloaded to C:\downloads."
@@ -2229,7 +2232,7 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".gpg", ".asc", ".pgp")
+    FileExtensions = @(".gpg", ".asc", ".pgp", ".sig")
     # Added to the right-click menu by dfirws-install.ps1 -Gpg4win.
     ContextMenu = @(
         foreach ($gpgExtension in @(".gpg", ".asc", ".pgp", ".sig")) {
@@ -2287,6 +2290,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".html", ".htm")
+    ContextMenuSkipReason = "Do not open untrusted evidence as active web content."
     Tags = @("browser", "network")
     Notes = "Tor Browser is a privacy-focused web browser based on Firefox."
     Tips = "Only useful in the network sandbox. After installation, the shortcut is replaced with the installed application."
@@ -2383,6 +2387,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".hc", ".tc")
+    ContextMenuSkipReason = "Mounting requires deliberate device and access settings."
     Tags = @("encryption", "disk-forensics")
     Notes = "VeraCrypt is a disk encryption tool."
     Tips = "After installation, the shortcut is replaced with the installed application."
@@ -2623,6 +2628,7 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".pcap", ".pcapng")
+    ContextMenuSkipReason = "Shared runtime, driver or font dependency."
     Tags = @("network-analysis", "pcap")
     Notes = "Npcap packet capture driver installer."
     Tips = "This is a manual install."
@@ -2914,6 +2920,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".pcap", ".pcapng")
+    ContextMenuSkipReason = "Network service configured for a running analysis session."
     Tags = @("network-analysis", "pcap", "decryption")
     Notes = "PolarProxy is a transparent TLS and SSL inspection proxy created for incident responders, malware analysts and security researchers."
     Tips = "Transparent TLS proxy that writes decrypted traffic as PCAP for Wireshark and NetworkMiner. Install its root CA in the client you are inspecting and use the network enabled sandbox when the client needs internet."
@@ -3005,6 +3012,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".asm")
+    ContextMenuSkipReason = "Assembler requires a deliberate build target."
     Tags = @("reverse-engineering", "cli")
     Notes = "FASM is a fast assembler for x86 and x86-64 architectures."
     Tips = "FASM is installed in ${TOOLS}\fasm."
@@ -3133,6 +3141,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".json")
+    ContextMenuSkipReason = "Requires a lookup value such as an IP address."
     Tags = @("geolocation", "osint")
     Notes = "geolocus-cli is a geolocation lookup tool."
     Tips = "geolocus-cli is installed in ${TOOLS}\bin."
@@ -3224,6 +3233,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll")
+    ContextMenuSkipReason = "Requires a live process as input."
     Tags = @("reverse-engineering", "api-tracing", "dynamic-analysis")
     Notes = "API Monitor is a tool for monitoring Windows API calls."
     Tips = "After installation, API Monitor is added to the system path."
@@ -3267,6 +3277,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".jar")
+    ContextMenuSkipReason = "Shared runtime, driver or font dependency."
     Tags = @("java", "gui")
     Notes = "JavaFX SDK provides UI libraries for Java applications."
     Tips = "JavaFX SDK is installed in ${TOOLS}\javafx-sdk."
@@ -3467,6 +3478,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".dmp")
+    ContextMenuSkipReason = "Extension loaded inside WinDbg."
     Tags = @("debugging", "dotnet")
     Notes = "MEX is an extension for WinDbg."
     Tips = "MEX is installed in ${TOOLS}\mex."
@@ -3889,6 +3901,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".html", ".htm", ".js", ".css")
+    ContextMenuSkipReason = "Do not open untrusted evidence as active web content."
     Tags = @("browser", "web")
     Notes = "Chrome is a widely used web browser developed by Google. It offers fast browsing, a user-friendly interface, and a wide range of extensions and developer tools, making it popular for both general web browsing and web development."
     Tips = "Install on demand for viewing HTML reports and browser based tools such as CyberChef, LUMEN and hindsight_gui. Keep the sandbox offline when opening untrusted HTML."

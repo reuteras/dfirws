@@ -44,7 +44,7 @@ $TOOL_DEFINITIONS += @{
     )
     Dependencies = @()
     Tags = @("compression", "decompression", "cli")
-    FileExtensions = @(".7z", ".zip")
+    FileExtensions = @(".7z", ".zip", ".rar", ".tar", ".gz", ".xz", ".bz2", ".cab", ".iso")
     ContextMenu = @(
         foreach ($extension in @(".7z", ".zip", ".rar", ".tar", ".gz", ".xz", ".bz2", ".cab", ".iso")) {
             @{

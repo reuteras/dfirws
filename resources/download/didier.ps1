@@ -611,7 +611,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     LicenseUrl = "https://github.com/DidierStevens/DidierStevensSuite"
     Tags = @("malware-analysis", "office", "pdf", "pe-analysis", "deobfuscation")
-    FileExtensions = @()
+    FileExtensions = @(".one", ".pdf", ".eml", ".msi", ".doc", ".docm", ".docx", ".dot", ".dotm", ".dotx", ".xls", ".xlsm", ".xlsx", ".xlt", ".xltm", ".xltx", ".ppt", ".pptm", ".pptx", ".pot", ".potm", ".potx")
     ContextMenu = @(
         @{
             Extension = "*"

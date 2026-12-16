@@ -129,6 +129,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".md", ".markdown")
+    ContextMenuSkipReason = "The configured text editor already handles Markdown files."
     Tags = @("markdown", "documentation")
     Notes = "Obsidian is a powerful knowledge management and note-taking application that allows you to create and link notes in a graph-based structure."
     Tips = "Install on demand for case notes. Create the vault in the readwrite folder so it survives closing the sandbox. Plugins downloaded by dfirws (dataview, kanban, MITRE ATT&CK vault and others) can be installed offline from the Tools folder."
@@ -238,7 +239,7 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".qcow2", ".vmdk", ".vdi", ".img", ".iso")
+    FileExtensions = @(".qcow2", ".vmdk", ".vdi", ".img", ".iso", ".vhd", ".vhdx")
     ContextMenu = @(
         foreach ($extension in @(".qcow2", ".vmdk", ".vdi", ".img", ".vhd", ".vhdx")) {
             @{
@@ -603,6 +604,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".html", ".htm", ".js", ".css")
+    ContextMenuSkipReason = "Do not open untrusted evidence as active web content."
     Tags = @("browser", "web")
     Notes = "Firefox is a fast and secure web browser that can be used to browse the internet, view websites, and manage bookmarks and passwords."
     Tips = "Install on demand as an alternative browser for HTML reports and web based tools. Keep the sandbox offline when opening untrusted HTML."

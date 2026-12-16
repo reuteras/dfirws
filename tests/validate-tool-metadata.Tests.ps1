@@ -170,6 +170,7 @@ Describe "Intentional menu exclusions" {
 Describe "On-demand menu validation" {
     It "requires an import in the matching installer even for a valid switch" {
         $definition = (New-Definition).Replace('    Tips =', @'
+    FileExtensions = @(".csv")
     ContextMenu = @(@{ Name = "Inspect"; Extension = ".csv"; Command = 'tool "%1"'; RequiresInstall = "Viewer" })
     Tips =
 '@)
@@ -188,6 +189,7 @@ Describe "On-demand menu validation" {
 Describe "Context menu groups" {
     It "accepts a group label and rejects registry separators and ambiguous labels" {
         $definition = (New-Definition).Replace('    Tips =', @'
+    FileExtensions = @(".csv")
     ContextMenu = @(@{ Name = "Inspect"; Extension = ".csv"; Group = "File types"; Command = 'tool "%1"' })
     Tips =
 '@)
@@ -196,5 +198,70 @@ Describe "Context menu groups" {
         $result = Invoke-Validator (New-FixtureRepo $invalid)
         $result.Output | Should -Match 'invalid menu group'
         $result.ExitCode | Should -Be 1
+    }
+}
+
+Describe "Menu coverage report" {
+    It "rejects a missing extension, relative command and inconsistent group label" {
+        $definition = (New-Definition).Replace('    Tips =', @'
+    FileExtensions = @(".log")
+    ContextMenu = @(@{
+        Extension = ".csv"
+        Name = "Inspect"
+        Group = "file types"
+        Command = (New-ExplorerCommand 'tool.exe $args[0]')
+    })
+    Tips =
+'@)
+        $result = Invoke-Validator (New-FixtureRepo $definition)
+        $result.ExitCode | Should -Be 1
+        $result.Output | Should -Match 'missing from FileExtensions'
+        $result.Output | Should -Match 'absolute program path'
+        $result.Output | Should -Match 'invalid menu group capitalization'
+    }
+
+    It "detects normalized collisions across files in the same group" {
+        $definition = (New-Definition).Replace('    Tips =', @'
+    FileExtensions = @(".csv")
+    ContextMenu = @(@{ Extension = ".csv"; Name = "One-two"; Group = "View"; Command = 'tool "%1"' })
+    Tips =
+'@)
+        $root = New-FixtureRepo $definition
+        $second = $definition.Replace('fixture','second').Replace('One-two','One two')
+        $second | Set-Content "$root/resources/download/other.ps1"
+        $result = Invoke-Validator $root
+        $result.ExitCode | Should -Be 1
+        $result.Output | Should -Match 'registry key collision'
+        $second.Replace('View','Identify') | Set-Content "$root/resources/download/other.ps1"
+        (Invoke-Validator $root).ExitCode | Should -Be 0
+    }
+
+    It "summarizes sources, categories and sample mappings without executing scripts" {
+        $definition = (New-Definition).Replace('    Tips =', @'
+    FileExtensions = @(".csv", ".log")
+    ContextMenu = @(
+        foreach ($ext in @(".csv", ".log")) {
+            @{ Extension = $ext; Name = "Inspect"; Command = (New-ExplorerCommand 'C:\Tools\tool.exe $args[0]') }
+        }
+    )
+    Tips =
+'@)
+        $root = New-FixtureRepo $definition
+        New-Item -ItemType Directory -Path "$root/setup/utils" | Out-Null
+        @'
+throw "This file must never be executed"
+$SAMPLE_MAP = [ordered]@{ ".csv" = @("$SAMPLES/sample.csv") }
+'@ | Set-Content "$root/setup/utils/test-context-menus.ps1"
+        $path = Join-Path $root 'coverage report.json'
+        & pwsh -NoProfile -File $script:validator -RepoRoot $root -Strict -CoveragePath $path
+        $LASTEXITCODE | Should -Be 0
+        $report = Get-Content -Raw -LiteralPath $path | ConvertFrom-Json
+        $report.Total | Should -Be 1
+        $report.BySource[0].Name | Should -Be 'fixture'
+        $report.ByCategory[0].Name | Should -Be 'Network'
+        $report.ByCategory[0].WithMenu | Should -Be 1
+        $report.UnmappedExtensions.Count | Should -Be 1
+        $report.UnmappedExtensions[0] | Should -Be '.log'
+        $report.Tools[0].Actions[0].SampleMapped | Should -BeTrue
     }
 }

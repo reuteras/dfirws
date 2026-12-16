@@ -416,7 +416,7 @@ Describe "Sandbox menu discovery" {
         foreach ($fn in $ast.FindAll({
             param($node)
             $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and
-                $node.Name -in 'Get-MenuLeaf', 'Get-CommandPlan'
+                $node.Name -in 'Get-MenuLeaf', 'Get-CommandPlan', 'Get-SampleFile'
         }, $true)) {
             . ([scriptblock]::Create($fn.Extent.Text))
         }
@@ -432,6 +432,23 @@ Describe "Sandbox menu discovery" {
         $actions.Count | Should -Be 2
         ($actions | Where-Object Name -eq 'Tool').Group | Should -Be 'Scan'
         ($actions | Where-Object Name -eq 'Direct').Group | Should -Be ''
+    }
+
+    It "generates local samples without the external sample repository" {
+        $resolvedSamples = @{}
+        $OUT_DIR = $TestDrive
+        foreach ($extension in '.log', '.txt', '.tsv', '.gv', '.yar', '.yara') {
+            $sample = Get-SampleFile -Extension $extension
+            (Get-Item -LiteralPath $sample).Length | Should -BeGreaterThan 0
+            [IO.Path]::GetExtension($sample) | Should -Be $extension
+            Get-SampleFile -Extension $extension | Should -Be $sample
+        }
+    }
+
+    It "keeps sample discovery separate from executing menu actions" {
+        $sets = (Get-Command $runner).ParameterSets
+        ($sets | Where-Object Name -eq 'Samples').Parameters.Name | Should -Not -Contain 'Run'
+        ($sets | Where-Object Name -eq 'Run').Parameters.Name | Should -Not -Contain 'CheckSamples'
     }
 
     It "recognizes folder reports and PowerShell hash commands" {
