@@ -29,6 +29,25 @@ Describe 'Generated verification files' {
         (Test-GeneratedFiles downloads/dfirws $DFIRWS_EXCLUDE_TOOLS).Status | Should -Not -Contain Failed
     }
 
+    It 'detects changed <field> even when the verb count is unchanged' -ForEach @(
+        @{ field = 'command'; original = 'tool '; replacement = 'other ' }
+        @{ field = 'extension'; original = '.txt'; replacement = '.log' }
+        @{ field = 'label'; original = 'Open'; replacement = 'OPEN' }
+    ) {
+        $path = 'downloads/dfirws/ondemand_right_click_test_tool.reg'
+        $content = Get-Content -Raw $path
+        Set-Content $path $content.Replace($original, $replacement)
+        (Test-GeneratedFiles downloads/dfirws $DFIRWS_EXCLUDE_TOOLS).Status | Should -Contain Failed
+    }
+
+    It 'rejects a stale fragment for <name>' -ForEach @(
+        @{ name = 'test_old' }
+        @{ name = 'removed_tool' }
+    ) {
+        Copy-Item downloads/dfirws/ondemand_right_click_test_tool.reg "downloads/dfirws/ondemand_right_click_$name.reg"
+        (Test-GeneratedFiles downloads/dfirws $DFIRWS_EXCLUDE_TOOLS).Status | Should -Contain Failed
+    }
+
     It 'rejects incomplete or malformed <file>' -ForEach @(
         @{ file = 'verify_test.ps1' }
         @{ file = 'install_test.ps1' }
@@ -80,6 +99,14 @@ Set-Content log/context-menu-results.csv @('Name,Status','Open,MISSING SAMPLE','
         $summary.Results.Check | Should -Contain 'shortcut'
         Get-Content log/verify.txt -Raw | Should -Match 'ERROR - Pester'
         (Get-Content log/verify-summary.json -Raw | ConvertFrom-Json).Counts.Failed | Should -Be 2
+    }
+
+    It 'prevents menu launches after generated file failures while collecting sandbox results' {
+        Mock Invoke-HostVerification { New-VerificationResult -Check 'Generated menus' -Status Failed -Detail 'stale registration' }
+        $summary = Invoke-Verification
+        Test-Path log/skip-functional-tests | Should -BeTrue
+        $summary.Counts.Failed | Should -Be 1
+        $summary.Results.Check | Should -Contain 'shortcut'
     }
 
     It 'rejects a watchdog signal without a completion record' {
