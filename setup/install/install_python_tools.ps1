@@ -1716,6 +1716,7 @@ $TOOL_DEFINITIONS += @{
     ContextMenu = @(
         @{
             Extension = "*"
+            Group     = "Identify"
             Name      = "Magika"
             Command   = (New-ExplorerCommand 'C:\venv\bin\magika.exe $args[0]')
         }
@@ -2167,6 +2168,7 @@ $TOOL_DEFINITIONS += @{
     ContextMenu = @(
         @{
             Extension = "*"
+            Group     = "View"
             Name      = "ezhexviewer"
             Command   = '"C:\venv\bin\ezhexviewer.exe" "%1"'
         }
@@ -2399,6 +2401,7 @@ $TOOL_DEFINITIONS += @{
     ContextMenu = @(
         @{
             Extension = ".exe"
+            Group     = "Extract"
             Name      = "pyinstxtractor-ng (extract to readwrite)"
             Command   = (New-ExplorerCommand 'C:\venv\bin\pyinstxtractor-ng.exe $args[0]')
         }
@@ -2759,6 +2762,7 @@ $TOOL_DEFINITIONS += @{
     ContextMenu = @(
         @{
             Extension = "*"
+            Group     = "View"
             Name      = "VisiData (tabular viewer)"
             Command   = (New-ExplorerCommand 'C:\venv\bin\visidata.exe $args[0]')
         }

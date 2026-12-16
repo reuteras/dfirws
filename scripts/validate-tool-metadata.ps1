@@ -119,8 +119,17 @@ function Test-MenuDefinition {
             $fields[$pair.Item1.SafeGetValue()] = $pair.Item2
         }
         foreach ($field in $fields.Keys) {
-            if ($field -notin 'Name', 'Extension', 'Command', 'Icon', 'RequiresInstall') {
+            if ($field -notin 'Name', 'Extension', 'Command', 'Icon', 'RequiresInstall', 'Group') {
                 $errors.Add("$Location unknown menu field '$field'")
+            }
+        }
+        if ($fields.ContainsKey('Group')) {
+            $group = $fields.Group
+            if ($group -isnot [System.Management.Automation.Language.PipelineAst] -or
+                $group.PipelineElements[0] -isnot [System.Management.Automation.Language.CommandExpressionAst] -or
+                $group.PipelineElements[0].Expression -isnot [System.Management.Automation.Language.StringConstantExpressionAst] -or
+                $group.PipelineElements[0].Expression.Value -notmatch '^[a-z0-9]+(?: [a-z0-9]+)*$') {
+                $errors.Add("$Location invalid menu group. Use a literal label containing letters, digits and single spaces.")
             }
         }
         $command = [string]$fields['Command']

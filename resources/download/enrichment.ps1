@@ -469,11 +469,13 @@ $TOOL_DEFINITIONS += @{
         if ((Test-ToolIncluded -ToolName "YARA") -and (Test-Path -LiteralPath ".\enrichment\yara\packages\core\yara-rules-core.yar")) {
             @{
                 Extension = "*"
+                Group     = "Scan"
                 Name      = "YARA (Forge core)"
                 Command   = (New-ExplorerCommand 'C:\Tools\bin\yara.exe -w C:\enrichment\yara\packages\core\yara-rules-core.yar $args[0]')
             }
             @{
                 Extension = "directory"
+                Group     = "Scan"
                 Name      = "YARA (recursive Forge core to readwrite)"
                 Command   = (New-ExplorerCommand 'C:\Tools\bin\yara.exe -w -r C:\enrichment\yara\packages\core\yara-rules-core.yar $args[0] | Tee-Object -FilePath yara-core-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).txt')
             }
@@ -507,11 +509,13 @@ $TOOL_DEFINITIONS += @{
         if ((Test-ToolIncluded -ToolName "YARA") -and (Test-Path -LiteralPath ".\enrichment\yara\packages\extended\yara-rules-extended.yar")) {
             @{
                 Extension = "*"
+                Group     = "Scan"
                 Name      = "YARA (Forge extended)"
                 Command   = (New-ExplorerCommand 'C:\Tools\bin\yara.exe -w C:\enrichment\yara\packages\extended\yara-rules-extended.yar $args[0]')
             }
             @{
                 Extension = "directory"
+                Group     = "Scan"
                 Name      = "YARA (recursive Forge extended to readwrite)"
                 Command   = (New-ExplorerCommand 'C:\Tools\bin\yara.exe -w -r C:\enrichment\yara\packages\extended\yara-rules-extended.yar $args[0] | Tee-Object -FilePath yara-extended-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).txt')
             }

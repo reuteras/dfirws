@@ -418,7 +418,16 @@ dfirws.wsb  (or network_dfirws.wsb)
 
 When `WSDFIR_RIGHTCLICK` is `Yes` (the default) the sandbox adds a **dfirws** submenu to the right-click menu of the file types the tools handle, for example `.evtx`, `.lnk`, `.pdf`, Office files, `.msg`, `.pst`, `.msi` and `.pcap`. Set `WSDFIR_CLASSIC_MENU` to `No` to keep the Windows 11 menu, where the entries are under **Show more options**. Terminal entries start in *Desktop\readwrite* and tools that write files put their output there.
 
-Use **dfirws - all files** for identification, metadata, strings and hex viewers. Tool entries follow the selected profile. **dfirws - Hash** calculates individual hashes or all five at once. **dfirws - Folder** exports a recursive inventory, SHA256 manifest or duplicate groups to timestamped CSV files in `Desktop\readwrite`. Reports include byte counts and UTC modification times. Files with matching SHA256 values appear together in duplicate reports.
+Tool entries follow the selected profile. Groups appear when at least one action is available. Most file types keep a single list of actions.
+
+| Menu | Actions |
+| --- | --- |
+| **dfirws - all files** | Identify, View, Binary analysis, Strings and hashes, Scan |
+| **dfirws - PE (EXE)** | Headers and imports, Signatures and resources, Managed code, Extract |
+| **dfirws - PE (DLL)** | Headers and imports, Signatures and resources, Managed code, FLOSS |
+| **dfirws - Folder** | Inventory, Hashes and duplicates, File types and metadata, Event logs, Scan |
+
+To inspect a renamed executable, use **all files → Binary analysis**. To copy a digest, use **Hash → Copy to clipboard**. **dfirws - Hash** calculates individual hashes or all five at once. **dfirws - Folder** exports a recursive inventory, SHA256 manifest or duplicate groups to timestamped CSV files in `Desktop\readwrite`. Reports include byte counts and UTC modification times. Files with matching SHA256 values appear together in duplicate reports.
 
 Folder reports also cover extension counts and sizes, empty files and directories, and a text tree of relative paths. ExifTool can export recursive metadata, list detected types or flag possible extension mismatches. Treat mismatches as leads because formats can share a container or use several valid suffixes. Sigcheck inventories signatures offline with revocation checks disabled. Hayabusa and Chainsaw process folders of event logs.
 
@@ -432,7 +441,7 @@ Regenerate the tool files with `downloadFiles.ps1` and start a fresh sandbox aft
 & "$HOME\Documents\tools\utils\test-context-menus.ps1" -Run
 ```
 
-It runs every entry against a sample from [dfirws-sample-files](https://github.com/reuteras/dfirws-sample-files) and writes `Desktop\readwrite\context-menu-test\<time>\results.csv`. The files the tools create go to `output\` in the same folder. Remove `Desktop\readwrite\context-menu-test` to clean up after testing.
+It follows nested menus and skips clipboard writes. Use `-Filter "Managed code"` to check a single group. It tests available actions with local fixtures and samples from [dfirws-sample-files](https://github.com/reuteras/dfirws-sample-files) and writes `Desktop\readwrite\context-menu-test\<time>\results.csv`. The files the tools create go to `output\` in the same folder. Remove `Desktop\readwrite\context-menu-test` to clean up after testing.
 
 **Report problems with the right-click menus as [issues](https://github.com/reuteras/dfirws/issues).** Please include:
 
