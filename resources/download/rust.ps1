@@ -52,6 +52,12 @@ if (Test-Path -Path "${ROOT_PATH}\mount\Tools\cargo\.crates.toml" ) {
     ${STATUS} = $false
 }
 
+# Rebuild cached menus when the sandbox tool definitions have changed.
+$rustMenu = "${ROOT_PATH}\downloads\dfirws\right_click_rust.reg"
+if (!(Test-Path $rustMenu) -or (Get-Item $rustMenu).LastWriteTimeUtc -lt (Get-Item "${ROOT_PATH}\setup\install\install_rust_tools.ps1").LastWriteTimeUtc) {
+    ${STATUS} = $false
+}
+
 if (! ${STATUS}) {
     if (! (Test-Path -Path "${ROOT_PATH}\tmp\cargo" )) {
         New-Item -ItemType Directory -Force -Path "${ROOT_PATH}\tmp\cargo" | Out-Null

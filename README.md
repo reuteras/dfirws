@@ -420,6 +420,10 @@ When `WSDFIR_RIGHTCLICK` is `Yes` (the default) the sandbox adds a **dfirws** su
 
 Use **dfirws - all files** for identification, metadata, strings and hex viewers. Tool entries follow the selected profile. **dfirws - Hash** calculates individual hashes or all five at once. **dfirws - Folder** exports a recursive inventory, SHA256 manifest or duplicate groups to timestamped CSV files in `Desktop\readwrite`. Reports include byte counts and UTC modification times. Files with matching SHA256 values appear together in duplicate reports.
 
+Folder reports also cover extension counts and sizes, empty files and directories, and a text tree of relative paths. ExifTool can export recursive metadata, list detected types or flag possible extension mismatches. Treat mismatches as leads because formats can share a container or use several valid suffixes. Sigcheck inventories signatures offline with revocation checks disabled. Hayabusa and Chainsaw process folders of event logs.
+
+Use the file menus to inspect disk partitions, export MFT and USN records, run registry plugins, check Office encryption and examine email headers. QEMU image information and VLC playback appear after installing the respective applications with `dfirws-install.ps1`.
+
 File-specific actions include read-only SQLite inspection, archive listing and integrity checks, JSON and CSV inspection, media metadata, QR decoding and exports to Markdown, JSONL or PCAPNG. YARA scans appear for available Forge core and extended rules. ClamAV scans appear after installation.
 
 Regenerate the tool files with `downloadFiles.ps1` and start a fresh sandbox after updating menus. To check them in a running sandbox, run:

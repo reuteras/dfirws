@@ -513,6 +513,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".json", ".jsonl")
+    ContextMenu = @(
+        @{
+            Extension = ".json"
+            Name      = "fx (interactive JSON viewer)"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\fx.exe $args[0]')
+        }
+    )
     Tags = @("json", "data-processing", "visualization")
     Notes = "fx is a terminal JSON viewer and processor."
     Tips = "Interactive JSON viewer: use the arrow keys to expand, / to search and JavaScript expressions to filter, for example fx data.json '.items.map(x => x.name)'."
@@ -1269,6 +1276,18 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".zst")
+    ContextMenu = @(
+        @{
+            Extension = ".zst"
+            Name      = "Zstandard (decompress to readwrite)"
+            Command   = (New-ExplorerCommand 'C:\Tools\zstd\zstd.exe -d $args[0] -o decompressed-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).bin')
+        }
+        @{
+            Extension = ".zst"
+            Name      = "Zstandard (test integrity)"
+            Command   = (New-ExplorerCommand 'C:\Tools\zstd\zstd.exe -t $args[0]')
+        }
+    )
     Tags = @("compression", "decompression", "cli")
     Notes = "Zstandard is a fast lossless compression algorithm."
     Tips = "Decompress Zstandard archives, used by some EDR exports and package formats. 'zstd -l' lists archive information and -T0 uses all cores."
@@ -2029,6 +2048,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".automaticDestinations-ms", ".customDestinations-ms", ".lnk")
+    ContextMenuSkipReason = "Use JLECmd for direct file selection and the browser for interactive analysis."
     Tags = @("windows", "forensics", "artifact-extraction")
     Notes = "Automatic/Custom Destinations & LNK (MS-SHLLINK) Browser"
     Tips = "Parses Jump Lists and LNK files with full MS-SHLLINK detail (target, volume, MAC address, timestamps). Export to CSV for timelines; JLECmd from the Zimmerman tools is the command line alternative."
@@ -2070,6 +2090,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".mft")
+    ContextMenuSkipReason = "Use dfir_ntfs for direct MFT selection and the browser for interactive analysis."
     Tags = @("ntfs", "filesystem", "forensics")
     Notes = "`$MFT directory tree reconstruction & FILE record info"
     Tips = "Rebuilds the directory tree from the MFT and shows FILE record details, including STANDARD_INFORMATION and FILE_NAME timestamps for timestomping checks."
@@ -2111,6 +2132,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".pf")
+    ContextMenuSkipReason = "The GUI uses its own file picker. PECmd handles direct file selection."
     Tags = @("windows", "forensics", "filesystem")
     Notes = "Prefetch Browser is a tool for analyzing Windows Prefetch files, which can provide valuable information about program execution and system activity."
     Tips = "Shows run counts, last run times, volumes and referenced files for each .pf file. Compare with PECmd output from the Zimmerman tools when in doubt."
@@ -2411,6 +2433,7 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".exe", ".elf")
+    ContextMenuSkipReason = "Extension loaded by Ghidra."
     Tags = @("reverse-engineering", "golang")
     Notes = "GoLang extension for Ghidra."
     Tips = "Recovers Go function names, types and strings in Ghidra. Install it, then re-analyse the Go binary with the analyzer enabled."
@@ -2444,6 +2467,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".ps1", ".psm1", ".psd1")
+    ContextMenuSkipReason = "Do not execute selected evidence as a script."
     Tags = @("scripting", "shell", "automation")
     Notes = "PowerShell is a task automation and configuration management framework from Microsoft."
     Tips = "Latest PowerShell release from GitHub, linked into Program Files\PowerShell\7. The Windows Terminal profile uses it by default."
@@ -2473,6 +2497,7 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".exe", ".dll", ".elf", ".bin", ".so")
+    ContextMenuSkipReason = "Extension loaded by Ghidra."
     Tags = @("reverse-engineering", "disassembler", "decompiler")
     Notes = "Binary Type Inference Ghidra Plugin"
     Tips = "Binary type inference plugin that improves variable and parameter types in the decompiler. Run its analyzer after auto analysis."
@@ -2502,6 +2527,7 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".exe", ".dll", ".elf", ".bin", ".so")
+    ContextMenuSkipReason = "Extension loaded by Ghidra."
     Tags = @("reverse-engineering", "disassembler", "visualization")
     Notes = "Code Coverage Exploration Plugin for Ghidra."
     Tips = "Visualises code coverage data (DynamoRIO drcov, Pin) inside Ghidra so you can see which code paths a sample executed."
@@ -2534,6 +2560,7 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".exe", ".dll", ".elf", ".bin", ".so")
+    ContextMenuSkipReason = "Extension loaded by Ghidra."
     Tags = @("reverse-engineering", "mcp", "ai", "plugins")
     Notes = "Ghidra extension implementing MCP server for AI-assisted reverse engineering. Enable in Ghidra via File > Configure > Configure Plugins. Server runs on localhost:8080 by default."
     Tips = "Start the MCP server from Window > GhidrAssistMCP in Ghidra. Connect opencode-ai or other MCP clients to <http://localhost:8080/sse>."
@@ -2789,6 +2816,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".sys")
+    ContextMenu = @(
+        foreach ($extension in @(".exe", ".dll", ".sys")) {
+            @{
+                Extension = $extension
+                Name      = "readpe (headers)"
+                Command   = (New-ExplorerCommand 'C:\Tools\pev\readpe.exe $args[0]')
+            }
+        }
+    )
     Tags = @("pe-analysis", "reverse-engineering")
     Notes = "The PE file analysis toolkit"
     Tips = "The pev toolkit: readpe for headers, pescan for suspicious indicators, pehash for hashes and imphash, pestr for strings, pedis for disassembly and pesec for security features."
@@ -2830,6 +2866,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".dit")
+    ContextMenuSkipReason = "Open the DIT database from the application File menu."
     Tags = @("windows", "network-analysis", "forensics")
     Notes = "Tool for viewing NTDS.dit Active Directory database files."
     Tips = "Browse users, groups, computers and attributes in an offline NTDS.dit. Copy the file from a shadow copy or image first."
@@ -3071,6 +3108,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".txt", ".log", ".xml", ".json", ".csv", ".ps1", ".py", ".js")
+    ContextMenuSkipReason = "The selected editor is already registered for all files by start_sandbox.ps1."
     Tags = @("text-editor", "code-editor")
     Notes = "Notepad++ is a free source code editor and Notepad replacement that supports several programming languages."
     Tips = "Default text editor in the sandbox with the ComparePlus and DSpellCheck plugins. Use Search -> Find in Files for a quick grep across a folder and the Language menu for syntax highlighting."
@@ -3892,6 +3930,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".dd", ".raw", ".E01", ".img", ".vmdk")
+    ContextMenu = @(
+        foreach ($extension in @(".dd", ".raw", ".E01", ".img", ".vmdk")) {
+            @{
+                Extension = $extension
+                Name      = "Sleuth Kit (partition layout)"
+                Command   = (New-ExplorerCommand 'C:\Tools\sleuthkit\bin\mmls.exe $args[0]')
+            }
+        }
+    )
     Tags = @("disk-forensics", "filesystem", "forensics")
     Notes = "The Sleuth Kit® (TSK) is a library and collection of command line digital forensics tools that allow you to investigate volume and file system data. The library can be incorporated into larger digital forensics tools and the command line tools can be directly used to find evidence."
     Tips = "Command line file system tools: mmls for partitions, fls for listing files, icat to extract by inode, tsk_recover for bulk recovery, blkls for unallocated space and mactime for timelines."
@@ -4016,6 +4063,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".db")
+    ContextMenu = @(
+        @{
+            Extension = ".db"
+            Name      = "Thumbcache Viewer"
+            Command   = '"C:\Tools\thumbcacheviewer\thumbcache_viewer.exe" "%1"'
+        }
+    )
     Tags = @("windows", "forensics", "metadata")
     Notes = "Thumbcache Viewer - Extract Windows Vista, Windows 7, Windows 8, Windows 8.1, and Windows 10 thumbcache database files."
     Tips = "Extracts thumbnails from Windows thumbcache databases, which can show images that were later deleted. Map entries to file names with the Windows Search database (Windows.edb)."
@@ -4411,6 +4465,11 @@ $TOOL_DEFINITIONS += @{
     FileExtensions = @(".evtx")
     ContextMenu = @(
         @{
+            Extension = "directory"
+            Name      = "Chainsaw (recursive Sigma hunt to CSV)"
+            Command   = (New-ExplorerCommand 'C:\Tools\chainsaw\chainsaw.exe hunt $args[0] -s C:\git\sigma\rules --mapping C:\Tools\chainsaw\mappings\sigma-event-logs-all.yml --csv --output chainsaw-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff)')
+        }
+        @{
             Extension = ".evtx"
             Name      = "chainsaw hunt (Sigma, CSV to readwrite)"
             Command   = (New-ExplorerCommand 'C:\Tools\chainsaw\chainsaw.exe hunt $args[0] -s C:\git\sigma\rules --mapping C:\Tools\chainsaw\mappings\sigma-event-logs-all.yml --csv --output C:\Users\WDAGUtilityAccount\Desktop\readwrite\chainsaw-$(Get-Date -Format yyyyMMdd-HHmmss)')
@@ -4656,6 +4715,11 @@ $TOOL_DEFINITIONS += @{
     )
     FileExtensions = @(".evtx")
     ContextMenu = @(
+        @{
+            Extension = "directory"
+            Name      = "Hayabusa (recursive EVTX timeline to CSV)"
+            Command   = (New-ExplorerCommand 'C:\Tools\hayabusa\hayabusa.exe dfir-timeline -w -d $args[0] -o hayabusa-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).csv')
+        }
         @{
             Extension = ".evtx"
             Name      = "hayabusa dfir-timeline (to readwrite)"
@@ -5144,6 +5208,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll")
+    ContextMenu = @(
+        foreach ($extension in @(".exe", ".dll")) {
+            @{
+                Extension = $extension
+                Name      = "Dependencies (import viewer)"
+                Command   = '"C:\Tools\Dependencies\DependenciesGui.exe" "%1"'
+            }
+        }
+    )
     Tags = @("pe-analysis", "binary-analysis", "windows", "gui")
     Notes = "Dependencies is a tool to view dependencies of Windows binaries."
     Tips = "Modern Dependency Walker replacement showing DLL imports, API sets and delay loads. Use -chain from the command line to list the full dependency tree and spot missing or hijackable DLLs."
@@ -5632,12 +5705,12 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".pcap"
             Name      = "PQSee (post-quantum crypto, CSV to readwrite)"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\pqsee.exe analyze '%1' C:\Users\WDAGUtilityAccount\Desktop\readwrite\pqsee-`$(Get-Date -Format yyyyMMdd-HHmmss) --summary"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\pqsee.exe analyze $args[0] pqsee-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) --summary')
         },
         @{
             Extension = ".pcapng"
             Name      = "PQSee (post-quantum crypto, CSV to readwrite)"
-            Command   = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -Command C:\Tools\bin\pqsee.exe analyze '%1' C:\Users\WDAGUtilityAccount\Desktop\readwrite\pqsee-`$(Get-Date -Format yyyyMMdd-HHmmss) --summary"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\pqsee.exe analyze $args[0] pqsee-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) --summary')
         }
     )
     Tags = @("network-analysis", "pcap", "cryptography", "protocol-analysis")

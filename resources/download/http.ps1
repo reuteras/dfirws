@@ -1066,6 +1066,20 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".sys")
+    ContextMenu = @(
+        @{
+            Extension = "directory"
+            Name      = "Sigcheck (recursive signatures to CSV)"
+            Command   = (New-ExplorerCommand 'C:\Tools\sysinternals\sigcheck64.exe -accepteula -nobanner -r -s -e -c $args[0] > signatures-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).csv')
+        }
+        foreach ($extension in @(".exe", ".dll", ".sys")) {
+            @{
+                Extension = $extension
+                Name      = "Sigcheck (version and signature)"
+                Command   = (New-ExplorerCommand 'C:\Tools\sysinternals\sigcheck64.exe -accepteula -nobanner -r -a $args[0]')
+            }
+        }
+    )
     Tags = @("windows", "debugging", "monitoring")
     Notes = "Sysinternals Suite is a collection of utilities for Windows."
     Tips = "Sysinternals Suite is installed in ${TOOLS}\sysinternals."
@@ -1197,6 +1211,21 @@ $TOOL_DEFINITIONS += @{
     )
     FileExtensions = @(".jpg", ".jpeg", ".png", ".gif", ".tiff", ".pdf", ".doc", ".docx", ".mp4")
     ContextMenu = @(
+        @{
+            Extension = "directory"
+            Name      = "Possible extension mismatches (CSV to readwrite)"
+            Command   = (New-ExplorerCommand 'C:\Users\WDAGUtilityAccount\Documents\tools\utils\Export-FolderReport.ps1 mismatch $args[0]')
+        }
+        @{
+            Extension = "directory"
+            Name      = "File types by content (CSV to readwrite)"
+            Command   = (New-ExplorerCommand 'C:\Users\WDAGUtilityAccount\Documents\tools\utils\Export-FolderReport.ps1 types $args[0]')
+        }
+        @{
+            Extension = "directory"
+            Name      = "ExifTool (recursive metadata to CSV)"
+            Command   = (New-ExplorerCommand 'C:\Tools\exiftool\exiftool.exe -r -csv -ext * $args[0] > metadata-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).csv')
+        }
         @{
             Extension = "*"
             Name      = "ExifTool (show metadata)"
@@ -1532,6 +1561,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".evtx")
+    ContextMenu = @(
+        @{
+            Extension = ".evtx"
+            Name      = "FullEventLogView (open saved log)"
+            Command   = (New-ExplorerCommand 'C:\Tools\FullEventLogView\FullEventLogView.exe /DataSource 3 /LogFolder (Split-Path -LiteralPath $args[0]) /LogFolderWildcard ([IO.Path]::GetFileName($args[0])) /TimeFilter 0')
+        }
+    )
     Tags = @("log-analysis", "event-log", "windows")
     Notes = "FullEventLogView is a tool for viewing Windows event logs."
     Tips = "FullEventLogView is installed in ${TOOLS}\FullEventLogView."
@@ -3097,6 +3133,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".dot", ".gv")
+    ContextMenu = @(
+        foreach ($extension in @(".dot", ".gv")) {
+            @{
+                Extension = $extension
+                Name      = "Graphviz (render PNG to readwrite)"
+                Command   = (New-ExplorerCommand '& ''C:\Program Files\Graphviz\bin\dot.exe'' -Tpng $args[0] -o graph-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).png')
+            }
+        }
+    )
     Tags = @("visualization", "graph")
     Notes = "Graphviz is a graph visualization software suite."
     Tips = "Graphviz is installed via its MSI and adds tools like dot."
@@ -3226,6 +3271,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".apk")
+    ContextMenu = @(
+        @{
+            Extension = ".apk"
+            Name      = "Apktool (decode to readwrite)"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\apktool.bat d $args[0] -o apk-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff)')
+        }
+    )
     Tags = @("reverse-engineering", "android", "decompiler")
     Notes = "apktool is a tool for reverse engineering Android APK files."
     Tips = "apktool is installed in ${TOOLS}\bin."
@@ -3272,6 +3324,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".php")
+    ContextMenuSkipReason = "Do not execute selected evidence as a script."
     Tags = @("scripting", "web")
     Notes = "PHP is a scripting language widely used for web development."
     Tips = "PHP is installed in ${TOOLS}\php."
@@ -3416,6 +3469,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".res")
+    ContextMenu = @(
+        foreach ($extension in @(".exe", ".dll", ".res")) {
+            @{
+                Extension = $extension
+                Name      = "Resource Hacker (view resources)"
+                Command   = '"C:\Tools\ResourceHacker\ResourceHacker.exe" "%1"'
+            }
+        }
+    )
     Tags = @("pe-analysis", "reverse-engineering")
     Notes = "Resource Hacker is a tool for viewing and editing resources in Windows executables."
     Tips = "Resource Hacker is installed in ${TOOLS}\ResourceHacker."

@@ -79,6 +79,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tiff", ".ico", ".webp")
+    ContextMenu = @(
+        foreach ($extension in @(".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tiff", ".ico", ".webp")) {
+            @{
+                Extension = $extension
+                Name      = "IrfanView"
+                Command   = '"C:\Program Files\IrfanView\i_view64.exe" "%1"'
+            }
+        }
+    )
     Tags = @("viewer", "gui")
     Notes = "IrfanView is a fast and compact image viewer and editor for Windows. It supports a wide range of image formats and provides basic editing features, making it useful for quickly viewing and manipulating images. Free for private and non-commercial use; commercial use needs a license."
     Tips = "Fast viewer for images extracted from disk images, PCAPs and thumbcaches; supports batch conversion and renaming via File -> Batch Conversion and shows EXIF data with the i key."
@@ -230,6 +239,16 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".qcow2", ".vmdk", ".vdi", ".img", ".iso")
+    ContextMenu = @(
+        foreach ($extension in @(".qcow2", ".vmdk", ".vdi", ".img", ".vhd", ".vhdx")) {
+            @{
+                Extension = $extension
+                Name      = "QEMU (image information)"
+                Command   = (New-ExplorerCommand '& ''C:\Program Files\qemu\qemu-img.exe'' info $args[0]')
+                RequiresInstall = "Qemu"
+            }
+        }
+    )
     Tags = @("emulation", "dynamic-analysis")
     Notes = "QEMU is a generic and open-source machine emulator and virtualizer. It can be used to run operating systems and applications for different architectures on a host system, making it useful for testing, development, and analysis."
     Tips = "qemu-img converts between VMDK, VHDX, QCOW2 and raw so other tools can parse the disk, and 'qemu-img info' shows the format and snapshots. Full system emulation works but is slow inside the sandbox."
@@ -263,6 +282,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".rb")
+    ContextMenuSkipReason = "Do not execute selected evidence as a script."
     Tags = @("scripting", "runtime")
     Notes = "Ruby is a dynamic, open-source programming language with a focus on simplicity and productivity. It has an elegant syntax that is natural to read and easy to write."
     Tips = "Runtime for Ruby based scripts and tools. Gems must be installed from the network sandbox since the analysis sandbox is offline."
@@ -304,6 +324,16 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".mp4", ".avi", ".mkv", ".mov", ".mp3", ".wav", ".flac")
+    ContextMenu = @(
+        foreach ($extension in @(".mp4", ".avi", ".mkv", ".mov", ".mp3", ".wav", ".flac")) {
+            @{
+                Extension = $extension
+                Name      = "VLC (play media)"
+                Command   = '"C:\Program Files\VideoLAN\VLC\vlc.exe" "%1"'
+                RequiresInstall = "VLC"
+            }
+        }
+    )
     Tags = @("audio", "viewer")
     Notes = "VLC is a versatile media player that supports a wide range of audio and video formats. It can be used for playing media files, streaming content, and even basic media conversion tasks."
     Tips = "Install on demand to play audio and video recovered from evidence or screen recordings; it handles partial and damaged files better than most players."
@@ -417,6 +447,7 @@ if (Test-ToolIncluded -ToolName "OpenVPN") {
         InstallVerifyCommand = ""
         Verify = @()
         FileExtensions = @(".ovpn")
+    ContextMenuSkipReason = "Loading a selected configuration could initiate a network connection."
         Tags = @("network", "cli")
         Notes = "OpenVPN is a widely used open-source VPN solution that allows you to create secure connections over the internet. It is designed to be flexible and secure, supporting various authentication methods and encryption protocols."
         Tips = "Only useful in the network enabled sandbox; use it to reach an isolated lab network or a customer VPN."
@@ -693,6 +724,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".txt", ".md", ".log", ".ps1", ".py", ".rb", ".js")
+    ContextMenuSkipReason = "The selected editor is already registered for all files by start_sandbox.ps1."
     Tags = @("text-editor", "code-editor", "terminal")
     Notes = "Neovim is a terminal-based text editor that can be used for editing scripts, notes, and other text files. It is a fork of Vim with additional features and improvements."
     Tips = "Install on demand as a terminal editor. The pynvim Python package is included so Python based plugins work."

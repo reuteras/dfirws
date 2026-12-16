@@ -59,12 +59,35 @@ function Get-MenuValues {
 }
 
 $menuNames = @{}
+$menuCoverage = @{ WithMenu = 0; Skipped = 0; Review = 0 }
 $installer = Join-Path $repoRoot 'setup/utils/dfirws-install.ps1'
 $installSwitches = @()
 if (Test-Path $installer) {
     $installerAst = [System.Management.Automation.Language.Parser]::ParseFile($installer, [ref]$null, [ref]$null)
     $installSwitches = @($installerAst.ParamBlock.Parameters | Where-Object StaticType -eq ([switch]) |
         ForEach-Object { $_.Name.VariablePath.UserPath })
+}
+
+# A switch alone does not make a menu appear after installation.
+$menuImports = @()
+$common = Join-Path $repoRoot 'setup/wscommon.ps1'
+if (Test-Path $common) {
+    $commonAst = [System.Management.Automation.Language.Parser]::ParseFile($common, [ref]$null, [ref]$null)
+    $menuImports = @($commonAst.FindAll({
+        param($node)
+        $node -is [System.Management.Automation.Language.CommandAst] -and
+            $node.GetCommandName() -eq 'Import-OnDemandContextMenu'
+    }, $true) | ForEach-Object {
+        $call = $_
+        $parent = $call.Parent
+        while ($parent -and $parent -isnot [System.Management.Automation.Language.FunctionDefinitionAst]) {
+            $parent = $parent.Parent
+        }
+        if ($parent -and $call.CommandElements.Count -ge 3 -and $call.CommandElements[1].Extent.Text -eq '-Name') {
+            $name = $call.CommandElements[2].Extent.Text.Trim('"', "'")
+            if ($parent.Name -eq "Install-$name") { $name }
+        }
+    })
 }
 
 function Test-MenuDefinition {
@@ -76,8 +99,18 @@ function Test-MenuDefinition {
             $node -is [System.Management.Automation.Language.HashtableAst]
         }, $true))
     }
-    if (!$entries.Count -and $Definition.Keys.Contains('FileExtensions') -and
+    if ($Definition.Keys.Contains('ContextMenuSkipReason')) {
+        $reason = $Definition.Keys.ContextMenuSkipReason
+        if (!$reason.IsString -or $reason.IsEmpty -or $reason.Ast.PipelineElements[0].Expression -isnot [System.Management.Automation.Language.StringConstantExpressionAst]) {
+            $errors.Add("$Location ContextMenuSkipReason must be a non-empty literal string")
+        }
+        if ($entries.Count) { $errors.Add("$Location declares both a menu and ContextMenuSkipReason") }
+        $menuCoverage.Skipped++
+    } elseif ($entries.Count) {
+        $menuCoverage.WithMenu++
+    } elseif ($Definition.Keys.Contains('FileExtensions') -and
         $Definition.Keys.FileExtensions.Ast.Extent.Text -match '\.[a-z0-9]') {
+        $menuCoverage.Review++
         $infos.Add("$Location has file extensions but no context menu")
     }
     foreach ($entry in $entries) {
@@ -85,10 +118,19 @@ function Test-MenuDefinition {
         foreach ($pair in $entry.KeyValuePairs) {
             $fields[$pair.Item1.SafeGetValue()] = $pair.Item2
         }
+        foreach ($field in $fields.Keys) {
+            if ($field -notin 'Name', 'Extension', 'Command', 'Icon', 'RequiresInstall') {
+                $errors.Add("$Location unknown menu field '$field'")
+            }
+        }
         $command = [string]$fields['Command']
         if ($command -match '^\(New-ExplorerCommand\b') {
+            if ($command -match '%1|;') { $errors.Add("$Location unsafe Explorer placeholder or Terminal separator") }
             if (!$command.Contains('$args[0]')) { $errors.Add("$Location missing path argument") }
         } else {
+            if ($command -match 'wt\.exe|pwsh\.exe') {
+                $errors.Add("$Location terminal verbs must use New-ExplorerCommand")
+            }
             if (!$command.Contains('%1')) { $errors.Add("$Location missing %1 placeholder") }
             if ($command -match 'wt\.exe|pwsh\.exe' -and $command -notmatch '-WorkingDirectory\s+\S*\\Desktop\\readwrite\b') {
                 $errors.Add("$Location missing readwrite working directory")
@@ -96,7 +138,11 @@ function Test-MenuDefinition {
         }
         if ($fields.ContainsKey('RequiresInstall')) {
             $switchName = $fields.RequiresInstall.Extent.Text.Trim('"', "'")
-            if ($switchName -notin $installSwitches) { $errors.Add("$Location invalid RequiresInstall '$switchName'") }
+            if ($switchName -notin $installSwitches) {
+                $errors.Add("$Location invalid RequiresInstall '$switchName'")
+            } elseif ($switchName -notin $menuImports) {
+                $errors.Add("$Location Install-$switchName must call Import-OnDemandContextMenu -Name $switchName")
+            }
         }
         foreach ($key in 'Name', 'Extension') {
             if (!$fields.ContainsKey($key)) {
@@ -107,7 +153,11 @@ function Test-MenuDefinition {
             $fields[$key] = @(Get-MenuValues $fields[$key].PipelineElements[0].Expression $entry)
         }
         foreach ($extension in $fields.Extension) {
+            if ($extension -notin '*', 'directory' -and $extension -notmatch '^\.[a-z0-9_-]+$') {
+                $errors.Add("$Location invalid menu extension '$extension'")
+            }
             foreach ($name in $fields.Name) {
+                if ([string]::IsNullOrWhiteSpace($name)) { $errors.Add("$Location empty menu name") }
                 $id = "$extension/$name"
                 if ($menuNames.ContainsKey($id)) { $errors.Add("$Location duplicate menu '$id' also in $($menuNames[$id])") }
                 $menuNames[$id] = $Location
@@ -223,6 +273,7 @@ $allDefinitions | Where-Object { $_.Name } | Group-Object Name |
     }
 
 Write-Output "Scanned $($allDefinitions.Count) tool definitions."
+Write-Output "Menus declared for $($menuCoverage.WithMenu) tools, $($menuCoverage.Skipped) intentionally skipped, $($menuCoverage.Review) with file extensions to review."
 Write-Output ""
 
 if ($errors.Count -gt 0) {

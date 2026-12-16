@@ -1351,6 +1351,10 @@ function Install-Qemu {
         Start-Process -Wait "${SETUP_PATH}\qemu.exe" -ArgumentList '/S /V"/qn REBOOT=ReallySuppress"'
         Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Files and apps\qemu-img (QEMU disk image utility).lnk" -DestinationPath "${POWERSHELL_EXE}" -WorkingDirectory "${HOME}\Desktop" -Arguments "-NoExit -command qemu-img.exe -h"
         Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\Files and apps\qemu (runs dfirws-install -Qemu).lnk"
+        if (!(Test-Path -LiteralPath "${env:ProgramFiles}\qemu\qemu-img.exe")) {
+            throw "Qemu installation did not produce the expected executable"
+        }
+        Import-OnDemandContextMenu -Name Qemu
         New-Item -ItemType File -Path "${env:ProgramFiles}\dfirws" -Name "installed-qemu.txt" | Out-Null
     } else {
         Write-Output "Qemu is already installed"
@@ -1434,6 +1438,10 @@ function Install-VLC {
     if (!(Test-Path "${env:ProgramFiles}\dfirws\installed-vlc.txt")) {
         Write-Output "Installing VLC"
         Start-Process -Wait msiexec -ArgumentList "/i ${SETUP_PATH}\vlc_installer.msi /qn /norestart"
+        if (!(Test-Path -LiteralPath "${env:ProgramFiles}\VideoLAN\VLC\vlc.exe")) {
+            throw "VLC installation did not produce the expected executable"
+        }
+        Import-OnDemandContextMenu -Name VLC
         New-Item -ItemType File -Path "${env:ProgramFiles}\dfirws" -Name "installed-vlc.txt" | Out-Null
         Add-ToUserPath "${env:ProgramFiles}\VideoLAN\VLC"
         Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\Utilities\Media\VLC (runs dfirws-install -VLC).lnk"
