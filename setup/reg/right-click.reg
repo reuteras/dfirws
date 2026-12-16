@@ -102,3 +102,21 @@ Windows Registry Editor Version 5.00
 
 [HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\duplicates\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 duplicates \"%1\""
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\extensions]
+"MUIVerb"="File extension counts and sizes (CSV to readwrite)"
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\extensions\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 extensions \"%1\""
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\empty]
+"MUIVerb"="Empty files and directories (CSV to readwrite)"
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\empty\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 empty \"%1\""
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\tree]
+"MUIVerb"="Directory tree (text to readwrite)"
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\tree\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 tree \"%1\""

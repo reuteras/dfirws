@@ -98,6 +98,7 @@ function Normalize-ToolDefinitions {
         Tags                 = @()
         FileExtensions       = @()
         ContextMenu          = @()
+        ContextMenuSkipReason = ""
         Dependencies         = @()
         PythonVersion        = ""
     }
@@ -395,6 +396,7 @@ function New-CreateToolFiles {
             Tags                 = $tool.Tags
             FileExtensions       = $tool.FileExtensions
             ContextMenu          = $tool.ContextMenu
+            ContextMenuSkipReason = $tool.ContextMenuSkipReason
             Dependencies         = $tool.Dependencies
             PythonVersion        = $tool.PythonVersion
             Profiles             = @($tool_profiles)

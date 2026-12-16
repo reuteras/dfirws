@@ -306,3 +306,55 @@ Describe "Explorer command handling" {
         }
     }
 }
+
+Describe "Recursive folder reports" {
+    It "groups suffixes, preserves relative paths and distinguishes empty files from directories" {
+        $folder = Join-Path $TestDrive "Evidence [1]"
+        [IO.Directory]::CreateDirectory("$folder/sub/empty") | Out-Null
+        [IO.File]::WriteAllText("$folder/sub/one.TXT", '123')
+        [IO.File]::WriteAllText("$folder/two.txt", '4567')
+        [IO.File]::WriteAllText("$folder/zero", '')
+        Push-Location $TestDrive
+        try {
+            foreach ($report in 'extensions', 'tree', 'empty') {
+                & "$PSScriptRoot/../setup/utils/Export-FolderReport.ps1" $report $folder
+            }
+            $stats = Import-Csv extensions-*.csv
+            $stats[0].Count | Should -Be 2
+            $stats[0].Bytes | Should -Be 7
+            $empty = Import-Csv empty-*.csv
+            $empty.Count | Should -Be 2
+            ($empty | Where-Object Directory -eq 'True').Path | Should -Be (Join-Path $folder 'sub/empty')
+            Get-Content tree-*.txt | Should -Contain (Join-Path sub one.TXT)
+        } finally {
+            Pop-Location
+        }
+    }
+}
+
+Describe "File type reports" {
+    It "preserves quoted paths and suppresses known suffix aliases and unknown types" {
+        $fake = Join-Path $TestDrive 'fake-exif.ps1'
+        @'
+'SourceFile,FileType,FileTypeExtension,MIMEType'
+'"photo,1.jpeg",JPEG,jpg,image/jpeg'
+'"photo,2.txt",JPEG,jpg,image/jpeg'
+'unknown,-,-,-'
+'other.PNG,PNG,png,image/png'
+exit 0
+'@ | Set-Content -LiteralPath $fake
+        Push-Location $TestDrive
+        try {
+            foreach ($report in 'types', 'mismatch') {
+                & "$PSScriptRoot/../setup/utils/Export-FolderReport.ps1" $report $TestDrive -ExifTool $fake
+            }
+            @(Import-Csv types-*.csv).Count | Should -Be 4
+            $flags = @(Import-Csv mismatch-*.csv)
+            $flags.Count | Should -Be 1
+            $flags[0].Path | Should -Be 'photo,2.txt'
+            $flags[0].SuggestedExtension | Should -Be 'jpg'
+        } finally {
+            Pop-Location
+        }
+    }
+}

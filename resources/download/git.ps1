@@ -866,6 +866,13 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".eml")
+    ContextMenu = @(
+        @{
+            Extension = ".eml"
+            Name      = "EmailAnalyzer (headers, links and attachments)"
+            Command   = (New-ExplorerCommand 'C:\venv\default\Scripts\python.exe C:\git\EmailAnalyzer\email-analyzer.py -f $args[0] -H -d -l -a')
+        }
+    )
     Tags = @("email", "forensics", "phishing")
     Notes = "With EmailAnalyzer you can analyze your suspicious emails. You can extract headers, links, and hashes from the .eml file and you can generate reports."
     Tips = "Extracts headers, links, attachments and hashes from EML files and can write an HTML report with -o. Pair it with emldump.py from the Didier Stevens suite for deeper MIME inspection."

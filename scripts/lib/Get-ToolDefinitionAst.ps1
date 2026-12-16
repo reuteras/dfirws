@@ -8,7 +8,7 @@
 $TOOL_DEFINITION_KEYS = @(
     "Name", "Homepage", "Vendor", "License", "LicenseUrl", "Category",
     "Shortcuts", "InstallVerifyCommand", "Verify", "Notes", "Tips", "Usage",
-    "SampleCommands", "SampleFiles", "Tags", "FileExtensions", "ContextMenu",
+    "SampleCommands", "SampleFiles", "Tags", "FileExtensions", "ContextMenu", "ContextMenuSkipReason",
     "Dependencies", "PythonVersion"
 )
 

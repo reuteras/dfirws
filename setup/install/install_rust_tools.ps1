@@ -283,10 +283,17 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".bin")
+    ContextMenu = @(
+        @{
+            Extension = ".bin"
+            Name      = "usnjrnl (J stream to CSV)"
+            Command   = (New-ExplorerCommand 'C:\Tools\cargo\bin\usnjrnl_dump.exe $args[0] | ConvertFrom-Json | Export-Csv -NoClobber -LiteralPath usn-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).csv')
+        }
+    )
     Tags = @("filesystem", "forensics", "ntfs", "windows")
     Notes = "The usnjrnl tool is a command-line utility for parsing Windows UsnJrnl files. It allows you to extract and analyze information from the USN Journal, which is a feature of the NTFS file system that tracks changes to files and directories. This tool can be useful for forensic investigations and understanding file system activity."
     Tips = "Export the J stream of the UsnJrnl from the image first (icat from Sleuthkit or MFTECmd can do it). The output includes the reason flags; filter on FILE_CREATE and RENAME_NEW_NAME to spot tool staging and cleanup."
-    Usage = "usnjrnl_dump <UsnJrnl J stream> > usn.csv"
+    Usage = "usnjrnl_dump <UsnJrnl J stream> > usn.jsonl"
     SampleCommands = @()
     SampleFiles = @()
     Dependencies = @("msys2")
@@ -337,6 +344,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".pcap", ".pcapng")
+    ContextMenu = @(
+        foreach ($extension in @(".pcap", ".pcapng")) {
+            @{
+                Extension = $extension
+                Name      = "SSHniff (SSH session metadata)"
+                Command   = (New-ExplorerCommand 'C:\Tools\cargo\bin\sshniff.exe -f $args[0]')
+            }
+        }
+    )
     Tags = @("network-analysis", "network", "pcap")
     Notes = "SSHniff is a command-line tool for capturing and analyzing SSH network traffic. It can be used to monitor and inspect SSH sessions, helping in forensic analysis of network communications."
     Tips = "Fingerprints SSH sessions in a PCAP and infers keystrokes, commands, sudo prompts and file transfers from packet sizes and timing. Works best on captures containing a single interactive session."

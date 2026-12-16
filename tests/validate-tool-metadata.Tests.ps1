@@ -139,3 +139,48 @@ Describe "Menu validation" {
         $result.Output | Should -Match '1 info'
     }
 }
+
+Describe "Intentional menu exclusions" {
+    It "counts a documented exemption separately from the review backlog" {
+        $definition = (New-Definition).Replace('    Tips =', @'
+    FileExtensions = @(".csv")
+    ContextMenuSkipReason = "Library consumed by a separate viewer."
+    Tips =
+'@)
+        $result = Invoke-Validator (New-FixtureRepo $definition)
+        $result.ExitCode | Should -Be 0
+        $result.Output | Should -Match '1 intentionally skipped, 0 with file extensions'
+    }
+
+    It "rejects an empty reason and a conflicting menu" {
+        $definition = (New-Definition).Replace('    Tips =', @'
+    ContextMenuSkipReason = " "
+    ContextMenu = @(@{ Name = "Inspect"; Extension = "csv"; Command = 'tool "%1"'; RequiresInstal = "Foo" })
+    Tips =
+'@)
+        $result = Invoke-Validator (New-FixtureRepo $definition)
+        $result.ExitCode | Should -Be 1
+        $result.Output | Should -Match 'non-empty literal'
+        $result.Output | Should -Match 'both a menu and ContextMenuSkipReason'
+        $result.Output | Should -Match 'invalid menu extension'
+        $result.Output | Should -Match 'unknown menu field'
+    }
+}
+
+Describe "On-demand menu validation" {
+    It "requires an import in the matching installer even for a valid switch" {
+        $definition = (New-Definition).Replace('    Tips =', @'
+    ContextMenu = @(@{ Name = "Inspect"; Extension = ".csv"; Command = 'tool "%1"'; RequiresInstall = "Viewer" })
+    Tips =
+'@)
+        $root = New-FixtureRepo $definition
+        New-Item -ItemType Directory -Path "$root/setup/utils" | Out-Null
+        'param([switch]$Viewer)' | Set-Content "$root/setup/utils/dfirws-install.ps1"
+        'function Install-Other { Import-OnDemandContextMenu -Name Viewer }' | Set-Content "$root/setup/wscommon.ps1"
+        $result = Invoke-Validator $root
+        $result.ExitCode | Should -Be 1
+        $result.Output | Should -Match 'Install-Viewer must call Import-OnDemandContextMenu'
+        'function Install-Viewer { Import-OnDemandContextMenu -Name Viewer }' | Set-Content "$root/setup/wscommon.ps1"
+        (Invoke-Validator $root).ExitCode | Should -Be 0
+    }
+}
