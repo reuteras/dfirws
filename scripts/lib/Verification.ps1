@@ -24,6 +24,10 @@ function Test-GeneratedFiles {
         if ($_.Name -match '^(?:tools|verify|install|dfirws_folder|right_click)_(.+)\.(?:ps1|json|reg)$') { $Matches[1] }
     } | Sort-Object -Unique)
     if (!$sources) { throw "No generated tool files in $Directory" }
+    $remainingMenus = @{}
+    foreach ($file in $files) {
+        if ($file.Name -like 'ondemand_right_click_*.reg') { $remainingMenus[$file.Name] = $true }
+    }
     foreach ($source in $sources) {
         try {
             $doc = Get-Content -Raw -LiteralPath "$Directory/tools_$source.json" | ConvertFrom-Json
@@ -51,21 +55,38 @@ function Test-GeneratedFiles {
             $links = @(Get-Content -LiteralPath "$Directory/dfirws_folder_$source.ps1" | Where-Object { $_ -match '^Add-Shortcut ' })
             $expectedLinks = @(foreach ($tool in $tools) { $tool.Shortcuts | Where-Object { $_.Lnk } })
             if ($links.Count -ne $expectedLinks.Count) { throw "Incomplete dfirws_folder_$source.ps1" }
-            $menus = @(foreach ($tool in $tools) { $tool.ContextMenu | Where-Object { $_.Name } })
+            # Rebuild the expected registry keys and values in memory. Counts alone
+            # miss a changed command or a verb moved to the wrong extension.
+            $menus = foreach ($tool in $tools) {
+                foreach ($menu in $tool.ContextMenu) {
+                    if (!$menu.Name) { throw "Invalid menu for $($tool.Name)" }
+                    $menu.Extension = $menu.Extension.ToLower()
+                    $menu | Add-Member -NotePropertyName RequiresInstall -NotePropertyValue (([string]$menu.RequiresInstall).ToLower()) -Force
+                    $menu
+                }
+            }
             $menus = @($menus | Sort-Object RequiresInstall, Extension, Name, Command -Unique)
-            $groups = @('') + @($menus.RequiresInstall | Where-Object { $_ } | ForEach-Object { ([string]$_).ToLower() } | Sort-Object -Unique)
+            $groups = @('') + @($menus.RequiresInstall | Where-Object { $_ } | Sort-Object -Unique)
             foreach ($group in $groups) {
+                if ($group -and $group -notmatch '^[a-z0-9]+$') { throw "Invalid install switch $group" }
                 $name = if ($group) { "ondemand_right_click_$($source)_$group.reg" } else { "right_click_$source.reg" }
-                $lines = @(Get-Content -LiteralPath "$Directory/$name")
-                $count = @($menus | Where-Object { [string]$_.RequiresInstall -eq $group }).Count
-                if ($lines[0] -ne 'Windows Registry Editor Version 5.00' -or
-                    @($lines -match '^@=".+?"$').Count -ne $count) { throw "Invalid or incomplete $name" }
+                $remainingMenus.Remove($name)
+                $entries = @($menus | Where-Object RequiresInstall -eq $group)
+                $expectedLines = ConvertTo-ContextMenuRegLines -Entries $entries -Header ';' -Source $source
+                $lines = Get-Content -LiteralPath "$Directory/$name"
+                # Ignore generated comments, blank lines and platform line endings.
+                $expectedText = ($expectedLines -notmatch '^(;|$)') -join "`n"
+                $actualText = (@($lines) -notmatch '^(;|$)') -join "`n"
+                if ($actualText -cne $expectedText) { throw "$name does not match the included tools" }
             }
             New-VerificationResult -Check "Generated $source" -Status Passed -Detail "$($tools.Count) included tools"
             foreach ($tool in $doc.Tools) {
                 if ($tool.Name -in $ExcludedTools) { New-VerificationResult -Check $tool.Name -Status Skipped -Detail 'Excluded by profile' }
             }
         } catch { New-VerificationResult -Check "Generated $source" -Status Failed -Detail "$_" }
+    }
+    foreach ($name in $remainingMenus.Keys) {
+        New-VerificationResult -Check 'Generated menus' -Status Failed -Detail "Unexpected $name"
     }
 }
 
@@ -153,11 +174,14 @@ function Invoke-Verification {
         if ($OnlyOnSuccess -and ($DownloadIssues.Errors -or $DownloadIssues.Failed -or $DownloadIssues.Warnings)) {
             New-VerificationResult -Check Verification -Status Skipped -Detail 'Download issues prevented verification'
         } else {
-            Invoke-HostVerification $ExcludedTools
+            $hostResults = @(Invoke-HostVerification -ExcludedTools $ExcludedTools)
+            $hostResults
+            $invalidCache = $hostResults | Where-Object { $_.Check -like 'Generated *' -and $_.Status -eq 'Failed' }
             try {
-                if ($SkipFunctionalTests) {
+                if ($SkipFunctionalTests -or $invalidCache) {
                     Set-Content log/skip-functional-tests 'Skip'
-                    New-VerificationResult -Check 'Functional tests' -Status Skipped -Detail 'Requested with -SkipFunctionalTests'
+                    $reason = if ($invalidCache) { 'Generated file validation failed' } else { 'Requested with -SkipFunctionalTests' }
+                    New-VerificationResult -Check 'Functional tests' -Status Skipped -Detail $reason
                 }
                 & ./resources/download/verify.ps1 | Out-Null
                 Get-SandboxVerification log
