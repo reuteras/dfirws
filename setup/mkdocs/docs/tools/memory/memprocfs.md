@@ -12,7 +12,7 @@
 
 **Profiles:** Full, Basic
 
-**File Extensions:** `.dmp`, `.raw`, `.vmem`, `.img`
+**File Extensions:** `.dmp`, `.raw`, `.vmem`, `.img`, `.mem`
 
 **Tags:** memory-forensics, filesystem
 

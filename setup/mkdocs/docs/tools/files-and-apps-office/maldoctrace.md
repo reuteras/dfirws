@@ -12,7 +12,7 @@
 
 **Profiles:** Full, Basic
 
-**File Extensions:** `.doc`, `.docm`, `.docx`, `.xls`, `.xlsm`, `.xlsb`, `.xlsx`, `.ppt`, `.pptm`, `.pptx`, `.rtf`, `.one`, `.eml`, `.msg`
+**File Extensions:** `.doc`, `.docm`, `.docx`, `.xls`, `.xlsm`, `.xlsb`, `.xlsx`, `.ppt`, `.pptm`, `.pptx`, `.rtf`, `.one`, `.eml`, `.msg`, `.dot`, `.dotm`, `.dotx`, `.xlt`, `.xltm`, `.xltx`, `.pot`, `.potm`, `.potx`
 
 **Tags:** office, vba, malware-analysis, emulation, static-analysis, ioc
 

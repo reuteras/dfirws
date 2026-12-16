@@ -22,6 +22,6 @@
 | [pyinstxtractor-ng](pyinstxtractor-ng.md) | Python | PyInstaller Extractor Next Generation extracts the Python scripts, modules and PYZ archives from PyInstaller generated Windows and Linux executables, including encrypted ones. | reverse-engineering, python, data-extraction | `.exe` |  |
 | [python-magic](python-magic.md) | Python | Python interface to libmagic for identifying file types from their content. | file-analysis, python, library |  |  |
 | [pyzipper](pyzipper.md) | Python | Drop-in replacement for the Python zipfile module with support for AES encrypted zip files. | compression, encryption, library | `.zip` |  |
-| [qrtool](qrtool.md) | GitHub Release | Tool for decoding QR codes from images | encoding, decoding | `.png`, `.svg` |  |
+| [qrtool](qrtool.md) | GitHub Release | Tool for decoding QR codes from images | encoding, decoding | `.png`, `.svg`, `.jpg`, `.jpeg`, `.bmp`, `.gif` |  |
 | [ripgrep](ripgrep.md) | GitHub Release | ripgrep is a fast, modern, and user-friendly command-line search tool. | search, cli |  |  |
 | [unpy2exe](unpy2exe.md) | Python | unpy2exe extracts the compiled Python files (.pyc) from executables built with py2exe. | reverse-engineering, python, decompiler | `.exe` |  |

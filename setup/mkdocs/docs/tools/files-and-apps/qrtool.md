@@ -12,7 +12,7 @@
 
 **Profiles:** Full, Basic
 
-**File Extensions:** `.png`, `.svg`
+**File Extensions:** `.png`, `.svg`, `.jpg`, `.jpeg`, `.bmp`, `.gif`
 
 **Tags:** encoding, decoding
 

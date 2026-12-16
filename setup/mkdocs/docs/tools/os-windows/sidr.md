@@ -12,7 +12,7 @@
 
 **Profiles:** Full, Basic
 
-**File Extensions:** `.db`, `.sqlite`
+**File Extensions:** `.edb`, `.db`
 
 **Tags:** browser-forensics, forensics
 

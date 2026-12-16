@@ -59,7 +59,7 @@ Categories generated from dfirws shortcuts.
 | Tool | Source | Description | Tags | File Extensions | Profiles |
 | --- | --- | --- | --- | --- | --- |
 | [4n4lDetector](./files-and-apps-pe/4n4ldetector.md) | GitHub Release | Advanced static analysis tool. The free version is for personal and research use only. | malware-analysis, pe-analysis, detection | `.exe`, `.dll` | Full only |
-| [7-Zip](./utilities/7-zip.md) | Installer | 7-Zip is a file archive tool. | compression, decompression, cli | `.7z`, `.zip` |  |
+| [7-Zip](./utilities/7-zip.md) | Installer | 7-Zip is a file archive tool. | compression, decompression, cli | `.7z`, `.zip`, `.rar`, `.tar`, `.gz`, `.xz`, `.bz2`, `.cab`, `.iso` |  |
 | [@marp-team/marp-cli](./utilities/marp-team-marp-cli.md) | npm | A CLI interface for Marp and Marpit based converters. Markdown presentations. | markdown, office, documentation | `.md`, `.markdown` |  |
 | [acquire](./forensics/acquire.md) | Python | acquire from Fox-IT collects forensic artifacts from disk images or a live system into a lightweight container for later analysis with dissect. | forensics, incident-response, acquisition, disk-forensics | `.tar` |  |
 | [adalanche](./os-windows-active-directory/adalanche.md) | GitHub Release | Attack Graph Visualizer and Explorer (Active Directory) ...Who's *really* Domain Admin? | windows, network-analysis, threat-intelligence, visualization |  | Full only |
@@ -223,7 +223,7 @@ Categories generated from dfirws shortcuts.
 | [ILSpy](./reverse-engineering/ilspy.md) | GitHub Release | ILSpy is a .NET assembly browser and decompiler. | dotnet, decompiler, reverse-engineering | `.exe`, `.dll` |  |
 | [ImHex](./editors/imhex.md) | GitHub Release | ImHex is a hex editor for binary analysis and pattern language. | hex-editor, binary-analysis, reverse-engineering | `.exe`, `.dll`, `.bin`, `.hex`, `.elf` |  |
 | [Incident-Response-Powershell](./ir/incident-response-powershell.md) | Git | PowerShell Digital Forensics & Incident Response Scripts. | incident-response, powershell |  |  |
-| [INDXRipper](./files-and-apps-disk/indxripper.md) | GitHub Release | Carve file metadata from NTFS index ($I30) attributes | ntfs, filesystem, forensics, metadata | `.bin` |  |
+| [INDXRipper](./files-and-apps-disk/indxripper.md) | GitHub Release | Carve file metadata from NTFS index ($I30) attributes | ntfs, filesystem, forensics, metadata | `.dd`, `.raw`, `.img`, `.001` |  |
 | [IPinfo Country ASN](./enrichment-geolocation/ipinfo-country-asn.md) | Enrichment | IPinfo.io free IP to Country and ASN database in MMDB format. Requires IPINFO_API_KEY. | geolocation, network | `.mmdb` |  |
 | [IrfanView](./utilities-media/irfanview.md) | Winget | IrfanView is a fast and compact image viewer and editor for Windows. It supports a wide range of image formats and provides basic editing features, making it useful for quickly viewing and manipulating images. Free for private and non-commercial use; commercial use needs a license. | viewer, gui | `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.tiff`, `.ico`, `.webp` |  |
 | [IRMind](./ir/irmind.md) | GitHub Release | IRMind is a terminal assistant for incident investigations. It ingests local evidence into a case with a timeline and entity graph, runs local Sigma rules, loads forensic skills and keeps a signed chain of custody of every step. It is pre-1.0 evaluation software. | incident-response, ai, tui, timeline, sigma, log-analysis | `.evtx`, `.json`, `.csv` |  |
@@ -259,7 +259,7 @@ Categories generated from dfirws shortcuts.
 | [magika](./files-and-apps/magika.md) | Python | A tool to determine the content type of a file with deep learning. | file-analysis, ai |  |  |
 | [Mail Viewer](./files-and-apps-email/mail-viewer.md) | HTTP | Mail Viewer is a tool for viewing email files and mailboxes. Free for private, educational and non-commercial use. | email, forensics | `.eml`, `.msg` |  |
 | [Malcat Lite](./editors/malcat-lite.md) | HTTP | Malcat is a malware analysis and reverse engineering tool. The free Lite edition may not be used in a commercial or professional context. | pe-analysis, malware-analysis, hex-editor, disassembler | `.exe`, `.dll`, `.elf`, `.bin`, `.sys` |  |
-| [MaldocTrace](./files-and-apps-office/maldoctrace.md) | GitHub Release | MaldocTrace analyzes malicious Office documents without running them. It emulates VBA and Excel 4.0 macros, rebuilds stomped macros from p-code, detects Equation Editor and CVE-2017-0199 exploits and triages RTF, OneNote, emails and archives into a verdict and IOCs. | office, vba, malware-analysis, emulation, static-analysis, ioc | `.doc`, `.docm`, `.docx`, `.xls`, `.xlsm`, `.xlsb`, `.xlsx`, `.ppt`, `.pptm`, `.pptx`, `.rtf`, `.one`, `.eml`, `.msg` |  |
+| [MaldocTrace](./files-and-apps-office/maldoctrace.md) | GitHub Release | MaldocTrace analyzes malicious Office documents without running them. It emulates VBA and Excel 4.0 macros, rebuilds stomped macros from p-code, detects Equation Editor and CVE-2017-0199 exploits and triages RTF, OneNote, emails and archives into a verdict and IOCs. | office, vba, malware-analysis, emulation, static-analysis, ioc | `.doc`, `.docm`, `.docx`, `.xls`, `.xlsm`, `.xlsb`, `.xlsx`, `.ppt`, `.pptm`, `.pptx`, `.rtf`, `.one`, `.eml`, `.msg`, `.dot`, `.dotm`, `.dotx`, `.xlt`, `.xltm`, `.xltx`, `.pot`, `.potm`, `.potx` |  |
 | [maldump](./malware-analysis/maldump.md) | Python | Maldump makes it easy to extract quarantined files of multiple AVs from a live system or a mounted disk image. | malware-analysis, malware-detection |  |  |
 | [malware-bazaar-advanced-search](./signatures-and-information-online-tools/malware-bazaar-advanced-search.md) | Git | Script to chain search parameters for MalwareBazaar | malware-analysis, threat-intelligence |  |  |
 | [malwarebazaar](./signatures-and-information-online-tools/malwarebazaar.md) | Python | CLI wrapper for malware bazaar API (bazaar.abuse.ch) and YARAify API (yaraify.abuse.ch) | malware-analysis, threat-intelligence, ioc-scanner |  |  |
@@ -273,7 +273,7 @@ Categories generated from dfirws shortcuts.
 | [MaxMind GeoLite2 Country](./enrichment-geolocation/maxmind-geolite2-country.md) | Enrichment | MaxMind GeoLite2 Country database for mapping IP addresses to countries. Requires MAXMIND_LICENSE_KEY. | geolocation, maxmind | `.mmdb`, `.tar.gz` |  |
 | [mboxviewer](./files-and-apps-email/mboxviewer.md) | GitHub Release | A small but powerful app for viewing MBOX files. | email, forensics | `.mbox`, `.eml` |  |
 | [mcp-server-elasticsearch](./utilities/mcp-server-elasticsearch.md) | GitHub Release | MCP server to connect to elastic 8.X | mcp, ai, log-analysis | `` |  |
-| [MemProcFS](./memory/memprocfs.md) | GitHub Release | MemProcFS is an easy and convenient way of viewing physical memory as files in a virtual file system. | memory-forensics, filesystem | `.dmp`, `.raw`, `.vmem`, `.img` |  |
+| [MemProcFS](./memory/memprocfs.md) | GitHub Release | MemProcFS is an easy and convenient way of viewing physical memory as files in a virtual file system. | memory-forensics, filesystem | `.dmp`, `.raw`, `.vmem`, `.img`, `.mem` |  |
 | [MemProcFS.wiki](./memory/memprocfs-wiki.md) | Git | GitHub wiki for MemProcFS | memory-forensics, documentation |  |  |
 | [MetadataPlus](./files-and-apps-office/metadataplus.md) | GitHub Release | A tool to use novel locations to extract metadata from Office documents. | metadata, file-analysis | `.exe`, `.dll`, `.doc`, `.docx`, `.xls`, `.xlsx`, `.pdf`, `.jpg`, `.png` |  |
 | [MEX](./development/mex.md) | HTTP | MEX is an extension for WinDbg. | debugging, dotnet | `.dmp` |  |
@@ -385,12 +385,12 @@ Categories generated from dfirws shortcuts.
 | [pyzipper](./files-and-apps/pyzipper.md) | Python | Drop-in replacement for the Python zipfile module with support for AES encrypted zip files. | compression, encryption, library | `.zip` |  |
 | [QEMU](./files-and-apps/qemu.md) | Winget | QEMU is a generic and open-source machine emulator and virtualizer. It can be used to run operating systems and applications for different architectures on a host system, making it useful for testing, development, and analysis. | emulation, dynamic-analysis | `.qcow2`, `.vmdk`, `.vdi`, `.img`, `.iso` | Full only |
 | [qpdf](./files-and-apps-pdf/qpdf.md) | GitHub Release | qpdf: A content-preserving PDF document transformer | pdf, data-processing | `.pdf` |  |
-| [qrtool](./files-and-apps/qrtool.md) | GitHub Release | Tool for decoding QR codes from images | encoding, decoding | `.png`, `.svg` |  |
+| [qrtool](./files-and-apps/qrtool.md) | GitHub Release | Tool for decoding QR codes from images | encoding, decoding | `.png`, `.svg`, `.jpg`, `.jpeg`, `.bmp`, `.gif` |  |
 | [quickadd](./editors/quickadd.md) | GitHub Release | Obsidian quickadd plugin. | markdown, automation, plugins |  | Full only |
 | [Radare2](./reverse-engineering/radare2.md) | GitHub Release | UNIX-like reverse engineering framework and command-line toolset | reverse-engineering, disassembler, debugging | `.exe`, `.dll`, `.elf`, `.bin`, `.so`, `.mach-o` |  |
 | [radare2-deep-graph](./reverse-engineering/radare2-deep-graph.md) | Git | A Cutter plugin to generate radare2 graphs. | reverse-engineering, visualization, plugins |  |  |
 | [radare2-mcp](./reverse-engineering/radare2-mcp.md) | GitHub Release | MCP stdio server for radare2. Enables AI assistants to interact with radare2 for binary analysis. Known issue: Windows binary may crash with stack overflow (GitHub issue #24). | reverse-engineering, mcp, ai | `.exe`, `.dll`, `.elf`, `.bin`, `.so` |  |
-| [RDPCacheStitcher](./forensics/rdpcachestitcher.md) | GitHub Release | RdpCacheStitcher is a tool for analyzing RDP cache files. | network, forensics, windows | `.bmc`, `.bin` |  |
+| [RDPCacheStitcher](./forensics/rdpcachestitcher.md) | GitHub Release | RdpCacheStitcher is a tool for analyzing RDP cache files. | network, forensics, windows |  |  |
 | [readpe](./files-and-apps-pe/readpe.md) | GitHub Release | The PE file analysis toolkit | pe-analysis, reverse-engineering | `.exe`, `.dll`, `.sys` |  |
 | [Recaf](./programming-java/recaf.md) | GitHub Release | Recaf is a modern Java bytecode editor. | reverse-engineering, java, decompiler, deobfuscation | `.class`, `.jar` | Full only |
 | [recbin](./os-windows/recbin.md) | HTTP | recbin parses Windows Recycle Bin files. | binary-analysis, carving | `.bin` |  |
@@ -410,7 +410,7 @@ Categories generated from dfirws shortcuts.
 | [scare](./reverse-engineering/scare.md) | Git | A multi-arch assembly REPL and emulator for your command line. | reverse-engineering, emulation, scripting |  |  |
 | [Shadow-Pulse](./signatures-and-information/shadow-pulse.md) | Git | Information about ransomware groups (Ransomware Analysis Notes) | threat-intelligence, ioc |  |  |
 | [shodan](./signatures-and-information-online-tools/shodan.md) | Python | Python library and command line client for the Shodan search engine for Internet-connected devices. It needs an API key and the network sandbox. | osint, network |  |  |
-| [sidr](./os-windows/sidr.md) | GitHub Release | Search Index Database Reporter | browser-forensics, forensics | `.db`, `.sqlite` |  |
+| [sidr](./os-windows/sidr.md) | GitHub Release | Search Index Database Reporter | browser-forensics, forensics | `.edb`, `.db` |  |
 | [sigma](./signatures-and-information/sigma.md) | Git | Main Sigma Rule Repository | sigma, detection-rules, siem |  |  |
 | [sigma-cli](./signatures-and-information/sigma-cli.md) | Python | sigma-cli converts Sigma detection rules to queries for SIEMs and other backends and checks rules for errors. It uses pySigma and the installed backends. | sigma, detection, log-analysis | `.yml`, `.yaml` |  |
 | [signature-base](./signatures-and-information/signature-base.md) | Git | YARA signature and IOC database for my scanners and tools. | yara, detection-rules, ioc | `.yara` |  |
@@ -430,7 +430,7 @@ Categories generated from dfirws shortcuts.
 | [Suricata Rules](./enrichment-ids/suricata-rules.md) | Enrichment | Emerging Threats open ruleset for Suricata IDS. | ids, detection-rules, network | `.rules`, `.zip` |  |
 | [Sysinternals Suite](./sysinternals/sysinternals-suite.md) | HTTP | Sysinternals Suite is a collection of utilities for Windows. | windows, debugging, monitoring | `.exe`, `.dll`, `.sys` |  |
 | [Tailscale](./network/tailscale.md) | Winget | Tailscale is a modern VPN solution that allows you to create secure, private networks between your devices. It is designed to be easy to use and can be used for remote access, secure file sharing, and connecting devices across different networks. | network, cli |  | Full only |
-| [takajo](./files-and-apps-log/takajo.md) | GitHub Release | Takajō (鷹匠) is a Hayabusa results analyzer. | log-analysis, timeline | `.json` |  |
+| [takajo](./files-and-apps-log/takajo.md) | GitHub Release | Takajō (鷹匠) is a Hayabusa results analyzer. | log-analysis, timeline | `.jsonl` |  |
 | [Templater](./editors/templater.md) | GitHub Release | Obsidian templater plugin. | markdown, automation, plugins |  | Full only |
 | [termcolor](./programming-python/termcolor.md) | Python | Python library for ANSI colour formatting of terminal output. | terminal, library |  |  |
 | [textsearch](./programming-python/textsearch.md) | Python | Python library for fast multi-keyword search in text, used as a library by other tools. | data-processing, search, library |  |  |
@@ -446,7 +446,7 @@ Categories generated from dfirws shortcuts.
 | [Trawler](./ir/trawler.md) | Git | PowerShell script helping Incident Responders discover potential adversary persistence mechanisms. | windows, malware-analysis, threat-hunting |  |  |
 | [treelib](./programming-python/treelib.md) | Python | Python library for creating and printing tree structures. | data-processing, filesystem, library |  |  |
 | [TrID](./files-and-apps/trid.md) | HTTP | TrID is a file identifier utility. Free for personal and non-commercial use. | file-analysis, cli |  |  |
-| [ULogViewer](./utilities/ulogviewer.md) | GitHub Release | ULogViewer is a log viewer for ULog files. | log-analysis, viewer | `.exe`, `.dll` |  |
+| [ULogViewer](./utilities/ulogviewer.md) | GitHub Release | ULogViewer displays and filters logs using a selected log profile. | log-analysis, viewer | `.log`, `.txt` |  |
 | [unicorn](./reverse-engineering/unicorn.md) | Python | Python bindings for the Unicorn CPU emulator, used to emulate shellcode and code snippets for many architectures. | reverse-engineering, emulation, library |  |  |
 | [unpy2exe](./files-and-apps/unpy2exe.md) | Python | unpy2exe extracts the compiled Python files (.pyc) from executables built with py2exe. | reverse-engineering, python, decompiler | `.exe` |  |
 | [upx](./utilities/upx.md) | GitHub Release | UPX is a free, portable, extendable, high-performance executable packer. | packer-detection, pe-analysis, compression | `.exe`, `.dll`, `.elf` |  |
@@ -488,7 +488,7 @@ Categories generated from dfirws shortcuts.
 | [X4BNet UptimeRobot List](./enrichment-network/x4bnet-uptimerobot-list.md) | Enrichment | X4BNet list of known UptimeRobot monitoring IP addresses. | monitoring, network, blocklist |  |  |
 | [X4BNet VPN List](./enrichment-network/x4bnet-vpn-list.md) | Enrichment | X4BNet list of known VPN IP addresses. | network, blocklist |  |  |
 | [x64dbg](./reverse-engineering/x64dbg.md) | GitHub Release | An open-source user mode debugger for Windows. Optimized for reverse engineering and malware analysis. | reverse-engineering, debugging, dynamic-analysis | `.exe`, `.dll` |  |
-| [XELFViewer](./os-linux/xelfviewer.md) | GitHub Release | ELF file viewer/editor for Windows, Linux and MacOS. | reverse-engineering, elf-analysis | `.elf`, `.mach-o` |  |
+| [XELFViewer](./os-linux/xelfviewer.md) | GitHub Release | ELF file viewer/editor for Windows, Linux and MacOS. | reverse-engineering, elf-analysis | `.elf`, `.mach-o`, `.so` |  |
 | [XLMMacroDeobfuscator](./files-and-apps-office/xlmmacrodeobfuscator.md) | Python | XLMMacroDeobfuscator emulates and deobfuscates malicious Excel 4.0 (XLM) macros in XLS, XLSM and XLSB files. | office, vba, deobfuscation, malware-analysis | `.xls`, `.xlsm`, `.xlsb` |  |
 | [xlrd](./files-and-apps-office/xlrd.md) | Python | Python library for reading data from legacy Excel .xls spreadsheets. | office, data-extraction | `.xls` |  |
 | [XlsxWriter](./files-and-apps-office/xlsxwriter.md) | Python | Python library for creating Excel .xlsx files. | office, library | `.xlsx` |  |

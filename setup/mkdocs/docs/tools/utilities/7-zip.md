@@ -12,7 +12,7 @@
 
 **Profiles:** Full, Basic
 
-**File Extensions:** `.7z`, `.zip`
+**File Extensions:** `.7z`, `.zip`, `.rar`, `.tar`, `.gz`, `.xz`, `.bz2`, `.cab`, `.iso`
 
 **Tags:** compression, decompression, cli
 

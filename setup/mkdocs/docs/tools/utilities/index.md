@@ -2,7 +2,7 @@
 
 | Tool | Source | Description | Tags | File Extensions | Profiles |
 | --- | --- | --- | --- | --- | --- |
-| [7-Zip](7-zip.md) | Installer | 7-Zip is a file archive tool. | compression, decompression, cli | `.7z`, `.zip` |  |
+| [7-Zip](7-zip.md) | Installer | 7-Zip is a file archive tool. | compression, decompression, cli | `.7z`, `.zip`, `.rar`, `.tar`, `.gz`, `.xz`, `.bz2`, `.cab`, `.iso` |  |
 | [@marp-team/marp-cli](marp-team-marp-cli.md) | npm | A CLI interface for Marp and Marpit based converters. Markdown presentations. | markdown, office, documentation | `.md`, `.markdown` |  |
 | [Azure CLI](azure-cli.md) | HTTP | Azure CLI is a command-line tool for managing Azure resources. | cli, incident-response |  | Full only |
 | [CuTE-tui](cute-tui.md) | Cargo | CuTE-tui is a terminal user interface (TUI) tool for making HTTP requests and analyzing responses. It provides a user-friendly interface for crafting and sending HTTP requests, as well as viewing and analyzing the responses. This tool can be useful for testing APIs, debugging web applications, and performing various HTTP-related tasks from the command line. | tui, http, network |  |  |
@@ -15,7 +15,7 @@
 | [Nerd Fonts](nerd-fonts.md) | GitHub Release | Nerd Fonts for terminal and more. | terminal, shell | `.ttf`, `.otf` |  |
 | [Resource Hacker](resource-hacker.md) | HTTP | Resource Hacker is a tool for viewing and editing resources in Windows executables. | pe-analysis, reverse-engineering | `.exe`, `.dll`, `.res` |  |
 | [RpcView](rpcview.md) | GitHub Release | RpcView is a tool to view RPC endpoints. | network, windows |  |  |
-| [ULogViewer](ulogviewer.md) | GitHub Release | ULogViewer is a log viewer for ULog files. | log-analysis, viewer | `.exe`, `.dll` |  |
+| [ULogViewer](ulogviewer.md) | GitHub Release | ULogViewer displays and filters logs using a selected log profile. | log-analysis, viewer | `.log`, `.txt` |  |
 | [Velociraptor Artifact Exchange](velociraptor-artifact-exchange.md) | HTTP | The artifact exchange is a place for sharing community contributed artifacts for Velociraptor. Simply search below for an artifact that might address your need. If you wish to contribute to the exchange, please click the button to the right. The artifacts are licensed CC BY-NC-SA 4.0, so they may only be used non-commercially. | forensics, incident-response |  |  |
 | [Windows Terminal (Canary)](windows-terminal-canary.md) | HTTP | Windows Terminal Canary package. | terminal, shell |  |  |
 | [ai-fs-proxy](ai-fs-proxy.md) | Git | IP over filesystem. | ai, filesystem |  |  |

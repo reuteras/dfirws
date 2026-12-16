@@ -12,14 +12,14 @@
 
 **Profiles:** Full, Basic
 
-**File Extensions:** `.bin`
+**File Extensions:** `.dd`, `.raw`, `.img`, `.001`
 
 **Tags:** ntfs, filesystem, forensics, metadata
 
 Carve file metadata from NTFS index ($I30) attributes
 
 ## Tips
-Carves file names, sizes and timestamps from NTFS index (I30) slack, recovering entries for deleted files that are gone from the MFT. Works on raw images, E01 and extracted MFT files.
+Select an NTFS partition image. For a whole disk use the CLI and supply the partition offset with -o.
 
 ## Usage
-INDXRipper.exe <image or MFT file> output.csv
+INDXRipper.exe ntfs.001 output.csv
