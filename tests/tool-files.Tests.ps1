@@ -459,3 +459,15 @@ Describe "Sandbox menu discovery" {
         $hash.Program | Should -Be 'Get-FileHash'
     }
 }
+
+Describe 'NetworkMiner Free capture formats' {
+    It 'advertises and registers only classic PCAP' {
+        . "$PSScriptRoot/../scripts/lib/Get-ToolDefinitionAst.ps1"
+        $tool = Get-ToolDefinitionsFromFile -Path "$PSScriptRoot/../resources/download/http.ps1" |
+            Where-Object Name -eq NetworkMiner
+        $tool.Keys.FileExtensions.Ast.SafeGetValue() | Should -Be @('.pcap')
+        $menus = @($tool.Keys.ContextMenu.Ast.SafeGetValue())
+        $menus.Count | Should -Be 1
+        $menus[0].Extension | Should -Be '.pcap'
+    }
+}

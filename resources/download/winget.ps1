@@ -790,7 +790,7 @@ $TOOL_DEFINITIONS += @{
     )
     Tags = @("network-analysis", "pcap", "protocol-analysis")
     Notes = "Microsoft.etl2pcapng is a tool for converting ETL (Event Trace Log) files to PCAPNG format, allowing you to analyze network traffic captured in ETL files using tools like Wireshark."
-    Tips = "Converts Windows network traces captured with 'netsh trace' or pktmon to PCAPNG for Wireshark and NetworkMiner. Only the packet capture provider events are converted."
+    Tips = "Converts Windows network traces captured with 'netsh trace' or pktmon to PCAPNG for Wireshark. Export the capture as PCAP before opening it in NetworkMiner Free. Only the packet capture provider events are converted."
     Usage = "etl2pcapng trace.etl trace.pcapng"
     SampleCommands = @()
     SampleFiles = @()
