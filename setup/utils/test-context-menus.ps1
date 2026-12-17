@@ -119,20 +119,122 @@ $SAMPLE_MAP = [ordered]@{
     "*"                      = @("$SAMPLES\RTF\Sample\ole-package.rtf")
 }
 
-# Verbs that need another sample than the one for their extension
+# Harmless files only: generated samples (Sample and Benign-* folders), test data
+# from other projects and forensic artifacts from clean systems. Automated
+# verification uses nothing else, so it never extracts the malware archives or
+# uses the wildcard executable fallback. Manual runs try these after the
+# entries above.
+$MUSEUM = "C:\git\DFIRArtifactMuseum\Windows"
+$DISK = "$SAMPLES\DISK\Benign-dfvfs"
+$BENIGN_SAMPLE_MAP = [ordered]@{
+    ".evtx"                  = $SAMPLE_MAP[".evtx"]
+    ".csv"                   = $SAMPLE_MAP[".csv"]
+    ".lnk"                   = $SAMPLE_MAP[".lnk"]
+    ".pf"                    = $SAMPLE_MAP[".pf"]
+    ".automaticDestinations-ms" = $SAMPLE_MAP[".automaticDestinations-ms"]
+    ".customDestinations-ms" = $SAMPLE_MAP[".customDestinations-ms"]
+    ".exe"                   = @("$SAMPLES\NET\Benign-Hello\Hello.exe")
+    ".dll"                   = $SAMPLE_MAP[".dll"]
+    ".sys"                   = @("$env:SystemRoot\System32\drivers\null.sys")
+    ".res"                   = @("C:\git\IDR\Idr.res")
+    ".pyc"                   = $SAMPLE_MAP[".pyc"]
+    ".jar"                   = @("C:\Tools\lib\msgviewer.jar")
+    ".class"                 = $SAMPLE_MAP[".class"]
+    ".rtf"                   = $SAMPLE_MAP[".rtf"]
+    ".one"                   = @("C:\git\one-extract\tests\files\example.one")
+    ".pdf"                   = @("$SAMPLES\PDF\Sample\sample.pdf")
+    ".msg"                   = @("$SAMPLES\MSG\Benign-poi\quick.msg")
+    ".eml"                   = $SAMPLE_MAP[".eml"]
+    ".mbox"                  = $SAMPLE_MAP[".mbox"]
+    ".pst"                   = $SAMPLE_MAP[".pst"]
+    ".js"                    = @("$SAMPLES\JS\Sample\sample.js")
+    ".msi"                   = @("C:\downloads\7zip.msi")
+    ".pcap"                  = @("$SAMPLES\pcap\Benign-HTTP\example-http.pcap")
+    ".pcapng"                = $SAMPLE_MAP[".pcapng"]
+    ".cap"                   = @("$SAMPLES\pcap\Benign-HTTP\example-http.cap")
+    ".scap"                  = @("$SAMPLES\SCAP\Benign-falco\curl_google.scap")
+    ".etl"                   = @("C:\git\EVTX-ATTACK-SAMPLES\Credential Access\etw_ad_netlogon_provider_zerologon_mimikatz.etl")
+    ".elf"                   = @("C:\Tools\hashcat\extra\fpga\zc706-sdboot\fsbl.elf", $SAMPLE_MAP[".so"][0])
+    ".so"                    = $SAMPLE_MAP[".so"]
+    ".dylib"                 = $SAMPLE_MAP[".dylib"]
+    ".macho"                 = $SAMPLE_MAP[".dylib"]
+    ".apk"                   = $SAMPLE_MAP[".apk"]
+    ".dex"                   = $SAMPLE_MAP[".dex"]
+    ".sqlite"                = $SAMPLE_MAP[".sqlite"]
+    ".sqlite3"               = $SAMPLE_MAP[".sqlite3"]
+    ".db"                    = $SAMPLE_MAP[".db"]
+    ".parquet"               = @("$SAMPLES\PARQUET\Sample\sample.parquet")
+    ".ds_store"              = @("C:\git\cutterref\sources\.DS_Store")
+    ".mft"                   = @("$MUSEUM\NTFSArtifacts\MFT\Unknown\NIST\DFR-16\`$MFT")
+    ".bin"                   = @("$MUSEUM\NTFSArtifacts\J\Server2022\APTSimulatorVM\`$J")
+    ".dat"                   = @("$MUSEUM\Amcache\Win2012R2\StolenSzechuan\Amcache.hve")
+    ".hiv"                   = @("$MUSEUM\Amcache\Win2012R2\StolenSzechuan\Amcache.hve")
+    ".asc"                   = @("$SAMPLES\GPG\Sample\message.txt.asc")
+    ".sig"                   = @("$SAMPLES\GPG\Sample\message.txt.sig")
+    ".pgp"                   = @("$SAMPLES\GPG\Sample\message.txt.pgp")
+    ".gpg"                   = @("$SAMPLES\GPG\Sample\message.txt.gpg")
+    ".kml"                   = @("$SAMPLES\KML\Sample\sample.kml")
+    ".kmz"                   = @("$SAMPLES\KML\Sample\sample.kmz")
+    ".bmp"                   = @("$SAMPLES\IMAGE\Sample\qr.bmp")
+    ".gif"                   = @("$SAMPLES\IMAGE\Sample\qr.gif")
+    ".ico"                   = @("$SAMPLES\IMAGE\Sample\qr.ico")
+    ".jpeg"                  = @("$SAMPLES\IMAGE\Sample\qr.jpeg")
+    ".jpg"                   = @("$SAMPLES\IMAGE\Sample\qr.jpg")
+    ".png"                   = @("$SAMPLES\IMAGE\Sample\qr.png")
+    ".tiff"                  = @("$SAMPLES\IMAGE\Sample\qr.tiff")
+    ".webp"                  = @("$SAMPLES\IMAGE\Sample\qr.webp")
+    ".aiff"                  = @("$SAMPLES\AUDIO\Sample\tone.aiff")
+    ".flac"                  = @("$SAMPLES\AUDIO\Sample\tone.flac")
+    ".mp3"                   = @("$SAMPLES\AUDIO\Sample\tone.mp3")
+    ".ogg"                   = @("$SAMPLES\AUDIO\Sample\tone.ogg")
+    ".wav"                   = @("$SAMPLES\AUDIO\Sample\tone.wav")
+    ".avi"                   = @("$SAMPLES\VIDEO\Sample\test.avi")
+    ".mkv"                   = @("$SAMPLES\VIDEO\Sample\test.mkv")
+    ".mov"                   = @("$SAMPLES\VIDEO\Sample\test.mov")
+    ".mp4"                   = @("$SAMPLES\VIDEO\Sample\test.mp4")
+    ".tar"                   = @("$SAMPLES\ARCHIVE\Sample\sample.tar")
+    ".gz"                    = @("$SAMPLES\ARCHIVE\Sample\sample.txt.gz")
+    ".bz2"                   = @("$SAMPLES\ARCHIVE\Sample\sample.txt.bz2")
+    ".xz"                    = @("$SAMPLES\ARCHIVE\Sample\sample.txt.xz")
+    ".zst"                   = @("$SAMPLES\ARCHIVE\Sample\sample.txt.zst")
+    ".cab"                   = @("$SAMPLES\ARCHIVE\Sample\sample.cab")
+    ".iso"                   = @("$SAMPLES\ARCHIVE\Sample\sample.iso")
+    ".rar"                   = @("$MUSEUM\Prefetch\Win10\*\*.rar")
+    ".dd"                    = @("$DISK\ntfs-disk.dd")
+    ".img"                   = @("$DISK\ntfs-disk.dd")
+    ".raw"                   = @("$DISK\ntfs-disk.dd")
+    ".001"                   = @("$DISK\ntfs-partition.001")
+    ".vmdk"                  = @("$DISK\ntfs-disk.vmdk")
+    ".qcow2"                 = @("$DISK\ntfs-disk.qcow2")
+    ".vdi"                   = @("$DISK\ntfs-disk.vdi")
+    ".vhd"                   = @("$DISK\ntfs-disk.vhd")
+    ".vhdx"                  = @("$DISK\ntfs-disk.vhdx")
+    ".e01"                   = @("$SAMPLES\DISK\Benign-dfvfs-E01\ntfs-ewf.E01")
+    "*"                      = $SAMPLE_MAP["*"]
+}
+
+# Verbs that need another sample than the one for their extension. The first
+# existing path is used; an empty list means no harmless sample exists.
 $VERB_SAMPLE_MAP = [ordered]@{
-    "Thumbcache Viewer" = "$SAMPLES\Thumbcache\Benign\thumbcache_96.db"
-    "pyinstxtractor*" = "$SAMPLES\PYINSTALLER\Benign-Hello\hello_pyinstaller.exe"
+    "Thumbcache Viewer" = @("$SAMPLES\Thumbcache\Benign\thumbcache_96.db", "$MUSEUM\Thumbcache\Win10\RathbunVM\thumbcache_96.db")
+    "pyinstxtractor*" = @("$SAMPLES\PYINSTALLER\Benign-Hello\hello_pyinstaller.exe")
+    "srum_dump*" = @("$MUSEUM\SRUM\Win10\RathbunVM\Clean\SRUDB.dat")
+    # INDXRipper reads an NTFS volume, not a disk with a partition table.
+    "INDXRipper*" = @("$DISK\ntfs-partition.001")
+    # MemProcFS needs a memory image, and the only one in the samples is malware.
+    "MemProcFS*" = @()
 }
 
 if ($Automated) {
-    # Never extract the malware archives or use the wildcard executable fallback.
-    $allowed = '.evtx','.csv','.pf','.exe','.dll','.pyc','.eml','.mbox','.pcapng',
-               '.dylib','.apk','.dex','.sqlite','.sqlite3','.db'
-    foreach ($key in @($SAMPLE_MAP.Keys)) {
-        if ($key -notin $allowed) { $SAMPLE_MAP.Remove($key) }
+    $SAMPLE_MAP = $BENIGN_SAMPLE_MAP
+} else {
+    foreach ($key in $BENIGN_SAMPLE_MAP.Keys) {
+        if ($SAMPLE_MAP.Contains($key)) {
+            $SAMPLE_MAP[$key] = @($SAMPLE_MAP[$key]) + @($BENIGN_SAMPLE_MAP[$key] | Where-Object { $_ -notin $SAMPLE_MAP[$key] })
+        } else {
+            $SAMPLE_MAP[$key] = $BENIGN_SAMPLE_MAP[$key]
+        }
     }
-    $SAMPLE_MAP['.exe'] = @("$SAMPLES\NET\Benign-Hello\Hello.exe")
 }
 
 $resolvedSamples = @{}
@@ -199,6 +301,38 @@ function Get-SampleFile {
         Set-Content -LiteralPath $file -Value $textSamples[$Extension]
         $resolvedSamples[$Extension] = $file
         return $file
+    }
+    if ($Extension -eq ".dmp") {
+        # Made here rather than kept in the samples: a dump holds memory of the
+        # machine that wrote it. The process only sleeps, so nothing sensitive is in it.
+        $file = Join-Path $OUT_DIR "sleeping-pwsh.dmp"
+        $result = $null
+        try {
+            if (-not ("Dfirws.MiniDump" -as [type])) {
+                Add-Type -Namespace Dfirws -Name MiniDump -MemberDefinition @'
+[DllImport("dbghelp.dll", SetLastError = true)]
+public static extern bool MiniDumpWriteDump(IntPtr hProcess, uint processId, Microsoft.Win32.SafeHandles.SafeFileHandle hFile, uint dumpType, IntPtr exceptionParam, IntPtr userStreamParam, IntPtr callbackParam);
+'@
+            }
+            $child = Start-Process -FilePath (Get-Process -Id $PID).Path -ArgumentList '-NoProfile -Command "Start-Sleep -Seconds 60"' -WindowStyle Hidden -PassThru
+            try {
+                Start-Sleep -Seconds 2
+                $stream = [System.IO.File]::Create($file)
+                try {
+                    # 0 = MiniDumpNormal: system information, modules and thread stacks.
+                    $written = [Dfirws.MiniDump]::MiniDumpWriteDump($child.Handle, [uint32]$child.Id, $stream.SafeFileHandle, 0, [IntPtr]::Zero, [IntPtr]::Zero, [IntPtr]::Zero)
+                } finally {
+                    $stream.Close()
+                }
+                if ($written) { $result = $file }
+            } finally {
+                Stop-ProcessTree -ProcessId $child.Id
+            }
+        } catch {
+            Write-Warning "Could not create a minidump sample: $_"
+        }
+        $resolvedSamples[$Extension] = $result
+        return $result
     }
     $archiveSamples = @(".zip", ".7z")
     if ($Extension -in $archiveSamples) {
@@ -319,8 +453,9 @@ function Get-VerbSample {
     param([string]$Name, [string]$Extension)
     foreach ($pattern in $VERB_SAMPLE_MAP.Keys) {
         if ($Name -like $pattern) {
-            $path = $VERB_SAMPLE_MAP[$pattern]
-            if (Test-Path -LiteralPath $path -PathType Leaf) { return $path }
+            foreach ($path in @($VERB_SAMPLE_MAP[$pattern])) {
+                if ($path -and (Test-Path -LiteralPath $path -PathType Leaf)) { return $path }
+            }
             # A specialized viewer cannot use an arbitrary file sharing its extension.
             return $null
         }
