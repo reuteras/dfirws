@@ -40,6 +40,7 @@ if ($TARGET_ENVIRONMENT -eq "VM") {
 
 # Check if running in verify mode
 if (Test-Path "C:\log\log.txt") {
+    Set-Content C:\log\verify-progress.txt "Installing sandbox prerequisites"
     New-Item -ItemType Directory -Force -Path "$HOME\Desktop\readwrite" | Out-Null
 	Add-Shortcut -SourceLnk "${HOME}\Desktop\progress.lnk" -DestinationPath "${POWERSHELL_EXE}" -WorkingDirectory "${HOME}\Desktop" -Arguments "-NoExit -command Get-Content C:\log\verify.txt -Wait"
 	Write-DateLog "Sandbox started in verify mode." | Write-SetupLog
@@ -766,6 +767,7 @@ if (-not (Test-Path "C:\log\verify_done")) {
 
     foreach ($scriptName in 'install_all','install_verify') {
         try {
+            Set-Content C:\log\verify-progress.txt "Running $scriptName.ps1"
             Write-SynchronizedLog "Running $scriptName.ps1"
             $env:Path = [System.Environment]::GetEnvironmentVariable("Path","User")
             $child = Start-Process -ErrorAction Stop -Wait -PassThru $POWERSHELL_EXE -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File ""$HOME\Documents\tools\install\$scriptName.ps1"""
@@ -782,6 +784,7 @@ if (-not (Test-Path "C:\log\verify_done")) {
 
     # Keep the runtime checks independent, including when a script throws.
     foreach ($runtime in 'DotNet','Java','Python') {
+        Set-Content C:\log\verify-progress.txt "Checking $runtime compatibility"
         $report = "C:\log\$($runtime.ToLowerInvariant())-tools"
         $options = @{ Path = @("C:\Tools", "C:\git", "C:\venv", $env:ProgramFiles, ${env:ProgramFiles(x86)}) }
         if ($runtime -eq 'Python') { $options = @{ Path = @("C:\venv", "C:\git"); CheckInterpreter = $true } }
@@ -835,8 +838,10 @@ if (Test-Path C:\log\log.txt) {
                     elseif (Test-Path C:\log\skip-functional-tests) { '-CheckSamples' }
                     else { '-Run' }
         $shortcutArgs = if ($WSDFIR_START_MENU -eq 'Yes') { @('-StartMenu') } else { @() }
+        Set-Content C:\log\verify-progress.txt "Checking desktop and Start Menu shortcuts"
         & $POWERSHELL_EXE -NoProfile -File "$HOME\Documents\tools\utils\test-shortcuts.ps1" @shortcutArgs
         if ($LASTEXITCODE -ne 0) { Write-SynchronizedLog "ERROR: Shortcut verification failed. See shortcut-results.csv." }
+        Set-Content C:\log\verify-progress.txt "Checking Explorer registrations"
         & $POWERSHELL_EXE -NoProfile -File "$HOME\Documents\tools\utils\test-context-menus.ps1" -Automated $menuMode *> C:\log\menu-output.txt
         if ($LASTEXITCODE -ne 0) { Write-SynchronizedLog "ERROR: Menu verification failed. See menu-output.txt and context-menu-results.csv." }
         Set-Content C:\log\verify-complete 'Complete' -ErrorAction Stop

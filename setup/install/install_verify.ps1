@@ -20,6 +20,7 @@ Test-Command 7z PE32
 $VERIFY_SCRIPTS = Get-ChildItem -Path "${SETUP_PATH}\dfirws" -Filter "verify_*.ps1" -ErrorAction SilentlyContinue
 if (!$VERIFY_SCRIPTS) { Write-SynchronizedLog "ERROR: No generated verification scripts found." }
 foreach ($script in $VERIFY_SCRIPTS) {
+    Set-Content C:\log\verify-progress.txt "Running $($script.Name)"
     Write-SynchronizedLog "Started verify script: $($script.Name)"
     try {
         & $script.FullName 2>&1 | ForEach-Object {

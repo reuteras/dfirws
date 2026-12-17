@@ -141,6 +141,8 @@ The offline sandbox installs tools, checks commands and file types, checks .NET,
 
 The host compares menu registry keys and values with the generated tool metadata and flags stale on-demand fragments. If generated file validation fails, verification skips automatic menu launches and continues the other sandbox checks. Automatic launches use local fixtures and selected benign samples. Missing samples produce warnings. Clipboard actions are skipped. A GUI launch check cannot verify what the window displays. ClamAV and YARA scans remain opt-in.
 
+The host prints stage changes and polls `log/verify-progress.txt` every five seconds during sandbox verification. Explorer progress includes the action number, total, extension and tool. Thumbcache Viewer requires a dedicated thumbnail cache at `C:\git\dfirws-sample-files\Thumbcache\Benign\thumbcache_96.db`. A missing cache produces a warning.
+
 Check `log/verify.txt` and `log/verify-summary.json` for results. The same directory contains `metadata-validation.txt`, `menu-coverage.json`, `pester-results.xml`, `pester-output.txt`, `shortcut-results.csv`, `context-menu-results.csv`, `menu-output.txt` and the runtime reports.
 
 If you like to cache a local copy of Visual Studio Build Tools you can run. **Important: The Visual Studio Build Tools downloader runs on the host and not in a sandbox!**
