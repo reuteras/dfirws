@@ -448,7 +448,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".msi"
             Name      = "lessmsi (extract to readwrite)"
-            Command   = (New-ExplorerCommand 'C:\Tools\lessmsi\lessmsi.exe x $args[0] C:\Users\WDAGUtilityAccount\Desktop\readwrite\lessmsi-$(Get-Date -Format yyyyMMdd-HHmmss)\')
+            Command   = (New-ExplorerCommand 'C:\Tools\lessmsi\lessmsi.exe x $args[0] ((New-Item -ItemType Directory -Path C:\Users\WDAGUtilityAccount\Desktop\readwrite\lessmsi-$(Get-Date -Format yyyyMMdd-HHmmss) -ErrorAction Stop).FullName + [IO.Path]::DirectorySeparatorChar)')
         }
         @{
             Extension = ".msi"

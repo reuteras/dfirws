@@ -2868,7 +2868,7 @@ $TOOL_DEFINITIONS += @{
             @{
                 Extension = $extension
                 Name      = "XLM (inspect Excel 4 macros)"
-                Command   = (New-ExplorerCommand 'C:\venv\bin\xlmdeobfuscator.exe --no-ms-excel -f $args[0]')
+                Command   = (New-ExplorerCommand 'C:\venv\bin\xlmdeobfuscator.exe --no-ms-excel -n -f $args[0]')
             }
         }
     )
