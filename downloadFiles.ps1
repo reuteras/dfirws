@@ -254,8 +254,10 @@ function Get-LogIssues {
     $excludedLogs = "verify.txt", "verify-progress.txt", "security.txt", "*-tools.txt", "*-tools.csv", "verify-summary.json", "menu-coverage.json",
         "metadata-validation.txt", "pester-output.txt", "pester-results.xml", "menu-output.txt",
         "shortcut-results.csv", "context-menu-results.csv"
+    # context-menu-logs holds tool output from failed menu tests; verify.txt reports them.
+    $logFiles = Get-ChildItem .\log\* -Recurse -File -Exclude $excludedLogs | Where-Object { $_.FullName -notmatch '\\context-menu-logs\\' }
 
-    $warnings = Get-ChildItem .\log\* -Recurse -Exclude $excludedLogs | Select-String -Pattern "warning" | Where-Object {
+    $warnings = $logFiles | Select-String -Pattern "warning" | Where-Object {
         # npm audit advisory titles ("pkg: ... - https://github.com/advisories/GHSA-...") can
         # contain words like "error"; the advisories are reported in security.txt instead.
         $_.Line -notmatch "https://github.com/advisories/GHSA-" -and
@@ -306,7 +308,7 @@ function Get-LogIssues {
         $_.Line -notmatch "will be rejected by a future version of Rust"
     }
 
-    $errors = Get-ChildItem .\log\* -Recurse -Exclude $excludedLogs | Select-String -Pattern "error" | Where-Object {
+    $errors = $logFiles | Select-String -Pattern "error" | Where-Object {
         # npm audit advisory titles ("pkg: ... - https://github.com/advisories/GHSA-...") can
         # contain words like "error"; the advisories are reported in security.txt instead.
         $_.Line -notmatch "https://github.com/advisories/GHSA-" -and
@@ -359,7 +361,7 @@ function Get-LogIssues {
         $_.Line -notmatch "error scanning C:"
     }
 
-    $failed = Get-ChildItem .\log\* -Recurse -Exclude $excludedLogs | Select-String -Pattern "Failed" | Where-Object {
+    $failed = $logFiles | Select-String -Pattern "Failed" | Where-Object {
         # npm audit advisory titles ("pkg: ... - https://github.com/advisories/GHSA-...") can
         # contain words like "error"; the advisories are reported in security.txt instead.
         $_.Line -notmatch "https://github.com/advisories/GHSA-" -and
