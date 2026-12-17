@@ -165,6 +165,29 @@ Describe 'Log filtering' {
             (Get-LogIssues).Errors.Count | Should -Be 1
         } finally { Pop-Location }
     }
+
+    It 'ignores Rust dependency notices and advisory titles but keeps build errors' {
+        Push-Location $TestDrive
+        try {
+            Remove-Item log -Recurse -Force -ErrorAction Ignore
+            New-Item log -ItemType Directory -Force | Out-Null
+            Set-Content log/rust.txt @(
+                'warning: the following packages contain code that will be rejected by a future version of Rust: binrw v0.15.0, proc-macro-error2 v2.0.1'
+                'warning: package `hermit-abi v0.3.1` in Cargo.lock is yanked in registry `crates-io`'
+                'warning: use of deprecated module `std::usize`: all constants in this module replaced by associated constants on the type'
+                'Title:     Unsoundness in `Error::downcast_mut()`'
+                'Title:     Deserialization of `bool` in a map key can produce non-UTF-8 error message'
+                'Warning:   yanked'
+            )
+            $issues = Get-LogIssues
+            $issues.Errors | Should -BeNullOrEmpty
+            $issues.Warnings | Should -BeNullOrEmpty
+            Add-Content log/rust.txt @('error[E0425]: cannot find value `x` in this scope', 'warning: build failed, waiting for other jobs to finish...')
+            $issues = Get-LogIssues
+            @($issues.Errors).Count | Should -Be 1
+            @($issues.Warnings).Count | Should -Be 1
+        } finally { Pop-Location }
+    }
 }
 
 Describe 'Verification sandbox' {

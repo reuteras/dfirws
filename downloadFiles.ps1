@@ -296,7 +296,14 @@ function Get-LogIssues {
         # command line to bypass the MinGW Makefiles generator's sh.exe-on-PATH check
         # (see install_msys2.ps1), and CMake flags it as unused-cli because it's read by
         # its own generator startup code rather than by the project's CMakeLists.txt.
-        $_.Line -notmatch "CMake Warning \(unused-cli\)"
+        $_.Line -notmatch "CMake Warning \(unused-cli\)" -and
+        # Build notices about the dependencies of upstream Rust tools: yanked crates pinned in
+        # their Cargo.lock files, deprecated std modules and Cargo's future-incompatibility
+        # report. Nothing to change in dfirws. Advisories are reported in security.txt.
+        $_.Line -notmatch "in Cargo\.lock is yanked in registry" -and
+        $_.Line -notmatch "^Warning:\s+yanked" -and
+        $_.Line -notmatch "warning: use of deprecated " -and
+        $_.Line -notmatch "will be rejected by a future version of Rust"
     }
 
     $errors = Get-ChildItem .\log\* -Recurse -Exclude $excludedLogs | Select-String -Pattern "error" | Where-Object {
@@ -341,6 +348,12 @@ function Get-LogIssues {
         # cargo audit per-binary summary ("error: 2 vulnerabilities found in C:\cargo\bin\x.exe").
         # The RUSTSEC advisories themselves are reported in security.txt.
         $_.Line -notmatch "vulnerabilit(y|ies) found in" -and
+        # cargo audit advisory titles such as "Title: Unsoundness in `Error::downcast_mut()`"
+        # contain "error"; the advisories are reported in security.txt.
+        $_.Line -notmatch "^Title:\s" -and
+        # Cargo's future-incompatibility notice matches only through a crate name
+        # (proc-macro-error2).
+        $_.Line -notmatch "will be rejected by a future version of Rust" -and
         $_.Line -notmatch "SIGNATURE_BASE_" -and
         $_.Line -notmatch "Total errors:" -and
         $_.Line -notmatch "error scanning C:"
