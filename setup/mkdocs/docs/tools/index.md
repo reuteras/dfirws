@@ -299,7 +299,7 @@ Categories generated from dfirws shortcuts.
 | [Nerd Fonts](./utilities/nerd-fonts.md) | GitHub Release | Nerd Fonts for terminal and more. | terminal, shell | `.ttf`, `.otf` |  |
 | [netaddr](./network/netaddr.md) | Python | A network address manipulation library for Python. | network, library |  |  |
 | [NetExt](./reverse-engineering/netext.md) | GitHub Release | WinDbg extension for data mining managed heap. It also includes commands to list http request, wcf services, WIF tokens among others | debugging, memory-forensics, dotnet, plugins | `.dmp` |  |
-| [NetworkMiner](./network/networkminer.md) | HTTP | NetworkMiner is an open source network forensics tool that extracts artifacts, such as files, images, emails and passwords, from captured network traffic in PCAP files. | network-analysis, pcap | `.pcap`, `.pcapng`, `.etl` | Full only |
+| [NetworkMiner](./network/networkminer.md) | HTTP | NetworkMiner is an open source network forensics tool that extracts artifacts, such as files, images, emails and passwords, from captured network traffic in PCAP files. | network-analysis, pcap | `.pcap` | Full only |
 | [networkx](./programming-python/networkx.md) | Python | Python library for creating, analysing and manipulating graphs and networks. | visualization, graph, library |  |  |
 | [NirSoft Browser Utilities](./files-and-apps-browser/nirsoft-browser-utilities.md) | HTTP | NirSoft browser utilities for cache and history analysis. | browser-forensics, artifact-extraction | `.db`, `.sqlite` |  |
 | [Nmap](./network/nmap.md) | HTTP | Nmap is a network exploration and security auditing tool. | network-analysis, security-testing, osint |  |  |

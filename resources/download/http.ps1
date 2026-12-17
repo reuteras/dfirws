@@ -2861,20 +2861,18 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".pcap", ".pcapng", ".etl")
+    FileExtensions = @(".pcap")
     ContextMenu = @(
-        foreach ($pcapExtension in @(".pcap", ".pcapng")) {
-            @{
-                Extension = $pcapExtension
-                Name      = "NetworkMiner"
-                Command   = "`"C:\Tools\NetworkMiner\NetworkMiner.exe`" `"%1`""
-                Icon      = "C:\Tools\NetworkMiner\NetworkMiner.exe"
-            }
+        @{
+            Extension = ".pcap"
+            Name      = "NetworkMiner"
+            Command   = "`"C:\Tools\NetworkMiner\NetworkMiner.exe`" `"%1`""
+            Icon      = "C:\Tools\NetworkMiner\NetworkMiner.exe"
         }
     )
     Tags = @("network-analysis", "pcap")
     Notes = "NetworkMiner is an open source network forensics tool that extracts artifacts, such as files, images, emails and passwords, from captured network traffic in PCAP files."
-    Tips = "Extracts files, images, credentials, sessions and host details from PCAPs passively. TLS traffic must be decrypted first, for example with PolarProxy. The free version has no command line."
+    Tips = "Extracts files, images, credentials, sessions and host details from PCAPs passively. TLS traffic must be decrypted first, for example with PolarProxy. NetworkMiner Free opens PCAP files. Convert PCAPNG captures to PCAP first."
     Usage = "GUI: start from the desktop shortcut and open a PCAP file."
     SampleCommands = @()
     SampleFiles = @(
