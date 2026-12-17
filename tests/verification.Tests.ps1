@@ -40,6 +40,23 @@ Describe 'Generated verification files' {
         (Test-GeneratedFiles downloads/dfirws $DFIRWS_EXCLUDE_TOOLS).Status | Should -Contain Failed
     }
 
+    It 'accepts a fragment whose keys were written in another order' {
+        # Build sandboxes run Windows PowerShell 5.1, which sorted keys differently.
+        New-CreateToolFiles -Source order -ToolDefinitions @(@{ Name = 'menus'; ContextMenu = @(
+            @{ Extension = '.apk'; Name = 'Apk'; Command = 'apk "%1"' }
+            @{ Extension = '*'; Name = 'All'; Command = 'all "%1"' }
+        ) })
+        $path = 'downloads/dfirws/right_click_order.reg'
+        $blocks = (Get-Content -Raw $path) -split '(?=\r?\n\[)'
+        Set-Content $path -NoNewline (@($blocks[0]) + @($blocks[1..($blocks.Count - 1)] | Sort-Object -Descending) -join '')
+        (Test-GeneratedFiles downloads/dfirws $DFIRWS_EXCLUDE_TOOLS).Status | Should -Not -Contain Failed
+    }
+
+    It 'sorts menu keys ordinally' {
+        Get-OrdinalSorted -Items @('.apk', 'directory', '*', 'Zed', 'alpha') -Key { param($x) $x } |
+            Should -Be @('*', '.apk', 'Zed', 'alpha', 'directory')
+    }
+
     It 'rejects a stale fragment for <name>' -ForEach @(
         @{ name = 'test_old' }
         @{ name = 'removed_tool' }

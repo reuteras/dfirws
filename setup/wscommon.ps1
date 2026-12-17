@@ -255,7 +255,8 @@ function Import-OnDemandContextMenu {
         Get-Content -Path $regFile.FullName |
             ForEach-Object { $_ -replace "TERMINAL_INSTALL_DIR", "${terminalInstallDir}" } |
             Set-Content -Path $regPath -Encoding Ascii
-        reg import "$regPath" 2>&1 | Out-Null
+        # Full path: install scripts may run with only the User PATH (no System32).
+        & "${env:SystemRoot}\System32\reg.exe" import "$regPath" 2>&1 | Out-Null
         Remove-Item -Path $regPath -Force -ErrorAction SilentlyContinue
     }
     Write-Output "Added right-click menus for $Name"
@@ -1068,8 +1069,14 @@ function Install-Gpg4win {
     if (!(Test-Path "${env:ProgramFiles}\dfirws\installed-gpg4win.txt")) {
         Write-Output "Installing Gpg4win"
         Start-Process -Wait "${SETUP_PATH}\gpg4win.exe" -ArgumentList '/S /V"/qn REBOOT=ReallySuppress"'
-        Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\Utilities\Crypto\gpg4win (runs dfirws-install -Gpg4win).lnk"
-        Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Utilities\Crypto\Kleopatra.lnk" -DestinationPath "${env:ProgramFiles(x86)}\Gpg4win\bin\kleopatra.exe"
+        # Gpg4win 5 and later are 64-bit and install under Program Files; older releases used Program Files (x86).
+        $kleopatra = @("${env:ProgramFiles}\Gpg4win\bin\kleopatra.exe", "${env:ProgramFiles(x86)}\Gpg4win\bin\kleopatra.exe") |
+            Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+        if (!$kleopatra) {
+            throw "Gpg4win installation did not produce kleopatra.exe"
+        }
+        Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\Utilities\Cryptography\gpg4win (runs dfirws-install -Gpg4win).lnk"
+        Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Utilities\Cryptography\Kleopatra.lnk" -DestinationPath "$kleopatra"
         # Kleopatra refuses to start when elevated (default in Windows Sandbox) unless
         # HKCU\Software\<organization>\kleopatra\AllowRunningAsAdmin is "I_KNOW_THE_RISKS".
         # The organization is a build-time setting (KDE upstream), so set it for both.
@@ -1201,7 +1208,15 @@ function Install-Neo4j {
         & $SEVENZIP x -aoa "${SETUP_PATH}\neo4j.zip" -o"${env:ProgramFiles}" | Out-Null
         Move-Item ${env:ProgramFiles}\neo4j-community* ${env:ProgramFiles}\neo4j
         $env:JAVA_HOME = "$NEO_JAVA"
-        & "${env:ProgramFiles}\neo4j\bin\neo4j-admin" dbms set-initial-password neo4j
+        # The JVM reports "WARNING: Using incubator modules: jdk.incubator.vector" on
+        # stderr, which install_all.ps1 logs as a warning. Pass on any other stderr.
+        & "${env:ProgramFiles}\neo4j\bin\neo4j-admin" dbms set-initial-password neo4j 2>&1 | ForEach-Object {
+            if ($_ -is [System.Management.Automation.ErrorRecord]) {
+                if ("$_" -notmatch 'Using incubator modules') { [Console]::Error.WriteLine("$_") }
+            } else {
+                $_
+            }
+        }
         foreach ($lnkName in @("Neo4j 4 (runs dfirws-install -Neo4j).lnk", "Neo4j (runs dfirws-install -Neo4j).lnk")) {
             Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\Files and apps\Database\${lnkName}"
         }
@@ -1426,8 +1441,8 @@ function Install-VisualStudioBuildTool {
             return
         }
 
-        reg add "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\CI\Policy" /v VerifiedAndReputablePolicyState /t REG_DWORD /d 0 /f
-        "`n" | CiTool.exe -r
+        & "${env:SystemRoot}\System32\reg.exe" add "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\CI\Policy" /v VerifiedAndReputablePolicyState /t REG_DWORD /d 0 /f
+        "`n" | & "${env:SystemRoot}\System32\CiTool.exe" -r
 
         Write-Output "Installing Visual Studio Build Tools"
 

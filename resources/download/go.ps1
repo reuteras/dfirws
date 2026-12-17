@@ -12,6 +12,12 @@ if (Test-Path -Path "${ROOT_PATH}\mount\golang\pkg\mod\github.com\arkadiyt\*" ) 
     $STATUS = (Get-ChildItem "${ROOT_PATH}\mount\golang\pkg\mod\github.com\arkadiyt\*" | Select-String -Pattern "${LATEST_PROTODUMP_VERSION}").Matches.Success
 }
 
+# Rebuild cached menus when the sandbox tool definitions have changed.
+$goMenu = "${ROOT_PATH}\downloads\dfirws\right_click_go.reg"
+if (!(Test-Path $goMenu) -or (Get-Item $goMenu).LastWriteTimeUtc -lt (Get-Item "${ROOT_PATH}\setup\install\install_golang_tools.ps1").LastWriteTimeUtc) {
+    $STATUS = $false
+}
+
 if (! ${STATUS}) {
     Write-DateLog "Install and update GoLang tools in Sandbox." >> "${ROOT_PATH}\log\golang.txt"
     if (! (Test-Path -Path "${ROOT_PATH}\tmp\golang" )) {

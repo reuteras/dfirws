@@ -16,6 +16,26 @@ function Test-ScriptSyntax {
     }
 }
 
+function ConvertTo-RegKeyBlocks {
+    # One string per registry key (header and its values), sorted ordinally.
+    param([AllowEmptyCollection()][string[]]$Lines)
+    $blocks = [System.Collections.Generic.List[string]]::new()
+    $current = $null
+    foreach ($line in @($Lines) -notmatch '^(;|$)') {
+        if ($line.StartsWith('[')) {
+            if ($null -ne $current) { $blocks.Add($current) }
+            $current = $line
+        } elseif ($null -ne $current) {
+            $current += "`n$line"
+        } else {
+            $blocks.Add($line)
+        }
+    }
+    if ($null -ne $current) { $blocks.Add($current) }
+    $blocks.Sort([System.StringComparer]::Ordinal)
+    return $blocks -join "`n`n"
+}
+
 function Test-GeneratedFiles {
     param([string]$Directory, [string[]]$ExcludedTools)
     $ErrorActionPreference = 'Stop'
@@ -74,9 +94,11 @@ function Test-GeneratedFiles {
                 $entries = @($menus | Where-Object RequiresInstall -eq $group)
                 $expectedLines = ConvertTo-ContextMenuRegLines -Entries $entries -Header ';' -Source $source
                 $lines = Get-Content -LiteralPath "$Directory/$name"
-                # Ignore generated comments, blank lines and platform line endings.
-                $expectedText = ($expectedLines -notmatch '^(;|$)') -join "`n"
-                $actualText = (@($lines) -notmatch '^(;|$)') -join "`n"
+                # Ignore generated comments, blank lines, platform line endings and the
+                # order of keys: build sandboxes (Windows PowerShell 5.1) sorted keys
+                # differently from the host before sorting became ordinal.
+                $expectedText = ConvertTo-RegKeyBlocks $expectedLines
+                $actualText = ConvertTo-RegKeyBlocks $lines
                 if ($actualText -cne $expectedText) { throw "$name does not match the included tools" }
             }
             New-VerificationResult -Check "Generated $source" -Status Passed -Detail "$($tools.Count) included tools"

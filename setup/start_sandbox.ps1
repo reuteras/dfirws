@@ -635,6 +635,7 @@ $robocopyJobs = @(
     Start-Job { Robocopy.exe /MT:96 /MIR "$using:GIT_PATH\IDR" "$using:programFiles\IDR" }
     Start-Job { Robocopy.exe /MT:96 /MIR "$using:TOOLS\Zimmerman\iisGeolocate" "$using:programFiles\iisGeolocate" }
     Start-Job { Robocopy.exe /MT:96 /MIR "$using:TOOLS\Zimmerman\RegistryExplorer" "$using:programFiles\RegistryExplorer" }
+    Start-Job { Robocopy.exe /MT:96 /MIR "$using:TOOLS\Zimmerman\SDBExplorer" "$using:programFiles\SDBExplorer" }
     Start-Job { Robocopy.exe /MT:96 /MIR "$using:TOOLS\Zimmerman\ShellBagsExplorer" "$using:programFiles\ShellBagsExplorer" }
     Start-Job { Robocopy.exe /MT:96 /MIR "$using:TOOLS\Zimmerman\TimelineExplorer" "$using:programFiles\TimelineExplorer" }
 )
