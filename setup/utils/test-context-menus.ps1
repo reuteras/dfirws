@@ -343,10 +343,16 @@ function Stop-ProcessTree {
 }
 
 # Only inspect children of this test, even when other Java or DFIR tools are open.
+function Get-MenuChildId {
+    param([int]$ParentId)
+    Get-CimInstance -ClassName Win32_Process -Filter "ParentProcessId = $ParentId" -ErrorAction Stop |
+        Select-Object -ExpandProperty ProcessId
+}
+
 function Get-MenuChildProcess {
     param([int]$ParentId, [datetime]$Started)
-    foreach ($child in Get-CimInstance -ClassName Win32_Process -Filter "ParentProcessId = $ParentId" -ErrorAction Stop) {
-        $item = Get-Process -Id $child.ProcessId -ErrorAction SilentlyContinue
+    foreach ($childId in Get-MenuChildId -ParentId $ParentId) {
+        $item = Get-Process -Id $childId -ErrorAction SilentlyContinue
         if ($item -and $item.StartTime -ge $Started) { $item }
     }
 }

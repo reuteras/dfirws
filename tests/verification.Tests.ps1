@@ -166,7 +166,7 @@ Describe 'Menu test isolation' {
         foreach ($fn in $ast.FindAll({
             param($node)
             $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and
-                $node.Name -in 'Get-VerbSample','Stop-ProcessTree','Get-MenuChildProcess'
+                $node.Name -in 'Get-VerbSample','Stop-ProcessTree','Get-MenuChildId','Get-MenuChildProcess'
         }, $true)) {
             . ([scriptblock]::Create($fn.Extent.Text))
         }
@@ -194,10 +194,9 @@ Describe 'Menu test isolation' {
     }
 
     It 'restricts child discovery to the test launcher and launch time' {
-        function Get-CimInstance {
-            param($ClassName, $Filter, $ErrorAction)
-            $Filter | Should -Be 'ParentProcessId = 123'
-            [pscustomobject]@{ ProcessId = $PID }
+        Mock Get-MenuChildId {
+            $ParentId | Should -Be 123
+            $PID
         }
         Get-MenuChildProcess -ParentId 123 -Started (Get-Date) | Should -BeNullOrEmpty
         (Get-MenuChildProcess -ParentId 123 -Started ([datetime]::MinValue)).Id | Should -Be $PID
