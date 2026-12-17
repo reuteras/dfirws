@@ -393,7 +393,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".evtx"
             Name      = "Zircolite (SIGMA detection)"
-            Command   = (New-ExplorerCommand 'C:\Tools\zircolite\Zircolite.exe --events $args[0] --ruleset C:\Tools\zircolite\rules\rules_windows_generic.json')
+            Command   = (New-ExplorerCommand 'Set-Location (New-Item -ItemType Directory -Path zircolite-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop) && C:\Tools\zircolite\Zircolite.exe --events $args[0] --ruleset C:\Tools\zircolite\rules\rules_windows_generic.json')
         }
     )
     Tags = @("log-analysis", "sigma", "detection", "incident-response")
