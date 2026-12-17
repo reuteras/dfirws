@@ -182,6 +182,12 @@ Describe 'Log filtering' {
             $issues = Get-LogIssues
             $issues.Errors | Should -BeNullOrEmpty
             $issues.Warnings | Should -BeNullOrEmpty
+            # Tool output saved from failed menu tests is reported through verify.txt instead.
+            New-Item log/context-menu-logs -ItemType Directory -Force | Out-Null
+            Set-Content log/context-menu-logs/001_exe_capa.log.err @('ERROR: unsupported file type', 'warning: no rules matched')
+            $issues = Get-LogIssues
+            $issues.Errors | Should -BeNullOrEmpty
+            $issues.Warnings | Should -BeNullOrEmpty
             Add-Content log/rust.txt @('error[E0425]: cannot find value `x` in this scope', 'warning: build failed, waiting for other jobs to finish...')
             $issues = Get-LogIssues
             @($issues.Errors).Count | Should -Be 1

@@ -223,7 +223,20 @@ $VERB_SAMPLE_MAP = [ordered]@{
     "INDXRipper*" = @("$DISK\ntfs-partition.001")
     # MemProcFS needs a memory image, and the only one in the samples is malware.
     "MemProcFS*" = @()
+    # capa analyzes executables. The "*" menu would otherwise get a JSON file.
+    "capa" = @("$SAMPLES\NET\Benign-Hello\Hello.exe")
+    # .dot is also a Word template. A value starting with "." means the fixture for that extension.
+    "Graphviz*" = @(".gv")
+    "Sigma (validate rule)" = @("C:\git\sigma\rules\windows\process_creation\proc_creation_win_7zip_password_compression.yml")
+    # No harmless Hayabusa JSONL timeline, Chromium profile or Defender mpenginedb.db yet.
+    "Takajo*" = @()
+    "HindSight*" = @()
+    "Defender (folder containing mpenginedb.db)" = @()
 }
+
+# Programs that wait for the user (shells, TUIs). The test counts them as working when
+# they are still running after a few seconds, and closes them.
+$INTERACTIVE_VERBS = @("SQLite (open read-only)", "Dissect (open*", "fx (interactive JSON viewer)", "Toolong*", "VisiData*", "peepdf -i", "qpdf --json")
 
 if ($Automated) {
     $SAMPLE_MAP = $BENIGN_SAMPLE_MAP
@@ -288,7 +301,7 @@ function Get-SampleFile {
         ".yar" = 'rule Example { condition: false }'
         ".yara" = 'rule Example { condition: false }'
         ".gv" = 'digraph Example { a -> b }'
-        ".json" = '{"case":1}'
+        ".json" = '[{"case":1}]'
         ".jsonl" = '{"case":1}'
         ".ndjson" = '{"case":1}'
         ".yaml" = "case: 1"
@@ -454,6 +467,7 @@ function Get-VerbSample {
     foreach ($pattern in $VERB_SAMPLE_MAP.Keys) {
         if ($Name -like $pattern) {
             foreach ($path in @($VERB_SAMPLE_MAP[$pattern])) {
+                if ($path -like '.*') { return Get-SampleFile -Extension $path }
                 if ($path -and (Test-Path -LiteralPath $path -PathType Leaf)) { return $path }
             }
             # A specialized viewer cannot use an arbitrary file sharing its extension.
@@ -512,10 +526,12 @@ function ConvertTo-TestCommand {
 }
 
 # Tools whose exit code reports what they found, not whether they worked.
-$INFO_EXIT_CODES = @("mraptor.exe", "oledump.py", "olevba.exe", "oleid.exe", "rtfobj.exe", "onedump.py", "pdfid.py", "box-js.cmd")
+# msoffcrypto-tool -t exits 1 for a file that is not encrypted, and ExifTool exits 1 when
+# some files in a folder have no metadata it can read.
+$INFO_EXIT_CODES = @("mraptor.exe", "oledump.py", "olevba.exe", "oleid.exe", "rtfobj.exe", "onedump.py", "pdfid.py", "box-js.cmd", "msoffcrypto-tool.exe", "exiftool.exe")
 
 function Invoke-TerminalVerb {
-    param([string]$Program, [string]$Inner, [string]$Sample, [string]$LogFile)
+    param([string]$Program, [string]$Inner, [string]$Sample, [string]$LogFile, [switch]$Interactive)
 
     $launchTime = Get-Date
     $filesBefore = Get-OutputEntry
@@ -525,10 +541,24 @@ function Invoke-TerminalVerb {
     } else {
         "-Command " + $commandLine.Replace("%1", $Sample.Replace("'", "''"))
     }
-    $process = Start-Process -FilePath "C:\Program Files\PowerShell\7\pwsh.exe" `
-        -ArgumentList @("-NoProfile", "-NonInteractive", $parameters) `
-        -WorkingDirectory $WORK_DIR -RedirectStandardOutput $LogFile `
-        -RedirectStandardError "$LogFile.err" -WindowStyle Hidden -PassThru -ErrorAction Stop
+    $startParameters = @{
+        FilePath = "C:\Program Files\PowerShell\7\pwsh.exe"
+        ArgumentList = @("-NoProfile", "-NonInteractive", $parameters)
+        WorkingDirectory = $WORK_DIR
+        RedirectStandardOutput = $LogFile
+        RedirectStandardError = "$LogFile.err"
+        WindowStyle = "Hidden"
+        PassThru = $true
+        ErrorAction = "Stop"
+    }
+    # Nobody types in the test: give other programs an empty input, so a prompt or
+    # "pause" (apktool.bat) reads end of input instead of waiting.
+    if (!$Interactive) {
+        $emptyInput = Join-Path $OUT_DIR "empty-input.txt"
+        if (!(Test-Path -LiteralPath $emptyInput)) { New-Item -ItemType File -Path $emptyInput | Out-Null }
+        $startParameters.RedirectStandardInput = $emptyInput
+    }
+    $process = Start-Process @startParameters
     # Open-JavaViewer waits synchronously for its GUI. A visible child window
     # is the launch result, so do not wait for the user to close it.
     if ($Program -like '*\Open-JavaViewer.ps1') {
@@ -549,6 +579,12 @@ function Invoke-TerminalVerb {
                 }
             }
         }
+    } elseif ($Interactive) {
+        if (!$process.WaitForExit($GuiWaitSeconds * 1000)) {
+            Stop-ProcessTree -ProcessId $process.Id
+            Stop-MenuChildren -ParentId $process.Id -Started $launchTime | Out-Null
+            return 'OK (started)'
+        }
     } else {
         $null = $process.WaitForExit($TimeoutSeconds * 1000)
     }
@@ -564,7 +600,7 @@ function Invoke-TerminalVerb {
     $size = (Get-Item $LogFile).Length + (Get-Item "$LogFile.err").Length
 
     if ($process.ExitCode -ne 0) {
-        if ((Split-Path -Leaf $Program) -in $INFO_EXIT_CODES -and (Get-Item $LogFile).Length -gt 0) {
+        if ((Split-Path -Leaf $Program) -in $INFO_EXIT_CODES -and ((Get-Item $LogFile).Length -gt 0 -or $newFiles -gt 0)) {
             return "OK (exit $($process.ExitCode))"
         }
         return "FAIL (exit $($process.ExitCode))"
@@ -659,6 +695,13 @@ if ($Automated) {
     }
 }
 
+# Output of the verbs that did not pass, copied to C:\log for -Verify.
+$FAILED_LOGS = "C:\log\context-menu-logs"
+if ($Automated -and $Run) {
+    Remove-Item -LiteralPath $FAILED_LOGS -Recurse -Force -ErrorAction SilentlyContinue
+    New-Item -ItemType Directory -Path $FAILED_LOGS -Force | Out-Null
+}
+
 $index = 0
 foreach ($verb in ($verbs | Sort-Object Extension, Group, Name)) {
     $index++
@@ -693,7 +736,8 @@ foreach ($verb in ($verbs | Sort-Object Extension, Group, Name)) {
             try {
                 if ($plan.Kind -eq "terminal") {
                     $log = Join-Path $OUT_DIR "$safeName.log"
-                    $status = Invoke-TerminalVerb -Program $plan.Program -Inner $plan.Inner -Sample $sample -LogFile $log
+                    $interactive = @($INTERACTIVE_VERBS | Where-Object { $verb.Name -like $_ }).Count -gt 0
+                    $status = Invoke-TerminalVerb -Program $plan.Program -Inner $plan.Inner -Sample $sample -LogFile $log -Interactive:$interactive
                 } else {
                     $status = Invoke-GuiVerb -Program $plan.Program -Arguments $plan.Inner -Sample $sample
                 }
@@ -702,6 +746,11 @@ foreach ($verb in ($verbs | Sort-Object Extension, Group, Name)) {
     }
 
     if ($status -like "FAIL*" -or $status -in "MISSING PROGRAM", "TIMEOUT") { $problems++ }
+    if ($Automated -and $log -and $status -notlike "OK*") {
+        foreach ($file in $log, "$log.err") {
+            if (Test-Path -LiteralPath $file) { Copy-Item -LiteralPath $file -Destination $FAILED_LOGS }
+        }
+    }
     $results += [PSCustomObject]@{
         Extension = $verb.Extension
         Group     = $verb.Group

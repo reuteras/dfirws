@@ -684,8 +684,8 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension       = ".dmp"
             Name            = "WinDbg (open crash dump)"
-            Command         = "`"C:\Program Files\Windows Kits\10\Debuggers\x64\windbg.exe`" -z `"%1`""
-            Icon            = "C:\Program Files\Windows Kits\10\Debuggers\x64\windbg.exe"
+            Command         = "`"C:\Users\WDAGUtilityAccount\AppData\Local\Microsoft\WindowsApps\WinDbgX.exe`" -z `"%1`""
+            Icon            = ""
             RequiresInstall = "Windbg"
         }
     )

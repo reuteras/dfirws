@@ -1210,7 +1210,9 @@ function Install-Neo4j {
         $env:JAVA_HOME = "$NEO_JAVA"
         # The JVM reports "WARNING: Using incubator modules: jdk.incubator.vector" on
         # stderr, which install_all.ps1 logs as a warning. Pass on any other stderr.
-        & "${env:ProgramFiles}\neo4j\bin\neo4j-admin" dbms set-initial-password neo4j 2>&1 | ForEach-Object {
+        # Call the .bat: PowerShell would pick neo4j-admin.ps1, which starts Java itself
+        # so its stderr bypasses this filter.
+        & "${env:ProgramFiles}\neo4j\bin\neo4j-admin.bat" dbms set-initial-password neo4j 2>&1 | ForEach-Object {
             if ($_ -is [System.Management.Automation.ErrorRecord]) {
                 if ("$_" -notmatch 'Using incubator modules') { [Console]::Error.WriteLine("$_") }
             } else {
@@ -1556,11 +1558,13 @@ function Install-VSCode {
 function Install-WinDbg {
     if (!(Test-Path "${env:ProgramFiles}\dfirws\installed-windbg.txt")) {
         Write-Output "Installing WinDbg"
-        Start-Process -Wait msiexec -ArgumentList "/i ${SETUP_PATH}\windbg.msi /qn /norestart"
+        # winget only offers WinDbg as an MSIX bundle (saved as windbg.msi). It installs the
+        # WinDbgX.exe app alias; msiexec cannot install it.
+        Add-AppxPackage "${SETUP_PATH}\windbg.msi"
         Import-OnDemandContextMenu -Name "Windbg"
         New-Item -ItemType File -Path "${env:ProgramFiles}\dfirws" -Name "installed-windbg.txt" | Out-Null
         Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\Reverse Engineering\WinDbg (runs dfirws-install -WinDbg).lnk"
-        Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Reverse Engineering\windbg.lnk" -DestinationPath "${env:ProgramFiles}\Windows Kits\10\Debuggers\x64\windbg.exe" -WorkingDirectory "${HOME}\Desktop" -Iconlocation "${env:ProgramFiles}\Windows Kits\10\Debuggers\x64\windbg.exe"
+        Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Reverse Engineering\windbg.lnk" -DestinationPath "${env:LOCALAPPDATA}\Microsoft\WindowsApps\WinDbgX.exe" -WorkingDirectory "${HOME}\Desktop"
     } else {
         Write-Output "WinDbg is already installed"
     }
