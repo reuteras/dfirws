@@ -255,7 +255,7 @@ function Get-LogIssues {
         "metadata-validation.txt", "pester-output.txt", "pester-results.xml", "menu-output.txt",
         "shortcut-results.csv", "context-menu-results.csv"
     # context-menu-logs holds tool output from failed menu tests; verify.txt reports them.
-    $logFiles = Get-ChildItem .\log\* -Recurse -File -Exclude $excludedLogs | Where-Object { $_.FullName -notmatch '\\context-menu-logs\\' }
+    $logFiles = Get-ChildItem .\log\* -Recurse -File -Exclude $excludedLogs | Where-Object { $_.FullName -notmatch '[\\/]context-menu-logs[\\/]' }
 
     $warnings = $logFiles | Select-String -Pattern "warning" | Where-Object {
         # npm audit advisory titles ("pkg: ... - https://github.com/advisories/GHSA-...") can
