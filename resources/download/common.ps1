@@ -882,12 +882,21 @@ function Wait-Sandbox {
     param (
         [Parameter(Mandatory=$True)] [string]$WSBPath,
         [Parameter(Mandatory=$True)] [string]$WaitForPath,
-        [Parameter(Mandatory=$False)] [int]$TimeoutMinutes = 240
+        [Parameter(Mandatory=$False)] [int]$TimeoutMinutes = 240,
+        [string]$ProgressLog
     )
 
+    $lastUpdate = $null
     $deadline = (Get-Date).AddMinutes($TimeoutMinutes)
 
     while ($true) {
+        if ($ProgressLog) {
+            $update = Get-Content -LiteralPath $ProgressLog -Tail 1 -ErrorAction SilentlyContinue
+            if ($update -and $update -ne $lastUpdate) {
+                Write-Host "[Verify] $update"
+                $lastUpdate = $update
+            }
+        }
         if (Test-Path -Path $WaitForPath) {
             Write-SynchronizedLog "Sandbox finished."
             break

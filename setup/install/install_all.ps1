@@ -9,6 +9,7 @@ $PSDefaultParameterValues['Out-File:Encoding'] = 'utf8'
 $INSTALL_SCRIPTS = Get-ChildItem -Path "${SETUP_PATH}\dfirws" -Filter "install_*.ps1" -ErrorAction SilentlyContinue
 if (!$INSTALL_SCRIPTS) { Write-SynchronizedLog "ERROR: No generated install scripts found." }
 foreach ($script in $INSTALL_SCRIPTS) {
+    Set-Content C:\log\verify-progress.txt "Running $($script.Name)"
     Write-SynchronizedLog "Started install script: $($script.Name)"
     try {
         $output = Join-Path $env:TEMP "$($script.Name).out"

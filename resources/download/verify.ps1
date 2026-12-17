@@ -2,7 +2,8 @@
 
 $ROOT_PATH = "${PWD}"
 
-Write-SynchronizedLog "Verify installed tools."
+Write-Host "[Verify] Starting offline sandbox"
+Set-Content "$ROOT_PATH\log\verify-progress.txt" "Waiting for sandbox setup"
 
 if (Test-Path -Path "${ROOT_PATH}\log\verify_done" ) {
     Remove-Item -Force "${ROOT_PATH}\log\verify_done" | Out-Null
@@ -10,6 +11,6 @@ if (Test-Path -Path "${ROOT_PATH}\log\verify_done" ) {
 
 (Get-Content ${ROOT_PATH}\resources\templates\generate_verify.wsb.template).replace('__SANDBOX__', "${ROOT_PATH}/") | Set-Content "${ROOT_PATH}\tmp\generate_verify.wsb"
 Start-Process -ErrorAction Stop "${ROOT_PATH}\tmp\generate_verify.wsb"
-Wait-Sandbox -WSBPath "${ROOT_PATH}\tmp\generate_verify.wsb" -WaitForPath "${ROOT_PATH}\log\verify_done"
+Wait-Sandbox -WSBPath "${ROOT_PATH}\tmp\generate_verify.wsb" -WaitForPath "${ROOT_PATH}\log\verify_done" -ProgressLog "$ROOT_PATH\log\verify-progress.txt"
 
 Write-SynchronizedLog "Verify done."

@@ -121,6 +121,7 @@ $SAMPLE_MAP = [ordered]@{
 
 # Verbs that need another sample than the one for their extension
 $VERB_SAMPLE_MAP = [ordered]@{
+    "Thumbcache Viewer" = "$SAMPLES\Thumbcache\Benign\thumbcache_96.db"
     "pyinstxtractor*" = "$SAMPLES\PYINSTALLER\Benign-Hello\hello_pyinstaller.exe"
 }
 
@@ -314,28 +315,47 @@ function Test-ProgramPath {
     return [bool](Get-Command $Program -ErrorAction SilentlyContinue)
 }
 
+function Get-VerbSample {
+    param([string]$Name, [string]$Extension)
+    foreach ($pattern in $VERB_SAMPLE_MAP.Keys) {
+        if ($Name -like $pattern) {
+            $path = $VERB_SAMPLE_MAP[$pattern]
+            if (Test-Path -LiteralPath $path -PathType Leaf) { return $path }
+            # A specialized viewer cannot use an arbitrary file sharing its extension.
+            return $null
+        }
+    }
+    return Get-SampleFile -Extension $Extension
+}
+
 function Stop-ProcessTree {
     param([int]$ProcessId)
 
-    & taskkill.exe /T /F /PID $ProcessId 2>&1 | Out-Null
+    # Verification runs with the user PATH, which can omit System32.
+    $target = Get-Process -Id $ProcessId -ErrorAction SilentlyContinue
+    if (!$target) { return }
+    try {
+        $target.Kill($true)
+        if (!$target.WaitForExit(5000)) { throw "Process $ProcessId did not stop" }
+    } catch {
+        if (!$target.HasExited) { throw }
+    }
 }
 
-# Programs started from the menus: anything under C:\Tools or C:\venv, and Java
-# (jd-gui and msgviewer start javaw and exit, PSTWalker opens a license window).
-function Get-ToolProcessId {
-    @(Get-Process -ErrorAction SilentlyContinue | Where-Object {
-            $_.Id -ne $PID -and (
-                $_.ProcessName -in @("java", "javaw") -or
-                ($_.Path -and ($_.Path -like "C:\Tools\*" -or $_.Path -like "C:\venv\*" -or $_.Path -like "C:\Program Files\TimelineExplorer\*")))
-        } | ForEach-Object { $_.Id })
+# Only inspect children of this test, even when other Java or DFIR tools are open.
+function Get-MenuChildProcess {
+    param([int]$ParentId, [datetime]$Started)
+    foreach ($child in Get-CimInstance -ClassName Win32_Process -Filter "ParentProcessId = $ParentId" -ErrorAction Stop) {
+        $item = Get-Process -Id $child.ProcessId -ErrorAction SilentlyContinue
+        if ($item -and $item.StartTime -ge $Started) { $item }
+    }
 }
 
-function Stop-NewToolProcess {
-    param([int[]]$Before)
-
-    $new = @(Get-ToolProcessId | Where-Object { $_ -notin $Before })
-    foreach ($id in $new) { Stop-ProcessTree -ProcessId $id }
-    return $new.Count
+function Stop-MenuChildren {
+    param([int]$ParentId, [datetime]$Started)
+    $children = @(Get-MenuChildProcess -ParentId $ParentId -Started $Started)
+    foreach ($child in $children) { Stop-ProcessTree -ProcessId $child.Id }
+    return $children.Count
 }
 
 function Get-OutputEntry {
@@ -356,7 +376,7 @@ $INFO_EXIT_CODES = @("mraptor.exe", "oledump.py", "olevba.exe", "oleid.exe", "rt
 function Invoke-TerminalVerb {
     param([string]$Program, [string]$Inner, [string]$Sample, [string]$LogFile)
 
-    $toolsBefore = Get-ToolProcessId
+    $launchTime = Get-Date
     $filesBefore = Get-OutputEntry
     $commandLine = ConvertTo-TestCommand -Command $Inner
     $parameters = if ($Inner.Contains('$args[0]')) {
@@ -368,14 +388,37 @@ function Invoke-TerminalVerb {
         -ArgumentList @("-NoProfile", "-NonInteractive", $parameters) `
         -WorkingDirectory $WORK_DIR -RedirectStandardOutput $LogFile `
         -RedirectStandardError "$LogFile.err" -WindowStyle Hidden -PassThru -ErrorAction Stop
-    if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
+    # Open-JavaViewer waits synchronously for its GUI. A visible child window
+    # is the launch result, so do not wait for the user to close it.
+    if ($Program -like '*\Open-JavaViewer.ps1') {
+        $deadline = [DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
+        while (!$process.WaitForExit(500) -and [DateTime]::UtcNow -lt $deadline) {
+            try {
+                $window = Get-MenuChildProcess -ParentId $process.Id -Started $launchTime |
+                    Where-Object { $_.ProcessName -in 'java','javaw' -and $_.MainWindowHandle -ne 0 }
+            } catch {
+                Stop-ProcessTree -ProcessId $process.Id
+                throw
+            }
+            if ($window) {
+                Start-Sleep -Seconds $GuiWaitSeconds
+                if (!$process.HasExited) {
+                    Stop-ProcessTree -ProcessId $process.Id
+                    return 'OK (started)'
+                }
+            }
+        }
+    } else {
+        $null = $process.WaitForExit($TimeoutSeconds * 1000)
+    }
+    if (!$process.HasExited) {
         Stop-ProcessTree -ProcessId $process.Id
-        Stop-NewToolProcess -Before $toolsBefore | Out-Null
+        Stop-MenuChildren -ParentId $process.Id -Started $launchTime | Out-Null
         return "TIMEOUT"
     }
     # Programs that open a window from the terminal return at once
     if ((Get-Item $LogFile).Length -eq 0) { Start-Sleep -Seconds $GuiWaitSeconds }
-    $started = Stop-NewToolProcess -Before $toolsBefore
+    $started = Stop-MenuChildren -ParentId $process.Id -Started $launchTime
     $newFiles = @(Get-OutputEntry | Where-Object { $_ -notin $filesBefore }).Count
     $size = (Get-Item $LogFile).Length + (Get-Item "$LogFile.err").Length
 
@@ -394,14 +437,14 @@ function Invoke-TerminalVerb {
 function Invoke-GuiVerb {
     param([string]$Program, [string]$Arguments, [string]$Sample)
 
-    $toolsBefore = Get-ToolProcessId
+    $launchTime = Get-Date
     $argumentLine = (ConvertTo-TestCommand -Command $Arguments).Replace("%1", $Sample)
     $process = Start-Process -FilePath $Program -ArgumentList $argumentLine -WorkingDirectory $WORK_DIR -PassThru -ErrorAction Stop
     Start-Sleep -Seconds $GuiWaitSeconds
     $exited = $process.HasExited
-    $started = Stop-NewToolProcess -Before $toolsBefore
+    if (-not $exited) { Stop-ProcessTree -ProcessId $process.Id }
+    $started = Stop-MenuChildren -ParentId $process.Id -Started $launchTime
     if (-not $exited) {
-        Stop-ProcessTree -ProcessId $process.Id
         return "OK (started)"
     }
     if ($process.ExitCode -ne 0) { return "FAIL (exit $($process.ExitCode))" }
@@ -478,6 +521,9 @@ if ($Automated) {
 $index = 0
 foreach ($verb in ($verbs | Sort-Object Extension, Group, Name)) {
     $index++
+    if ($Automated) {
+        Set-Content C:\log\verify-progress.txt "Explorer [$index/$($verbs.Count)] $($verb.Extension) $($verb.Name)"
+    }
     $plan = Get-CommandPlan -Command $verb.Command
     $pathOk = Test-ProgramPath -Program $plan.Program
     $unexpected = $Automated -and (!$verb.Command -or !$expected.ContainsKey($verb.Command))
@@ -493,12 +539,7 @@ foreach ($verb in ($verbs | Sort-Object Extension, Group, Name)) {
     if ($Run -and $pathOk -and $verb.Command -match 'Set-Clipboard') {
         $status = "SKIP (preserve clipboard)"
     } elseif ($CheckSamples -or ($Run -and $pathOk)) {
-        $override = $VERB_SAMPLE_MAP.Keys | Where-Object { $verb.Name -like $_ } | Select-Object -First 1
-        if ($override -and (Test-Path -LiteralPath $VERB_SAMPLE_MAP[$override])) {
-            $sample = $VERB_SAMPLE_MAP[$override]
-        } else {
-            $sample = Get-SampleFile -Extension $verb.Extension
-        }
+        $sample = Get-VerbSample -Name $verb.Name -Extension $verb.Extension
         if ($CheckSamples) {
             if ($pathOk) {
                 $status = if ($sample) { "SAMPLE OK" } else { "MISSING SAMPLE" }

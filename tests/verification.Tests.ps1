@@ -159,3 +159,66 @@ Describe 'Verification sandbox' {
         $writable[0].SandboxFolder | Should -Be 'C:\log'
     }
 }
+
+Describe 'Menu test isolation' {
+    BeforeAll {
+        $ast = [scriptblock]::Create((Get-Content "$PSScriptRoot/../setup/utils/test-context-menus.ps1" -Raw)).Ast
+        foreach ($fn in $ast.FindAll({
+            param($node)
+            $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and
+                $node.Name -in 'Get-VerbSample','Stop-ProcessTree','Get-MenuChildProcess'
+        }, $true)) {
+            . ([scriptblock]::Create($fn.Extent.Text))
+        }
+        function Get-SampleFile { param($Extension) "sqlite$Extension" }
+    }
+
+    It 'never falls back to a SQLite file for Thumbcache Viewer' {
+        $path = "$TestDrive/thumbcache_96.db"
+        $VERB_SAMPLE_MAP = @{ 'Thumbcache Viewer' = $path }
+        Get-VerbSample -Name 'Thumbcache Viewer' -Extension '.db' | Should -BeNullOrEmpty
+        Get-VerbSample -Name 'DB Browser for SQLite' -Extension '.db' | Should -Be 'sqlite.db'
+        Set-Content $path 'fixture'
+        Get-VerbSample -Name 'Thumbcache Viewer' -Extension '.db' | Should -Be $path
+    }
+
+    It 'stops a launched process and tolerates an already exited process' {
+        $child = Start-Process -FilePath (Get-Process -Id $PID).Path -ArgumentList '-NoProfile -Command "Start-Sleep -Seconds 30"' -PassThru
+        try {
+            Stop-ProcessTree -ProcessId $child.Id
+            $child.WaitForExit(5000) | Should -BeTrue
+            Stop-ProcessTree -ProcessId $child.Id
+        } finally {
+            if (!$child.HasExited) { $child.Kill() }
+        }
+    }
+
+    It 'restricts child discovery to the test launcher and launch time' {
+        function Get-CimInstance {
+            param($ClassName, $Filter, $ErrorAction)
+            $Filter | Should -Be 'ParentProcessId = 123'
+            [pscustomobject]@{ ProcessId = $PID }
+        }
+        Get-MenuChildProcess -ParentId 123 -Started (Get-Date) | Should -BeNullOrEmpty
+        (Get-MenuChildProcess -ParentId 123 -Started ([datetime]::MinValue)).Id | Should -Be $PID
+    }
+}
+
+Describe 'Sandbox progress' {
+    It 'shows the current action on the host without polluting pipeline output' {
+        $ast = [scriptblock]::Create((Get-Content "$PSScriptRoot/../resources/download/common.ps1" -Raw)).Ast
+        $fn = $ast.Find({
+            param($node)
+            $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Wait-Sandbox'
+        }, $true)
+        . ([scriptblock]::Create($fn.Extent.Text))
+        function Stop-Sandbox {}
+        function Write-SynchronizedLog { param($Message) }
+        Set-Content "$TestDrive/progress" 'Explorer [12/40] .csv Timeline Explorer'
+        Set-Content "$TestDrive/done" 'complete'
+        $messages = @(Wait-Sandbox -WSBPath "$TestDrive/sandbox.wsb" -WaitForPath "$TestDrive/done" -ProgressLog "$TestDrive/progress" 6>&1)
+        $messages.Count | Should -Be 1
+        $messages[0] | Should -BeOfType System.Management.Automation.InformationRecord
+        $messages[0].ToString() | Should -Be '[Verify] Explorer [12/40] .csv Timeline Explorer'
+    }
+}

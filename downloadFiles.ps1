@@ -251,7 +251,7 @@ if ($activeProfileName -ne "" -and (Test-Path variable:DFIRWS_PROFILES) -and $DF
 function Get-LogIssues {
     # The tool reports list file names such as error_prone_annotations-2.35.1.jar. A failed
     # check is logged as ERROR in verify.txt.
-    $excludedLogs = "verify.txt", "security.txt", "*-tools.txt", "*-tools.csv", "verify-summary.json", "menu-coverage.json",
+    $excludedLogs = "verify.txt", "verify-progress.txt", "security.txt", "*-tools.txt", "*-tools.csv", "verify-summary.json", "menu-coverage.json",
         "metadata-validation.txt", "pester-output.txt", "pester-results.xml", "menu-output.txt",
         "shortcut-results.csv", "context-menu-results.csv"
 
