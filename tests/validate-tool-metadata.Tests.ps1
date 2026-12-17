@@ -220,6 +220,21 @@ Describe "Menu coverage report" {
         $result.Output | Should -Match 'invalid menu group capitalization'
     }
 
+    It "accepts a new output folder before an absolute program path" {
+        $command = 'Set-Location (New-Item -ItemType Directory -Path out-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop) && PROGRAM $args[0]'
+        $template = (New-Definition).Replace('    Tips =', @'
+    FileExtensions = @(".csv")
+    ContextMenu = @(@{ Extension = ".csv"; Name = "Inspect"; Command = (New-ExplorerCommand 'COMMAND') })
+    Tips =
+'@)
+        $valid = $template.Replace('COMMAND', $command.Replace('PROGRAM', 'C:\Tools\tool.exe'))
+        (Invoke-Validator (New-FixtureRepo $valid)).ExitCode | Should -Be 0
+        $relative = $template.Replace('COMMAND', $command.Replace('PROGRAM', 'tool.exe'))
+        $result = Invoke-Validator (New-FixtureRepo $relative)
+        $result.ExitCode | Should -Be 1
+        $result.Output | Should -Match 'absolute program path'
+    }
+
     It "detects normalized collisions across files in the same group" {
         $definition = (New-Definition).Replace('    Tips =', @'
     FileExtensions = @(".csv")

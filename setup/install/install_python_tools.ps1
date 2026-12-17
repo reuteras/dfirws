@@ -3008,7 +3008,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".pst"
             Name      = "pst-extract.py (to readwrite)"
-            Command   = (New-ExplorerCommand 'C:\Users\WDAGUtilityAccount\Documents\tools\utils\pst-extract.py $args[0]')
+            Command   = (New-ExplorerCommand 'Set-Location (New-Item -ItemType Directory -Path pst-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop) && C:\Users\WDAGUtilityAccount\Documents\tools\utils\pst-extract.py $args[0]')
         }
     )
     Tags = @("email", "forensics", "data-extraction", "library")

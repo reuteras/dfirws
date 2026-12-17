@@ -422,7 +422,7 @@ $TOOL_DEFINITIONS += @{
             Extension = "directory"
             Group     = "Event logs"
             Name      = "APT-Hunter (EVTX reports)"
-            Command   = (New-ExplorerCommand 'C:\venv\apt-hunter\Scripts\python.exe C:\git\APT-Hunter\APT-Hunter.py -p $args[0] -o apt-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -allreport')
+            Command   = (New-ExplorerCommand 'C:\venv\apt-hunter\Scripts\python.exe C:\git\APT-Hunter\APT-Hunter.py -p $args[0] -o (Join-Path (New-Item -ItemType Directory -Path apt-hunter-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop).FullName apt) -allreport')
         }
     )
     Tags = @("event-log", "threat-hunting")

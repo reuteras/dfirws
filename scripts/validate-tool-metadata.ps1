@@ -189,7 +189,10 @@ function Test-MenuDefinition {
                 $n -is [System.Management.Automation.Language.StringConstantExpressionAst] -and
                     $n.StringConstantType -ne 'BareWord'
             }, $true)
-            if (!$literal -or $literal.Value -notmatch "^(?:& ')?[A-Za-z]:\\") {
+            # A tool that always writes to the current folder may first move into a new
+            # output folder: Set-Location (New-Item -ItemType Directory ...) && <program>.
+            $program = if ($literal) { $literal.Value -replace '^Set-Location \(New-Item -ItemType Directory [^&]*\) && ', '' }
+            if (!$program -or $program -notmatch "^(?:& ')?[A-Za-z]:\\") {
                 $errors.Add("$Location terminal command must use an absolute program path")
             }
             if ($command -match '%1|;') { $errors.Add("$Location unsafe Explorer placeholder or Terminal separator") }
