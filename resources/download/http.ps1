@@ -2239,8 +2239,8 @@ $TOOL_DEFINITIONS += @{
             @{
                 Extension       = $gpgExtension
                 Name            = "Kleopatra (decrypt/verify)"
-                Command         = "`"C:\Program Files (x86)\Gpg4win\bin\kleopatra.exe`" --decrypt-verify `"%1`""
-                Icon            = "C:\Program Files (x86)\Gpg4win\bin\kleopatra.exe"
+                Command         = "`"C:\Program Files\Gpg4win\bin\kleopatra.exe`" --decrypt-verify `"%1`""
+                Icon            = "C:\Program Files\Gpg4win\bin\kleopatra.exe"
                 RequiresInstall = "Gpg4win"
             }
         }
@@ -2742,13 +2742,13 @@ $TOOL_DEFINITIONS += @{
             Extension = "directory"
             Group     = "Disk and filesystem"
             Name      = "bulk_extractor (recursive features)"
-            Command   = (New-ExplorerCommand 'C:\Tools\bulk_extractor\bulk_extractor64.exe -R -o features-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) $args[0]')
+            Command   = (New-ExplorerCommand 'C:\Tools\bulk_extractor\win64\bulk_extractor64.exe -R -o features-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) $args[0]')
         }
         foreach ($extension in @(".dd", ".raw", ".E01", ".img")) {
             @{
                 Extension = $extension
                 Name      = "bulk_extractor (extract features)"
-                Command   = (New-ExplorerCommand 'C:\Tools\bulk_extractor\bulk_extractor64.exe -o features-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) $args[0]')
+                Command   = (New-ExplorerCommand 'C:\Tools\bulk_extractor\win64\bulk_extractor64.exe -o features-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) $args[0]')
             }
         }
     )

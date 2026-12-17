@@ -39,7 +39,11 @@ if (Test-ToolIncluded -ToolName "LUMEN") {
     Get-GitHubRelease Koifman/LUMEN "dummy" "." -download $false >> ${ROOT_PATH}\tmp\node\node.txt
 }
 
-if ((Get-FileHash "${ROOT_PATH}\tmp\node\node.txt").Hash -ne (Get-FileHash ${CURRENT}).Hash) {
+# Rebuild cached menus when the sandbox tool definitions have changed.
+$nodeMenu = "${ROOT_PATH}\downloads\dfirws\right_click_node.reg"
+$staleMenu = !(Test-Path $nodeMenu) -or (Get-Item $nodeMenu).LastWriteTimeUtc -lt (Get-Item "${ROOT_PATH}\setup\install\install_node.ps1").LastWriteTimeUtc
+
+if ($staleMenu -or (Get-FileHash "${ROOT_PATH}\tmp\node\node.txt").Hash -ne (Get-FileHash ${CURRENT}).Hash) {
     (Get-Content ${ROOT_PATH}\resources\templates\generate_node.wsb.template).replace('__SANDBOX__', "${ROOT_PATH}\") | Set-Content "${ROOT_PATH}\tmp\generate_node.wsb"
     Start-Process "${ROOT_PATH}\tmp\generate_node.wsb"
     Wait-Sandbox -WSBPath "${ROOT_PATH}\tmp\generate_node.wsb" -WaitForPath "${ROOT_PATH}\tmp\node\done"

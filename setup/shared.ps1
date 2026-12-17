@@ -17,6 +17,23 @@ function ConvertTo-RegEscaped {
     return $Value.Replace("\", "\\").Replace('"', '\"')
 }
 
+function Get-OrdinalSorted {
+    # Sorts items by a string key with ordinal comparison, identically in Windows
+    # PowerShell 5.1 and PowerShell 7 (Sort-Object is culture-aware).
+    param (
+        [AllowEmptyCollection()]
+        [object[]]$Items,
+        [scriptblock]$Key
+    )
+    if ($Items.Count -lt 2) { return $Items }
+    $keys = [string[]]@(foreach ($item in $Items) { & $Key $item })
+    $sorted = [object[]]$Items.Clone()
+    # The casts select Sort(Array keys, Array items, IComparer); without them
+    # PowerShell picks an overload that sorts only the keys.
+    [Array]::Sort([Array]$keys, [Array]$sorted, [System.Collections.IComparer][System.StringComparer]::Ordinal)
+    return $sorted
+}
+
 function ConvertTo-ContextMenuRegLines {
     # Builds the lines of a .reg file from context menu entries (objects with
     # Extension, Name, Command and Icon). Verbs are grouped in one submenu per
@@ -33,7 +50,11 @@ function ConvertTo-ContextMenuRegLines {
     $regLines.Add($Header)
     $regLines.Add("; Built from the ContextMenu entries in the TOOL_DEFINITIONS of resources/download/${Source}.ps1.")
     $regLines.Add("")
-    foreach ($menuGroup in (@($Entries) | Group-Object -Property Extension | Sort-Object -Property Name)) {
+    # Sort with ordinal comparison: culture-aware sorting differs between the host
+    # (PowerShell 7) and the build sandboxes (Windows PowerShell 5.1), e.g. "*" before
+    # or after ".apk", so identical menus produced different files.
+    $menuGroups = @(@($Entries) | Group-Object -Property Extension)
+    foreach ($menuGroup in (Get-OrdinalSorted -Items $menuGroups -Key { param($g) [string]$g.Name })) {
         if ($menuGroup.Name -eq "directory") {
             $menuKey = "HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder"
             $menuLabel = "dfirws - Folder"
@@ -54,7 +75,7 @@ function ConvertTo-ContextMenuRegLines {
         # Derive the registry path from the label so imports merge in any order.
         $writtenGroups = @{}
         $usedVerbKeys = @{}
-        foreach ($entry in ($menuGroup.Group | Sort-Object -Property Name)) {
+        foreach ($entry in (Get-OrdinalSorted -Items @($menuGroup.Group) -Key { param($e) [string]$e.Name + [char]0 + [string]$e.Command })) {
             $parentKey = "$menuKey\shell"
             if ($entry.Group) {
                 $groupKey = "group-" + $entry.Group.Replace(" ", "_")

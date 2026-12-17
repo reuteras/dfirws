@@ -178,11 +178,6 @@ $TOOL_DEFINITIONS += @{
         }
         @{
             Type = "command"
-            Name = "mft2bodyfile"
-            Expect = "PE32"
-        }
-        @{
-            Type = "command"
             Name = "evtx2bodyfile"
             Expect = "PE32"
         }
@@ -252,7 +247,7 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".evtx", ".reg", ".dat", ".lnk", ".pf", ".mft", ".zip")
+    FileExtensions = @(".evtx", ".reg", ".dat", ".lnk", ".pf", ".zip")
     ContextMenu = @(
         @{
             Extension = ".pf"
@@ -269,16 +264,11 @@ $TOOL_DEFINITIONS += @{
             Name      = "evtx2bodyfile (timeline to readwrite)"
             Command   = (New-ExplorerCommand 'C:\Tools\cargo\bin\evtx2bodyfile.exe $args[0] > evtx-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).bodyfile')
         }
-        @{
-            Extension = ".mft"
-            Name      = "mft2bodyfile (timeline to readwrite)"
-            Command   = (New-ExplorerCommand 'C:\Tools\cargo\bin\mft2bodyfile.exe $args[0] > mft-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).bodyfile')
-        }
     )
     Tags = @("forensics", "timeline", "log-analysis", "event-log", "registry", "filesystem")
-    Notes = "The dfir-toolkit is a collection of command-line tools for digital forensics and incident response (DFIR) tasks. It includes various utilities for analyzing log files, registry hives, MFT files, and other artifacts commonly encountered in DFIR investigations."
-    Tips = "A family of small tools: mft2bodyfile, usnjrnl_dump, evtx2bodyfile, evtxanalyze, evtxscan, regdump, cleanhive, pol_export, ipgrep, ts2date, zip2bodyfile. Chain the bodyfile outputs into mactime2 for a unified timeline."
-    Usage = "mft2bodyfile <MFT file> > mft.bodyfile (see each tool's --help)"
+    Notes = "The dfir-toolkit is a collection of command-line tools for digital forensics and incident response (DFIR) tasks. It includes various utilities for analyzing log files, registry hives, prefetch files and other artifacts commonly encountered in DFIR investigations."
+    Tips = "A family of small tools: evtx2bodyfile, lnk2bodyfile, pf2bodyfile, evtxanalyze, evtxscan, regdump, cleanhive, pol_export, ipgrep, ts2date, zip2bodyfile. Chain the bodyfile outputs into mactime2 for a unified timeline."
+    Usage = "evtx2bodyfile <EVTX file> > evtx.bodyfile (see each tool's --help)"
     SampleCommands = @()
     SampleFiles = @()
     Dependencies = @("msys2")

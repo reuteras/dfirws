@@ -72,8 +72,10 @@ if (Test-Path $runner) {
         $node -is [System.Management.Automation.Language.AssignmentStatementAst]
     }, $true)) {
         $variable = $assignment.Left.Extent.Text
-        if ($variable -in '$SAMPLE_MAP', '$VERB_SAMPLE_MAP', '$textSamples') {
+        if ($variable -in '$SAMPLE_MAP', '$BENIGN_SAMPLE_MAP', '$VERB_SAMPLE_MAP', '$textSamples') {
             $map = $assignment.Right.Find({ param($n) $n -is [System.Management.Automation.Language.HashtableAst] }, $true)
+            # Skip assignments such as $SAMPLE_MAP = $BENIGN_SAMPLE_MAP that copy another map.
+            if (!$map) { continue }
             foreach ($pair in $map.KeyValuePairs) {
                 if ($variable -eq '$VERB_SAMPLE_MAP') { $sampleVerbs += $pair.Item1.Value }
                 else { $sampleExtensions += $pair.Item1.Value }
