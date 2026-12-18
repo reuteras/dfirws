@@ -662,6 +662,11 @@ if (Test-Path "C:\venv\iocs\mvt") {
     Robocopy.exe /MT:96 /MIR "C:\venv\iocs\mvt" "${HOME}\AppData\Local\mvt" | Out-Null
 }
 
+# MITRE ATT&CK data for pySigma (sigma check), which would otherwise be downloaded
+if (Test-Path "C:\venv\iocs\pysigma") {
+    Robocopy.exe /MT:96 /MIR "C:\venv\iocs\pysigma" "${HOME}\.cache\pysigma" | Out-Null
+}
+
 # 4n4lDetector
 if (Test-Path "${SETUP_PATH}\4n4lDetector.zip") {
     & $SEVENZIP x "${SETUP_PATH}\4n4lDetector.zip" -o"${env:ProgramFiles}\4n4lDetector" | Out-Null

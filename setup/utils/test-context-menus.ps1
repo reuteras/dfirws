@@ -218,7 +218,8 @@ $BENIGN_SAMPLE_MAP = [ordered]@{
 $VERB_SAMPLE_MAP = [ordered]@{
     "Thumbcache Viewer" = @("$SAMPLES\Thumbcache\Benign\thumbcache_96.db", "$MUSEUM\Thumbcache\Win10\RathbunVM\thumbcache_96.db")
     "pyinstxtractor*" = @("$SAMPLES\PYINSTALLER\Benign-Hello\hello_pyinstaller.exe")
-    "srum_dump*" = @("$MUSEUM\SRUM\Win10\RathbunVM\Clean\SRUDB.dat")
+    # pcode2code fails on a file without VBA, so give it one that has macros.
+    "pcode2code*" = @("$SAMPLES\Office\Benign-oletools\sample_with_vba.ppt")
     # INDXRipper reads an NTFS volume, not a disk with a partition table.
     "INDXRipper*" = @("$DISK\ntfs-partition.001")
     # MemProcFS needs a memory image, and the only one in the samples is malware.
@@ -233,6 +234,9 @@ $VERB_SAMPLE_MAP = [ordered]@{
     "HindSight*" = @()
     "Defender (folder containing mpenginedb.db)" = @()
 }
+
+# Verbs that are skipped instead of reported as a missing sample.
+$NO_SAMPLE_VERBS = @($VERB_SAMPLE_MAP.Keys | Where-Object { @($VERB_SAMPLE_MAP[$_]).Count -eq 0 })
 
 # Programs that wait for the user (shells, TUIs). The test counts them as working when
 # they are still running after a few seconds, and closes them.
@@ -526,9 +530,18 @@ function ConvertTo-TestCommand {
 }
 
 # Tools whose exit code reports what they found, not whether they worked.
-# msoffcrypto-tool -t exits 1 for a file that is not encrypted, and ExifTool exits 1 when
-# some files in a folder have no metadata it can read.
-$INFO_EXIT_CODES = @("mraptor.exe", "oledump.py", "olevba.exe", "oleid.exe", "rtfobj.exe", "onedump.py", "pdfid.py", "box-js.cmd", "msoffcrypto-tool.exe", "exiftool.exe")
+# msoffcrypto-tool -t exits 1 for a file that is not encrypted, ExifTool exits 1 when
+# some files in a folder have no metadata it can read, Sigcheck exits 1 for an unsigned
+# file and PQSee exits 1 when a capture has no TLS, SSH, X.509 or DNSSEC records.
+$INFO_EXIT_CODES = @("mraptor.exe", "oledump.py", "olevba.exe", "oleid.exe", "rtfobj.exe", "onedump.py", "pdfid.py", "box-js.cmd", "msoffcrypto-tool.exe", "exiftool.exe", "sigcheck64.exe", "pqsee.exe")
+
+# The test is started by start_sandbox.ps1 before the Python installer added .PY to
+# PATHEXT. Without it pwsh opens a .py menu command in a new window through the file
+# association, and its output is lost. Explorer, and so the real menus, has the new value.
+$env:PATHEXT = [Environment]::GetEnvironmentVariable("PATHEXT", "Machine")
+# Output is redirected to a file, where Python would use the ANSI code page and fail on
+# characters such as the box drawing in banners. A console window uses Unicode.
+$env:PYTHONUTF8 = "1"
 
 function Invoke-TerminalVerb {
     param([string]$Program, [string]$Inner, [string]$Sample, [string]$LogFile, [switch]$Interactive)
@@ -600,7 +613,9 @@ function Invoke-TerminalVerb {
     $size = (Get-Item $LogFile).Length + (Get-Item "$LogFile.err").Length
 
     if ($process.ExitCode -ne 0) {
-        if ((Split-Path -Leaf $Program) -in $INFO_EXIT_CODES -and ((Get-Item $LogFile).Length -gt 0 -or $newFiles -gt 0)) {
+        # Some of them (msoffcrypto-tool, PQSee) write their result to stderr.
+        $crashed = Select-String -LiteralPath "$LogFile.err" -Pattern '^Traceback ' -Quiet
+        if ((Split-Path -Leaf $Program) -in $INFO_EXIT_CODES -and !$crashed -and ($size -gt 0 -or $newFiles -gt 0)) {
             return "OK (exit $($process.ExitCode))"
         }
         return "FAIL (exit $($process.ExitCode))"
@@ -728,6 +743,8 @@ foreach ($verb in ($verbs | Sort-Object Extension, Group, Name)) {
             if ($pathOk) {
                 $status = if ($sample) { "SAMPLE OK" } else { "MISSING SAMPLE" }
             }
+        } elseif (-not $sample -and @($NO_SAMPLE_VERBS | Where-Object { $verb.Name -like $_ }).Count) {
+            $status = "SKIP (no harmless sample)"
         } elseif (-not $sample) {
             $status = "MISSING SAMPLE"
         } else {
