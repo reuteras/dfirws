@@ -9,8 +9,7 @@ if (! (Test-Path "${WSDFIR_TEMP}")) {
 
 Write-Output "Update Threat Intel for LogBoost."
 
-Write-Output "Get-Content C:\log\logboost.txt -Wait" | Out-File -FilePath "C:\Progress.ps1" -Encoding "ascii"
-Write-Output "PowerShell.exe -ExecutionPolicy Bypass -File C:\Progress.ps1" | Out-File -FilePath "$HOME\Desktop\Progress.cmd" -Encoding "ascii"
+& "C:\Users\WDAGUtilityAccount\Documents\tools\install\progress_window.ps1" -LogFile "C:\log\logboost.txt"
 
 Set-Location "C:\Tools\logboost"
 if (Test-Path -Path "${TOOLS}\logboost\threats.db") {

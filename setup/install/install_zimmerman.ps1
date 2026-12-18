@@ -6,8 +6,7 @@ $PSDefaultParameterValues['Out-File:Encoding'] = 'utf8'
 Write-Output "Download Zimmerman tools."
 Write-DateLog "Download Zimmerman tools in Sandbox." >> "C:\log\zimmerman.txt"
 
-Write-Output "Get-Content C:\log\zimmerman.txt -Wait" | Out-File -FilePath "C:\Progress.ps1" -Encoding "ascii"
-Write-Output "PowerShell.exe -ExecutionPolicy Bypass -File C:\Progress.ps1" | Out-File -FilePath "$HOME\Desktop\Progress.cmd" -Encoding "ascii"
+& "C:\Users\WDAGUtilityAccount\Documents\tools\install\progress_window.ps1" -LogFile "C:\log\zimmerman.txt"
 
 # The Zimmerman tools are built for .NET 10. Install the runtime here so the host doesn't need it.
 Write-DateLog "Install .NET 10 Desktop runtime." >> "C:\log\zimmerman.txt"
