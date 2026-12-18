@@ -1209,12 +1209,14 @@ function Install-Neo4j {
         Move-Item ${env:ProgramFiles}\neo4j-community* ${env:ProgramFiles}\neo4j
         $env:JAVA_HOME = "$NEO_JAVA"
         # The JVM reports "WARNING: Using incubator modules: jdk.incubator.vector" on
-        # stderr, which install_all.ps1 logs as a warning. Pass on any other stderr.
+        # stderr, which install_all.ps1 logs as a warning. Neo4j also warns that the
+        # folder is owned by Administrators and not by the user, but WDAGUtilityAccount
+        # is a member of Administrators and can write to it. Pass on any other stderr.
         # Call the .bat: PowerShell would pick neo4j-admin.ps1, which starts Java itself
         # so its stderr bypasses this filter.
         & "${env:ProgramFiles}\neo4j\bin\neo4j-admin.bat" dbms set-initial-password neo4j 2>&1 | ForEach-Object {
             if ($_ -is [System.Management.Automation.ErrorRecord]) {
-                if ("$_" -notmatch 'Using incubator modules') { [Console]::Error.WriteLine("$_") }
+                if ("$_" -notmatch 'Using incubator modules|and user running this process .* differs, potentially resulting in a file permission problem') { [Console]::Error.WriteLine("$_") }
             } else {
                 $_
             }

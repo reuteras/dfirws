@@ -2866,6 +2866,13 @@ if ($status) {
     }
     Move-Item ${TOOLS}\pev* ${TOOLS}\pev
 }
+# pev.conf ships with plugins_dir=plugins, which is relative to the working directory,
+# so readpe fails anywhere but in its own folder (as from the right-click menu).
+if (Test-Path "${TOOLS}\pev\pev.conf") {
+    $pevConf = Get-Content -Raw "${TOOLS}\pev\pev.conf"
+    $pevFixed = $pevConf -replace '(?m)^plugins_dir=plugins\s*$', 'plugins_dir=/cygdrive/c/Tools/pev/plugins'
+    if ($pevFixed -ne $pevConf) { Set-Content -Path "${TOOLS}\pev\pev.conf" -Value $pevFixed.TrimEnd() -Encoding Ascii }
+}
 
 $TOOL_DEFINITIONS += @{
     Name = "readpe"
@@ -2978,17 +2985,11 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".dat")
-    ContextMenu = @(
-        @{
-            Extension = ".dat"
-            Name      = "srum_dump (SRUDB.dat to Excel)"
-            Command   = (New-ExplorerCommand 'C:\Tools\bin\srum_dump.exe -i $args[0] -o (New-Item -ItemType Directory -Path srum-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop).FullName -f xls -q')
-        }
-    )
+    ContextMenuSkipReason = "srum_dump needs a wizard run first and keeps its progress window open until it is closed."
     Tags = @("windows", "forensics", "filesystem")
     Notes = "A forensics tool to convert the data in the Windows srum (System Resource Usage Monitor) database to an xlsx spreadsheet."
-    Tips = "Converts SRUM to Excel with per application network usage, energy and push notification data. Provide the SOFTWARE hive to resolve names and use the dirty file option for an unclean ESE database."
-    Usage = "srum_dump.exe -i SRUDB.dat -o srum-report -f xls -r <SOFTWARE hive>"
+    Tips = "Converts SRUM to Excel with per application network usage, energy and push notification data. Provide the SOFTWARE hive to resolve names and use the dirty file option for an unclean ESE database. The first run must be the wizard (srum_dump.exe without arguments), which writes srum_dump_config.json to the output folder; -o only works with a folder that holds that file."
+    Usage = "srum_dump.exe (wizard), then srum_dump.exe -i SRUDB.dat -o <folder from the wizard run> -f xls -r <SOFTWARE hive> -q"
     SampleCommands = @()
     SampleFiles = @()
     Dependencies = @()

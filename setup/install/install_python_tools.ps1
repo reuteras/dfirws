@@ -379,6 +379,15 @@ $null = Invoke-UvWithRetry -Label "default" -UvArgs @(
 
 Save-VenvPackageMetadata -Venv "default" -Python "C:\venv\default\Scripts\python.exe" 2>&1 | ForEach-Object{ "$_" } >> "C:\log\python.txt"
 
+# pySigma downloads MITRE ATT&CK data the first time "sigma check" validates tags and caches
+# it in ~\.cache\pysigma. The analysis sandbox is offline, so fill the cache here and let
+# start_sandbox.ps1 copy it to the user profile.
+C:\venv\default\Scripts\python.exe -c "from sigma.data import mitre_attack; print('pySigma MITRE ATT&CK data version', mitre_attack.mitre_attack_version)" 2>&1 | ForEach-Object { "$_" } >> "C:\log\python.txt"
+if (Test-Path "C:\Users\WDAGUtilityAccount\.cache\pysigma") {
+    New-Item -ItemType Directory -Force -Path "C:\venv\iocs" | Out-Null
+    Copy-Item "C:\Users\WDAGUtilityAccount\.cache\pysigma" "C:\venv\iocs" -Recurse -Force 2>&1 | ForEach-Object { "$_" } >> "C:\log\python.txt"
+}
+
 #
 # venv white-phoenix
 #
