@@ -468,6 +468,14 @@ function Test-ProgramPath {
 
 function Get-VerbSample {
     param([string]$Name, [string]$Extension)
+    if ($Extension -eq 'directory' -and $Name -eq 'Triage folder (reports to readwrite)') {
+        $folder = Join-Path $OUT_DIR "Analyst's triage [sample]"
+        [IO.Directory]::CreateDirectory($folder) | Out-Null
+        foreach ($name in 'first.txt', 'copy.txt') {
+            [IO.File]::WriteAllText((Join-Path $folder $name), 'abc')
+        }
+        return $folder
+    }
     foreach ($pattern in $VERB_SAMPLE_MAP.Keys) {
         if ($Name -like $pattern) {
             foreach ($path in @($VERB_SAMPLE_MAP[$pattern])) {
@@ -616,7 +624,8 @@ function Invoke-TerminalVerb {
     # Programs that open a window from the terminal return at once
     if ((Get-Item $LogFile).Length -eq 0) { Start-Sleep -Seconds $GuiWaitSeconds }
     $started = Stop-MenuChildren -ParentId $process.Id -Started $launchTime
-    $newFiles = @(Get-OutputEntry | Where-Object { $_ -notin $filesBefore }).Count
+    $newEntries = @(Get-OutputEntry | Where-Object { $_ -notin $filesBefore })
+    $newFiles = $newEntries.Count
     $size = (Get-Item $LogFile).Length + (Get-Item "$LogFile.err").Length
 
     if ($process.ExitCode -ne 0) {
@@ -626,6 +635,22 @@ function Invoke-TerminalVerb {
             return "OK (exit $($process.ExitCode))"
         }
         return "FAIL (exit $($process.ExitCode))"
+    }
+    if ($Program -like '*\Export-FolderReport.ps1' -and $Inner -match ' triage \$args\[0\]$') {
+        $runs = @($newEntries -like 'folder-triage-*')
+        if ($runs.Count -ne 1) { return 'FAIL (expected one folder triage run)' }
+        $run = Join-Path $WORK_DIR $runs[0]
+        $manifest = Get-Content -LiteralPath (Join-Path $run 'run.json') -Raw -ErrorAction Stop | ConvertFrom-Json
+        $inventory = @(Import-Csv -LiteralPath (Join-Path $run 'inventory.csv') -ErrorAction Stop)
+        $hashes = @(Import-Csv -LiteralPath (Join-Path $run 'sha256.csv') -ErrorAction Stop)
+        $duplicates = @(Import-Csv -LiteralPath (Join-Path $run 'duplicates.csv') -ErrorAction Stop)
+        $expectedHash = 'BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD'
+        if ($manifest.Status -ne 'Completed' -or $manifest.InputPath -ne $Sample -or
+            $inventory.Count -ne 2 -or $hashes.Count -ne 2 -or $duplicates.Count -ne 2 -or
+            @($hashes.Hash + $duplicates.Hash | Where-Object { $_ -ne $expectedHash }).Count) {
+            return 'FAIL (incorrect folder triage results)'
+        }
+        return 'OK (folder triage reports checked)'
     }
     if ($size -gt 0) { return "OK" }
     if ($newFiles -gt 0) { return "OK (files)" }
@@ -798,7 +823,7 @@ $results | Group-Object { ($_.Status -split ' ')[0] } | Sort-Object Name |
     ForEach-Object { Write-Output ("{0,-10} {1}" -f $_.Name, $_.Count) }
 Write-Output "Results: $OUT_DIR\results.csv"
 if ($Run) {
-    Write-Output "Not checked by this script: menu placement in Explorer (WSDFIR_CLASSIC_MENU), what GUI programs show, and the files in $WORK_DIR."
+    Write-Output "Not checked by this script: menu placement in Explorer (WSDFIR_CLASSIC_MENU), what GUI programs show, and output contents for actions without result checks."
 }
 Write-Output "Remove $TEST_ROOT to clean up after testing."
 exit $problems

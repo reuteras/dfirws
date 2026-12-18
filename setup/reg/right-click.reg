@@ -103,6 +103,12 @@ Windows Registry Editor Version 5.00
 "MUIVerb"="Inventory"
 "SubCommands"=""
 
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\triage]
+"MUIVerb"="Triage folder (reports to readwrite)"
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\triage\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 triage \"%1\""
+
 [HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\inventory]
 "MUIVerb"="Recursive file inventory (CSV to readwrite)"
 

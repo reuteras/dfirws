@@ -446,6 +446,8 @@ Tool entries follow the selected profile. Groups appear when at least one action
 
 To inspect a renamed executable, use **all files → Binary analysis**. To copy a digest, use **Hash → Copy to clipboard**. **dfirws - Hash** calculates individual hashes or all five at once. **dfirws - Folder** exports a recursive inventory, SHA256 manifest or duplicate groups to timestamped CSV files in `Desktop\readwrite`. Reports include byte counts and UTC modification times. Files with matching SHA256 values appear together in duplicate reports.
 
+For a combined report, use **dfirws - Folder → Inventory → Triage folder**. It hashes each file once and saves `inventory.csv`, `sha256.csv`, `duplicates.csv`, and `run.json` together in a timestamped `folder-triage-*` directory under `Desktop\readwrite`. The console prints the output path. The manifest records the input folder, UTC start time, file and duplicate counts, and report names.
+
 **Windows metadata** shows file times, permissions, Authenticode information, alternate streams and Mark of the Web. **View** includes the first 256 bytes in hex and Base64 for files up to 1 MiB. **Copy** puts the filename or full path on the clipboard. **Folder → File types and metadata** can export a recursive stream inventory. These actions report what the sandbox can see. A mapped folder may hide NTFS streams, so a missing Zone.Identifier does not establish that the original file lacked one.
 
 Audacity opens audio files, and Recaf and Bytecode Viewer inspect Java artifacts. Installing Foxit Reader or PDFStreamDumper adds the corresponding PDF actions. PDFStreamDumper extracts objects to a new directory in `Desktop\readwrite`.

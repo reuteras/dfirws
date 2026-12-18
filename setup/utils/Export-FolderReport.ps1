@@ -1,7 +1,7 @@
 # Explorer starts this script in Desktop\readwrite. Enumerate before creating
 # the report so a scan of readwrite never includes its own output.
 param(
-    [Parameter(Mandatory)][ValidateSet('inventory', 'sha256', 'duplicates', 'extensions', 'tree', 'empty', 'types', 'mismatch')][string]$Report,
+    [Parameter(Mandatory)][ValidateSet('triage', 'inventory', 'sha256', 'duplicates', 'extensions', 'tree', 'empty', 'types', 'mismatch')][string]$Report,
     [Parameter(Mandatory)][string]$Folder,
     [string]$ExifTool = 'C:\Tools\exiftool\exiftool.exe'
 )
@@ -66,8 +66,14 @@ if ($Report -in 'types', 'mismatch') {
             }
         }
 } else {
+    if ($Report -eq 'triage') {
+        $ErrorActionPreference = 'Stop'
+        $started = [datetime]::UtcNow
+        $root = Get-Item -LiteralPath $Folder -Force
+        if ($root -isnot [IO.DirectoryInfo]) { throw "Expected a filesystem folder: $Folder" }
+    }
     $files = @(Get-ChildItem -LiteralPath $Folder -File -Recurse -Force)
-    $rows = foreach ($file in $files) {
+    $rows = @(foreach ($file in $files) {
         $row = [ordered]@{
             Path = $file.FullName
             Length = $file.Length
@@ -77,10 +83,52 @@ if ($Report -in 'types', 'mismatch') {
             $row.Hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
         }
         [pscustomobject]$row
+    })
+    if ($Report -in 'triage', 'duplicates') {
+        $duplicates = @($rows | Where-Object Hash | Group-Object Hash |
+            Where-Object Count -gt 1 | ForEach-Object Group)
+        if ($Report -eq 'duplicates') { $rows = $duplicates }
     }
-    if ($Report -eq 'duplicates') {
-        $rows = $rows | Where-Object Hash | Group-Object Hash |
-            Where-Object Count -gt 1 | ForEach-Object Group
+    if ($Report -eq 'triage') {
+        $runName = "folder-triage-$($started.ToString('yyyyMMddTHHmmssZ'))-$([guid]::NewGuid().ToString('N'))"
+        $run = Join-Path $PWD.ProviderPath $runName
+        [IO.Directory]::CreateDirectory($run) | Out-Null
+        $manifestPath = Join-Path $run 'run.json'
+        $manifest = [ordered]@{
+            Action = 'Folder triage'
+            InputPath = $root.FullName
+            StartedUtc = $started.ToString('o')
+            Status = 'Partial'
+            FileCount = $rows.Count
+            DuplicateFileCount = $duplicates.Count
+            Outputs = @('inventory.csv', 'sha256.csv', 'duplicates.csv')
+        }
+        $manifest | ConvertTo-Json | Set-Content -LiteralPath $manifestPath
+        try {
+            if ($rows) {
+                $rows | Select-Object Path, Length, LastWriteTimeUtc |
+                    Export-Csv -LiteralPath (Join-Path $run 'inventory.csv')
+                $rows | Export-Csv -LiteralPath (Join-Path $run 'sha256.csv')
+            } else {
+                '"Path","Length","LastWriteTimeUtc"' | Set-Content -LiteralPath (Join-Path $run 'inventory.csv')
+                '"Path","Length","LastWriteTimeUtc","Hash"' | Set-Content -LiteralPath (Join-Path $run 'sha256.csv')
+            }
+            if ($duplicates) {
+                $duplicates | Export-Csv -LiteralPath (Join-Path $run 'duplicates.csv')
+            } else {
+                '"Path","Length","LastWriteTimeUtc","Hash"' | Set-Content -LiteralPath (Join-Path $run 'duplicates.csv')
+            }
+        } catch {
+            throw "Could not finish saving folder triage to '$run': $_"
+        }
+        $manifest.Status = 'Completed'
+        $manifest | ConvertTo-Json | Set-Content -LiteralPath $manifestPath
+        $destination = $run
+        if ($IsWindows -and $Host.UI.SupportsVirtualTerminal -and ![Console]::IsOutputRedirected) {
+            $destination = "`e]8;;$(([uri]$destination).AbsoluteUri)`e\$destination`e]8;;`e\"
+        }
+        Write-Output "Saved reports for $($manifest.FileCount) files ($($manifest.DuplicateFileCount) with matching hashes) to $destination"
+        return
     }
 }
 if ($rows) {
