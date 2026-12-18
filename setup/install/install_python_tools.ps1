@@ -380,9 +380,20 @@ Save-VenvPackageMetadata -Venv "default" -Python "C:\venv\default\Scripts\python
 
 # pySigma downloads MITRE ATT&CK data the first time "sigma check" validates tags and caches
 # it in ~\.cache\pysigma. The analysis sandbox is offline, so fill the cache here and let
-# start_sandbox.ps1 copy it to the user profile.
-C:\venv\default\Scripts\python.exe -c "from sigma.data import mitre_attack; print('pySigma MITRE ATT&CK data version', mitre_attack.mitre_attack_version)" 2>&1 | ForEach-Object { "$_" } >> "C:\log\python.txt"
-if (Test-Path "C:\Users\WDAGUtilityAccount\.cache\pysigma") {
+# start_sandbox.ps1 copy it to the user profile. Download with curl.exe: Python checks the
+# certificate against the Windows store, where a new sandbox lacks the root until Windows
+# fetches it, which Schannel (curl.exe) does and Python does not.
+$attackJson = "${WSDFIR_TEMP}\enterprise-attack.json"
+C:\Windows\System32\curl.exe -L --silent --show-error --fail -o "${attackJson}" "https://github.com/mitre-attack/attack-stix-data/raw/refs/heads/master/enterprise-attack/enterprise-attack.json" 2>&1 | ForEach-Object { "$_" } >> "C:\log\python.txt"
+$attackLoaded = $false
+if ($LASTEXITCODE -eq 0 -and (Test-Path "${attackJson}")) {
+    C:\venv\default\Scripts\python.exe -c "import sys; from sigma.data import mitre_attack; mitre_attack.set_url(sys.argv[1]); print('pySigma MITRE ATT&CK data version', mitre_attack.mitre_attack_version)" "${attackJson}" 2>&1 | ForEach-Object { "$_" } >> "C:\log\python.txt"
+    $attackLoaded = $LASTEXITCODE -eq 0
+    Remove-Item "${attackJson}" -Force -ErrorAction SilentlyContinue
+} else {
+    Write-DateLog "ERROR: Failed to download MITRE ATT&CK data for pySigma." >> "C:\log\python.txt"
+}
+if ($attackLoaded -and (Test-Path "C:\Users\WDAGUtilityAccount\.cache\pysigma")) {
     New-Item -ItemType Directory -Force -Path "C:\venv\iocs" | Out-Null
     Copy-Item "C:\Users\WDAGUtilityAccount\.cache\pysigma" "C:\venv\iocs" -Recurse -Force 2>&1 | ForEach-Object { "$_" } >> "C:\log\python.txt"
 }
