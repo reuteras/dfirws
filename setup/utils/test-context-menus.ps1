@@ -539,9 +539,16 @@ $INFO_EXIT_CODES = @("mraptor.exe", "oledump.py", "olevba.exe", "oleid.exe", "rt
 # PATHEXT. Without it pwsh opens a .py menu command in a new window through the file
 # association, and its output is lost. Explorer, and so the real menus, has the new value.
 $env:PATHEXT = [Environment]::GetEnvironmentVariable("PATHEXT", "Machine")
-# Output is redirected to a file, where Python would use the ANSI code page and fail on
-# characters such as the box drawing in banners. A console window uses Unicode.
+# The menus start pwsh with the user's profile, which activates the default venv and sets
+# the Python variables below. The test uses -NoProfile, so set up the same environment:
+# Didier Stevens' scripts (#!/usr/bin/env python) then get the venv's python.exe, with
+# pefile, python-magic and ppdeep, instead of the system Python.
+$env:PYTHONIOENCODING = "utf-8"
 $env:PYTHONUTF8 = "1"
+if (Test-Path "C:\venv\default\Scripts\python.exe") {
+    $env:VIRTUAL_ENV = "C:\venv\default"
+    $env:PATH = "C:\venv\default\Scripts;$env:PATH"
+}
 
 function Invoke-TerminalVerb {
     param([string]$Program, [string]$Inner, [string]$Sample, [string]$LogFile, [switch]$Interactive)
