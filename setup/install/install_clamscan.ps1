@@ -10,8 +10,7 @@ Write-DateLog "Install ClamAV and run scan" | Tee-Object -FilePath "C:\log\clams
 
 New-Item -ItemType Directory "${WSDFIR_TEMP}" 2>&1 | Out-Null
 
-Write-Output "Get-Content C:\log\clamscan.txt -Wait" | Out-File -FilePath "C:\Progress.ps1" -Encoding "ascii"
-Write-Output "PowerShell.exe -ExecutionPolicy Bypass -File C:\Progress.ps1" | Out-File -FilePath "$HOME\Desktop\Progress.cmd" -Encoding "ascii"
+& "C:\Users\WDAGUtilityAccount\Documents\tools\install\progress_window.ps1" -LogFile "C:\log\clamscan.txt"
 
 Start-Process -Wait -PassThru "${SETUP_PATH}\vcredist_18_x64.exe" -ArgumentList "/passive /norestart"
 

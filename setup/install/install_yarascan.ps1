@@ -7,8 +7,7 @@ Write-DateLog "Run YARA scan" | Tee-Object -FilePath "C:\log\yarascan.txt" -Appe
 
 New-Item -ItemType Directory "${WSDFIR_TEMP}" 2>&1 | Out-Null
 
-Write-Output "Get-Content C:\log\yarascan.txt -Wait" | Out-File -FilePath "C:\Progress.ps1" -Encoding "ascii"
-Write-Output "PowerShell.exe -ExecutionPolicy Bypass -File C:\Progress.ps1" | Out-File -FilePath "$HOME\Desktop\Progress.cmd" -Encoding "ascii"
+& "C:\Users\WDAGUtilityAccount\Documents\tools\install\progress_window.ps1" -LogFile "C:\log\yarascan.txt"
 
 $YaraExe = "${TOOLS}\bin\yara.exe"
 $YaraDir = "C:\enrichment\yara"

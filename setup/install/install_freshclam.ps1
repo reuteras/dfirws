@@ -7,8 +7,7 @@ Write-DateLog "Install ClamAV and run freshclam packages" | Tee-Object -FilePath
 
 New-Item -ItemType Directory "${WSDFIR_TEMP}" 2>&1 | Out-Null
 
-Write-Output "Get-Content C:\log\freshclam.txt -Wait" | Out-File -FilePath "C:\Progress.ps1" -Encoding "ascii"
-Write-Output "PowerShell.exe -ExecutionPolicy Bypass -File C:\Progress.ps1" | Out-File -FilePath "$HOME\Desktop\Progress.cmd" -Encoding "ascii"
+& "C:\Users\WDAGUtilityAccount\Documents\tools\install\progress_window.ps1" -LogFile "C:\log\freshclam.txt"
 
 Install-ClamAV
 while (-not (Test-Path -Path "C:\Program Files\ClamAV\freshclam.exe")) {

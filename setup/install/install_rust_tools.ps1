@@ -15,8 +15,7 @@ if (!(Test-Path "C:\cargo\autocomplete")) {
     New-Item -ItemType Directory -Force -Path "C:\cargo\autocomplete" | Out-Null
 }
 
-Write-Output "Get-Content C:\log\rust.txt -Wait" | Out-File -FilePath "C:\Progress.ps1" -Encoding "ascii"
-Write-Output "PowerShell.exe -ExecutionPolicy Bypass -File C:\Progress.ps1" | Out-File -FilePath "$HOME\Desktop\Progress.cmd" -Encoding "ascii"
+& "C:\Users\WDAGUtilityAccount\Documents\tools\install\progress_window.ps1" -LogFile "C:\log\rust.txt"
 
 Write-DateLog "Install Git (in the background)." >> "C:\log\rust.txt"
 Install-Git >> "C:\log\rust.txt"
