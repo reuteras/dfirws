@@ -1214,7 +1214,7 @@ function Install-Neo4j {
         # is a member of Administrators and can write to it. Pass on any other stderr.
         # Call the .bat: PowerShell would pick neo4j-admin.ps1, which starts Java itself
         # so its stderr bypasses this filter.
-        & "${env:ProgramFiles}\neo4j\bin\neo4j-admin.bat" dbms set-initial-password neo4j 2>&1 | ForEach-Object {
+        & "${env:ProgramFiles}\neo4j\bin\neo4j-admin.bat" dbms set-initial-password neo4jneo4j 2>&1 | ForEach-Object {
             if ($_ -is [System.Management.Automation.ErrorRecord]) {
                 if ("$_" -notmatch 'Using incubator modules|and user running this process .* differs, potentially resulting in a file permission problem') { [Console]::Error.WriteLine("$_") }
             } else {

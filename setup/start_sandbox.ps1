@@ -464,6 +464,16 @@ if ("${WSDFIR_HIDE_TASKBAR}" -eq "Yes") {
     &{$p='HKCU:SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3';$v=(Get-ItemProperty -Path $p).Settings;$v[8]=3;&Set-ItemProperty -Path $p -Name Settings -Value $v;&Stop-Process -f -ProcessName explorer}
 }
 
+# pev (readpe, pescan, pehash ...) is a Cygwin build that reads pev.conf only from the
+# current folder and from $HOME, and exits 1 when its relative default "plugins" folder is
+# missing. Set HOME, the folder Git already uses, and point pev at its plugins there. Set it
+# before Explorer restarts, so menus and terminals started from Explorer get it.
+[Environment]::SetEnvironmentVariable("HOME", "${HOME}", [EnvironmentVariableTarget]::User)
+$env:HOME = "${HOME}"
+if (Test-Path "${TOOLS}\pev\plugins") {
+    Set-Content -Path "${HOME}\pev.conf" -Value "plugins_dir=/cygdrive/c/Tools/pev/plugins" -Encoding Ascii
+}
+
 # Restart Explorer process
 Update-SandboxProgress "Restarting Explorer..."
 Stop-Process -ProcessName "Explorer" -Force

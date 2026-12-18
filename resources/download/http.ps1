@@ -2461,7 +2461,7 @@ $TOOL_DEFINITIONS += @{
     FileExtensions = @()
     Tags = @("database", "graph", "visualization")
     Notes = "Neo4j is a graph database."
-    Tips = "After installation, the shortcut is replaced with the installed application."
+    Tips = "After installation, the shortcut is replaced with the installed application. Log in as neo4j with the password neo4jneo4j (Neo4j requires at least 8 characters)."
     Usage = "Neo4j stores data as nodes and relationships for graph analysis."
     SampleCommands = @(
         "neo4j.bat console"

@@ -2866,13 +2866,6 @@ if ($status) {
     }
     Move-Item ${TOOLS}\pev* ${TOOLS}\pev
 }
-# pev.conf ships with plugins_dir=plugins, which is relative to the working directory,
-# so readpe fails anywhere but in its own folder (as from the right-click menu).
-if (Test-Path "${TOOLS}\pev\pev.conf") {
-    $pevConf = Get-Content -Raw "${TOOLS}\pev\pev.conf"
-    $pevFixed = $pevConf -replace '(?m)^plugins_dir=plugins\s*$', 'plugins_dir=/cygdrive/c/Tools/pev/plugins'
-    if ($pevFixed -ne $pevConf) { Set-Content -Path "${TOOLS}\pev\pev.conf" -Value $pevFixed.TrimEnd() -Encoding Ascii }
-}
 
 $TOOL_DEFINITIONS += @{
     Name = "readpe"
