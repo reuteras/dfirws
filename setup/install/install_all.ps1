@@ -13,7 +13,8 @@ foreach ($script in $INSTALL_SCRIPTS) {
     Write-SynchronizedLog "Started install script: $($script.Name)"
     try {
         $output = Join-Path $env:TEMP "$($script.Name).out"
-        $proc = Start-Process -RedirectStandardOutput $output -RedirectStandardError "$output.err" -ErrorAction Stop -Wait -PassThru "${POWERSHELL_EXE}" -ArgumentList @(
+        # The output goes to a file, so its console window would stay empty.
+        $proc = Start-Process -WindowStyle Hidden -RedirectStandardOutput $output -RedirectStandardError "$output.err" -ErrorAction Stop -Wait -PassThru "${POWERSHELL_EXE}" -ArgumentList @(
             "-NoProfile",
             "-ExecutionPolicy", "Bypass",
             "-File", "`"$($script.FullName)`""
