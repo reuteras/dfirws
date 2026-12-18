@@ -31,6 +31,12 @@ filter Write-SetupLog {
     $_ | Tee-Object -FilePath "$WSDFIR_TEMP\start_sandbox.log" -Append
 }
 
+# Verification run (-Verify) only: show this script's console on the left half of the
+# screen and C:\log\verify.txt on the right. A normal sandbox keeps this console hidden.
+if ($TARGET_ENVIRONMENT -eq "Sandbox" -and (Test-Path "C:\log\log.txt")) {
+    & "${HOME}\Documents\tools\install\progress_window.ps1" -LogFile "C:\log\verify.txt"
+}
+
 $SANDBOX_PROGRESS_STEPS = (Select-String -Pattern 'Update-SandboxProgress' -Path $PSCommandPath).Count - 1
 if ($TARGET_ENVIRONMENT -eq "VM") {
    Initialize-SandboxProgress -TotalSteps $SANDBOX_PROGRESS_STEPS
@@ -776,7 +782,8 @@ if (-not (Test-Path "C:\log\verify_done")) {
             Set-Content C:\log\verify-progress.txt "Running $scriptName.ps1"
             Write-SynchronizedLog "Running $scriptName.ps1"
             $env:Path = [System.Environment]::GetEnvironmentVariable("Path","User")
-            $child = Start-Process -ErrorAction Stop -Wait -PassThru $POWERSHELL_EXE -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File ""$HOME\Documents\tools\install\$scriptName.ps1"""
+            # start_sandbox.ps1 runs hidden, but Start-Process gives the child a new console.
+            $child = Start-Process -WindowStyle Hidden -ErrorAction Stop -Wait -PassThru $POWERSHELL_EXE -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File ""$HOME\Documents\tools\install\$scriptName.ps1"""
             if ($child.ExitCode -ne 0) { throw "Exit code $($child.ExitCode)" }
             Write-SynchronizedLog "SUCCESS: $scriptName.ps1 completed."
         } catch { Write-SynchronizedLog "ERROR: $scriptName.ps1 $_" }

@@ -5,8 +5,9 @@
 # screen: the calling install script's console on the left half and the
 # progress window on the right half.
 #
-# Used only by the scripts in setup\install that run in temporary build
-# sandboxes, not by the analysis sandbox.
+# Used by the scripts in setup\install that run in temporary build sandboxes,
+# and by start_sandbox.ps1 in a verification run (-Verify). Never in an
+# analysis sandbox that a user starts.
 param(
     [Parameter(Mandatory = $true)]
     [string]$LogFile
