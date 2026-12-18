@@ -344,7 +344,6 @@ $null = Invoke-UvWithRetry -Label "default" -UvArgs @(
     "python-dateutil",
     "python-docx",
     "python-dotenv",
-    "python-magic",
     "python-magic-bin",
     "python-registry",
     "pytz",
@@ -3948,17 +3947,17 @@ $TOOL_DEFINITIONS += @{
     Verify = @()
     FileExtensions = @()
     Tags = @("file-analysis", "python", "library")
-    Notes = "Python interface to libmagic for identifying file types from their content."
-    Tips = "libmagic bindings giving the same identification as the file command. magika is the machine learning alternative."
+    Notes = "Python interface to libmagic for identifying file types from their content. Installed as python-magic-bin, which provides the same magic module together with libmagic.dll and its magic.mgc database for Windows."
+    Tips = "libmagic bindings giving the same identification as the file command. magika is the machine learning alternative. Do not install python-magic in the same venv: it replaces the magic module with one that looks for libmagic on PATH and finds a copy without a database."
     Usage = "import magic; magic.from_file('file')"
     SampleCommands = @()
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
-    Homepage = "http://github.com/ahupp/python-magic"
-    Vendor = "ahupp"
+    Homepage = "https://github.com/julian-r/python-magic"
+    Vendor = "julian-r"
     License = "MIT"
-    LicenseUrl = "https://github.com/ahupp/python-magic/blob/master/LICENSE"
+    LicenseUrl = "https://github.com/julian-r/python-magic/blob/master/LICENSE"
 }
 
 $TOOL_DEFINITIONS += @{
