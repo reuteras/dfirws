@@ -3,7 +3,8 @@ Robocopy.exe E:\ M:\IT\dfirws\ dfirws.zip | Out-Null
 Write-Output "Sync downloads"
 Robocopy.exe E:\dfirws\downloads M:\IT\dfirws\dfirws\downloads /MIR /MT:96 | Out-Null
 Write-Output "Sync enrichment"
-Robocopy.exe E:\dfirws\enrichment M:\IT\dfirws\dfirws\enrichment /MIR /MT:96 | Out-Null
+# Protect the share's locally maintained baselines from both inbound copies and /MIR deletions.
+Robocopy.exe E:\dfirws\enrichment M:\IT\dfirws\dfirws\enrichment /MIR /MT:96 /XD E:\dfirws\enrichment\golden-images M:\IT\dfirws\dfirws\enrichment\golden-images | Out-Null
 Write-Output "Sync local\defaults"
 Robocopy.exe E:\dfirws\local\defaults M:\IT\dfirws\dfirws\local\defaults /MIR /MT:96 | Out-Null
 Write-Output "Sync mount"

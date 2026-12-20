@@ -25,7 +25,7 @@ if ($args -contains "--zip") {
             Where-Object { Test-Path $_ } | Select-Object -First 1
     }
     Set-Location "$SOURCE_DIRECTORY"
-    $SEVENZIP_ARGS = "a .\tmp\dfirws.zip .\downloads .\enrichment .\mount .\setup"
+    $SEVENZIP_ARGS = "a .\tmp\dfirws.zip .\downloads .\enrichment .\mount .\setup -x!enrichment\golden-images"
     if (! $SYNC_UV_CACHE) {
         $SEVENZIP_ARGS += " -x!mount\venv\cache"
     }
@@ -50,7 +50,7 @@ foreach ($folder in "tabby", "vscode") {
 Write-Output "Syncing downloads"
 Robocopy.exe $SOURCE_DIRECTORY\downloads .\dfirws\downloads /MIR /MT:96 | Out-Null
 Write-Output "Syncing enrichment"
-Robocopy.exe $SOURCE_DIRECTORY\enrichment .\dfirws\enrichment /MIR /MT:96 | Out-Null
+Robocopy.exe $SOURCE_DIRECTORY\enrichment .\dfirws\enrichment /MIR /MT:96 /XD "$SOURCE_DIRECTORY\enrichment\golden-images" "$CURRENT\dfirws\enrichment\golden-images" | Out-Null
 Write-Output "Syncing defaults"
 Robocopy.exe $SOURCE_DIRECTORY\local\defaults .\dfirws\local\defaults /MIR /MT:96 | Out-Null
 Write-Output "Syncing mount"
