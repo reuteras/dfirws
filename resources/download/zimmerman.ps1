@@ -385,7 +385,12 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".evtx"
             Name      = "EvtxECmd (CSV to readwrite)"
-            Command   = (New-ExplorerCommand 'C:\Tools\Zimmerman\EvtxeCmd\EvtxECmd.exe -f $args[0] --csv C:\Users\WDAGUtilityAccount\Desktop\readwrite\EvtxECmd-$(Get-Date -Format yyyyMMdd-HHmmss)')
+            Command   = (New-ExplorerCommand 'C:\Users\WDAGUtilityAccount\Documents\tools\utils\Export-EvtxRun.ps1 $args[0] -Format Csv')
+        }
+        @{
+            Extension = ".evtx"
+            Name      = "EvtxECmd (Open in Timeline Explorer)"
+            Command   = (New-ExplorerCommand 'C:\Users\WDAGUtilityAccount\Documents\tools\utils\Export-EvtxRun.ps1 $args[0] -Format Csv -OpenTimeline')
         }
         foreach ($jumpListExtension in @(".automaticdestinations-ms", ".customdestinations-ms")) {
             @{

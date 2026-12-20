@@ -468,7 +468,7 @@ function Test-ProgramPath {
 
 function Get-VerbSample {
     param([string]$Name, [string]$Extension)
-    if ($Extension -eq '.evtx' -and $Name -eq 'evtx_dump (JSONL to readwrite)') {
+    if ($Extension -eq '.evtx' -and $Name -match '^(evtx_dump|EvtxECmd) \(') {
         # Export one event from this sandbox to make a local, benign fixture.
         $sampleEvent = Get-WinEvent -LogName System -MaxEvents 1 -ErrorAction SilentlyContinue
         if (!$sampleEvent) { return $null }
@@ -666,16 +666,24 @@ function Invoke-TerminalVerb {
         if ($runs.Count -ne 1) { return 'FAIL (expected one EVTX export run)' }
         $run = Join-Path $WORK_DIR $runs[0]
         $manifest = Get-Content -LiteralPath (Join-Path $run 'run.json') -Raw -ErrorAction Stop | ConvertFrom-Json
-        $records = @(Get-Content -LiteralPath (Join-Path $run 'events.jsonl') -ErrorAction Stop | ConvertFrom-Json)
         $expected = Get-WinEvent -Path $Sample -MaxEvents 1 -ErrorAction Stop
-        $system = $records[0].Event.System
-        $eventId = if ($system.EventID.'#text') { $system.EventID.'#text' } else { $system.EventID }
+        if ($manifest.Tool -eq 'EvtxECmd') {
+            $records = @(Import-Csv -LiteralPath (Join-Path $run 'events.csv') -ErrorAction Stop)
+            $eventId = $records[0].EventId
+            $style = [Globalization.DateTimeStyles]::AssumeUniversal
+            $utc = [datetimeoffset]::Parse($records[0].TimeCreated, [cultureinfo]::InvariantCulture, $style).UtcDateTime
+        } else {
+            $records = @(Get-Content -LiteralPath (Join-Path $run 'events.jsonl') -ErrorAction Stop | ConvertFrom-Json)
+            $system = $records[0].Event.System
+            $eventId = if ($system.EventID.'#text') { $system.EventID.'#text' } else { $system.EventID }
+            if ($system.EventRecordID -ne $expected.RecordId) { return 'FAIL (incorrect EVTX record ID)' }
+            $utc = ([datetimeoffset]$system.TimeCreated.'#attributes'.SystemTime).UtcDateTime
+        }
         if ($manifest.Status -ne 'Completed' -or $manifest.InputPath -ne $Sample -or $records.Count -ne 1 -or
-            $eventId -ne $expected.Id -or $system.EventRecordID -ne $expected.RecordId -or
-            ([datetimeoffset]$system.TimeCreated.'#attributes'.SystemTime).UtcDateTime -ne $expected.TimeCreated.ToUniversalTime()) {
+            $eventId -ne $expected.Id -or $utc -ne $expected.TimeCreated.ToUniversalTime()) {
             return 'FAIL (incorrect EVTX export results)'
         }
-        return 'OK (EVTX event ID, record ID and UTC time checked)'
+        return 'OK (EVTX event ID and UTC time checked)'
     }
     if ($size -gt 0) { return "OK" }
     if ($newFiles -gt 0) { return "OK (files)" }

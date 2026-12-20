@@ -29,6 +29,11 @@ $rows = foreach ($directory in (Get-ChildItem -LiteralPath $caseRoot.FullName -D
         $href = [uri]::EscapeDataString($directory.Name) + '/' + [uri]::EscapeDataString($name)
         "<a href=`"$href`">$(ConvertTo-CaseHtmlText $name)</a>"
     }
+    $notes = Get-Item -LiteralPath (Join-Path $directory.FullName 'notes.txt') -ErrorAction SilentlyContinue
+    $noteHtml = if ($notes -and !$notes.PSIsContainer -and !($notes.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        $noteText = Get-Content -LiteralPath $notes.FullName -Raw
+        "<details><summary>Run notes</summary><div class=`"notes`">$(ConvertTo-CaseHtmlText $noteText)</div></details>"
+    }
     $started = if ($run.StartedUtc -is [datetime]) {
         $run.StartedUtc.ToUniversalTime().ToString('o')
     } else {
@@ -36,7 +41,7 @@ $rows = foreach ($directory in (Get-ChildItem -LiteralPath $caseRoot.FullName -D
     }
     [pscustomobject]@{
         StartedUtc = $started
-        Html = "<tr><td>$(ConvertTo-CaseHtmlText $started)</td><td>$(ConvertTo-CaseHtmlText $run.Action)</td><td>$(ConvertTo-CaseHtmlText $run.InputPath)</td><td>$(ConvertTo-CaseHtmlText $run.Status)</td><td>$($links -join ', ')</td></tr>"
+        Html = "<tr><td>$(ConvertTo-CaseHtmlText $started)</td><td>$(ConvertTo-CaseHtmlText $run.Action)</td><td>$(ConvertTo-CaseHtmlText $run.InputPath)</td><td>$(ConvertTo-CaseHtmlText $run.Status)</td><td>$($links -join ', ')$noteHtml</td></tr>"
     }
 }
 
@@ -58,6 +63,7 @@ $index = Join-Path $caseRoot.FullName 'case-results.html'
 body { font: 1rem system-ui, sans-serif; margin: 2rem; }
 table { border-collapse: collapse; width: 100%; }
 th, td { padding: .6rem; text-align: left; vertical-align: top; border-bottom: 1px solid #888; overflow-wrap: anywhere; }
+.notes { white-space: pre-wrap; }
 </style>
 </head>
 <body>

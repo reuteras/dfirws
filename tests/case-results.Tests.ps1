@@ -79,3 +79,53 @@ Describe 'Case results index' {
         $html | Should -Match '(?s)EVTX export.*Folder triage'
     }
 }
+
+Describe 'EVTX timeline CSV' {
+    It 'keeps the native CSV and log together and records <status>' -ForEach @(
+        @{ status = 'Completed'; row = '7036,2026-01-02T03:04:05Z'; message = 'Finished' }
+        @{ status = 'No events'; row = ''; message = 'Finished' }
+        @{ status = 'Partial'; row = '7036,2026-01-02T03:04:05Z'; message = 'sample.evtx error count: 1' }
+    ) {
+        $root = Join-Path $TestDrive "Timeline results [$status]"
+        [IO.Directory]::CreateDirectory($root) | Out-Null
+        $inputFile = Join-Path $root "Analyst's System log.evtx"
+        Set-Content -LiteralPath $inputFile -Value 'fixture'
+        $parser = Join-Path $root 'fixture-parser.ps1'
+        @'
+if ($args[0] -ne '-f' -or !(Test-Path -LiteralPath $args[1] -PathType Leaf) -or
+    $args[2] -ne '--csv' -or $args[4] -ne '--csvf' -or $args[5] -ne 'events.csv') { exit 2 }
+$rows = @('EventId,TimeCreated', '__ROW__') | Where-Object { $_ }
+Set-Content -LiteralPath (Join-Path $args[3] $args[5]) -Value $rows
+'__MESSAGE__'
+exit 0
+'@.Replace('__ROW__', $row).Replace('__MESSAGE__', $message) | Set-Content -LiteralPath $parser
+
+        & $export $inputFile -OutputRoot $root -Format Csv -EvtxECmd $parser
+        $run = Get-ChildItem -LiteralPath $root -Directory
+        $manifest = Get-Content -LiteralPath "$($run.FullName)/run.json" -Raw | ConvertFrom-Json
+        $manifest.Status | Should -Be $status
+        $manifest.Tool | Should -Be 'EvtxECmd'
+        $manifest.Outputs | Should -Contain 'events.csv'
+        Get-Content -LiteralPath "$($run.FullName)/export.log" -Raw | Should -Match ([regex]::Escape($message))
+        $records = @(Import-Csv -LiteralPath "$($run.FullName)/events.csv")
+        if ($row) { $records[0].EventId | Should -Be '7036' } else { $records.Count | Should -Be 0 }
+    }
+}
+
+Describe 'Case run notes' {
+    It 'appends dated notes and renders them as text in the case index' {
+        $root = Join-Path $TestDrive 'Notes case'
+        $run = Join-Path $root 'Run [1]'
+        [IO.Directory]::CreateDirectory($run) | Out-Null
+        '{"Action":"EVTX export","Status":"Completed","Outputs":[]}' | Set-Content -LiteralPath "$run/run.json"
+        $addNote = Join-Path $PSScriptRoot '../setup/utils/Add-CaseRunNote.ps1'
+        & $addNote $run 'Reviewed 08:00 UTC'
+        & $addNote $run '<follow-up> & handoff'
+        $notes = Get-Content -LiteralPath "$run/notes.txt" -Raw
+        $notes | Should -Match '(?s)\[\d{4}-.*Z\].*Reviewed 08:00 UTC.*<follow-up> & handoff'
+        $html = Get-Content -LiteralPath (& $openResults -Root $root -NoOpen) -Raw
+        $html | Should -Match 'Run notes'
+        $html | Should -Match '&lt;follow-up&gt; &amp; handoff'
+        { & $addNote $root 'Wrong folder' } | Should -Throw '*run folder*'
+    }
+}
