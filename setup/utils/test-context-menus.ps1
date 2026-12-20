@@ -468,6 +468,15 @@ function Test-ProgramPath {
 
 function Get-VerbSample {
     param([string]$Name, [string]$Extension)
+    if ($Extension -eq '.evtx' -and $Name -eq 'evtx_dump (JSONL to readwrite)') {
+        # Export one event from this sandbox to make a local, benign fixture.
+        $sampleEvent = Get-WinEvent -LogName System -MaxEvents 1 -ErrorAction SilentlyContinue
+        if (!$sampleEvent) { return $null }
+        $file = Join-Path $OUT_DIR "Analyst's System event sample.evtx"
+        & wevtutil.exe epl System $file "/q:*[System[EventRecordID=$($sampleEvent.RecordId)]]" /ow:true | Out-Null
+        if ($LASTEXITCODE -eq 0) { return $file }
+        return $null
+    }
     if ($Extension -eq 'directory' -and $Name -eq 'Triage folder (reports to readwrite)') {
         $folder = Join-Path $OUT_DIR "Analyst's triage [sample]"
         [IO.Directory]::CreateDirectory($folder) | Out-Null
@@ -651,6 +660,22 @@ function Invoke-TerminalVerb {
             return 'FAIL (incorrect folder triage results)'
         }
         return 'OK (folder triage reports checked)'
+    }
+    if ($Program -like '*\Export-EvtxRun.ps1') {
+        $runs = @($newEntries -like 'evtx-export-*')
+        if ($runs.Count -ne 1) { return 'FAIL (expected one EVTX export run)' }
+        $run = Join-Path $WORK_DIR $runs[0]
+        $manifest = Get-Content -LiteralPath (Join-Path $run 'run.json') -Raw -ErrorAction Stop | ConvertFrom-Json
+        $records = @(Get-Content -LiteralPath (Join-Path $run 'events.jsonl') -ErrorAction Stop | ConvertFrom-Json)
+        $expected = Get-WinEvent -Path $Sample -MaxEvents 1 -ErrorAction Stop
+        $system = $records[0].Event.System
+        $eventId = if ($system.EventID.'#text') { $system.EventID.'#text' } else { $system.EventID }
+        if ($manifest.Status -ne 'Completed' -or $manifest.InputPath -ne $Sample -or $records.Count -ne 1 -or
+            $eventId -ne $expected.Id -or $system.EventRecordID -ne $expected.RecordId -or
+            ([datetimeoffset]$system.TimeCreated.'#attributes'.SystemTime).UtcDateTime -ne $expected.TimeCreated.ToUniversalTime()) {
+            return 'FAIL (incorrect EVTX export results)'
+        }
+        return 'OK (EVTX event ID, record ID and UTC time checked)'
     }
     if ($size -gt 0) { return "OK" }
     if ($newFiles -gt 0) { return "OK (files)" }

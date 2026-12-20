@@ -3409,7 +3409,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".evtx"
             Name      = "evtx_dump (JSONL to readwrite)"
-            Command   = (New-ExplorerCommand 'C:\Tools\bin\evtx_dump.exe -o jsonl --no-indent $args[0] > evtx-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).jsonl')
+            Command   = (New-ExplorerCommand 'C:\Users\WDAGUtilityAccount\Documents\tools\utils\Export-EvtxRun.ps1 $args[0]')
         }
     )
     Tags = @("log-analysis", "event-log", "windows")

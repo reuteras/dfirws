@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Find dfirws tools by keyword, tag or file extension.
+    Find dfirws tools by keyword, tag, file extension or evidence path.
 
 .DESCRIPTION
     Searches the tool metadata in C:\downloads\dfirws\tools_*.json (name,
@@ -12,6 +12,7 @@
     findtool -Extension .pcap
     findtool -Tag sigma
     findtool pdf -Detailed
+    findtool -Path 'C:\case\System.evtx'
 #>
 param (
     [Parameter(Position = 0)]
@@ -19,7 +20,8 @@ param (
     [string]$Tag = "",
     [string]$Extension = "",
     [switch]$Detailed,
-    [string]$Path = ""
+    [string]$Path = "",
+    [string]$ToolsJsonPath = ""
 )
 
 function Get-DfirwsToolEntry {
@@ -29,9 +31,9 @@ function Get-DfirwsToolEntry {
         [Parameter(Mandatory = $true)] [string]$ToolsJsonPath
     )
     $tools = @()
-    foreach ($file in @(Get-ChildItem -Path $ToolsJsonPath -Filter "tools_*.json" -File -ErrorAction SilentlyContinue)) {
+    foreach ($file in @(Get-ChildItem -LiteralPath $ToolsJsonPath -Filter "tools_*.json" -File -ErrorAction SilentlyContinue)) {
         try {
-            $json = Get-Content -Path $file.FullName -Raw | ConvertFrom-Json
+            $json = Get-Content -LiteralPath $file.FullName -Raw | ConvertFrom-Json
         } catch {
             continue
         }
@@ -181,27 +183,63 @@ function Get-DfirwsInstallList {
     }
 }
 
+function Format-DfirwsFileActions {
+    param($Tool, [string]$Extension)
+    foreach ($menu in $Tool.ContextMenu) {
+        if ($menu.Extension -ne $Extension) { continue }
+        $availability = if (!$menu.RequiresInstall) {
+            'included in profile'
+        } elseif ($env:ProgramFiles) {
+            $install = Get-DfirwsInstallList -Switches @($menu.RequiresInstall) -Tools @($Tool)
+            if ($install.Installed) { 'installed' } else { "requires install $($install.Switch)" }
+        } else {
+            "requires install -$($menu.RequiresInstall)"
+        }
+        "  Action: $($menu.Name) ($availability)"
+    }
+}
+
 # Only search when the script is executed directly; dot-sourcing (Pester tests)
 # should only define the functions above.
 if ($MyInvocation.InvocationName -ne ".") {
+    $evidence = $null
+    if ($Path) {
+        $item = Get-Item -LiteralPath $Path -ErrorAction Stop
+        if ($item -is [IO.FileInfo]) {
+            if ($Extension) { throw 'Use -Path or -Extension for a file search.' }
+            $evidence = $item
+            $Extension = $evidence.Extension
+            if (!$Extension) {
+                Write-Output "No extension-based tool matches for $($evidence.Name)."
+                return
+            }
+        } elseif ($item -is [IO.DirectoryInfo] -and !$ToolsJsonPath) {
+            # Keep supporting callers that pass a metadata directory as -Path.
+            $ToolsJsonPath = $item.FullName
+        } else {
+            throw 'Pass an evidence file to -Path and a metadata directory to -ToolsJsonPath.'
+        }
+    }
     if ($Keyword -eq "" -and $Tag -eq "" -and $Extension -eq "") {
-        Write-Output "Usage: findtool <keyword> [-Tag <tag>] [-Extension <.ext>] [-Detailed]"
+        Write-Output "Usage: findtool [<keyword>] [-Tag <tag>] [-Extension <.ext> | -Path <file>] [-Detailed]"
         Write-Output "Examples: findtool evtx    findtool -Extension .pcap    findtool -Tag sigma"
         return
     }
-    if ($Path -eq "") {
-        $Path = "C:\downloads\dfirws"
-        if (-not (Test-Path -Path $Path)) {
-            $Path = Join-Path $PSScriptRoot "..\..\downloads\dfirws"
+    if (!$ToolsJsonPath) {
+        $ToolsJsonPath = "C:\downloads\dfirws"
+        if (-not (Test-Path -LiteralPath $ToolsJsonPath)) {
+            $ToolsJsonPath = Join-Path $PSScriptRoot "..\..\downloads\dfirws"
         }
     }
-    $matchingTools = @(Find-DfirwsTool -Tools (Get-DfirwsToolEntry -ToolsJsonPath $Path) -Keyword $Keyword -Tag $Tag -Extension $Extension)
+    if ($evidence) { Write-Output "Tools for $($evidence.Name) (extension $Extension)" }
+    $matchingTools = @(Find-DfirwsTool -Tools (Get-DfirwsToolEntry -ToolsJsonPath $ToolsJsonPath) -Keyword $Keyword -Tag $Tag -Extension $Extension)
     if ($matchingTools.Count -eq 0) {
         Write-Output "No tools found."
         return
     }
     foreach ($tool in $matchingTools) {
         Format-DfirwsTool -Tool $tool -Detailed:$Detailed
+        if ($evidence) { Format-DfirwsFileActions -Tool $tool -Extension $Extension }
         Write-Output ""
     }
     Write-Output "$($matchingTools.Count) tool(s) found."

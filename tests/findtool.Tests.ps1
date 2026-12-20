@@ -170,3 +170,15 @@ Describe "Get-DfirwsInstallList" {
         ($script:list | Where-Object Switch -eq "-OSFMount").Installed | Should -BeFalse
     }
 }
+
+Describe 'findtool evidence path' {
+    It 'finds actions for a literal file path and keeps metadata directory searches working' {
+        $file = Join-Path $TestDrive "Analyst's System [1].EVTX"
+        Set-Content -LiteralPath $file 'fixture'
+        $scriptPath = Join-Path $PSScriptRoot '../setup/utils/findtool.ps1'
+        $lines = & $scriptPath -Path $file -ToolsJsonPath $script:fixtureDir
+        $lines | Should -Contain '  Action: hayabusa (included in profile)'
+        $legacy = & $scriptPath -Path $script:fixtureDir -Extension evtx
+        ($legacy -join ' ') | Should -Match 'hayabusa'
+    }
+}
