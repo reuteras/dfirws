@@ -470,10 +470,10 @@ function Get-VerbSample {
     param([string]$Name, [string]$Extension)
     if ($Extension -eq '.evtx' -and $Name -eq 'evtx_dump (JSONL to readwrite)') {
         # Export one event from this sandbox to make a local, benign fixture.
-        $event = Get-WinEvent -LogName System -MaxEvents 1 -ErrorAction SilentlyContinue
-        if (!$event) { return $null }
+        $sampleEvent = Get-WinEvent -LogName System -MaxEvents 1 -ErrorAction SilentlyContinue
+        if (!$sampleEvent) { return $null }
         $file = Join-Path $OUT_DIR "Analyst's System event sample.evtx"
-        & wevtutil.exe epl System $file "/q:*[System[EventRecordID=$($event.RecordId)]]" /ow:true | Out-Null
+        & wevtutil.exe epl System $file "/q:*[System[EventRecordID=$($sampleEvent.RecordId)]]" /ow:true | Out-Null
         if ($LASTEXITCODE -eq 0) { return $file }
         return $null
     }

@@ -26,9 +26,9 @@ exit 0
         $manifest.InputPath | Should -Be $inputFile
         $manifest.ExitCode | Should -Be 0
         Test-Path -LiteralPath "$($run.FullName)/export.log" | Should -BeTrue
-        $event = Get-Content -LiteralPath "$($run.FullName)/events.jsonl" | ConvertFrom-Json
-        $event.Event.System.EventID | Should -Be 7036
-        ([datetimeoffset]$event.Event.System.TimeCreated.'#attributes'.SystemTime).UtcDateTime |
+        $exportedEvent = Get-Content -LiteralPath "$($run.FullName)/events.jsonl" | ConvertFrom-Json
+        $exportedEvent.Event.System.EventID | Should -Be 7036
+        ([datetimeoffset]$exportedEvent.Event.System.TimeCreated.'#attributes'.SystemTime).UtcDateTime |
             Should -Be ([datetime]::new(2026, 1, 2, 3, 4, 5, [DateTimeKind]::Utc))
     }
 
