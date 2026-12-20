@@ -318,7 +318,7 @@ To customize the sandbox you can copy *local\defaults\config.txt* to *local\conf
 
 Extra tools can be installed in a running **dfirws** sandbox with the script **dfirws-install.ps1**. To list tools that are available to install, with a description and whether they are already installed, run **dfirws-install.ps1 -List** (or **dfirws-install.ps1** without options). To install a tool run **dfirws-install.ps1 -<tool>**.
 
-To find a tool for a task or a file type run **findtool <keyword>**, for example **findtool evtx**, **findtool -Extension .pcap** or **findtool -Tag sigma**. Add **-Detailed** for tips, tags and the homepage.
+To find a tool for a task or a file type run **findtool <keyword>**, for example **findtool evtx**, **findtool -Extension .pcap** or **findtool -Tag sigma**. Add **-Detailed** for tips, tags and the homepage. Use `findtool -Path 'C:\case\System.evtx'` to see tools and Explorer actions for a file's extension, including any required installation.
 
 Your own Wireshark configuration profiles can be put in *local\wireshark\profiles*, one folder per profile. They are installed together with the profiles that come with **dfirws** when you run **dfirws-install.ps1 -Wireshark**, and a profile there is used instead of a **dfirws** profile with the same name.
 
@@ -447,6 +447,8 @@ Tool entries follow the selected profile. Groups appear when at least one action
 To inspect a renamed executable, use **all files → Binary analysis**. To copy a digest, use **Hash → Copy to clipboard**. **dfirws - Hash** calculates individual hashes or all five at once. **dfirws - Folder** exports a recursive inventory, SHA256 manifest or duplicate groups to timestamped CSV files in `Desktop\readwrite`. Reports include byte counts and UTC modification times. Files with matching SHA256 values appear together in duplicate reports.
 
 For a combined report, use **dfirws - Folder → Inventory → Triage folder**. It hashes each file once and saves `inventory.csv`, `sha256.csv`, `duplicates.csv`, and `run.json` together in a timestamped `folder-triage-*` directory under `Desktop\readwrite`. The console prints the output path. The manifest records the input folder, UTC start time, file and duplicate counts, and report names.
+
+For event logs, use **evtx_dump (JSONL to readwrite)** on an EVTX file. It saves `events.jsonl`, `export.log`, and `run.json` in an `evtx-export-*` directory. Run `Open-CaseResults.ps1` from the DFIRWS terminal to open a local index of folder triage and EVTX runs under `Desktop\readwrite`. Use `-Root <directory>` to browse a different results directory. Reopen the index through the command to refresh it.
 
 **Windows metadata** shows file times, permissions, Authenticode information, alternate streams and Mark of the Web. **View** includes the first 256 bytes in hex and Base64 for files up to 1 MiB. **Copy** puts the filename or full path on the clipboard. **Folder → File types and metadata** can export a recursive stream inventory. These actions report what the sandbox can see. A mapped folder may hide NTFS streams, so a missing Zone.Identifier does not establish that the original file lacked one.
 
