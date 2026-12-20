@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="dfirws logo">
+  <title>dfirws</title>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#143656"/><stop offset="1" stop-color="#081523"/></linearGradient></defs>
+  <rect width="256" height="256" rx="56" fill="url(#bg)"/>
+    <g stroke="#4cc9f0" stroke-width="8" stroke-linejoin="round">
+      <polygon points="118,36 198,80 118,124 38,80" fill="#1d4a70"/>
+      <polygon points="38,80 118,124 118,214 38,170" fill="#10304d"/>
+      <polygon points="198,80 118,124 118,214 198,170" fill="#0b2238"/>
+    </g>
+    <line x1="200" y1="194" x2="226" y2="220" stroke="#e6f4ff" stroke-width="20" stroke-linecap="round"/>
+    <circle cx="172" cy="166" r="38" fill="#0a1a2b" stroke="#e6f4ff" stroke-width="11"/>
+    <g fill="none" stroke="#9be7ff" stroke-width="4" stroke-linecap="round">
+      <rect x="157" y="146" width="11" height="17" rx="5.5"/>
+      <path d="M178 150 l4 -4 v17"/>
+      <path d="M161 173 l4 -4 v17"/>
+      <rect x="176" y="169" width="11" height="17" rx="5.5"/>
+    </g>
+</svg>
