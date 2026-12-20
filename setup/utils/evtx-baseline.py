@@ -1,20 +1,19 @@
 """Version and compare known-good EVTX captures using local DFIR tools."""
 
 import argparse
-from collections import Counter
 import contextlib
 import csv
-from datetime import datetime, timezone
 import hashlib
 import json
-from pathlib import Path
 import shutil
 import sqlite3
 import subprocess
 import sys
 import tempfile
 import uuid
-
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS event_cache (id TEXT PRIMARY KEY, summary TEXT NOT NULL);
