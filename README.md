@@ -1,5 +1,12 @@
 # dfirws: DFIR in Windows Sandbox
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="resources/images/logo-wordmark-dark.svg">
+    <img src="resources/images/logo-wordmark-light.svg" alt="dfirws: DFIR in Windows Sandbox" width="430">
+  </picture>
+</p>
+
 [![GitHub Super-Linter](https://github.com/reuteras/dfirws/actions/workflows/linter.yml/badge.svg)](https://github.com/marketplace/actions/super-linter)
 
 DFIRWS is a solution to do digital forensics and incident response work in a Windows Sandbox. There are many great tools available for DFIR work but it can be time consuming to set up a good environment and keep it updated.
