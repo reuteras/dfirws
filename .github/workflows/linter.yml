@@ -88,6 +88,9 @@ jobs:
         shell: pwsh
         run: Invoke-Pester -Path tests -CI
 
+      - name: Run EVTX baseline tests
+        run: python3 -m unittest discover -s tests -p test_evtx_baseline.py
+
   # The required check (ruleset required-checks) that Dependabot auto-merge
   # waits for; see dev-docs docs/github.md.
   checks-passed:

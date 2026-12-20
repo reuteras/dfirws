@@ -454,6 +454,8 @@ Use **EvtxECmd (Open in Timeline Explorer)** on an EVTX file to export `events.c
 
 Add a dated note from the DFIRWS terminal with `Add-CaseRunNote.ps1 -Run '<run folder path>' -Note 'Reviewed 08:00–09:00 UTC'`. Notes are saved as plain text in the run folder and appear under **Run notes** when you refresh the case index.
 
+Use `Invoke-EvtxBaseline.ps1` to compare captures against a known-good image and review event and Hayabusa differences in the case index. See [EVTX golden-image baselines](docs/evtx-baselines.md) for versioning and distribution through contrib sync.
+
 **Windows metadata** shows file times, permissions, Authenticode information, alternate streams and Mark of the Web. **View** includes the first 256 bytes in hex and Base64 for files up to 1 MiB. **Copy** puts the filename or full path on the clipboard. **Folder → File types and metadata** can export a recursive stream inventory. These actions report what the sandbox can see. A mapped folder may hide NTFS streams, so a missing Zone.Identifier does not establish that the original file lacked one.
 
 Audacity opens audio files, and Recaf and Bytecode Viewer inspect Java artifacts. Installing Foxit Reader or PDFStreamDumper adds the corresponding PDF actions. PDFStreamDumper extracts objects to a new directory in `Desktop\readwrite`.
