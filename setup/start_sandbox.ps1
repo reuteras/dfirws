@@ -867,6 +867,10 @@ if (Test-Path C:\log\log.txt) {
         Set-Content C:\log\verify-progress.txt "Checking Explorer registrations"
         & $POWERSHELL_EXE -NoProfile -File "$HOME\Documents\tools\utils\test-context-menus.ps1" -Automated $menuMode *> C:\log\menu-output.txt
         if ($LASTEXITCODE -ne 0) { Write-SynchronizedLog "ERROR: Menu verification failed. See menu-output.txt and context-menu-results.csv." }
+        if (-not (Test-Path C:\log\skip-functional-tests)) {
+            Set-Content C:\log\verify-progress.txt "Running offline application fixtures"
+            & "$HOME\Documents\tools\utils\test-application-fixtures.ps1"
+        }
         Set-Content C:\log\verify-complete 'Complete' -ErrorAction Stop
     } catch {
         Write-SynchronizedLog "ERROR: Explorer verification failed. $_"
