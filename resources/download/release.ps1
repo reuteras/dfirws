@@ -6115,4 +6115,110 @@ $TOOL_DEFINITIONS += @{
     PythonVersion = ""
 }
 
+# OneDriveExplorer
+if (Test-ToolIncluded -ToolName "OneDriveExplorer") {
+    $odeArchive = "$SETUP_PATH\ODE.zip"
+    $odeTarget = "$TOOLS\OneDriveExplorer"
+    $status = Get-GitHubRelease -repo "Beercow/OneDriveExplorer" -path $odeArchive -match "/ODE\.zip$" -version "v2026.12.08" -check "Zip archive data"
+    if ((Test-Path -LiteralPath $odeArchive) -and ($status -or
+        -not (Test-Path -LiteralPath "$odeTarget\OneDriveExplorer.exe") -or
+        -not (Test-Path -LiteralPath "$odeTarget\OneDriveExplorer_GUI.exe"))) {
+        Clear-Tmp "OneDriveExplorer"
+        $odeStage = ".\tmp\OneDriveExplorer"
+        Install-ToolFromArchive -Archive $odeArchive -Destination $odeStage
+        $odeGui = @(Get-ChildItem -LiteralPath $odeStage -Recurse -File -Filter "OneDriveExplorer_GUI.exe" -ErrorAction SilentlyContinue)
+        if ($odeGui.Count -eq 1 -and (Test-Path -LiteralPath (Join-Path $odeGui[0].DirectoryName "OneDriveExplorer.exe") -PathType Leaf)) {
+            if (Test-Path -LiteralPath $odeTarget) {
+                Remove-Item -LiteralPath $odeTarget -Recurse -Force -ErrorAction Stop
+            }
+            Move-Item -LiteralPath $odeGui[0].DirectoryName -Destination $odeTarget -ErrorAction Stop
+        } else {
+            Write-DateLog "ERROR: ODE.zip did not contain both OneDriveExplorer executables in one directory."
+        }
+        Clear-Tmp "OneDriveExplorer"
+    }
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "OneDriveExplorer"
+    Category = "Forensics"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\OneDriveExplorer.lnk"
+            Target   = "`${TOOLS}\OneDriveExplorer\OneDriveExplorer_GUI.exe"
+            Args     = ""
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop\readwrite"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\OneDriveExplorer (CLI).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command C:\Tools\OneDriveExplorer\OneDriveExplorer.exe --help"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop\readwrite"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{ Type = "command"; Name = "C:\Tools\OneDriveExplorer\OneDriveExplorer.exe"; Expect = "PE32" }
+        @{ Type = "command"; Name = "C:\Tools\OneDriveExplorer\OneDriveExplorer_GUI.exe"; Expect = "PE32" }
+    )
+    FileExtensions = @(".db")
+    ContextMenuSkipReason = "Only OneDrive sync databases are accepted, and the .db extension cannot identify them."
+    Tags = @("forensics", "artifact-extraction")
+    Notes = "Reconstructs the OneDrive folder tree from local sync artifacts."
+    Tips = "Import a collected SyncEngineDatabase.db in the GUI or use --SYNC_ENGINE in the CLI. Export to a writable case folder."
+    Usage = "OneDriveExplorer.exe --SYNC_ENGINE <SyncEngineDatabase.db> --csv --json --output-dir <case folder>"
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @()
+    Homepage = "https://github.com/Beercow/OneDriveExplorer"
+    Vendor = "Beercow"
+    License = "MIT"
+    LicenseUrl = "https://github.com/Beercow/OneDriveExplorer/blob/v2026.12.08/LICENSE"
+    PythonVersion = ""
+}
+
+# QELP
+if (Test-ToolIncluded -ToolName "QELP") {
+    $qelpBinary = "$SETUP_PATH\QELP.exe"
+    $qelpTarget = "$TOOLS\bin\QELP.exe"
+    $status = Get-GitHubRelease -repo "strozfriedberg/QELP" -path $qelpBinary -match "/QELP\.exe$" -version "v1.0.3" -check "PE32"
+    if ((Test-Path -LiteralPath $qelpBinary) -and ($status -or -not (Test-Path -LiteralPath $qelpTarget))) {
+        Copy-Item -LiteralPath $qelpBinary -Destination $qelpTarget -Force -ErrorAction Stop
+    }
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "QELP"
+    Category = "Forensics"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\QELP (ESXi Log Parser).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command C:\Tools\bin\QELP.exe --help"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop\readwrite"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{ Type = "command"; Name = "C:\Tools\bin\QELP.exe"; Expect = "PE32" }
+    )
+    FileExtensions = @(".zip", ".tar", ".gz", ".tgz")
+    ContextMenuSkipReason = "QELP takes a directory of ESXi support bundles, and these extensions also match unrelated archives."
+    Tags = @("forensics", "log-analysis")
+    Notes = "Extracts collected VMware ESXi logs and produces per-log CSVs and a timeline."
+    Tips = "Give it a directory of collected ESXi bundles and a separate writable output directory. Set -l to put the run log in the case directory."
+    Usage = "QELP.exe <input folder> <output folder> -l <log file>"
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @()
+    Homepage = "https://github.com/strozfriedberg/QELP"
+    Vendor = "Stroz Friedberg"
+    License = "Apache-2.0"
+    LicenseUrl = "https://github.com/strozfriedberg/QELP/blob/v1.0.3/LICENSE"
+    PythonVersion = ""
+}
+
 New-CreateToolFiles -ToolDefinitions $TOOL_DEFINITIONS -Source "release"
