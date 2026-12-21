@@ -8,11 +8,11 @@ Reviewed the [dfirws tool definitions at `6830253`](https://github.com/reuteras/
 
 | Tool | Decision | Reason |
 | --- | --- | --- |
-| [Masstin](https://github.com/jupyterj0nes/masstin) | [Evaluate #568](https://github.com/reuteras/dfirws/issues/568) | Cross-source authentication timelines and lateral-movement graph analysis. |
-| [HEART](https://github.com/MetadataForensics/HEART_by_Metadata_Forensics) | [Evaluate #570](https://github.com/reuteras/dfirws/issues/570) | Dedicated Apple Health and Fitness reports. Installer fit needs checking. |
+| [Masstin](https://github.com/jupyterj0nes/masstin) | [Deferred #568](https://github.com/reuteras/dfirws/issues/568) | Deferred for now. EvtxECmd and Timeline Explorer cover the current authentication-log extraction and timeline review workflows. |
+| [HEART](https://github.com/MetadataForensics/HEART_by_Metadata_Forensics) | [Deferred #570](https://github.com/reuteras/dfirws/issues/570) | Deferred for now. iLEAPP already covers Apple Health artifacts. |
 | [Trivium](https://github.com/sumeshi/trivium) | [Not needed at the moment #569](https://github.com/reuteras/dfirws/issues/569) | Structured log review with nested JSON, annotations and IOC matching. |
 | [Vigie](https://github.com/Bouliw/vigie) | [Not needed at the moment #575](https://github.com/reuteras/dfirws/issues/575) | Sigma triage for AI agent and LLM application logs. |
-| [Exhume](https://github.com/forensicxlab/exhume) | [Evaluate #571](https://github.com/reuteras/dfirws/issues/571) | Selected modules could provide APFS and LVM cross-validation. |
+| [Exhume](https://github.com/forensicxlab/exhume) | [Deferred #571](https://github.com/reuteras/dfirws/issues/571) | Deferred for now. Sleuth Kit and Autopsy cover the current disk and filesystem inspection workflows. |
 
 ### LEAPPs and LAVA
 
