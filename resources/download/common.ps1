@@ -198,8 +198,10 @@ function Get-FileFromUri {
     if ($downloaded) {
         if ($check -ne "" ) {
             $FILE_TYPE = & "$GIT_FILE" -b "$TmpFilePath"
-            # Check if the file type is correct - Git file returns "data" for some zip files
-            if (!(($FILE_TYPE | Select-String -Pattern $check -Quiet) -or ($check -eq "Zip archive data" -and $FILE_TYPE -eq "data"))) {
+            # Check if the file type is correct. Git file returns "data" for some zip
+            # files and "Microsoft OOXML" for zips whose first entry looks like an
+            # Office document (RLEAPP and VLEAPP portable releases).
+            if (!(($FILE_TYPE | Select-String -Pattern $check -Quiet) -or ($check -eq "Zip archive data" -and $FILE_TYPE -in @("data", "Microsoft OOXML")))) {
                 Write-SynchronizedLog "Error: Received file, ${FilePath}, is not the correct type. Type: $FILE_TYPE"
                 Remove-Item $TmpFilePath -Force | Out-Null
                 return $false
@@ -469,7 +471,7 @@ function Get-GitHubRelease {
                 $Url = $asset.browser_download_url
                 $matchedRelease = $latest_release
                 $matchedAsset = $asset
-                Write-Output "Found download URL: $Url"
+                Write-SynchronizedLog "Found download URL: $Url"
             }
         }
     }
@@ -488,13 +490,13 @@ function Get-GitHubRelease {
                         $Url = $asset.browser_download_url
                         $matchedRelease = $release
                         $matchedAsset = $asset
-                        Write-Output "Found download URL: $Url"
+                        Write-SynchronizedLog "Found download URL: $Url"
                         break releaseLoop
                     } elseif ($version -eq "latest") {
                         $Url = $asset.browser_download_url
                         $matchedRelease = $release
                         $matchedAsset = $asset
-                        Write-Output "Found download URL: $Url"
+                        Write-SynchronizedLog "Found download URL: $Url"
                         break releaseLoop
                     }
                 }
