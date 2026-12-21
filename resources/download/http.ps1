@@ -1596,6 +1596,73 @@ $TOOL_DEFINITIONS += @{
     PythonVersion = ""
 }
 
+# pstprobe is bundled inside dleapp.exe. Stage the identical source file for direct CLI use.
+if (Test-ToolIncluded -ToolName "pstprobe") {
+    $pstprobeSource = "https://raw.githubusercontent.com/abrignoni/DLEAPP/v2026.5.1/scripts/vendor"
+    $null = Get-FileFromUri -Uri "$pstprobeSource/pstprobe.py" -FilePath "$TOOLS\pstprobe\pstprobe.py" -Sha256 "1484ae4c244e17e4c70416c16227d31371d27a37a9a08226d11026538f089dbc"
+    $null = Get-FileFromUri -Uri "$pstprobeSource/LICENSE-pstprobe" -FilePath "$TOOLS\pstprobe\LICENSE-pstprobe" -Sha256 "b902b89b5b20561c1e7f9d5962fe424cc0b7bfdb9f8074ad7726b78f812e1a9a"
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "pstprobe"
+    Category = "Files and apps\Email"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Email\pstprobe.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command C:\venv\default\Scripts\python.exe C:\Tools\pstprobe\pstprobe.py --help"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop\readwrite"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\pstprobe\pstprobe.py"
+            Expect = "Python script"
+        }
+    )
+    FileExtensions = @(".pst", ".ost")
+    ContextMenu = @(
+        @{
+            Extension = ".pst"
+            Name      = "pstprobe (file information)"
+            Command   = (New-ExplorerCommand 'C:\venv\default\Scripts\python.exe C:\Tools\pstprobe\pstprobe.py info -- $args[0]')
+        }
+        @{
+            Extension = ".pst"
+            Name      = "pstprobe (verify checksums)"
+            Command   = (New-ExplorerCommand 'C:\venv\default\Scripts\python.exe C:\Tools\pstprobe\pstprobe.py verify -- $args[0]')
+        }
+        @{
+            Extension = ".ost"
+            Name      = "pstprobe (file information)"
+            Command   = (New-ExplorerCommand 'C:\venv\default\Scripts\python.exe C:\Tools\pstprobe\pstprobe.py info -- $args[0]')
+        }
+        @{
+            Extension = ".ost"
+            Name      = "pstprobe (verify checksums)"
+            Command   = (New-ExplorerCommand 'C:\venv\default\Scripts\python.exe C:\Tools\pstprobe\pstprobe.py verify -- $args[0]')
+        }
+    )
+    Tags = @("email", "forensics", "data-extraction")
+    Notes = "Read-only Outlook PST and OST inspection using the same pstprobe source bundled in DLEAPP v2026.5.1."
+    Tips = "Use info for format and node counts, folders for the folder tree, and verify to check the stored CRCs. The Explorer actions display results in Windows Terminal."
+    Usage = "python C:\Tools\pstprobe\pstprobe.py <info|folders|verify> <file>"
+    SampleCommands = @(
+        "python C:\Tools\pstprobe\pstprobe.py info sample.pst"
+        "python C:\Tools\pstprobe\pstprobe.py verify sample.pst"
+    )
+    SampleFiles = @()
+    Dependencies = @("python")
+    Homepage = "https://github.com/abrignoni/pstprobe"
+    Vendor = "abrignoni"
+    License = "MIT"
+    LicenseUrl = "https://github.com/abrignoni/DLEAPP/blob/v2026.5.1/scripts/vendor/LICENSE-pstprobe"
+    PythonVersion = "3.11"
+}
+
 # pstwalker
 $status = Get-FileFromUri -uri "https://downloads.pstwalker.com/pstwalker-portable" -FilePath ".\downloads\pstwalker.zip" -check "Zip archive data"
 if ($status) {
