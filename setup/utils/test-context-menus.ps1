@@ -38,6 +38,8 @@
 .PARAMETER Automated
     Offline verification only. Use local temporary storage and benign fixtures,
     compare registrations with the imported fragments and export results to C:\log.
+    For each terminal verb that does not pass, its log and the files it wrote
+    (up to 10 MB each) are copied to C:\log\context-menu-logs\.
 
 .PARAMETER ExpectNone
     Use with WSDFIR_RIGHTCLICK="No": passes when no dfirws verbs are found.
@@ -473,8 +475,10 @@ function Get-VerbSample {
         $sampleEvent = Get-WinEvent -LogName System -MaxEvents 1 -ErrorAction SilentlyContinue
         if (!$sampleEvent) { return $null }
         $file = Join-Path $OUT_DIR "Analyst's System event sample.evtx"
-        & wevtutil.exe epl System $file "/q:*[System[EventRecordID=$($sampleEvent.RecordId)]]" /ow:true | Out-Null
-        if ($LASTEXITCODE -eq 0) { return $file }
+        # Full path: System32 is not always in this process's PATH.
+        $wevtutil = Join-Path $env:SystemRoot 'System32\wevtutil.exe'
+        & $wevtutil epl System $file "/q:*[System[EventRecordID=$($sampleEvent.RecordId)]]" /ow:true | Out-Null
+        if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $file -PathType Leaf)) { return $file }
         return $null
     }
     if ($Extension -eq 'directory' -and $Name -eq 'Triage folder (reports to readwrite)') {
@@ -536,6 +540,37 @@ function Stop-MenuChildren {
 
 function Get-OutputEntry {
     @(Get-ChildItem -LiteralPath $WORK_DIR -Force -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
+}
+
+# Copy what a failed verb wrote in $WORK_DIR to C:\log, keeping the folder layout.
+# Large files (extracted payloads, full dumps) are listed in skipped.txt instead.
+$FAILED_OUTPUT_MAX_BYTES = 10MB
+function Save-FailedOutput {
+    param([string[]]$Entries, [string]$Destination)
+
+    $skipped = @()
+    foreach ($entry in $Entries) {
+        $source = Join-Path $WORK_DIR $entry
+        $files = if (Test-Path -LiteralPath $source -PathType Container) {
+            @(Get-ChildItem -LiteralPath $source -Recurse -File -Force -ErrorAction SilentlyContinue)
+        } else {
+            @(Get-Item -LiteralPath $source -Force -ErrorAction SilentlyContinue)
+        }
+        foreach ($file in $files) {
+            $relative = $file.FullName.Substring($WORK_DIR.Length).TrimStart('\')
+            if ($file.Length -gt $FAILED_OUTPUT_MAX_BYTES) {
+                $skipped += "$relative ($($file.Length) bytes)"
+                continue
+            }
+            $target = Join-Path $Destination $relative
+            [IO.Directory]::CreateDirectory((Split-Path -Parent $target)) | Out-Null
+            Copy-Item -LiteralPath $file.FullName -Destination $target -ErrorAction SilentlyContinue
+        }
+    }
+    if ($skipped) {
+        [IO.Directory]::CreateDirectory($Destination) | Out-Null
+        Set-Content -LiteralPath (Join-Path $Destination 'skipped.txt') -Value $skipped
+    }
 }
 
 # Menu commands write to readwrite (their working directory, or a full path in
@@ -688,6 +723,8 @@ function Invoke-TerminalVerb {
     if ($size -gt 0) { return "OK" }
     if ($newFiles -gt 0) { return "OK (files)" }
     if ($started -gt 0) { return "OK (started)" }
+    # YARA prints nothing when no rule matches, which is the expected result for the harmless samples.
+    if ((Split-Path -Leaf $Program) -eq 'yara.exe') { return "OK (no matches)" }
     return "WARN (no output)"
 }
 
@@ -815,6 +852,7 @@ foreach ($verb in ($verbs | Sort-Object Extension, Group, Name)) {
         } else {
             $safeName = ("{0:000}_{1}_{2}" -f $index, $verb.Extension.TrimStart("."), $verb.Name) -replace '[^A-Za-z0-9_.-]', '_'
             Write-Output "[$index/$($verbs.Count)] $($verb.Extension) $($verb.Name)"
+            $outputBefore = Get-OutputEntry
             try {
                 if ($plan.Kind -eq "terminal") {
                     $log = Join-Path $OUT_DIR "$safeName.log"
@@ -832,6 +870,10 @@ foreach ($verb in ($verbs | Sort-Object Extension, Group, Name)) {
         foreach ($file in $log, "$log.err") {
             if (Test-Path -LiteralPath $file) { Copy-Item -LiteralPath $file -Destination $FAILED_LOGS }
         }
+        # The run folder is sandbox-local and lost when the sandbox closes. Keep what the
+        # verb wrote (for example export.log and run.json) for diagnosis.
+        $newOutput = @(Get-OutputEntry | Where-Object { $_ -notin $outputBefore })
+        if ($newOutput.Count) { Save-FailedOutput -Entries $newOutput -Destination (Join-Path $FAILED_LOGS $safeName) }
     }
     $results += [PSCustomObject]@{
         Extension = $verb.Extension
