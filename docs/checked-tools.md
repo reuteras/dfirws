@@ -8,11 +8,11 @@ Reviewed the [dfirws tool definitions at `6830253`](https://github.com/reuteras/
 
 | Tool | Decision | Reason |
 | --- | --- | --- |
-| [Masstin](https://github.com/jupyterj0nes/masstin) | [Evaluate #568](https://github.com/reuteras/dfirws/issues/568) | Cross-source authentication timelines and lateral-movement graph analysis. |
-| [HEART](https://github.com/MetadataForensics/HEART_by_Metadata_Forensics) | [Evaluate #570](https://github.com/reuteras/dfirws/issues/570) | Dedicated Apple Health and Fitness reports. Installer fit needs checking. |
+| [Masstin](https://github.com/jupyterj0nes/masstin) | [Deferred #568](https://github.com/reuteras/dfirws/issues/568) | Deferred for now. EvtxECmd and Timeline Explorer cover the current authentication-log extraction and timeline review workflows. |
+| [HEART](https://github.com/MetadataForensics/HEART_by_Metadata_Forensics) | [Deferred #570](https://github.com/reuteras/dfirws/issues/570) | Deferred for now. iLEAPP already covers Apple Health artifacts. |
 | [Trivium](https://github.com/sumeshi/trivium) | [Not needed at the moment #569](https://github.com/reuteras/dfirws/issues/569) | Structured log review with nested JSON, annotations and IOC matching. |
 | [Vigie](https://github.com/Bouliw/vigie) | [Not needed at the moment #575](https://github.com/reuteras/dfirws/issues/575) | Sigma triage for AI agent and LLM application logs. |
-| [Exhume](https://github.com/forensicxlab/exhume) | [Evaluate #571](https://github.com/reuteras/dfirws/issues/571) | Selected modules could provide APFS and LVM cross-validation. |
+| [Exhume](https://github.com/forensicxlab/exhume) | [Deferred #571](https://github.com/reuteras/dfirws/issues/571) | Deferred for now. Sleuth Kit and Autopsy cover the current disk and filesystem inspection workflows. |
 
 ### LEAPPs and LAVA
 
@@ -45,7 +45,7 @@ Reviewed all 191 open and closed issues numbered below #568, excluding pull requ
 | pymsi | [#411](https://github.com/reuteras/dfirws/issues/411) | Open evaluation. The Python MSI reader would complement the included lessmsi and msidump. |
 | OneDriveExplorer | [#115](https://github.com/reuteras/dfirws/issues/115) | Worth revisiting. The issue records a v2 branch addition. The current inventory has no entry, and upstream ships ODE.zip in its December 2026 release. |
 | QELP and qelp-ir-triage-esxi | [#120](https://github.com/reuteras/dfirws/issues/120), [#112](https://github.com/reuteras/dfirws/issues/112) | Worth revisiting QELP for ESXi logs. The issue records a v2 branch addition, and upstream offers QELP.exe in v1.0.3. Neither tool appears in the current inventory, and the ESXi triage extension was deferred. |
-| ForensicTimeliner | [#110](https://github.com/reuteras/dfirws/issues/110) | Worth revisiting for merging CSV output from several forensic parsers. Absent from the current inventory. Upstream offers a v2.3 Windows x64 ZIP. |
+| ForensicTimeliner | [#579](https://github.com/reuteras/dfirws/issues/579), [#110](https://github.com/reuteras/dfirws/issues/110) | Deferred for now. Version 2.3 uses the [CC BY-NC 4.0 license](https://github.com/acquiredsecurity/forensic-timeliner/blob/v2.3/LICENSE), and there is currently no server available for the output. |
 | jsdeob-workbench | [#206](https://github.com/reuteras/dfirws/issues/206) | Closed proposal, absent from the current inventory. The issue gives no disposition beyond closure. |
 | freelawproject/x-ray | [#190](https://github.com/reuteras/dfirws/issues/190) | Closed proposal, absent from the current inventory. Revisit for PDF redaction review if needed. |
 | minusone and pdf_object_hashing | [#116](https://github.com/reuteras/dfirws/issues/116), [#118](https://github.com/reuteras/dfirws/issues/118) | Both issues record v2 branch additions. Neither appears in the current inventory. |
