@@ -192,7 +192,12 @@ $repourls = `
     "https://github.com/X4BNet/lists_bots.git", `
     "https://github.com/X4BNet/lists_uptimerobot.git", `
     "https://github.com/X4BNet/lists_cloudflare.git", `
-    "https://github.com/X4BNet/lists_route53.git"
+    "https://github.com/X4BNet/lists_route53.git", `
+    "https://github.com/ForensicArtifacts/artifacts.git", `
+    "https://github.com/ForensicArtifacts/artifacts-kb.git", `
+    "https://github.com/Psmths/windows-forensic-artifacts.git", `
+    "https://github.com/forensicswiki/wiki.git", `
+    "https://github.com/libyal/dtformats.git"
 
 foreach ($repourl in $repourls) {
     $repo = Write-Output $repourl | ForEach-Object { $_ -replace "^.*/" } | ForEach-Object { $_ -replace "\.git$" }
@@ -206,6 +211,14 @@ foreach ($repourl in $repourls) {
         git clone "${repourl}" 2>&1 | ForEach-Object{ "$_" } | Out-Null
     }
 }
+
+# dfirws artifact knowledge base (resources\knowledge in this repository)
+Write-DateLog "Copying the dfirws artifact knowledge base."
+$knowledgeSaveDirectory = "${enrichmentDirectory}\knowledge"
+if (Test-Path -Path "${knowledgeSaveDirectory}") {
+    Remove-Item -Path "${knowledgeSaveDirectory}" -Recurse -Force
+}
+Copy-Item -Path "${currentDirectory}\resources\knowledge" -Destination "${knowledgeSaveDirectory}" -Recurse -Force
 
 # Yara rules
 Write-DateLog "Downloading Yara rules"
@@ -824,4 +837,154 @@ $TOOL_DEFINITIONS += @{
 # ============================================================================
 # Generate tool files for enrichment data sources
 # ============================================================================
+#
+# dfirws artifact knowledge base
+#
+$TOOL_DEFINITIONS += @{
+    Name = "dfirws Artifact Knowledge Base"
+    Homepage = "https://github.com/reuteras/dfirws/tree/main/resources/knowledge"
+    Vendor = "dfirws"
+    License = "MIT License"
+    LicenseUrl = "https://github.com/reuteras/dfirws/blob/main/LICENSE"
+    Category = "Enrichment\Knowledge Base"
+    Shortcuts = @()
+    InstallVerifyCommand = ""
+    Verify = @()
+    FileExtensions = @(".yaml")
+    ContextMenuSkipReason = "Reference data read with a text editor or rg."
+    Tags = @("documentation", "forensics", "windows")
+    Notes = "Offline notes on forensic artifacts that larger collections do not cover yet, such as the Windows 11 AIDD DLL inventory (ProcessLoadedDllList.db). Each artifact is a YAML file with ForensicArtifacts compatible sources plus paths, format, interpretation, caveats, collection steps, example queries and references."
+    Tips = "Search with rg -i <term> C:\enrichment\knowledge. The README describes the entry format; new entries are welcome as pull requests."
+    Usage = "The resources\knowledge folder is copied to enrichment\knowledge, which is C:\enrichment\knowledge in the sandbox."
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @()
+    PythonVersion = ""
+}
+
+#
+# ForensicArtifacts definitions
+#
+$TOOL_DEFINITIONS += @{
+    Name = "ForensicArtifacts"
+    Homepage = "https://github.com/ForensicArtifacts/artifacts"
+    Vendor = "ForensicArtifacts"
+    License = "Apache License 2.0"
+    LicenseUrl = "https://github.com/ForensicArtifacts/artifacts/blob/main/LICENSE"
+    Category = "Enrichment\Knowledge Base"
+    Shortcuts = @()
+    InstallVerifyCommand = ""
+    Verify = @()
+    FileExtensions = @(".yaml")
+    ContextMenuSkipReason = "Reference data read with a text editor or rg."
+    Tags = @("documentation", "forensics", "artifact-extraction")
+    Notes = "Machine-readable YAML definitions of forensic artifacts: file paths, registry keys and values, WMI queries and supported operating systems, with reference URLs. Used by plaso, GRR and dfVFS."
+    Tips = "Look up where an artifact lives with rg -i amcache C:\enrichment\git\artifacts\artifacts\data."
+    Usage = "The repository is cloned to enrichment\git\artifacts and updated on each enrichment download."
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @()
+    PythonVersion = ""
+}
+
+#
+# Artifacts KB
+#
+$TOOL_DEFINITIONS += @{
+    Name = "Artifacts KB"
+    Homepage = "https://github.com/ForensicArtifacts/artifacts-kb"
+    Vendor = "ForensicArtifacts"
+    License = "Apache License 2.0"
+    LicenseUrl = "https://github.com/ForensicArtifacts/artifacts-kb/blob/main/LICENSE"
+    Category = "Enrichment\Knowledge Base"
+    Shortcuts = @()
+    InstallVerifyCommand = ""
+    Verify = @()
+    FileExtensions = @(".md")
+    ContextMenuSkipReason = "Reference data read with a text editor or rg."
+    Tags = @("documentation", "forensics")
+    Notes = "Knowledge base that describes the artifacts in the ForensicArtifacts definitions, one Markdown page per artifact with location, format and references."
+    Tips = "The pages are in docs\sources, grouped by operating system and application."
+    Usage = "The repository is cloned to enrichment\git\artifacts-kb and updated on each enrichment download."
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @()
+    PythonVersion = ""
+}
+
+#
+# Windows Forensic Artifacts (Psmths)
+#
+$TOOL_DEFINITIONS += @{
+    Name = "Windows Forensic Artifacts"
+    Homepage = "https://github.com/Psmths/windows-forensic-artifacts"
+    Vendor = "Psmths"
+    License = "MIT License"
+    LicenseUrl = "https://github.com/Psmths/windows-forensic-artifacts/blob/main/LICENSE"
+    Category = "Enrichment\Knowledge Base"
+    Shortcuts = @()
+    InstallVerifyCommand = ""
+    Verify = @()
+    FileExtensions = @(".md")
+    ContextMenuSkipReason = "Reference data read with a text editor or rg."
+    Tags = @("documentation", "forensics", "windows")
+    Notes = "One Markdown page per Windows artifact with analysis value, operating system availability, location, interpretation, examples and caveats. Grouped by account, browser, execution, file activity, network, persistence and user activity."
+    Tips = "Start with the README for the index. The execution folder covers Amcache, BAM, PCA, Prefetch, ShimCache and SRUM."
+    Usage = "The repository is cloned to enrichment\git\windows-forensic-artifacts and updated on each enrichment download."
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @()
+    PythonVersion = ""
+}
+
+#
+# Forensics Wiki
+#
+$TOOL_DEFINITIONS += @{
+    Name = "Forensics Wiki"
+    Homepage = "https://forensics.wiki/"
+    Vendor = "Forensics Wiki contributors"
+    License = "CC BY-SA 2.5"
+    LicenseUrl = "https://github.com/forensicswiki/wiki/blob/main/LICENSE"
+    Category = "Enrichment\Knowledge Base"
+    Shortcuts = @()
+    InstallVerifyCommand = ""
+    Verify = @()
+    FileExtensions = @(".md")
+    ContextMenuSkipReason = "Reference data read with a text editor or rg."
+    Tags = @("documentation", "forensics")
+    Notes = "Source of the Forensics Wiki: pages on artifacts, file formats, file systems and tools as Markdown."
+    Tips = "The pages are in docs. Search with rg -i -l <term> C:\enrichment\git\wiki\docs."
+    Usage = "The repository is cloned to enrichment\git\wiki and updated on each enrichment download."
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @()
+    PythonVersion = ""
+}
+
+#
+# dtformats
+#
+$TOOL_DEFINITIONS += @{
+    Name = "dtformats"
+    Homepage = "https://github.com/libyal/dtformats"
+    Vendor = "Joachim Metz"
+    License = "Apache License 2.0"
+    LicenseUrl = "https://github.com/libyal/dtformats/blob/main/LICENSE"
+    Category = "Enrichment\Knowledge Base"
+    Shortcuts = @()
+    InstallVerifyCommand = ""
+    Verify = @()
+    FileExtensions = @(".asciidoc", ".md")
+    ContextMenuSkipReason = "Reference data read with a text editor or rg."
+    Tags = @("documentation", "forensics", "parsing")
+    Notes = "File format specifications for many Windows, macOS and application artifacts (for example Prefetch, jump lists, Windows Search and job files), with the Python parsers from the project."
+    Tips = "The specifications are in the documentation folder."
+    Usage = "The repository is cloned to enrichment\git\dtformats and updated on each enrichment download."
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @()
+    PythonVersion = ""
+}
+
 New-CreateToolFiles -ToolDefinitions $TOOL_DEFINITIONS -Source "enrichment"
