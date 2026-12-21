@@ -249,6 +249,15 @@ if (Test-Path -Path "${ROOT_PATH}\log\dfirws") {
 }
 ```
 
+Go, Rust and Node skip their build sandbox when their tools are unchanged, so
+the copied-back `right_click_<source>.reg` files can be older than the menu
+generator. `downloadFiles.ps1` therefore ends every run with
+`Update-ContextMenuFiles` (in `setup/shared.ps1`), which rebuilds every source's
+`right_click_*.reg` and `ondemand_right_click_*.reg` from `tools_<source>.json`
+on the host. `-ContextMenus` runs only that step. `Get-ContextMenuEntry` and
+`Write-ContextMenuFiles` are shared by `New-CreateToolFiles`, this rebuild and
+the host verification, so the three always agree.
+
 ### Current Build Sandboxes
 
 | Sandbox | Install Script | What It Builds | Build Tools |
