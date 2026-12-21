@@ -36,7 +36,9 @@ foreach ($name in 'OneDriveExplorer', 'QELP') {
             Invoke-FixtureTool -Executable 'C:\Tools\OneDriveExplorer\OneDriveExplorer.exe' -RunDirectory $runDirectory -Arguments @(
                 '--SYNC_ENGINE', ('"{0}"' -f $database), '--csv', '--json', '--output-dir', ('"{0}"' -f $output)
             )
-            $csv = @(Get-ChildItem -LiteralPath $output -Filter '*.csv' -File | ForEach-Object { Import-Csv -LiteralPath $_.FullName })
+            # The OneDriveExplorer CSV starts with a JSON metadata comment.
+            $csv = @(Get-Content -LiteralPath (Join-Path $output 'SyncEngineDatabase_OneDrive.csv') |
+                Select-Object -Skip 1 | ConvertFrom-Csv)
             if ('hello.txt' -notin $csv.Name -or 'Documents' -notin $csv.Name) {
                 throw 'CSV is missing the synthetic file or folder.'
             }
