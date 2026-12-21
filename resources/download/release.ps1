@@ -504,6 +504,49 @@ $TOOL_DEFINITIONS += @{
     PythonVersion = ""
 }
 
+# LAVA
+# An electron-builder (NSIS) installer, not a portable zip, so it is
+# installed on demand with dfirws-install.ps1 -Lava. Freeware EULA:
+# downloaded from upstream on the host, never redistributed.
+if (Test-ToolIncluded -ToolName "LAVA") {
+    $status = Get-GitHubRelease -repo "leapps-org/LAVA-releases" -path "${SETUP_PATH}\lava.exe" -match "LAVA-[^/]*-Windows_x64-Setup\.exe$" -check "PE32"
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "LAVA"
+    Category = "Forensics"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\LAVA (runs dfirws-install -Lava).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command dfirws-install.ps1 -Lava"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = "dfirws-install.ps1 -Lava"
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "LAVA"
+            Expect = "PE32"
+        }
+    )
+    FileExtensions = @(".lava")
+    Tags = @("forensics", "mobile-forensics", "timeline", "viewer", "gui")
+    Notes = "LAVA (LEAPP Artifact Viewer App) opens the _lava_data.lava file that ALEAPP, iLEAPP, RLEAPP, VLEAPP, DLEAPP and GLEAPP write next to their HTML report. It adds case-wide timelines, filtering, tagging and exports across one or more reports."
+    Tips = "Install on demand with dfirws-install.ps1 -Lava. Run a LEAPP first with the report in Desktop\readwrite, then open the _lava_data.lava file from the report folder. Batch LEAPP links the .lava file of every report from its master index.html."
+    Usage = "dfirws-install.ps1 -Lava"
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @()
+    Homepage = "https://leapps.org"
+    Vendor = "LEAPPs"
+    License = "Freeware EULA"
+    LicenseUrl = "https://github.com/leapps-org/LAVA-releases/blob/main/LICENSE"
+    PythonVersion = ""
+}
+
 # GLEAPP
 $status = Get-GitHubRelease -repo "abrignoni/GLEAPP" -path "${SETUP_PATH}\gleapp.zip" -match "GLEAPP-.*-windows-x64-portable.zip" -check "Zip archive data"
 if ($status) {
