@@ -6217,7 +6217,7 @@ $TOOL_DEFINITIONS += @{
     Homepage = "https://github.com/strozfriedberg/QELP"
     Vendor = "Stroz Friedberg"
     License = "Apache-2.0"
-    LicenseUrl = "https://github.com/strozfriedberg/QELP/blob/v1.0.3/LICENSE"
+    LicenseUrl = "https://github.com/strozfriedberg/QELP/blob/v1.0.3/LICENSE.txt"
     PythonVersion = ""
 }
 
