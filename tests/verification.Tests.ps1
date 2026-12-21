@@ -77,6 +77,29 @@ Describe 'Generated verification files' {
     }
 }
 
+Describe 'Context menu size' {
+    It 'keeps every menu of the static right-click.reg within the Explorer limit' {
+        $result = Test-ContextMenuSize "$PSScriptRoot/../setup/reg/right-click.reg"
+        $result.Status | Should -Be Passed
+    }
+
+    It 'counts merged fragments and fails a menu with more than 16 entries' {
+        $key = 'HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Big\shell'
+        foreach ($part in 1, 2) {
+            $lines = @('Windows Registry Editor Version 5.00')
+            foreach ($i in 1..9) {
+                $lines += "[$key\v$part$i]", "[$key\v$part$i\command]"
+            }
+            Set-Content "$TestDrive/part$part.reg" $lines
+        }
+        Set-Content "$TestDrive/same.reg" @("[$key\v11]", "[$key\v11\command]")
+        (Get-ContextMenuEntryCount "$TestDrive/part1.reg", "$TestDrive/same.reg").Entries | Should -Be 9
+        $result = @(Test-ContextMenuSize "$TestDrive/part1.reg", "$TestDrive/part2.reg")
+        $result.Status | Should -Be Failed
+        $result.Detail | Should -Match 'dfirws_folder_Big has 18 entries'
+    }
+}
+
 Describe 'Verification pipeline' {
     BeforeEach {
         Push-Location $TestDrive

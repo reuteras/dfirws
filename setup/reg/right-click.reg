@@ -84,138 +84,202 @@ Windows Registry Editor Version 5.00
 [HKEY_CLASSES_ROOT\Directory\Background\shell\pwsh\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory \"%V\""
 
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder]
-"MUIVerb"="dfirws - Folder"
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Hashes_and_duplicates]
+"MUIVerb"="dfirws - Folder: Hashes and duplicates"
 "Position"="Top"
 "SubCommands"=""
 
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Hashes_and_duplicates]
-"MUIVerb"="Hashes and duplicates"
-"SubCommands"=""
-
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Hashes_and_duplicates\shell\sha256]
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Hashes_and_duplicates\shell\sha256]
 "MUIVerb"="SHA256 all files (CSV to readwrite)"
 
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Hashes_and_duplicates\shell\sha256\command]
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Hashes_and_duplicates\shell\sha256\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 sha256 \"%1\""
 
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory]
-"MUIVerb"="Inventory"
-"SubCommands"=""
-
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\triage]
-"MUIVerb"="Triage folder (reports to readwrite)"
-
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\triage\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 triage \"%1\""
-
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\inventory]
-"MUIVerb"="Recursive file inventory (CSV to readwrite)"
-
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\inventory\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 inventory \"%1\""
-
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Hashes_and_duplicates\shell\duplicates]
-"MUIVerb"="Duplicate files by SHA256 (CSV to readwrite)"
-
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Hashes_and_duplicates\shell\duplicates\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 duplicates \"%1\""
-
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\extensions]
-"MUIVerb"="File extension counts and sizes (CSV to readwrite)"
-
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\extensions\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 extensions \"%1\""
-
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\empty]
-"MUIVerb"="Empty files and directories (CSV to readwrite)"
-
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\empty\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 empty \"%1\""
-
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\tree]
-"MUIVerb"="Directory tree (text to readwrite)"
-
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\tree\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 tree \"%1\""
-
-[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all]
-"MUIVerb"="dfirws - all files"
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Inventory]
+"MUIVerb"="dfirws - Folder: Inventory"
 "Position"="Top"
 "SubCommands"=""
 
-[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Windows_metadata]
-"MUIVerb"="Windows metadata"
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Inventory\shell\triage]
+"MUIVerb"="Triage folder (reports to readwrite)"
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Inventory\shell\triage\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 triage \"%1\""
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Inventory\shell\inventory]
+"MUIVerb"="Recursive file inventory (CSV to readwrite)"
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Inventory\shell\inventory\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 inventory \"%1\""
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Hashes_and_duplicates\shell\duplicates]
+"MUIVerb"="Duplicate files by SHA256 (CSV to readwrite)"
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Hashes_and_duplicates\shell\duplicates\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 duplicates \"%1\""
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Inventory\shell\extensions]
+"MUIVerb"="File extension counts and sizes (CSV to readwrite)"
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Inventory\shell\extensions\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 extensions \"%1\""
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Inventory\shell\empty]
+"MUIVerb"="Empty files and directories (CSV to readwrite)"
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Inventory\shell\empty\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 empty \"%1\""
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Inventory\shell\tree]
+"MUIVerb"="Directory tree (text to readwrite)"
+
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Inventory\shell\tree\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 tree \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Windows_metadata]
+"MUIVerb"="dfirws - all files: Windows metadata"
+"Position"="Top"
 "SubCommands"=""
 
-[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Windows_metadata\shell\Times]
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Windows_metadata\shell\Times]
 "MUIVerb"="Timestamps (local and UTC)"
 
-[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Windows_metadata\shell\Times\command]
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Windows_metadata\shell\Times\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Times $args[0]\" \"%1\""
 
-[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Windows_metadata\shell\Streams]
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Windows_metadata\shell\Streams]
 "MUIVerb"="Alternate data streams"
 
-[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Windows_metadata\shell\Streams\command]
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Windows_metadata\shell\Streams\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Streams $args[0]\" \"%1\""
 
-[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Windows_metadata\shell\Zone]
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Windows_metadata\shell\Zone]
 "MUIVerb"="Mark of the Web"
 
-[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Windows_metadata\shell\Zone\command]
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Windows_metadata\shell\Zone\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Zone $args[0]\" \"%1\""
 
-[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Windows_metadata\shell\Permissions]
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Windows_metadata\shell\Permissions]
 "MUIVerb"="Owner and permissions"
 
-[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Windows_metadata\shell\Permissions\command]
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Windows_metadata\shell\Permissions\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Permissions $args[0]\" \"%1\""
 
-[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Windows_metadata\shell\Signature]
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Windows_metadata\shell\Signature]
 "MUIVerb"="Authenticode signature"
 
-[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Windows_metadata\shell\Signature\command]
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Windows_metadata\shell\Signature\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Signature $args[0]\" \"%1\""
 
-[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-View]
-"MUIVerb"="View"
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_View]
+"MUIVerb"="dfirws - all files: View"
+"Position"="Top"
 "SubCommands"=""
 
-[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-View\shell\Hex]
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_View\shell\Hex]
 "MUIVerb"="Hex preview (first 256 bytes)"
 
-[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-View\shell\Hex\command]
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_View\shell\Hex\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Hex $args[0]\" \"%1\""
 
-[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-View\shell\Base64]
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_View\shell\Base64]
 "MUIVerb"="Base64 (up to 1 MiB)"
 
-[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-View\shell\Base64\command]
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_View\shell\Base64\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Base64 $args[0]\" \"%1\""
 
-[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Copy]
-"MUIVerb"="Copy"
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Copy]
+"MUIVerb"="dfirws - all files: Copy"
+"Position"="Top"
 "SubCommands"=""
 
-[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Copy\shell\CopyName]
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Copy\shell\CopyName]
 "MUIVerb"="Filename"
 
-[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Copy\shell\CopyName\command]
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Copy\shell\CopyName\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Set-Clipboard -Value ([IO.Path]::GetFileName($args[0])) -PassThru\" \"%1\""
 
-[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Copy\shell\CopyPath]
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Copy\shell\CopyPath]
 "MUIVerb"="Full path"
 
-[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all\shell\group-Copy\shell\CopyPath\command]
+[HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Copy\shell\CopyPath\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Set-Clipboard -Value $args[0] -PassThru\" \"%1\""
 
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-File_types_and_metadata]
-"MUIVerb"="File types and metadata"
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_File_types_and_metadata]
+"MUIVerb"="dfirws - Folder: File types and metadata"
+"Position"="Top"
 "SubCommands"=""
 
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-File_types_and_metadata\shell\StreamReport]
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_File_types_and_metadata\shell\StreamReport]
 "MUIVerb"="Alternate streams (recursive CSV)"
 
-[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-File_types_and_metadata\shell\StreamReport\command]
+[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_File_types_and_metadata\shell\StreamReport\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 StreamReport $args[0]\" \"%1\""
+
+;
+; Indicators (IPs, domains, URLs, email addresses, hashes) in text files.
+; Export-IndicatorRun.ps1 refangs, extracts and optionally enriches them offline.
+;
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.csv\shell\dfirws]
+"MUIVerb"="dfirws - CSV"
+"Position"="Top"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.csv\shell\dfirws\shell\group-Indicators]
+"MUIVerb"="Indicators"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.csv\shell\dfirws\shell\group-Indicators\shell\Extract]
+"MUIVerb"="Extract IPs, domains, URLs and hashes (CSV to readwrite)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.csv\shell\dfirws\shell\group-Indicators\shell\Extract\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.csv\shell\dfirws\shell\group-Indicators\shell\Enrich]
+"MUIVerb"="Extract and enrich offline (GeoIP, IP lists, IOC sets)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.csv\shell\dfirws\shell\group-Indicators\shell\Enrich\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.log\shell\dfirws]
+"MUIVerb"="dfirws - LOG"
+"Position"="Top"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.log\shell\dfirws\shell\group-Indicators]
+"MUIVerb"="Indicators"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.log\shell\dfirws\shell\group-Indicators\shell\Extract]
+"MUIVerb"="Extract IPs, domains, URLs and hashes (CSV to readwrite)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.log\shell\dfirws\shell\group-Indicators\shell\Extract\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.log\shell\dfirws\shell\group-Indicators\shell\Enrich]
+"MUIVerb"="Extract and enrich offline (GeoIP, IP lists, IOC sets)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.log\shell\dfirws\shell\group-Indicators\shell\Enrich\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.txt\shell\dfirws]
+"MUIVerb"="dfirws - TXT"
+"Position"="Top"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.txt\shell\dfirws\shell\group-Indicators]
+"MUIVerb"="Indicators"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.txt\shell\dfirws\shell\group-Indicators\shell\Extract]
+"MUIVerb"="Extract IPs, domains, URLs and hashes (CSV to readwrite)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.txt\shell\dfirws\shell\group-Indicators\shell\Extract\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.txt\shell\dfirws\shell\group-Indicators\shell\Enrich]
+"MUIVerb"="Extract and enrich offline (GeoIP, IP lists, IOC sets)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.txt\shell\dfirws\shell\group-Indicators\shell\Enrich\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""

@@ -112,6 +112,38 @@ function Test-GeneratedFiles {
     }
 }
 
+$MAX_MENU_ENTRIES = 16
+
+# Explorer shows at most 16 entries (verbs and groups together) in a registry
+# cascade menu and silently drops the rest. Several fragments add to the same
+# menu, so count the merged keys of every fragment, on-demand menus included.
+function Get-ContextMenuEntryCount {
+    param([string[]]$Path)
+    $entries = @{}
+    foreach ($file in $Path) {
+        foreach ($line in Get-Content -LiteralPath $file) {
+            if ($line -match '^\[(HKEY_.+?\\shell\\[^\\\]]+)\\shell\\(.+)\]$' -and $Matches[2] -notmatch '(^|\\)command$') {
+                $entries["$($Matches[1])`n$($Matches[2])"] = $Matches[1]
+            }
+        }
+    }
+    $entries.Values | Group-Object | ForEach-Object {
+        [pscustomobject]@{ Menu = $_.Name; Entries = $_.Count }
+    }
+}
+
+function Test-ContextMenuSize {
+    param([string[]]$Path)
+    $menus = @(Get-ContextMenuEntryCount $Path)
+    $large = @($menus | Where-Object Entries -gt $MAX_MENU_ENTRIES)
+    foreach ($menu in $large) {
+        New-VerificationResult -Check 'Menu size' -Status Failed -Detail "$($menu.Menu) has $($menu.Entries) entries, Explorer shows $MAX_MENU_ENTRIES"
+    }
+    if (!$large) {
+        New-VerificationResult -Check 'Menu size' -Status Passed -Detail "$($menus.Count) menus with at most $MAX_MENU_ENTRIES entries"
+    }
+}
+
 function Invoke-HostVerification {
     param([string[]]$ExcludedTools)
     $ErrorActionPreference = 'Stop'
@@ -149,6 +181,11 @@ function Invoke-HostVerification {
     Write-Host "[Verify] Checking generated tool files"
     try { Test-GeneratedFiles downloads/dfirws $ExcludedTools }
     catch { New-VerificationResult -Check 'Generated files' -Status Failed -Detail "$_" }
+
+    try {
+        $fragments = @('setup/reg/right-click.reg') + @(Get-ChildItem downloads/dfirws -File -Filter '*right_click_*.reg' | ForEach-Object FullName)
+        Test-ContextMenuSize $fragments
+    } catch { New-VerificationResult -Check 'Menu size' -Status Failed -Detail "$_" }
 }
 
 function Get-SandboxVerification {
