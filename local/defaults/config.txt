@@ -26,6 +26,12 @@ $WSDFIR_VSCODE_RUFF="Yes"
 # Install Visual Studio Code YARA Language extension
 $WSDFIR_VSCODE_YARA="Yes"
 
+# Install the Wireshark configuration profiles that come with dfirws (dfirws DFIR,
+# CellStream, ICS/OT and IR workshop profiles) when Wireshark is installed with
+# dfirws-install.ps1 -Wireshark. Set to No to only get your own profiles from
+# local\wireshark\profiles.
+$WSDFIR_WIRESHARK_PROFILES="Yes"
+
 # Run sysmon
 $WSDFIR_SYSMON="No"
 
