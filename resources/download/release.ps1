@@ -169,18 +169,17 @@ $TOOL_DEFINITIONS += @{
 }
 
 # aLEAPP
-$status = Get-GitHubRelease -repo "abrignoni/aLEAPP" -path "${SETUP_PATH}\aleapp.zip" -match "aleapp-.*Windows.zip" -check "Zip archive data"
+# Since 2026 the Windows release is one portable program, aleapp.exe: the command
+# line when given arguments and the window without them. There is no separate
+# aleappGUI.exe any more. The old "*Windows.zip" pattern only matched old releases.
+$status = Get-GitHubRelease -repo "abrignoni/aLEAPP" -path "${SETUP_PATH}\aleapp.zip" -match "ALEAPP-[^/]*-windows-x64-portable\.zip$" -check "Zip archive data"
 if ($status) {
     Install-ToolFromArchive -Archive "${SETUP_PATH}\aleapp.zip" -Destination "${TOOLS}\aleapp" -Target "${TOOLS}\aleapp"
     Copy-Item ${TOOLS}\aleapp\aleapp.exe ${TOOLS}\bin\
     Remove-Item "${TOOLS}\aleapp" -Recurse -Force
 }
-$status = Get-GitHubRelease -repo "abrignoni/aLEAPP" -path "${SETUP_PATH}\aleappGUI.zip" -match "aleappGUI-.*Windows.zip" -check "Zip archive data"
-if ($status) {
-    Install-ToolFromArchive -Archive "${SETUP_PATH}\aleappGUI.zip" -Destination "${TOOLS}\aleappGUI" -Target "${TOOLS}\aleappGUI"
-    Copy-Item ${TOOLS}\aleappGUI\aleappGUI.exe ${TOOLS}\bin\
-    Remove-Item "${TOOLS}\aleappGUI" -Recurse -Force
-}
+# Remove the GUI build and archive left by older updates.
+Remove-Item "${TOOLS}\bin\aleappGUI.exe", "${SETUP_PATH}\aleappGUI.zip" -Force -ErrorAction SilentlyContinue
 
 $TOOL_DEFINITIONS += @{
     Name = "aLEAPP"
@@ -195,10 +194,10 @@ $TOOL_DEFINITIONS += @{
         }
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Mobile\aleappGUI.lnk"
-            Target   = "`${TOOLS}\bin\aleappGUI.exe"
+            Target   = "`${TOOLS}\bin\aleapp.exe"
             Args     = ""
             Icon     = ""
-            WorkDir  = ""
+            WorkDir  = "`${HOME}\Desktop\readwrite"
         }
     )
     InstallVerifyCommand = ""
@@ -206,11 +205,6 @@ $TOOL_DEFINITIONS += @{
         @{
             Type = "command"
             Name = "aleapp"
-            Expect = "PE32"
-        }
-        @{
-            Type = "command"
-            Name = "aleappGUI"
             Expect = "PE32"
         }
     )
@@ -225,7 +219,7 @@ $TOOL_DEFINITIONS += @{
     )
     Tags = @("mobile-forensics", "android", "artifact-extraction")
     Notes = "ALEAPP is a tool for parsing and analyzing Android logs, events, and protobuf files. It can be used to extract artifacts from Android devices and analyze them in a structured way."
-    Tips = "Accepts tar, zip or extracted folders from Android devices. Use aleappGUI for point and click; reports are HTML under the output folder. Artifact support changes fast, so keep it updated."
+    Tips = "Accepts tar, zip or extracted folders from Android devices. aleapp.exe opens the window when started without arguments (the aleappGUI shortcut); reports are HTML under the output folder. It unpacks itself to a temporary folder on every start, so it takes a few seconds to start, and it exits 1 when a run fails. Artifact support changes fast, so keep it updated."
     Usage = "aleapp.exe -t fs -i <extraction folder> -o <output dir>"
     SampleCommands = @()
     SampleFiles = @()
@@ -238,18 +232,17 @@ $TOOL_DEFINITIONS += @{
 }
 
 # iLEAPP
-$status = Get-GitHubRelease -repo "abrignoni/iLEAPP" -path "${SETUP_PATH}\ileapp.zip" -match "ileapp-.*Windows.zip" -check "Zip archive data"
+# Since 2026 the Windows release is one portable program, ileapp.exe: the command
+# line when given arguments and the window without them. There is no separate
+# ileappGUI.exe any more. The old "*Windows.zip" pattern only matched old releases.
+$status = Get-GitHubRelease -repo "abrignoni/iLEAPP" -path "${SETUP_PATH}\ileapp.zip" -match "iLEAPP-[^/]*-windows-x64-portable\.zip$" -check "Zip archive data"
 if ($status) {
     Install-ToolFromArchive -Archive "${SETUP_PATH}\ileapp.zip" -Destination "${TOOLS}\ileapp" -Target "${TOOLS}\ileapp"
     Copy-Item ${TOOLS}\ileapp\ileapp.exe ${TOOLS}\bin\
     Remove-Item "${TOOLS}\ileapp" -Recurse -Force
 }
-$status = Get-GitHubRelease -repo "abrignoni/iLEAPP" -path "${SETUP_PATH}\ileappGUI.zip" -match "ileappGUI-.*Windows.zip" -check "Zip archive data"
-if ($status) {
-    Install-ToolFromArchive -Archive "${SETUP_PATH}\ileappGUI.zip" -Destination "${TOOLS}\ileappGUI" -Target "${TOOLS}\ileappGUI"
-    Copy-Item ${TOOLS}\ileappGUI\ileappGUI.exe ${TOOLS}\bin\
-    Remove-Item "${TOOLS}\ileappGUI" -Recurse -Force
-}
+# Remove the GUI build and archive left by older updates.
+Remove-Item "${TOOLS}\bin\ileappGUI.exe", "${SETUP_PATH}\ileappGUI.zip" -Force -ErrorAction SilentlyContinue
 
 $TOOL_DEFINITIONS += @{
     Name = "iLEAPP"
@@ -264,10 +257,10 @@ $TOOL_DEFINITIONS += @{
         }
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Mobile\iLEAPPGUI.lnk"
-            Target   = "`${TOOLS}\bin\iLEAPPGUI.exe"
+            Target   = "`${TOOLS}\bin\ileapp.exe"
             Args     = ""
             Icon     = ""
-            WorkDir  = ""
+            WorkDir  = "`${HOME}\Desktop\readwrite"
         }
     )
     InstallVerifyCommand = ""
@@ -275,11 +268,6 @@ $TOOL_DEFINITIONS += @{
         @{
             Type = "command"
             Name = "ileapp"
-            Expect = "PE32"
-        }
-        @{
-            Type = "command"
-            Name = "ileappGUI"
             Expect = "PE32"
         }
     )
@@ -294,7 +282,7 @@ $TOOL_DEFINITIONS += @{
     )
     Tags = @("mobile-forensics", "artifact-extraction")
     Notes = "iLEAPP is a tool for parsing and analyzing iOS logs, events, and plists. It can be used to extract artifacts from iOS devices and analyze them in a structured way."
-    Tips = "Works on iTunes backups, full file system extractions and sysdiagnose archives. Use ileappGUI for point and click and pair with iShutdown for shutdown.log analysis."
+    Tips = "Works on iTunes backups, full file system extractions and sysdiagnose archives. ileapp.exe opens the window when started without arguments (the iLEAPPGUI shortcut). It unpacks itself to a temporary folder on every start, so it takes a few seconds to start, and it exits 1 when a run fails. Use --itunes_password for an encrypted iTunes backup, and pair with iShutdown for shutdown.log analysis."
     Usage = "ileapp.exe -t fs -i <extraction folder> -o <output dir>"
     SampleCommands = @()
     SampleFiles = @()
@@ -303,6 +291,216 @@ $TOOL_DEFINITIONS += @{
     Vendor = "abrignoni"
     License = "MIT"
     LicenseUrl = "https://github.com/abrignoni/iLEAPP/blob/main/LICENSE"
+    PythonVersion = ""
+}
+
+# RLEAPP
+# One portable program like ALEAPP and iLEAPP: the command line when given
+# arguments and the window without them.
+if (Test-ToolIncluded -ToolName "RLEAPP") {
+    $status = Get-GitHubRelease -repo "abrignoni/RLEAPP" -path "${SETUP_PATH}\rleapp.zip" -match "RLEAPP-[^/]*-windows-x64-portable\.zip$" -check "Zip archive data"
+    if ($status) {
+        Install-ToolFromArchive -Archive "${SETUP_PATH}\rleapp.zip" -Destination "${TOOLS}\rleapp" -Target "${TOOLS}\rleapp"
+        Copy-Item ${TOOLS}\rleapp\rleapp.exe ${TOOLS}\bin\
+        Remove-Item "${TOOLS}\rleapp" -Recurse -Force
+    }
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "RLEAPP"
+    Category = "Forensics"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\rleapp (Returns Logs Events And Properties Parser).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command rleapp.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\RLEAPP (GUI).lnk"
+            Target   = "`${TOOLS}\bin\rleapp.exe"
+            Args     = ""
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop\readwrite"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "rleapp"
+            Expect = "PE32"
+        }
+    )
+    FileExtensions = @()
+    Tags = @("forensics", "artifact-extraction", "parsing")
+    Notes = "RLEAPP parses returns from service providers, such as the data that Google, Meta, Apple, Snapchat and others hand over for a legal request, into a browsable HTML report and a LAVA file."
+    Tips = "Point it at the folder or zip received from the provider and write the report to Desktop\readwrite. rleapp.exe opens the window when started without arguments (the RLEAPP (GUI) shortcut). It unpacks itself to a temporary folder on every start, so it takes a few seconds to start, and it exits 1 when a run fails. Batch LEAPP can run it over a folder of inputs."
+    Usage = "rleapp.exe -t <fs|zip|tar|file> -i <input> -o <output dir>"
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @()
+    Homepage = "https://github.com/abrignoni/RLEAPP"
+    Vendor = "abrignoni"
+    License = "MIT"
+    LicenseUrl = "https://github.com/abrignoni/RLEAPP/blob/main/LICENSE"
+    PythonVersion = ""
+}
+
+# VLEAPP
+# One portable program like ALEAPP and iLEAPP: the command line when given
+# arguments and the window without them.
+if (Test-ToolIncluded -ToolName "VLEAPP") {
+    $status = Get-GitHubRelease -repo "abrignoni/VLEAPP" -path "${SETUP_PATH}\vleapp.zip" -match "VLEAPP-[^/]*-windows-x64-portable\.zip$" -check "Zip archive data"
+    if ($status) {
+        Install-ToolFromArchive -Archive "${SETUP_PATH}\vleapp.zip" -Destination "${TOOLS}\vleapp" -Target "${TOOLS}\vleapp"
+        Copy-Item ${TOOLS}\vleapp\vleapp.exe ${TOOLS}\bin\
+        Remove-Item "${TOOLS}\vleapp" -Recurse -Force
+    }
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "VLEAPP"
+    Category = "Forensics"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\vleapp (Vehicle Logs Events And Properties Parser).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command vleapp.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\VLEAPP (GUI).lnk"
+            Target   = "`${TOOLS}\bin\vleapp.exe"
+            Args     = ""
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop\readwrite"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "vleapp"
+            Expect = "PE32"
+        }
+    )
+    FileExtensions = @()
+    Tags = @("forensics", "artifact-extraction", "parsing")
+    Notes = "VLEAPP parses vehicle infotainment and telematics extractions into a browsable HTML report and a LAVA file."
+    Tips = "Accepts folders, zip and tar extractions from vehicle systems and write the report to Desktop\readwrite. vleapp.exe opens the window when started without arguments (the VLEAPP (GUI) shortcut). It unpacks itself to a temporary folder on every start, so it takes a few seconds to start, and it exits 1 when a run fails. Batch LEAPP can run it over a folder of inputs."
+    Usage = "vleapp.exe -t <fs|zip|tar|file> -i <input> -o <output dir>"
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @()
+    Homepage = "https://github.com/abrignoni/VLEAPP"
+    Vendor = "abrignoni"
+    License = "MIT"
+    LicenseUrl = "https://github.com/abrignoni/VLEAPP/blob/main/LICENSE"
+    PythonVersion = ""
+}
+
+# DLEAPP
+# One portable program like ALEAPP and iLEAPP: the command line when given
+# arguments and the window without them.
+if (Test-ToolIncluded -ToolName "DLEAPP") {
+    $status = Get-GitHubRelease -repo "abrignoni/DLEAPP" -path "${SETUP_PATH}\dleapp.zip" -match "DLEAPP-[^/]*-windows-x64-portable\.zip$" -check "Zip archive data"
+    if ($status) {
+        Install-ToolFromArchive -Archive "${SETUP_PATH}\dleapp.zip" -Destination "${TOOLS}\dleapp" -Target "${TOOLS}\dleapp"
+        Copy-Item ${TOOLS}\dleapp\dleapp.exe ${TOOLS}\bin\
+        Remove-Item "${TOOLS}\dleapp" -Recurse -Force
+    }
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "DLEAPP"
+    Category = "Forensics"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\dleapp (Desktop Logs Events And Protobuf Parser).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command dleapp.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\DLEAPP (GUI).lnk"
+            Target   = "`${TOOLS}\bin\dleapp.exe"
+            Args     = ""
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop\readwrite"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "dleapp"
+            Expect = "PE32"
+        }
+    )
+    FileExtensions = @()
+    Tags = @("forensics", "artifact-extraction", "browser-forensics")
+    Notes = "DLEAPP triages desktop application artifacts, mainly Electron and Chromium based applications, into a browsable HTML report and a LAVA file."
+    Tips = "Point it at a collected user profile or application folder and write the report to Desktop\readwrite. dleapp.exe opens the window when started without arguments (the DLEAPP (GUI) shortcut). It unpacks itself to a temporary folder on every start, so it takes a few seconds to start, and it exits 1 when a run fails. Batch LEAPP can run it over a folder of inputs."
+    Usage = "dleapp.exe -t <fs|zip|tar|file> -i <input> -o <output dir>"
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @()
+    Homepage = "https://github.com/abrignoni/DLEAPP"
+    Vendor = "abrignoni"
+    License = "MIT"
+    LicenseUrl = "https://github.com/abrignoni/DLEAPP/blob/main/LICENSE"
+    PythonVersion = ""
+}
+
+# Batch LEAPP
+$status = Get-GitHubRelease -repo "abrignoni/batch-leapp" -path "${SETUP_PATH}\batch-leapp.zip" -match "Batch-LEAPP-windows-x64\.zip$" -check "Zip archive data"
+if ($status) {
+    Install-ToolFromArchive -Archive "${SETUP_PATH}\batch-leapp.zip" -Destination "${TOOLS}\batch-leapp" -Target "${TOOLS}\batch-leapp"
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "Batch LEAPP"
+    Category = "Forensics"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\batch-leapp (run a LEAPP over a folder of extractions).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command `${TOOLS}\batch-leapp\batch-leapp.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\Batch LEAPP.lnk"
+            Target   = "`${TOOLS}\batch-leapp\Batch LEAPP.exe"
+            Args     = ""
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop\readwrite"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "`${TOOLS}\batch-leapp\batch-leapp.exe"
+            Expect = "PE32"
+        }
+    )
+    FileExtensions = @()
+    Tags = @("forensics", "mobile-forensics", "automation", "triage")
+    Notes = "Batch LEAPP finds every extraction archive and disk image under a folder and runs ALEAPP, iLEAPP, RLEAPP, VLEAPP or DLEAPP on each one. It writes one report folder per input, a SHA-256 manifest and a master index.html that links all reports."
+    Tips = "Point the LEAPP tool field at C:\Tools\bin\aleapp.exe, ileapp.exe, rleapp.exe, vleapp.exe or dleapp.exe and the output folder at Desktop\readwrite. It refuses tools with gui in the name. Use --dry-run to see the commands first and -j to run several inputs in parallel."
+    Usage = "batch-leapp.exe <input dir> <output dir> --leapp C:\Tools\bin\ileapp.exe"
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @()
+    Homepage = "https://github.com/abrignoni/batch-leapp"
+    Vendor = "abrignoni"
+    License = "MIT"
+    LicenseUrl = "https://github.com/abrignoni/batch-leapp/blob/main/LICENSE"
     PythonVersion = ""
 }
 

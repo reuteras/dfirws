@@ -151,9 +151,9 @@ Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Files and apps\PE\WinObjEx64.lnk
 # Files and apps - Mobile
 New-Item -Force -ItemType Directory "${HOME}\Desktop\dfirws\Files and apps\Mobile" | Out-Null
 Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Files and apps\Mobile\aleapp (Android Logs, Events, and Protobuf Parser).lnk" -DestinationPath "${CLI_TOOL}" -WorkingDirectory "${HOME}\Desktop" -Arguments "${CLI_TOOL_ARGS} -command aleapp.exe -h"
-Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Files and apps\Mobile\aleappGUI.lnk" -DestinationPath "${TOOLS}\bin\aleappGUI.exe"
+Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Files and apps\Mobile\aleappGUI.lnk" -DestinationPath "${TOOLS}\bin\aleapp.exe" -WorkingDirectory "${HOME}\Desktop\readwrite"
 Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Files and apps\Mobile\ileapp (iOS Logs, Events, And Plists Parser).lnk" -DestinationPath "${CLI_TOOL}" -WorkingDirectory "${HOME}\Desktop" -Arguments "${CLI_TOOL_ARGS} -command ileapp.exe -h"
-Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Files and apps\Mobile\iLEAPPGUI.lnk" -DestinationPath "${TOOLS}\bin\iLEAPPGUI.exe"
+Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Files and apps\Mobile\iLEAPPGUI.lnk" -DestinationPath "${TOOLS}\bin\ileapp.exe" -WorkingDirectory "${HOME}\Desktop\readwrite"
 
 # Files and apps - RDP
 
