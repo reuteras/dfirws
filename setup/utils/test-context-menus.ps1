@@ -8,8 +8,9 @@
 
     1. Registry: lists every verb under
        HKLM:\Software\Classes\SystemFileAssociations\<ext>\shell\dfirws and
-       HKLM:\Software\Classes\*\shell\dfirws_all, including nested groups.
-       Also checks Hash and Folder actions and reports leftovers from
+       HKLM:\Software\Classes\*\shell\dfirws_all and dfirws_all_<group>,
+       including nested groups. Also checks Hash and Folder actions, menus
+       with more than the 16 entries Explorer shows, and leftovers from
        the old menus (the "dfirws office" submenu and the lnkfile menu).
     2. Paths: checks that the program each verb starts exists.
     3. Run (-Run): runs each verb against a sample file. Terminal commands are
@@ -423,13 +424,48 @@ function Get-MenuVerb {
     $roots = @()
     $roots += Get-ChildItem -Path "HKLM:\Software\Classes\SystemFileAssociations" -ErrorAction SilentlyContinue |
         ForEach-Object { [PSCustomObject]@{ Extension = $_.PSChildName; Key = "$($_.PSPath)\shell\dfirws\shell" } }
-    $roots += [PSCustomObject]@{ Extension = "*"; Key = "HKLM:\Software\Classes\*\shell\dfirws_all\shell" }
-
-    $roots += [PSCustomObject]@{ Extension = "directory"; Key = "Registry::HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell" }
+    # The folder and all-files menus have one top-level menu per group
+    # (dfirws_folder_<group>, dfirws_all_<group>) and may have an ungrouped one.
+    $splitMenus = @(
+        @{ Extension = "*"; Shell = "HKLM:\Software\Classes\*\shell"; Prefix = "dfirws_all" }
+        @{ Extension = "directory"; Shell = "Registry::HKEY_CLASSES_ROOT\Directory\shell"; Prefix = "dfirws_folder" }
+    )
+    foreach ($menu in $splitMenus) {
+        foreach ($key in Get-ChildItem -LiteralPath $menu.Shell -ErrorAction SilentlyContinue |
+                Where-Object { $_.PSChildName -eq $menu.Prefix -or $_.PSChildName -like "$($menu.Prefix)_*" }) {
+            $label = [string](Get-ItemProperty -LiteralPath $key.PSPath -ErrorAction SilentlyContinue).MUIVerb
+            $group = if ($label -match ': (.+)$') { $Matches[1] } else { '' }
+            $roots += [PSCustomObject]@{ Extension = $menu.Extension; Key = "$($key.PSPath)\shell"; Group = $group }
+        }
+    }
     $roots += [PSCustomObject]@{ Extension = "hash"; Key = "Registry::HKEY_CLASSES_ROOT\*\shell\hash\shell" }
     foreach ($root in $roots) {
         if (Test-Path -LiteralPath $root.Key) {
-            Get-MenuLeaf -Key $root.Key -Extension $root.Extension
+            Get-MenuLeaf -Key $root.Key -Extension $root.Extension -Group ([string]$root.Group)
+        }
+    }
+}
+
+# Explorer shows at most 16 entries (verbs and groups together) in one
+# registry cascade menu and drops the rest, so a too-large menu hides verbs
+# that still pass every other check.
+function Get-LargeMenu {
+    param([int]$Limit = 16)
+
+    $menus = @()
+    $menus += Get-ChildItem -Path "HKLM:\Software\Classes\SystemFileAssociations" -ErrorAction SilentlyContinue |
+        ForEach-Object { "$($_.PSPath)\shell\dfirws" }
+    $menus += Get-ChildItem -LiteralPath "HKLM:\Software\Classes\*\shell" -ErrorAction SilentlyContinue |
+        Where-Object PSChildName -like 'dfirws_all*' | ForEach-Object PSPath
+    $menus += Get-ChildItem -LiteralPath "Registry::HKEY_CLASSES_ROOT\Directory\shell" -ErrorAction SilentlyContinue |
+        Where-Object PSChildName -like 'dfirws_folder*' | ForEach-Object PSPath
+    $menus += "Registry::HKEY_CLASSES_ROOT\*\shell\hash"
+    foreach ($menu in $menus) {
+        if (!(Test-Path -LiteralPath "$menu\shell")) { continue }
+        $count = @(Get-ChildItem -LiteralPath "$menu\shell" -Recurse |
+            Where-Object { $_.PSChildName -ne 'command' -and $_.PSChildName -ne 'shell' }).Count
+        if ($count -gt $Limit) {
+            [PSCustomObject]@{ Menu = ($menu -replace '^.*::', ''); Entries = $count }
         }
     }
 }
@@ -783,6 +819,12 @@ if (Test-Path "HKLM:\Software\Classes\lnkfile\shell\lnk") {
 
 # Step 2 and 3: paths and runs
 $results = @()
+foreach ($menu in Get-LargeMenu) {
+    Write-Output "FAIL: $($menu.Menu) has $($menu.Entries) entries. Explorer shows 16, the rest are hidden."
+    $results += [pscustomobject]@{ Extension=''; Group=''; Name=$menu.Menu; Kind='registry'
+        Status="FAIL (menu has $($menu.Entries) entries, Explorer shows 16)"; Program=''; Sample=''; SampleAvailable=$null; Log=''; Command='' }
+    $problems++
+}
 if ($Automated) {
     $terminal = (Get-ChildItem "$env:ProgramFiles\Windows Terminal" -Directory |
         Where-Object Name -like '*terminal*' | Select-Object -Last 1).Name

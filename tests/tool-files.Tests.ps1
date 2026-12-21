@@ -403,8 +403,27 @@ Describe "Grouped Explorer actions" {
             ) }
         )
         $reg = Get-GeneratedContextMenuReg -Root (Initialize-ToolFilesWorkDir) -ToolDefinitions $defs
-        $reg | Should -Contain '[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder\shell\group-Inventory\shell\C\command]'
-        ($reg -join ' ') | Should -Not -Match 'dfirws_all|group-Scan|Bad'
+        $reg | Should -Contain '[HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Inventory\shell\C\command]'
+        ($reg -join ' ') | Should -Not -Match 'dfirws_all|Scan|Bad'
+    }
+
+    It "gives each folder and all-files group its own top-level menu" {
+        $defs = @(@{ Name = 'tool'; ContextMenu = @(
+            @{ Extension = 'directory'; Group = 'Event logs'; Name = 'A'; Command = 'a "%1"' }
+            @{ Extension = 'directory'; Name = 'Plain'; Command = 'p "%1"' }
+            @{ Extension = '*'; Group = 'View'; Name = 'B'; Command = 'b "%1"' }
+        ) })
+        $reg = Get-GeneratedContextMenuReg -Root (Initialize-ToolFilesWorkDir) -ToolDefinitions $defs
+        $folder = 'HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder'
+        $all = 'HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all'
+        $reg | Should -Contain "[${folder}_Event_logs]"
+        $reg | Should -Contain '"MUIVerb"="dfirws - Folder: Event logs"'
+        $reg | Should -Contain "[${folder}_Event_logs\shell\A\command]"
+        $reg | Should -Contain "[$folder\shell\Plain\command]"
+        $reg | Should -Contain "[${all}_View\shell\B\command]"
+        $reg | Should -Contain '"MUIVerb"="dfirws - all files: View"'
+        $reg | Should -Not -Contain "[$all]"
+        ($reg -join ' ') | Should -Not -Match 'group-'
     }
 }
 

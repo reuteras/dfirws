@@ -449,14 +449,18 @@ Tool entries follow the selected profile. Groups appear when at least one action
 
 | Menu | Actions |
 | --- | --- |
-| **dfirws - all files** | Identify, View, Binary analysis, Strings and hashes, Scan, Windows metadata, Copy |
+| **dfirws - all files: …** | One menu each for Identify, View, Binary analysis, Strings and hashes, Scan, Windows metadata and Copy |
 | **dfirws - PE (EXE)** | Headers and imports, Signatures and resources, Managed code, Extract |
 | **dfirws - PE (DLL)** | Headers and imports, Signatures and resources, Managed code, FLOSS |
-| **dfirws - Folder** | Inventory, Hashes and duplicates, File types and metadata, Event logs, Scan, Disk and filesystem, Browser artifacts, Windows artifacts, Mobile forensics |
+| **dfirws - Folder: …** | One menu each for Inventory, Hashes and duplicates, File types and metadata, Event logs, Scan, Disk and filesystem, Browser artifacts, Windows artifacts and Mobile forensics |
 
-To inspect a renamed executable, use **all files → Binary analysis**. To copy a digest, use **Hash → Copy to clipboard**. **dfirws - Hash** calculates individual hashes or all five at once. **dfirws - Folder** exports a recursive inventory, SHA256 manifest or duplicate groups to timestamped CSV files in `Desktop\readwrite`. Reports include byte counts and UTC modification times. Files with matching SHA256 values appear together in duplicate reports.
+Explorer shows at most 16 entries in one of these menus, so the all-files and folder actions have one top-level menu per group instead of a single menu with submenus. To inspect a renamed executable, use **dfirws - all files: Binary analysis**. To copy a digest, use **Hash → Copy to clipboard**. **dfirws - Hash** calculates individual hashes or all five at once. **dfirws - Folder: Inventory** and **dfirws - Folder: Hashes and duplicates** export a recursive inventory, SHA256 manifest or duplicate groups to timestamped CSV files in `Desktop\readwrite`. Reports include byte counts and UTC modification times. Files with matching SHA256 values appear together in duplicate reports.
 
-For a combined report, use **dfirws - Folder → Inventory → Triage folder**. It hashes each file once and saves `inventory.csv`, `sha256.csv`, `duplicates.csv`, and `run.json` together in a timestamped `folder-triage-*` directory under `Desktop\readwrite`. The console prints the output path. The manifest records the input folder, UTC start time, file and duplicate counts, and report names.
+For a combined report, use **dfirws - Folder: Inventory → Triage folder**. It hashes each file once and saves `inventory.csv`, `sha256.csv`, `duplicates.csv`, and `run.json` together in a timestamped `folder-triage-*` directory under `Desktop\readwrite`. The console prints the output path. The manifest records the input folder, UTC start time, file and duplicate counts, and report names.
+
+For text, log and CSV files with indicators, use **Indicators → Extract IPs, domains, URLs and hashes** in the file type's dfirws menu. It refangs `hxxp`, `[.]`, `[:]` and `[@]`, and saves each IPv4 or IPv6 address, domain, URL, email address and MD5, SHA1, SHA256 or SHA512 hash once to `indicators.csv`, with its count, first line and, for addresses, whether it is public, private or reserved. Domains are checked against the public suffix list, so file names such as `kernel32.dll` are left out.
+
+**Extract and enrich offline** also adds country, city and ASN from the MaxMind (or IPinfo) databases, marks IPv4 addresses found in the Tor exit, VPN, data center, crawler and other IP lists in `C:\enrichment\git`, and matches values against the signature-base, Volexity and SecurityScorecard indicator sets. Nothing is sent over the network, and `indicators.log` lists the sources that were used or missing. Each run is saved in an `indicators-*` directory under `Desktop\readwrite` and appears in `Open-CaseResults.ps1`. From the terminal, run `Export-IndicatorRun.ps1 <file> [-Enrich]`.
 
 For event logs, use **evtx_dump (JSONL to readwrite)** on an EVTX file. It saves `events.jsonl`, `export.log`, and `run.json` in an `evtx-export-*` directory. Run `Open-CaseResults.ps1` from the DFIRWS terminal to open a local index of folder triage and EVTX runs under `Desktop\readwrite`. Use `-Root <directory>` to browse a different results directory. Reopen the index through the command to refresh it.
 
@@ -466,7 +470,7 @@ Add a dated note from the DFIRWS terminal with `Add-CaseRunNote.ps1 -Run '<run f
 
 Use `Invoke-EvtxBaseline.ps1` to compare captures against a known-good image and review event and Hayabusa differences in the case index. See [EVTX golden-image baselines](docs/evtx-baselines.md) for versioning and distribution through contrib sync.
 
-**Windows metadata** shows file times, permissions, Authenticode information, alternate streams and Mark of the Web. **View** includes the first 256 bytes in hex and Base64 for files up to 1 MiB. **Copy** puts the filename or full path on the clipboard. **Folder → File types and metadata** can export a recursive stream inventory. These actions report what the sandbox can see. A mapped folder may hide NTFS streams, so a missing Zone.Identifier does not establish that the original file lacked one.
+**Windows metadata** shows file times, permissions, Authenticode information, alternate streams and Mark of the Web. **View** includes the first 256 bytes in hex and Base64 for files up to 1 MiB. **Copy** puts the filename or full path on the clipboard. **dfirws - Folder: File types and metadata** can export a recursive stream inventory. These actions report what the sandbox can see. A mapped folder may hide NTFS streams, so a missing Zone.Identifier does not establish that the original file lacked one.
 
 Audacity opens audio files, and Recaf and Bytecode Viewer inspect Java artifacts. Installing Foxit Reader or PDFStreamDumper adds the corresponding PDF actions. PDFStreamDumper extracts objects to a new directory in `Desktop\readwrite`.
 

@@ -20,7 +20,7 @@ The fixture contains three text files with fixed SHA256 values, one event export
 
 | Action | Pass condition |
 | --- | --- |
-| Right-click `Analyst's evidence [1]` and select **dfirws - Folder → Inventory → Triage folder**. | The run contains `inventory.csv`, `sha256.csv`, `duplicates.csv`, and `run.json`. Inventory and SHA256 have three data rows. The two duplicate rows have the same digest, and each filename, size, and hash agrees with `expected.json`. |
+| Right-click `Analyst's evidence [1]` and select **dfirws - Folder: Inventory → Triage folder**. | The run contains `inventory.csv`, `sha256.csv`, `duplicates.csv`, and `run.json`. Inventory and SHA256 have three data rows. The two duplicate rows have the same digest, and each filename, size, and hash agrees with `expected.json`. |
 | On the valid EVTX, run **evtx_dump (JSONL to readwrite)**. | `events.jsonl` contains one event with the reference ID, record ID, and UTC time. `run.json` says `Completed`. |
 | On the same EVTX, run **EvtxECmd (Open in Timeline Explorer)**. | Timeline Explorer opens the generated `events.csv` with one row and the expected event ID and time. The CSV and `export.log` are linked from the case index. |
 | On the invalid EVTX, run the JSONL or CSV export. | The run says `Failed` and the log describes the failure. |

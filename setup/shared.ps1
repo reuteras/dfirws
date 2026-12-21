@@ -36,8 +36,9 @@ function Get-OrdinalSorted {
 
 function ConvertTo-ContextMenuRegLines {
     # Builds the lines of a .reg file from context menu entries (objects with
-    # Extension, Name, Command and Icon). Verbs are grouped in one submenu per
-    # extension under SystemFileAssociations (or *\shell\dfirws_all for "*").
+    # Extension, Group, Name, Command and Icon). Verbs are grouped in one submenu
+    # per extension under SystemFileAssociations. Folder ("directory") and
+    # all-files ("*") verbs get one top-level menu per group, see below.
     param (
         [AllowEmptyCollection()]
         [array]$Entries,
@@ -50,22 +51,47 @@ function ConvertTo-ContextMenuRegLines {
     $regLines.Add($Header)
     $regLines.Add("; Built from the ContextMenu entries in the TOOL_DEFINITIONS of resources/download/${Source}.ps1.")
     $regLines.Add("")
+    # Explorer shows at most 16 entries (verbs and groups together) in one
+    # registry cascade menu and drops the rest without warning. The folder and
+    # all-files menus collect verbs from every source, so each of their groups
+    # gets its own top-level menu ("dfirws - Folder: Inventory") instead of a
+    # submenu. Per-extension menus are small and keep their groups nested.
+    $menuItems = @(foreach ($entry in @($Entries)) {
+        $nestedGroup = $entry.Group
+        if ($entry.Extension -in "directory", "*") {
+            if ($entry.Extension -eq "directory") {
+                $menuKey = "HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder"
+                $menuLabel = "dfirws - Folder"
+            } else {
+                $menuKey = "HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all"
+                $menuLabel = "dfirws - all files"
+            }
+            if ($entry.Group) {
+                $menuKey += "_" + $entry.Group.Replace(" ", "_")
+                $menuLabel += ": " + $entry.Group
+                $nestedGroup = ""
+            }
+        } else {
+            $menuKey = "HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\$($entry.Extension)\shell\dfirws"
+            $suffix = $entry.Extension.Substring(1).ToUpperInvariant()
+            $menuLabel = if ($suffix -in "EXE", "DLL") { "dfirws - PE ($suffix)" } else { "dfirws - $suffix" }
+        }
+        [PSCustomObject]@{
+            Key     = $menuKey
+            Label   = $menuLabel
+            Group   = $nestedGroup
+            Name    = $entry.Name
+            Command = $entry.Command
+            Icon    = $entry.Icon
+        }
+    })
     # Sort with ordinal comparison: culture-aware sorting differs between the host
     # (PowerShell 7) and the build sandboxes (Windows PowerShell 5.1), e.g. "*" before
     # or after ".apk", so identical menus produced different files.
-    $menuGroups = @(@($Entries) | Group-Object -Property Extension)
+    $menuGroups = @(@($menuItems) | Group-Object -Property Key)
     foreach ($menuGroup in (Get-OrdinalSorted -Items $menuGroups -Key { param($g) [string]$g.Name })) {
-        if ($menuGroup.Name -eq "directory") {
-            $menuKey = "HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder"
-            $menuLabel = "dfirws - Folder"
-        } elseif ($menuGroup.Name -eq "*") {
-            $menuKey = "HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all"
-            $menuLabel = "dfirws - all files"
-        } else {
-            $menuKey = "HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\$($menuGroup.Name)\shell\dfirws"
-            $suffix = $menuGroup.Name.Substring(1).ToUpperInvariant()
-            $menuLabel = if ($suffix -in "EXE", "DLL") { "dfirws - PE ($suffix)" } else { "dfirws - $suffix" }
-        }
+        $menuKey = $menuGroup.Name
+        $menuLabel = $menuGroup.Group[0].Label
         $regLines.Add("[$menuKey]")
         $regLines.Add('"MUIVerb"="' + (ConvertTo-RegEscaped $menuLabel) + '"')
         $regLines.Add('"Position"="Top"')

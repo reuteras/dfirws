@@ -176,6 +176,13 @@ Context menu fragments group verbs under
 (or `...\Classes\*\shell\dfirws_all` for `*`) and are imported by
 `start_sandbox.ps1` when `WSDFIR_RIGHTCLICK` is `Yes`.
 
+Explorer shows at most 16 entries (verbs and groups together) in one registry
+cascade menu and silently drops the rest. Folder (`directory`) and all-files
+(`*`) verbs therefore get one top-level menu per `Group`
+(`Directory\shell\dfirws_folder_<Group>`, `*\shell\dfirws_all_<Group>`), and
+host verification (`Test-ContextMenuSize` in `scripts/lib/Verification.ps1`)
+fails when any merged menu, on-demand menus included, has more than 16 entries.
+
 **New tools should set `ContextMenu` whenever they can take a file on the
 command line**, with one entry per extension they handle (see
 `docs/tool-inclusion-guidelines.md`, section 8). Context menu commands use
