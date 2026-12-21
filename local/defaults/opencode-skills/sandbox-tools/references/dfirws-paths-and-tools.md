@@ -251,8 +251,8 @@ C:\Tools\Zimmerman\RBCmd.exe -d Desktop\readonly\$Recycle.Bin --csv Desktop\read
 
 | Tool | Path | Use case |
 | ---- | ---- | -------- |
-| aLEAPP | `C:\Tools\bin\aleappGUI.exe` | Android artifact parsing |
-| iLEAPP | `C:\Tools\bin\ileappGUI.exe` | iOS artifact parsing |
+| aLEAPP | `C:\Tools\bin\aleapp.exe` | Android artifact parsing |
+| iLEAPP | `C:\Tools\bin\ileapp.exe` | iOS artifact parsing |
 | apktool | `C:\Tools\bin\apktool.bat` | APK decompiling |
 | jadx | `C:\Program Files\jadx\bin\jadx-gui.bat` (`dfirws-install.ps1 -Jadx`) | Android decompiler GUI |
 

@@ -169,18 +169,17 @@ $TOOL_DEFINITIONS += @{
 }
 
 # aLEAPP
-$status = Get-GitHubRelease -repo "abrignoni/aLEAPP" -path "${SETUP_PATH}\aleapp.zip" -match "aleapp-.*Windows.zip" -check "Zip archive data"
+# Since 2026 the Windows release is one portable program, aleapp.exe: the command
+# line when given arguments and the window without them. There is no separate
+# aleappGUI.exe any more. The old "*Windows.zip" pattern only matched old releases.
+$status = Get-GitHubRelease -repo "abrignoni/aLEAPP" -path "${SETUP_PATH}\aleapp.zip" -match "ALEAPP-[^/]*-windows-x64-portable\.zip$" -check "Zip archive data"
 if ($status) {
     Install-ToolFromArchive -Archive "${SETUP_PATH}\aleapp.zip" -Destination "${TOOLS}\aleapp" -Target "${TOOLS}\aleapp"
     Copy-Item ${TOOLS}\aleapp\aleapp.exe ${TOOLS}\bin\
     Remove-Item "${TOOLS}\aleapp" -Recurse -Force
 }
-$status = Get-GitHubRelease -repo "abrignoni/aLEAPP" -path "${SETUP_PATH}\aleappGUI.zip" -match "aleappGUI-.*Windows.zip" -check "Zip archive data"
-if ($status) {
-    Install-ToolFromArchive -Archive "${SETUP_PATH}\aleappGUI.zip" -Destination "${TOOLS}\aleappGUI" -Target "${TOOLS}\aleappGUI"
-    Copy-Item ${TOOLS}\aleappGUI\aleappGUI.exe ${TOOLS}\bin\
-    Remove-Item "${TOOLS}\aleappGUI" -Recurse -Force
-}
+# Remove the GUI build and archive left by older updates.
+Remove-Item "${TOOLS}\bin\aleappGUI.exe", "${SETUP_PATH}\aleappGUI.zip" -Force -ErrorAction SilentlyContinue
 
 $TOOL_DEFINITIONS += @{
     Name = "aLEAPP"
@@ -195,10 +194,10 @@ $TOOL_DEFINITIONS += @{
         }
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Mobile\aleappGUI.lnk"
-            Target   = "`${TOOLS}\bin\aleappGUI.exe"
+            Target   = "`${TOOLS}\bin\aleapp.exe"
             Args     = ""
             Icon     = ""
-            WorkDir  = ""
+            WorkDir  = "`${HOME}\Desktop\readwrite"
         }
     )
     InstallVerifyCommand = ""
@@ -206,11 +205,6 @@ $TOOL_DEFINITIONS += @{
         @{
             Type = "command"
             Name = "aleapp"
-            Expect = "PE32"
-        }
-        @{
-            Type = "command"
-            Name = "aleappGUI"
             Expect = "PE32"
         }
     )
@@ -225,7 +219,7 @@ $TOOL_DEFINITIONS += @{
     )
     Tags = @("mobile-forensics", "android", "artifact-extraction")
     Notes = "ALEAPP is a tool for parsing and analyzing Android logs, events, and protobuf files. It can be used to extract artifacts from Android devices and analyze them in a structured way."
-    Tips = "Accepts tar, zip or extracted folders from Android devices. Use aleappGUI for point and click; reports are HTML under the output folder. Artifact support changes fast, so keep it updated."
+    Tips = "Accepts tar, zip or extracted folders from Android devices. aleapp.exe opens the window when started without arguments (the aleappGUI shortcut); reports are HTML under the output folder. It unpacks itself to a temporary folder on every start, so it takes a few seconds to start, and it exits 1 when a run fails. Artifact support changes fast, so keep it updated."
     Usage = "aleapp.exe -t fs -i <extraction folder> -o <output dir>"
     SampleCommands = @()
     SampleFiles = @()
@@ -238,18 +232,17 @@ $TOOL_DEFINITIONS += @{
 }
 
 # iLEAPP
-$status = Get-GitHubRelease -repo "abrignoni/iLEAPP" -path "${SETUP_PATH}\ileapp.zip" -match "ileapp-.*Windows.zip" -check "Zip archive data"
+# Since 2026 the Windows release is one portable program, ileapp.exe: the command
+# line when given arguments and the window without them. There is no separate
+# ileappGUI.exe any more. The old "*Windows.zip" pattern only matched old releases.
+$status = Get-GitHubRelease -repo "abrignoni/iLEAPP" -path "${SETUP_PATH}\ileapp.zip" -match "iLEAPP-[^/]*-windows-x64-portable\.zip$" -check "Zip archive data"
 if ($status) {
     Install-ToolFromArchive -Archive "${SETUP_PATH}\ileapp.zip" -Destination "${TOOLS}\ileapp" -Target "${TOOLS}\ileapp"
     Copy-Item ${TOOLS}\ileapp\ileapp.exe ${TOOLS}\bin\
     Remove-Item "${TOOLS}\ileapp" -Recurse -Force
 }
-$status = Get-GitHubRelease -repo "abrignoni/iLEAPP" -path "${SETUP_PATH}\ileappGUI.zip" -match "ileappGUI-.*Windows.zip" -check "Zip archive data"
-if ($status) {
-    Install-ToolFromArchive -Archive "${SETUP_PATH}\ileappGUI.zip" -Destination "${TOOLS}\ileappGUI" -Target "${TOOLS}\ileappGUI"
-    Copy-Item ${TOOLS}\ileappGUI\ileappGUI.exe ${TOOLS}\bin\
-    Remove-Item "${TOOLS}\ileappGUI" -Recurse -Force
-}
+# Remove the GUI build and archive left by older updates.
+Remove-Item "${TOOLS}\bin\ileappGUI.exe", "${SETUP_PATH}\ileappGUI.zip" -Force -ErrorAction SilentlyContinue
 
 $TOOL_DEFINITIONS += @{
     Name = "iLEAPP"
@@ -264,10 +257,10 @@ $TOOL_DEFINITIONS += @{
         }
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Mobile\iLEAPPGUI.lnk"
-            Target   = "`${TOOLS}\bin\iLEAPPGUI.exe"
+            Target   = "`${TOOLS}\bin\ileapp.exe"
             Args     = ""
             Icon     = ""
-            WorkDir  = ""
+            WorkDir  = "`${HOME}\Desktop\readwrite"
         }
     )
     InstallVerifyCommand = ""
@@ -275,11 +268,6 @@ $TOOL_DEFINITIONS += @{
         @{
             Type = "command"
             Name = "ileapp"
-            Expect = "PE32"
-        }
-        @{
-            Type = "command"
-            Name = "ileappGUI"
             Expect = "PE32"
         }
     )
@@ -294,7 +282,7 @@ $TOOL_DEFINITIONS += @{
     )
     Tags = @("mobile-forensics", "artifact-extraction")
     Notes = "iLEAPP is a tool for parsing and analyzing iOS logs, events, and plists. It can be used to extract artifacts from iOS devices and analyze them in a structured way."
-    Tips = "Works on iTunes backups, full file system extractions and sysdiagnose archives. Use ileappGUI for point and click and pair with iShutdown for shutdown.log analysis."
+    Tips = "Works on iTunes backups, full file system extractions and sysdiagnose archives. ileapp.exe opens the window when started without arguments (the iLEAPPGUI shortcut). It unpacks itself to a temporary folder on every start, so it takes a few seconds to start, and it exits 1 when a run fails. Use --itunes_password for an encrypted iTunes backup, and pair with iShutdown for shutdown.log analysis."
     Usage = "ileapp.exe -t fs -i <extraction folder> -o <output dir>"
     SampleCommands = @()
     SampleFiles = @()
