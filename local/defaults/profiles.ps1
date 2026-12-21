@@ -84,6 +84,8 @@ $DFIRWS_PROFILES = @{
             "VLEAPP",
             "DLEAPP",
             "LAVA",
+            "OneDriveExplorer",
+            "QELP",
             # release.ps1 - Obsidian plugins (excluded with Obsidian)
             "obsidian-mitre-attack",
             "obsidian-dataview",
