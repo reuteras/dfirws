@@ -111,6 +111,8 @@ Enrichment data can be downloaded by running:
 .\downloadFiles.ps1 -Enrichment
 ```
 
+Enrichment also includes offline artifact knowledge in `C:\enrichment\knowledge` (dfirws notes on new artifacts such as the Windows 11 AIDD DLL inventory, see [resources/knowledge](resources/knowledge/README.md)) and clones of ForensicArtifacts, Artifacts KB, Windows Forensic Artifacts, the Forensics Wiki and dtformats in `C:\enrichment\git`.
+
 ClamAV signatures can be downloaded with freshclam by running:
 
 ```PowerShell

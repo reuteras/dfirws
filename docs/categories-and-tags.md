@@ -10,6 +10,7 @@ Reference tables for the `Category`, `Tags`, and `SourceType` fields described i
 | `Editors` | Text editors, code editors, note-taking (e.g. Obsidian) |
 | `Enrichment\Geolocation` | GeoIP and ASN databases |
 | `Enrichment\IDS` | Snort/Suricata rule databases |
+| `Enrichment\Knowledge Base` | Offline artifact knowledge bases and file format documentation |
 | `Enrichment\Network` | Network enrichment data (DNS, blocklists, etc.) |
 | `Enrichment\Threat Intelligence` | Threat intelligence feeds and IOC lists |
 | `Enrichment\Vulnerability` | CVE and vulnerability databases |

@@ -39,6 +39,7 @@ dfirws/
 │   │   ├── msys2.ps1              # MSYS2 build environment
 │   │   └── visualstudiobuildtools.ps1
 │   │
+│   ├── knowledge/                 # Artifact knowledge base (YAML), copied to enrichment\knowledge
 │   └── templates/                 # Windows Sandbox XML templates
 │       ├── dfirws.wsb.template              # Final analysis sandbox (offline)
 │       ├── network_dfirws.wsb.template      # Analysis sandbox (online variant)

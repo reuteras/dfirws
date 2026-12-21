@@ -1,0 +1,282 @@
+---
+name: WindowsAIDDProcessLoadedDllList
+doc: >-
+  Application Inbox Dependency Data (AIDD) database of executable to loaded module (DLL and driver) pairs,
+  kept by InventorySvc on Windows 11.
+sources:
+  - type: FILE
+    attributes:
+      paths:
+        - '%%environ_systemroot%%\appcompat\AIDD\ProcessLoadedDllList.db'
+        - '%%environ_systemroot%%\appcompat\AIDD\AIDDProcessLoadedDllListDBdump.txt'
+        - '%%environ_systemroot%%\appcompat\AIDD\Buffer\aidd_*.txt'
+        - '%%environ_systemroot%%\appcompat\AIDD\LaunchIDs.txt'
+        - '%%environ_systemroot%%\appcompat\AIDD\AIDDProcessLoadedDllList.*.txt'
+      separator: \
+  - type: REGISTRY_KEY
+    attributes:
+      keys:
+        - >-
+          HKEY_LOCAL_MACHINE\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Tracers\AiddTracer
+        - >-
+          HKEY_LOCAL_MACHINE\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\OneSettings\AIDD
+        - HKEY_LOCAL_MACHINE\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Test\AIDD
+  - type: REGISTRY_VALUE
+    attributes:
+      key_value_pairs:
+        - key: >-
+            HKEY_LOCAL_MACHINE\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Compatibility
+            Assistant
+          value: DisabledExtensions
+supported_os:
+  - Windows
+urls:
+  - https://blog.digitalforenseek.com/posts/aidd-dll-inventory/
+  - https://www.hexacorn.com/blog/2026/09/26/1-little-known-secret-of-aidd-dll/
+knowledge:
+  title: AIDD - executable to loaded DLL inventory (ProcessLoadedDllList.db)
+  aliases:
+    - aidd.dll
+    - Application Inbox Dependency Data
+    - InventorySvc AIDD tracer
+    - InboxDllUsage (telemetry event)
+  first_seen: >-
+    Windows 11 26H2. Documented on build 26300.10251, where the folder appeared on 2026-10-05. The AIDD
+    acronym is not expanded by Microsoft; "Application Inbox Dependency Data" is inferred from strings
+    in the binary.
+  last_reviewed: 2026-12-21
+  confidence: medium
+  confidence_note: >-
+    Based on one public write-up (static analysis of aidd.dll, pcasvc.dll and inventorysvc.dll plus dynamic
+    tests on a single laptop and build) and the earlier Hexacorn post. Verify against your own build before
+    relying on timing or threshold values.
+  purpose: >-
+    Microsoft can push a list of inbox DLL names through cloud configuration (CurrentDllRequests). AIDD
+    records which executables load those DLLs, with publisher, version and a 12-month usage histogram,
+    and reports them in an InboxDllUsage telemetry event. The local database is kept as a side effect
+    and is useful to examiners.
+  analysis_value:
+    - >-
+      Long-lived record of which executable loaded which module, including kernel drivers. Rows are never
+      deleted.
+    - >-
+      DLL side-loading and search order hijacking (unexpected module path for a known executable).
+    - File-backed injected modules seen in a long-running process.
+    - >-
+      Vulnerable or unknown drivers (rows under \SystemRoot\... or \??\C:\... against ntoskrnl.exe).
+    - Short-lived processes such as installers and updaters (DetectedAtLaunch = 1).
+    - >-
+      Launch times recovered from Buffer file names in the USN journal after the files are merged and
+      deleted.
+    - SHA-1 of the first file seen at a path (FileID), comparable with Amcache.
+    - >-
+      Developer Mode files on a case machine show that someone set a test switch, and the per-SID file
+      shows who.
+  mitre_attack:
+    - id: T1574.001
+      name: 'Hijack Execution Flow: DLL Search Order Hijacking'
+    - id: T1574.002
+      name: 'Hijack Execution Flow: DLL Side-Loading'
+    - id: T1055.001
+      name: 'Process Injection: DLL Injection'
+    - id: T1068
+      name: Exploitation for Privilege Escalation (vulnerable drivers)
+    - id: T1014
+      name: Rootkit
+  files:
+    - path: C:\Windows\appcompat\AIDD\ProcessLoadedDllList.db
+      format: SQLite
+      contents: Executable to loaded module pairs with metadata and monthly counters.
+      lifetime: Rows are never deleted. The whole file is replaced only when the schema version is older.
+    - path: C:\Windows\appcompat\AIDD\AIDDProcessLoadedDllListDBdump.txt
+      format: Text
+      contents: >-
+        Dump of the database. User names in paths replaced with '*'. Month and year columns are left out.
+      lifetime: Rewritten at each snapshot. Parse the .db instead.
+    - path: C:\Windows\appcompat\AIDD\Buffer\aidd_<ticks>.txt
+      format: Text
+      contents: Image path, and sometimes the module list, of a process start tracked by PCA.
+      lifetime: Up to about 3 hours, until merged into the database and deleted.
+    - path: $UsnJrnl:$J entries for aidd_*.txt
+      format: NTFS USN journal
+      contents: File names of Buffer files, which encode the launch time.
+      lifetime: As long as the USN journal keeps them.
+    - path: C:\Windows\appcompat\AIDD\LaunchIDs.txt
+      format: Text
+      contents: Developer Mode only. Appended launch IDs.
+      lifetime: Appended.
+    - path: C:\Windows\appcompat\AIDD\AIDDProcessLoadedDllList.<SID>.txt
+      format: Text
+      contents: Developer Mode only. The SID identifies the account that ran the snapshot.
+      lifetime: Written per snapshot.
+  registry:
+    - key: HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Tracers\AiddTracer
+      values:
+        StartTime: FILETIME
+        EndTime: FILETIME
+      meaning: >-
+        Last start and stop of the tracer. Overwritten at each start and stop. Use to find collection
+        gaps.
+    - key: HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\OneSettings\AIDD
+      values:
+        Enabled: cloud setting
+        Previous: previous copy of the configuration
+      meaning: Cloud configuration that enables AIDD and lists requested DLLs.
+    - key: HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Compatibility Assistant
+      values:
+        DisabledExtensions: REG_MULTI_SZ
+      meaning: PcaSvc components to skip. LaunchedProcessDllDumper in the list disables Buffer files.
+    - key: HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Test\AIDD
+      values:
+        AIDDDeveloperMode: DWORD
+      meaning: Test switch that forces AIDD on. Not expected on a normal machine.
+    - key: Group Policy value DisableApplicationInboxDependencyData
+      values:
+        DisableApplicationInboxDependencyData: DWORD, 1 disables AIDD
+      meaning: Policy that turns AIDD off. The policy key path is not given in the source.
+  format:
+    database_tables:
+      Executable:
+        - ID
+        - Path (unique)
+        - Publisher
+        - ProductName
+        - Version
+        - ProgramID
+        - FileID
+      DLL:
+        - ID
+        - Path (unique)
+        - Publisher
+        - ProductName
+        - Version
+        - FileID
+      ExecutableDLL:
+        - ID
+        - ExecutableID
+        - DllID
+        - DetectedAtLaunch
+        - LoadCount
+        - LastLoaded
+        - Month1_flag .. Month12_flag
+        - Month1_year .. Month12_year
+    file_id: '''0000'' followed by the SHA-1 of the file, the same convention as Amcache.'
+    program_id: Same value as the Amcache ProgramID.
+    buffer_file_name: >-
+      aidd_<ticks>.txt where ticks are .NET ticks (100 ns intervals since 0001-01-01 UTC). The value equals
+      the NTFS creation time of the file. Example: aidd_639325869443676566.txt = 2026-12-11 11:55:44.367
+      UTC.
+    ticks_to_utc_powershell: '[datetime]::new([long]639325869443676566, [DateTimeKind]::Utc)'
+    ticks_to_utc_python: datetime.datetime(1, 1, 1) + datetime.timedelta(microseconds=ticks // 10)
+  interpretation:
+    - >-
+      LastLoaded is the UTC time of the last snapshot or merge that saw the pair, not a load time. Values
+      fall on the 3-hour snapshot grid.
+    - >-
+      LoadCount counts observations (snapshots plus merged Buffer files), not loads. It equals the sum
+      of the monthly counters.
+    - >-
+      MonthN_flag is an observation counter for calendar month N. It is reset when the year in MonthN_year
+      changes.
+    - >-
+      DetectedAtLaunch = 1 marks pairs first inserted from a Buffer file that no periodic snapshot has
+      seen yet, that is short-lived processes. Installers and updaters (msiexec.exe, winget.exe, Teams
+      updaters, Visual Studio installers) dominate these.
+    - >-
+      Inserts use INSERT OR IGNORE and metadata only fills empty fields. FileID is the SHA-1 of the first
+      file seen at a path and stays stale if the file is replaced in place. A path whose current hash
+      differs from FileID was replaced.
+    - >-
+      The row [System Process] -> aidd.dll is a heartbeat. Its monthly counters show how many snapshots
+      the service took each month.
+    - >-
+      A gap in Buffer files that lines up with a gap in AiddTracer times is a collection gap, not an activity
+      gap.
+  operation:
+    - aidd.dll is a tracer hosted by InventorySvc (svchost -k InvSvcGroup, LocalSystem).
+    - >-
+      Starts 1,200 seconds after boot (InvSvcTracerBootDelaySec), calls AiddIsEnabled and then AiddInitialize.
+      Re-checks every 1,800 seconds (InvSvcTracerTimeSliceSec). The service restarts the tracer hourly
+      if it has stopped.
+    - >-
+      Enablement order - Test\AIDD\AIDDDeveloperMode forces it on; else DisableApplicationInboxDependencyData
+      = 1 turns it off; else OneSettings Enabled plus at least 6 CPU cores, 8,000 MB RAM and 10,000 MB
+      free disk.
+    - >-
+      Periodic snapshot every 3 hours (SnapshotIntervalHours) of processes, loaded modules (Toolhelp)
+      and kernel drivers.
+    - >-
+      Launch snapshot - PcaSvc sends PIDs over local RPC (ncalrpc endpoint AiddService) to InventorySvc,
+      which writes a Buffer file. A merge task later folds Buffer files into the database and deletes
+      them.
+    - 'Manual run (from Hexacorn): rundll32 aidd.dll,AiddRunTask'
+  caveats:
+    - >-
+      A Buffer file proves that a process object existed, not that its code ran. The recorded parent can
+      be spoofed.
+    - No command lines and no user names are stored (except the Developer Mode per-SID file).
+    - DLLs loaded and unloaded between snapshots are missed.
+    - >-
+      Absence proves little - AIDD may be off (cloud setting, policy, hardware thresholds), the first
+      20 minutes after boot are not covered, a root process is capped at 10 live and 30 total child processes,
+      and the PcaSvc queue holds 1,024 entries.
+    - >-
+      When AIDD is switched off it stops at the next 30-minute check. Launches while it is off are dropped,
+      not queued. After the policy is removed it resumes at the next hourly service check.
+    - >-
+      Findings come from one machine and one build. Thresholds and intervals may change between builds.
+  collection:
+    - robocopy C:\Windows\appcompat\AIDD <dest>\AIDD /E /B /COPY:DAT /DCOPY:T
+    - robocopy C:\Windows\appcompat\pca <dest>\pca /E /B /COPY:DAT /DCOPY:T
+    - >-
+      reg export "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags" <dest>\AppCompatFlags.reg
+    - 'fsutil usn readjournal C: csv > <dest>\usn.csv'
+    - >-
+      Collect the USN journal ($Extend\$UsnJrnl:$J) early, before it wraps. KAPE or Velociraptor can collect
+      it from a live system.
+  parsing:
+    - tool: sqlite3 or DB Browser for SQLite
+      example: |
+        SELECT e.Path AS executable, d.Path AS module, ed.DetectedAtLaunch,
+               ed.LoadCount, ed.LastLoaded, e.FileID AS exe_fileid, d.FileID AS module_fileid,
+               d.Publisher AS module_publisher
+        FROM ExecutableDLL ed
+        JOIN Executable e ON e.ID = ed.ExecutableID
+        JOIN DLL d ON d.ID = ed.DllID
+        ORDER BY ed.LastLoaded;
+    - tool: sqlite3
+      purpose: Modules loaded from user-writable or unusual paths
+      example: |
+        SELECT e.Path, d.Path, ed.LastLoaded FROM ExecutableDLL ed
+        JOIN Executable e ON e.ID = ed.ExecutableID JOIN DLL d ON d.ID = ed.DllID
+        WHERE d.Path NOT LIKE 'C:\Windows\%' AND d.Path NOT LIKE 'C:\Program Files%'
+          AND d.Path NOT LIKE '\SystemRoot\%';
+    - tool: sqlite3
+      purpose: Drivers recorded against the kernel
+      example: |
+        SELECT d.Path, d.Publisher, d.FileID, ed.LastLoaded FROM ExecutableDLL ed
+        JOIN Executable e ON e.ID = ed.ExecutableID JOIN DLL d ON d.ID = ed.DllID
+        WHERE e.Path LIKE '%ntoskrnl.exe';
+    - tool: MFTECmd
+      example: >-
+        MFTECmd.exe -f <dest>\$J --csv <out>  (filter Name like aidd_*.txt and convert the ticks in the
+        name to UTC)
+    - tool: Registry Explorer or RECmd
+      example: >-
+        Open SOFTWARE and browse AppCompatFlags\Tracers\AiddTracer, OneSettings\AIDD and Test\AIDD.
+  correlate_with:
+    - Amcache (FileID and ProgramID use the same convention)
+    - Prefetch
+    - BAM / DAM
+    - PCA (C:\Windows\appcompat\pca\PcaAppLaunchDic.txt, PcaGeneralDb*.txt)
+    - NTFS USN journal
+    - HijackLibs and LOLDrivers for known side-loading pairs and vulnerable drivers
+  references:
+    - title: 'AIDD: The DLL Inventory Windows Keeps For Itself'
+      author: Mihir Singh Choudhary (DigitalForenSeek)
+      date: 2026-12-12
+      url: https://blog.digitalforenseek.com/posts/aidd-dll-inventory/
+    - title: 1 little known secret of aidd.dll
+      author: Hexacorn
+      date: 2026-09-26
+      url: https://www.hexacorn.com/blog/2026/09/26/1-little-known-secret-of-aidd-dll/
