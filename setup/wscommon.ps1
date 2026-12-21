@@ -1858,6 +1858,29 @@ function Install-ZAProxy {
     }
 }
 
+function Install-Lava {
+    if (!(Test-Path "${env:ProgramFiles}\dfirws\installed-lava.txt")) {
+        Write-Output "Installing LAVA"
+        # electron-builder NSIS installer: /S installs silently and /AllUsers
+        # puts it in Program Files. Wait with a timeout so a hanging installer
+        # can't block the shell.
+        $lavaProc = Start-Process -PassThru "${SETUP_PATH}\lava.exe" -ArgumentList '/S /AllUsers'
+        if (-not $lavaProc.WaitForExit(300000)) {
+            Write-Output "WARNING: LAVA installer (PID $($lavaProc.Id)) did not exit within 300s."
+        }
+        if (!(Test-Path "${env:ProgramFiles}\LAVA\LAVA.exe")) {
+            Write-Output "ERROR: LAVA was not installed to ${env:ProgramFiles}\LAVA."
+            return
+        }
+        Add-ToUserPath "${env:ProgramFiles}\LAVA"
+        Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\Forensics\LAVA (runs dfirws-install -Lava).lnk"
+        New-Item -ItemType File -Path "${env:ProgramFiles}\dfirws" -Name "installed-lava.txt" | Out-Null
+        Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Forensics\LAVA.lnk" -DestinationPath "${env:ProgramFiles}\LAVA\LAVA.exe" -WorkingDirectory "${HOME}\Desktop\readwrite" -Iconlocation "${env:ProgramFiles}\LAVA\LAVA.exe"
+    } else {
+        Write-Output "LAVA is already installed"
+    }
+}
+
 function Install-Zui {
     if (!(Test-Path "${env:ProgramFiles}\dfirws\installed-zui.txt")) {
         Write-Output "Installing Zui"

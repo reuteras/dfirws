@@ -24,6 +24,7 @@ param (
     [switch]$Jadx,
     [switch]$Kanvas,
     [switch]$Kape,
+    [switch]$Lava,
     [switch]$LibreOffice,
     [switch]$LogBoost,
     [switch]$Loki,
@@ -157,6 +158,10 @@ if ($Kanvas.IsPresent) {
 
 if ($Kape.IsPresent) {
     Install-Kape
+}
+
+if ($Lava.IsPresent) {
+    Install-Lava
 }
 
 if ($LibreOffice.IsPresent) {
