@@ -2,6 +2,10 @@
 
 This changelog is for changes affecting the usage of the **dfirws** sandbox. Most updates to installed tools will not be listed here.
 
+## 2026-12-21
+
+- New setting `WSDFIR_WIRESHARK_PROFILES` in `config.txt`. It is `Yes` by default, so `dfirws-install.ps1 -Wireshark` installs the Wireshark profiles that come with **dfirws** as before. Set `$WSDFIR_WIRESHARK_PROFILES="No"` in `local\config.txt` to only install your own profiles from `local\wireshark\profiles`. A `config.txt` without the setting works as `Yes`.
+
 ## 2026-12-15
 
 - Added [PQSee](https://pqsee.com) from NCSA. It finds post-quantum and hybrid key exchanges and algorithms in TLS, QUIC, SSH and DNSSEC in packet captures and Zeek logs, and writes CSV reports. Right-click a `.pcap` or `.pcapng` file, or run `pqsee.exe analyze <capture> <output folder> --summary`.

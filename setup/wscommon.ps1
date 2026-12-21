@@ -1586,7 +1586,8 @@ function Install-WinMerge {
 }
 
 # Wireshark configuration profiles installed by Install-Wireshark, in this order (a
-# profile is not replaced by a later one with the same name):
+# profile is not replaced by a later one with the same name). With
+# WSDFIR_WIRESHARK_PROFILES="No" in config.txt only the user's own profiles are installed.
 # - the user's own profiles in ${LOCAL_PATH}\wireshark\profiles
 # - the dfirws DFIR profile from setup\wireshark\profiles
 # - the CellStream 5.x suites downloaded by http.ps1 to ${SETUP_PATH}\wireshark-profiles
@@ -1705,14 +1706,32 @@ function Install-WiresharkProfileZip {
 function Install-WiresharkProfiles {
     $profilesDir = "${env:APPDATA}\Wireshark\profiles"
     New-Item -ItemType Directory -Force -Path $profilesDir | Out-Null
+    # dfirws-install.ps1 runs in its own process, so read the setting from the config
+    # that start_sandbox.ps1 copied at boot. Profiles are installed unless it is "No".
+    $profilesSetting = $WSDFIR_WIRESHARK_PROFILES
+    if ([string]::IsNullOrWhiteSpace($profilesSetting) -and (Test-Path -LiteralPath "${WSDFIR_TEMP}\config.ps1")) {
+        . "${WSDFIR_TEMP}\config.ps1"
+        $profilesSetting = $WSDFIR_WIRESHARK_PROFILES
+    }
+    $installBundled = "${profilesSetting}".Trim() -ne "No"
+    $folders = @("${LOCAL_PATH}\wireshark\profiles")
+    if ($installBundled) {
+        $folders += "${HOME}\Documents\tools\wireshark\profiles"
+    } else {
+        Write-Output "WSDFIR_WIRESHARK_PROFILES is No, only installing profiles from ${LOCAL_PATH}\wireshark\profiles"
+    }
     # Profile folders from the user and from dfirws are copied as they are.
-    foreach ($folder in @("${LOCAL_PATH}\wireshark\profiles", "${HOME}\Documents\tools\wireshark\profiles")) {
+    foreach ($folder in $folders) {
         foreach ($wiresharkProfile in Get-ChildItem -LiteralPath $folder -Directory -ErrorAction SilentlyContinue) {
             $destination = Join-Path $profilesDir $wiresharkProfile.Name
             if (!(Test-Path -LiteralPath $destination)) {
                 Copy-Item -LiteralPath $wiresharkProfile.FullName -Destination $destination -Recurse
             }
         }
+    }
+    if (!$installBundled) {
+        Write-Output "Installed $((Get-ChildItem -LiteralPath $profilesDir -Directory).Count) Wireshark profiles in ${profilesDir}"
+        return
     }
     $zips = @()
     $zips += Get-ChildItem -Path "${SETUP_PATH}\wireshark-profiles\*.zip" -ErrorAction SilentlyContinue
