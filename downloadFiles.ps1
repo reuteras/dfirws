@@ -43,6 +43,10 @@
     Check the existing cache, run Pester and verify the offline sandbox without launching menu commands.
 
 .EXAMPLE
+    .\downloadFiles.ps1 -ContextMenus
+    Rebuild the right-click menu files in downloads\dfirws from the tool metadata (tools_*.json) without downloading anything or starting a sandbox. Every update also does this at the end.
+
+.EXAMPLE
     .\downloadFiles.ps1 -ClamScan
     This will run a ClamAV scan of installed tools in an isolated sandbox.
 
@@ -92,6 +96,8 @@ param(
     [Switch]$ClamScan,
     [Parameter(HelpMessage = "Run YARA scan of installed tools in sandbox.")]
     [Switch]$YaraScan,
+    [Parameter(HelpMessage = "Only rebuild the right-click menu files from the tool metadata in downloads\dfirws.")]
+    [Switch]$ContextMenus,
     [Parameter(HelpMessage = "Update ClamAV databases with Freshclam.")]
     [Switch]$Freshclam,
     [Parameter(HelpMessage = "Update git repositories.")]
@@ -244,6 +250,16 @@ if ($activeProfileName -ne "" -and (Test-Path variable:DFIRWS_PROFILES) -and $DF
     $DFIRWS_EXCLUDE_TOOLS = @()
     $DFIRWS_EXTRAS_RESOLVED = @()
     $DFIRWS_EXCLUDE_GIT_REPOS = @()
+}
+
+# Menu files are built from tools_<source>.json, so they can be rebuilt without
+# downloads or sandboxes, for example after a change to the menu generator.
+if ($ContextMenus.IsPresent) {
+    $rebuilt = @(Update-ContextMenuFiles -Directory ".\downloads\dfirws" -ExcludedTools $DFIRWS_EXCLUDE_TOOLS)
+    Write-DateLog "Rebuilt the context menus of $($rebuilt.Count) sources: $($rebuilt -join ', ')."
+    if (@($PSBoundParameters.Keys | Where-Object { $_ -notin 'ContextMenus', 'DistributionProfile' }).Count -eq 0) {
+        exit 0
+    }
 }
 
 # Scan log files for errors, warnings and failures, using the same filters as -ShowErrors.
@@ -677,6 +693,11 @@ if (Test-Path ".\mount\Tools\Ghidra\") {
         }
     }
 }
+
+# Rebuild the menus of every source, including the build sandboxes that were
+# skipped because their tools are unchanged, so all menus use the current generator.
+$rebuilt = @(Update-ContextMenuFiles -Directory ".\downloads\dfirws" -ExcludedTools $DFIRWS_EXCLUDE_TOOLS)
+Write-DateLog "Rebuilt the context menus of $($rebuilt.Count) sources."
 
 # done.txt is used to display last update in sandbox with bginfo
 Write-Output "" > ".\downloads\done.txt"

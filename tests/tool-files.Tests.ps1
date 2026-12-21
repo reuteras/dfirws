@@ -471,3 +471,63 @@ Describe 'NetworkMiner Free capture formats' {
         $menus[0].Extension | Should -Be '.pcap'
     }
 }
+
+Describe "Update-ContextMenuFiles" {
+    BeforeAll {
+        $script:MenuDefs = @(
+            @{ Name = 'viewer'; ContextMenu = @(
+                @{ Extension = '.EVTX'; Group = 'Event logs'; Name = 'View'; Command = 'view "%1"'; Icon = 'view.exe' }
+                @{ Extension = 'directory'; Group = 'Scan'; Name = 'Scan folder'; Command = 'scan "%1"' }
+                @{ Extension = '*'; Name = 'Open'; Command = 'open "%1"'; RequiresInstall = 'Viewer' }
+            ) }
+            @{ Name = 'excluded'; ContextMenu = @(@{ Extension = '.txt'; Name = 'Hidden'; Command = 'hidden "%1"' }) }
+            @{ Name = 'plain' }
+        )
+    }
+
+    It "rebuilds the same files New-CreateToolFiles writes, from tools_<source>.json" {
+        $root = Initialize-ToolFilesWorkDir
+        $DFIRWS_EXCLUDE_TOOLS = @('excluded')
+        Push-Location $root
+        try {
+            New-CreateToolFiles -ToolDefinitions $MenuDefs -Source 'sample'
+            $dir = Join-Path $root 'downloads/dfirws'
+            $names = 'right_click_sample.reg', 'ondemand_right_click_sample_viewer.reg'
+            $before = foreach ($name in $names) { Get-Content -Raw (Join-Path $dir $name) }
+            foreach ($name in $names) { Set-Content (Join-Path $dir $name) 'stale' }
+            Set-Content (Join-Path $dir 'ondemand_right_click_sample_removed.reg') 'stale'
+
+            Update-ContextMenuFiles -Directory $dir -ExcludedTools $DFIRWS_EXCLUDE_TOOLS | Should -Be 'sample'
+
+            foreach ($i in 0..1) { Get-Content -Raw (Join-Path $dir $names[$i]) | Should -BeExactly $before[$i] }
+            Test-Path (Join-Path $dir 'ondemand_right_click_sample_removed.reg') | Should -BeFalse
+            Get-Content -Raw (Join-Path $dir 'right_click_sample.reg') | Should -Not -Match 'Hidden'
+        } finally {
+            Pop-Location
+        }
+    }
+
+    It "skips an unreadable tools file and still rebuilds the others" {
+        $root = Initialize-ToolFilesWorkDir
+        Push-Location $root
+        try {
+            New-CreateToolFiles -ToolDefinitions $MenuDefs -Source 'good'
+            $dir = Join-Path $root 'downloads/dfirws'
+            Set-Content (Join-Path $dir 'tools_broken.json') '{'
+            Update-ContextMenuFiles -Directory $dir | Should -Be 'good'
+            Test-Path (Join-Path $dir 'right_click_broken.reg') | Should -BeFalse
+        } finally {
+            Pop-Location
+        }
+    }
+}
+
+Describe "downloadFiles.ps1 -ContextMenus" {
+    It "rebuilds menus before the download steps and at the end of every run" {
+        $text = Get-Content "$PSScriptRoot/../downloadFiles.ps1" -Raw
+        $early = $text.IndexOf('if ($ContextMenus.IsPresent)')
+        $early | Should -BeGreaterThan 0
+        $early | Should -BeLessThan $text.IndexOf('if ( tasklist | Select-String')
+        $text.IndexOf('Update-ContextMenuFiles', $early + 50) | Should -BeLessThan $text.IndexOf('done.txt is used')
+    }
+}

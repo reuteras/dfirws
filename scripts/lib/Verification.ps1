@@ -77,15 +77,8 @@ function Test-GeneratedFiles {
             if ($links.Count -ne $expectedLinks.Count) { throw "Incomplete dfirws_folder_$source.ps1" }
             # Rebuild the expected registry keys and values in memory. Counts alone
             # miss a changed command or a verb moved to the wrong extension.
-            $menus = foreach ($tool in $tools) {
-                foreach ($menu in $tool.ContextMenu) {
-                    if (!$menu.Name) { throw "Invalid menu for $($tool.Name)" }
-                    $menu.Extension = $menu.Extension.ToLower()
-                    $menu | Add-Member -NotePropertyName RequiresInstall -NotePropertyValue (([string]$menu.RequiresInstall).ToLower()) -Force
-                    $menu
-                }
-            }
-            $menus = @($menus | Sort-Object RequiresInstall, Extension, Name, Command -Unique)
+            # Same entry checks as New-CreateToolFiles and Update-ContextMenuFiles.
+            $menus = Get-ContextMenuEntry -ToolDefinitions $tools -Source $source
             $groups = @('') + @($menus.RequiresInstall | Where-Object { $_ } | Sort-Object -Unique)
             foreach ($group in $groups) {
                 if ($group -and $group -notmatch '^[a-z0-9]+$') { throw "Invalid install switch $group" }
