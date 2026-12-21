@@ -80,6 +80,9 @@ $DFIRWS_PROFILES = @{
             "jadx",
             "vscode-shellcheck",
             "vscode-spell-checker",
+            "RLEAPP",
+            "VLEAPP",
+            "DLEAPP",
             # release.ps1 - Obsidian plugins (excluded with Obsidian)
             "obsidian-mitre-attack",
             "obsidian-dataview",
