@@ -150,6 +150,8 @@ $BENIGN_SAMPLE_MAP = [ordered]@{
     ".eml"                   = $SAMPLE_MAP[".eml"]
     ".mbox"                  = $SAMPLE_MAP[".mbox"]
     ".pst"                   = $SAMPLE_MAP[".pst"]
+    # No harmless OST sample yet. The PST checks that the menu command works, not OST parsing.
+    ".ost"                   = $SAMPLE_MAP[".pst"]
     ".js"                    = @("$SAMPLES\JS\Sample\sample.js")
     ".msi"                   = @("C:\downloads\7zip.msi")
     ".pcap"                  = @("$SAMPLES\pcap\Benign-HTTP\example-http.pcap")
