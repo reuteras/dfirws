@@ -265,7 +265,7 @@ if ("${WSDFIR_RIGHTCLICK}" -eq "Yes") {
 Update-SandboxProgress "Configuring text editor associations..."
 # Extensions you want
 $exts = @(
-  ".txt",".log",".md",".json",".yaml",".yml",".toml",".ini",".cfg",
+  ".txt",".log",".md",".json",".jsonl",".yaml",".yml",".toml",".ini",".cfg",
   ".xml",".css",".ts",".tsx",".lua",".c",".cpp",".h",".cs",".go",".rs",".sh"
 )
 
@@ -376,6 +376,15 @@ function Set-DefaultForExt {
   Remove-Item -Path "$fe\OpenWithProgids" -Recurse -Force -ErrorAction SilentlyContinue
 }
 
+# CSV files open in Timeline Explorer when the Zimmerman tools are included in the
+# profile, otherwise in the text editor. It is copied to Program Files later on.
+$csvViewer = $null
+if (Test-Path "${TOOLS}\Zimmerman\TimelineExplorer\TimelineExplorer.exe") {
+    $csvViewer = "${env:ProgramFiles}\TimelineExplorer\TimelineExplorer.exe"
+} else {
+    $exts += ".csv"
+}
+
 # --- Pick editor + define ProgID ---
 $ed = Resolve-Editor -sel $editorSel
 
@@ -419,6 +428,24 @@ if ($ed) {
     }
 
     Write-DateLog "Editor associations set" | Write-SetupLog
+}
+
+if ($csvViewer) {
+    $csvProgId = "WSDFIR.TimelineExplorer.File"
+    $progRoot = "HKCU:\Software\Classes\${csvProgId}"
+    New-Item -Path $progRoot -Force | Out-Null
+    Set-ItemProperty -Path $progRoot -Name "FriendlyTypeName" -Value "WSDFIR Timeline Explorer"
+    New-Item -Path "$progRoot\shell\open\command" -Force | Out-Null
+    Set-ItemProperty -Path "$progRoot\shell\open\command" -Name "(default)" -Value "`"$csvViewer`" `"%1`""
+    New-Item -Path "$progRoot\DefaultIcon" -Force | Out-Null
+    Set-ItemProperty -Path "$progRoot\DefaultIcon" -Name "(default)" -Value "`"$csvViewer`",0"
+
+    Set-DefaultForExt -ext ".csv" -progId $csvProgId
+    $removed = Remove-OtherFileHandler -Extension ".csv" -ProgId $csvProgId
+    if ($removed) {
+        Write-DateLog "Removed other handlers for .csv: $($removed -join ', ')" | Write-SetupLog
+    }
+    Write-DateLog "Default app for .csv set to Timeline Explorer" | Write-SetupLog
 }
 
 # Open HTML files in Edge. In some sandboxes the MSEdgeHTM ProgID is missing,

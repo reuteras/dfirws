@@ -112,6 +112,28 @@ exit 0
     }
 }
 
+Describe 'EVTX timeline CSV with an invalid input' {
+    It 'records Failed when EvtxECmd skips the file but exits with 0' {
+        $root = Join-Path $TestDrive 'Invalid timeline'
+        [IO.Directory]::CreateDirectory($root) | Out-Null
+        $inputFile = Join-Path $root 'Invalid event log.evtx'
+        Set-Content -LiteralPath $inputFile -Value 'fixture'
+        $parser = Join-Path $root 'fixture-parser.ps1'
+        @"
+Set-Content -LiteralPath (Join-Path `$args[3] `$args[5]) -Value 'EventId,TimeCreated'
+"`$(`$args[1]) is not an evtx file! Message: Invalid signature! Expected 'ElfFile' Skipping..."
+''
+'Processed 0 files in 0.3749 seconds'
+exit 0
+"@ | Set-Content -LiteralPath $parser
+
+        { & $export $inputFile -OutputRoot $root -Format Csv -EvtxECmd $parser } | Should -Throw '*export.log*'
+        $run = Get-ChildItem -LiteralPath $root -Directory
+        (Get-Content -LiteralPath "$($run.FullName)/run.json" -Raw | ConvertFrom-Json).Status | Should -Be 'Failed'
+        Get-Content -LiteralPath "$($run.FullName)/export.log" -Raw | Should -Match '(?s)not an evtx file.*could not read the input'
+    }
+}
+
 Describe 'Case run notes' {
     It 'appends dated notes and renders them as text in the case index' {
         $root = Join-Path $TestDrive 'Notes case'

@@ -47,6 +47,10 @@ try {
     }
     if ($manifest.ExitCode -ne 0) { throw "$($manifest.Tool) exited with code $($manifest.ExitCode)." }
     if (!(Test-Path -LiteralPath $events -PathType Leaf)) { throw "$($manifest.Tool) did not produce $outputName." }
+    # EvtxECmd exits with 0 and writes only the CSV header when it skips an invalid file.
+    if ($Format -eq 'Csv' -and (Select-String -LiteralPath $log -Pattern '^Processed 0 files\b' -Quiet)) {
+        throw 'EvtxECmd could not read the input as an EVTX file.'
+    }
     $hasRecords = if ($Format -eq 'Csv') {
         @(Get-Content -LiteralPath $events -TotalCount 2).Count -eq 2
     } else {
