@@ -7,6 +7,9 @@ function Invoke-FixtureTool {
     $process = Start-Process -FilePath $Executable -ArgumentList $Arguments -WorkingDirectory $RunDirectory -PassThru -NoNewWindow `
         -RedirectStandardOutput (Join-Path $RunDirectory 'stdout.txt') `
         -RedirectStandardError (Join-Path $RunDirectory 'stderr.txt')
+    # The sandbox runs this in Windows PowerShell 5.1, where ExitCode stays empty
+    # unless the process handle was opened before the process exited.
+    $null = $process.Handle
     try {
         if (-not $process.WaitForExit(90000)) {
             Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
@@ -36,8 +39,11 @@ foreach ($name in 'OneDriveExplorer', 'QELP') {
             Invoke-FixtureTool -Executable 'C:\Tools\OneDriveExplorer\OneDriveExplorer.exe' -RunDirectory $runDirectory -Arguments @(
                 '--SYNC_ENGINE', ('"{0}"' -f $database), '--csv', '--json', '--output-dir', ('"{0}"' -f $output)
             )
+            # The file name starts with the account name, which comes from the folder of the database.
+            $csvFiles = @(Get-ChildItem -LiteralPath $output -Filter '*_OneDrive.csv' -File)
+            if ($csvFiles.Count -ne 1) { throw "Expected one CSV file, found $($csvFiles.Count)." }
             # The OneDriveExplorer CSV starts with a JSON metadata comment.
-            $csv = @(Get-Content -LiteralPath (Join-Path $output 'SyncEngineDatabase_OneDrive.csv') |
+            $csv = @(Get-Content -LiteralPath $csvFiles[0].FullName |
                 Select-Object -Skip 1 | ConvertFrom-Csv)
             if ('hello.txt' -notin $csv.Name -or 'Documents' -notin $csv.Name) {
                 throw 'CSV is missing the synthetic file or folder.'

@@ -2610,7 +2610,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".msg"
             Name      = "msgviewer"
-            Command   = (New-ExplorerCommand 'C:\Tools\lib\msgviewer.jar $args[0]')
+            Command   = (New-ExplorerCommand 'C:\Users\WDAGUtilityAccount\Documents\tools\utils\Open-JavaViewer.ps1 MsgViewer $args[0]')
         }
     )
     Tags = @("email", "forensics")
