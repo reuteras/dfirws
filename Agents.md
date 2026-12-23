@@ -62,7 +62,9 @@ dfirws/
 │   │   └── install_zimmerman.ps1     # Runs inside Zimmerman sandbox
 │   └── utils/
 │       ├── dfirws-install.ps1     # On-demand installer (40+ switches, -List shows them)
-│       └── findtool.ps1           # Searches tools_*.json by keyword, tag or extension
+│       ├── findtool.ps1           # Searches tools_*.json by words, tag, extension or file (-Json for scripts)
+│       ├── evidence-type.ps1      # Recognizes files from their first bytes and name (no parsing)
+│       └── Invoke-Investigation.ps1  # "dfirws - Investigate" for files and folders
 │
 ├── mount/                         # Mapped into sandbox as read-only
 │   ├── Tools/                     # Extracted tool binaries

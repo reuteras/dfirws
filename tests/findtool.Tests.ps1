@@ -91,11 +91,32 @@ Describe "Get-DfirwsToolEntry" {
 }
 
 Describe "Find-DfirwsTool" {
-    It "Matches the notes and sorts equal matches by name" {
+    It "Puts a match in the tags or category before one in the notes" {
         $result = Find-DfirwsTool -Tools $script:tools -Keyword "event"
-        @($result).Count | Should -Be 2
-        $result[0].Name | Should -Be "capa"
-        $result[1].Name | Should -Be "hayabusa"
+        $result.Name | Should -Be @("hayabusa", "capa")
+    }
+
+    It "Matches every word in any order, with hyphens and plurals ignored" {
+        (Find-DfirwsTool -Tools $script:tools -Keyword "generator logs sigma").Name | Should -Be "hayabusa"
+        @(Find-DfirwsTool -Tools $script:tools -Keyword "sigma wireshark").Count | Should -Be 0
+    }
+
+    It "Adds synonyms after direct matches" {
+        (Find-DfirwsTool -Tools $script:tools -Keyword "eventlog").Name | Should -Contain "hayabusa"
+        $example = @(
+            [pscustomobject]@{ Name = "a"; Notes = "Reads credential stores." }
+            [pscustomobject]@{ Name = "b"; Notes = "Reads password stores." }
+        )
+        (Find-DfirwsTool -Tools $example -Keyword "password").Name | Should -Be @("b", "a")
+    }
+
+    It "Matches short words as whole words" {
+        $example = @(
+            [pscustomobject]@{ Name = "jsdom"; Notes = "" }
+            [pscustomobject]@{ Name = "other"; Notes = "Reads JSON and the BIOS." }
+        )
+        (Find-DfirwsTool -Tools $example -Keyword "js").Name | Should -Be "jsdom"
+        @(Find-DfirwsTool -Tools $example -Keyword "ios").Count | Should -Be 0
     }
 
     It "Puts a name match first" {
@@ -180,5 +201,32 @@ Describe 'findtool evidence path' {
         $lines | Should -Contain '  Action: hayabusa (included in profile)'
         $legacy = & $scriptPath -Path $script:fixtureDir -Extension evtx
         ($legacy -join ' ') | Should -Match 'hayabusa'
+    }
+
+    It 'uses the content of a renamed file' {
+        $file = Join-Path $TestDrive 'notes.txt'
+        [IO.File]::WriteAllText($file, "ElfFile$([char]0)")
+        $lines = & (Join-Path $PSScriptRoot '../setup/utils/findtool.ps1') -Path $file -ToolsJsonPath $script:fixtureDir
+        $lines | Should -Contain "WARNING: The content is 'Windows event log (EVTX)', but the extension is .txt."
+        $lines | Should -Contain '  Action: hayabusa (included in profile)'
+    }
+
+    It 'returns JSON with the query, the file and the tools' {
+        $file = Join-Path $TestDrive 'System.evtx'
+        [IO.File]::WriteAllText($file, "ElfFile$([char]0)")
+        $scriptPath = Join-Path $PSScriptRoot '../setup/utils/findtool.ps1'
+        $result = & $scriptPath -Path $file -ToolsJsonPath $script:fixtureDir -Json | ConvertFrom-Json
+        $result.File.Category | Should -Be 'EventLog'
+        $result.Tools[0].Name | Should -Be 'hayabusa'
+        $result.Tools[0].Actions[0].Extension | Should -Be '.evtx'
+        $none = & $scriptPath no such tool -ToolsJsonPath $script:fixtureDir -Json | ConvertFrom-Json
+        $none.Query.Keyword | Should -Be 'no such tool'
+        @($none.Tools).Count | Should -Be 0
+    }
+
+    It 'lists the actions in right-click.reg' {
+        $menus = (Get-DfirwsMenuTool).ContextMenu
+        ($menus | Where-Object Extension -eq '.plist').Name | Should -Be 'Display as JSON'
+        ($menus | Where-Object Name -like 'Triage folder*').Group | Should -Be 'Inventory'
     }
 }

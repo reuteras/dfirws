@@ -936,9 +936,9 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".reg", ".dat", ".hiv")
+    FileExtensions = @(".reg", ".dat", ".hiv", ".hve")
     ContextMenu = @(
-        foreach ($extension in @(".dat", ".hiv")) {
+        foreach ($extension in @(".dat", ".hiv", ".hve")) {
             @{
                 Extension = $extension
                 Name      = "regipy (hive plugins to JSON)"
@@ -2197,8 +2197,14 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".rtf", ".docm", ".dot", ".dotm", ".dotx", ".xlsm", ".xlt", ".xltm", ".xltx", ".pptm", ".pot", ".potm", ".potx")
+    FileExtensions = @(".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".rtf", ".docm", ".dot", ".dotm", ".dotx", ".xlsm", ".xlt", ".xltm", ".xltx", ".pptm", ".pot", ".potm", ".potx", ".vbs")
     ContextMenu = @(
+        # olevba also reads VBA and VBScript source.
+        @{
+            Extension = ".vbs"
+            Name      = "olevba"
+            Command   = (New-ExplorerCommand 'C:\venv\bin\olevba.exe $args[0]')
+        }
         @{
             Extension = "*"
             Group     = "View"
