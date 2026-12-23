@@ -107,13 +107,13 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".js"
             Name      = "box-js (results to readwrite)"
-            Command   = (New-ExplorerCommand 'C:\Tools\node\box-js.cmd --preprocess --no-kill --no-shell-error --timeout 60 --output-dir C:\Users\WDAGUtilityAccount\Desktop\readwrite $args[0]')
+            Command   = (New-ExplorerCommand 'C:\Tools\node\box-js.cmd --preprocess --no-kill --no-shell-error --timeout 60 --prepended-code default --output-dir C:\Users\WDAGUtilityAccount\Desktop\readwrite $args[0]')
         }
     )
     Tags = @("malware-analysis", "javascript", "dynamic-analysis", "deobfuscation")
     Notes = "A tool for studying JavaScript malware."
     Tips = "Emulates JScript and WScript malware and logs dropped files, URLs, shell commands and ActiveX use. Use --loglevel debug when a sample exits early, --no-kill to continue past errors and --timeout to give long sleeps a chance."
-    Usage = "box-js <sample.js> --output-dir <dir>"
+    Usage = "box-js <sample.js> --prepended-code default --output-dir <dir>"
     SampleCommands = @()
     SampleFiles = @()
     Dependencies = @("nodejs")

@@ -628,7 +628,7 @@ function ConvertTo-TestCommand {
 # msoffcrypto-tool -t exits 1 for a file that is not encrypted, ExifTool exits 1 when
 # some files in a folder have no metadata it can read, Sigcheck exits 1 for an unsigned
 # file and PQSee exits 1 when a capture has no TLS, SSH, X.509 or DNSSEC records.
-$INFO_EXIT_CODES = @("mraptor.exe", "oledump.py", "olevba.exe", "oleid.exe", "rtfobj.exe", "onedump.py", "pdfid.py", "box-js.cmd", "msoffcrypto-tool.exe", "exiftool.exe", "sigcheck64.exe", "pqsee.exe")
+$INFO_EXIT_CODES = @("mraptor.exe", "oledump.py", "olevba.exe", "oleid.exe", "rtfobj.exe", "onedump.py", "pdfid.py", "msoffcrypto-tool.exe", "exiftool.exe", "sigcheck64.exe", "pqsee.exe")
 
 # The test is started by start_sandbox.ps1 before the Python installer added .PY to
 # PATHEXT. Without it pwsh opens a .py menu command in a new window through the file

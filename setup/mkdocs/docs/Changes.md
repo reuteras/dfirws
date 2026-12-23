@@ -7,6 +7,7 @@ This changelog is for changes affecting the usage of the **dfirws** sandbox. Mos
 - New script `scripts\Invoke-SandboxTest.ps1` for development. It keeps an offline sandbox open and runs menu, shortcut and fixture tests or single commands in it, without a full `-Verify`. See *Faster tests in a running sandbox* in the README.
 - `downloadFiles.ps1` closes only the build sandbox it opened, if it can identify its window, and does not run at the same time as a test sandbox.
 - `sync_to_usb.ps1` updates the sync scripts on the USB drive from the workspace and restarts if it was itself updated. Copy the new version to the drive by hand once.
+- Fixed the right-click menu **box-js**, which stopped with `dynamicOnclickHandlers is not defined` for every script. On the command line, run `box-js` with `--prepended-code default`.
 
 ## 2026-12-21
 
