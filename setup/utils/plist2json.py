@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Print a property list (binary or XML) as JSON. Dates are UTC, data is Base64."""
 
 import base64

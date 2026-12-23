@@ -50,19 +50,20 @@ BeforeAll {
 }
 
 Describe 'Get-EvidenceType' {
+    # Escapes instead of real control characters: the test data is written to an XML report.
     It 'recognizes <type> by content without an extension' -ForEach @(
-        @{ text = "ElfFile`0"; type = 'Windows event log (EVTX)'; search = '.evtx' }
-        @{ text = "SQLite format 3`0"; type = 'SQLite database'; search = '.sqlite' }
-        @{ text = "$([char]0x7F)ELF"; type = 'ELF executable'; search = '.elf' }
+        @{ text = 'ElfFile\x00'; type = 'Windows event log (EVTX)'; search = '.evtx' }
+        @{ text = 'SQLite format 3\x00'; type = 'SQLite database'; search = '.sqlite' }
+        @{ text = '\x7FELF'; type = 'ELF executable'; search = '.elf' }
         @{ text = '%PDF-1.7'; type = 'PDF document'; search = '.pdf' }
-        @{ text = "$([char]0xCA)$([char]0xFE)$([char]0xBA)$([char]0xBE)`0`0`0$([char]52)"; type = 'Java class'; search = '.class' }
-        @{ text = "$([char]0xCA)$([char]0xFE)$([char]0xBA)$([char]0xBE)`0`0`0$([char]2)"; type = 'Mach-O universal executable'; search = '.macho' }
-        @{ text = "PK$([char]3)$([char]4)" + ('x' * 26) + '[Content_Types].xml ppt/'; type = 'Office document (Open XML)'; search = '.pptx' }
-        @{ text = ("`0" * 4) + "$([char]0xEF)$([char]0xCD)$([char]0xAB)$([char]0x89)"; type = 'ESE database'; search = '.edb' }
-        @{ text = ("`0" * 257) + 'ustar'; type = 'Tar archive'; search = '.tar' }
-        @{ text = ("`0" * 32769) + 'CD001'; type = 'ISO 9660 image'; search = '.iso' }
+        @{ text = '\xCA\xFE\xBA\xBE\x00\x00\x00\x34'; type = 'Java class'; search = '.class' }
+        @{ text = '\xCA\xFE\xBA\xBE\x00\x00\x00\x02'; type = 'Mach-O universal executable'; search = '.macho' }
+        @{ text = 'PK\x03\x04xxxxxxxxxxxxxxxxxxxxxxxxxx\[Content_Types].xml ppt/'; type = 'Office document (Open XML)'; search = '.pptx' }
+        @{ text = '\x00\x00\x00\x00\xEF\xCD\xAB\x89'; type = 'ESE database'; search = '.edb' }
+        @{ zeros = 257; text = 'ustar'; type = 'Tar archive'; search = '.tar' }
+        @{ zeros = 32769; text = 'CD001'; type = 'ISO 9660 image'; search = '.iso' }
     ) {
-        $result = Get-EvidenceType (New-Evidence 'sample' $text)
+        $result = Get-EvidenceType (New-Evidence 'sample' (([string][char]0 * [int]$zeros) + [regex]::Unescape($text)))
         $result.Type | Should -Be $type
         $result.SearchExtensions[0] | Should -Be $search
         $result.Warnings | Should -BeNullOrEmpty
@@ -90,12 +91,12 @@ Describe 'Get-EvidenceType' {
 
     It 'does not warn about ordinary files' -ForEach @(
         @{ name = 'readme.txt'; text = 'hello' }, @{ name = 'setup.log'; text = 'started' }, @{ name = 'app.config.json'; text = '{}' }
-        @{ name = 'cache.db'; text = "SQLite format 3`0" }, @{ name = 'book.docx'; text = "PK$([char]3)$([char]4)" }
-        @{ name = 'setup.msi'; text = "$([char]0xD0)$([char]0xCF)$([char]0x11)$([char]0xE0)$([char]0xA1)$([char]0xB1)$([char]0x1A)$([char]0xE1)" }
-        @{ name = 'SYSTEM.LOG1'; text = 'regf' }, @{ name = 'edb.log'; text = "`0`u{1}" }
-        @{ name = 'unknown.bin'; text = "`0`u{1}`u{2}" }
+        @{ name = 'cache.db'; text = 'SQLite format 3\x00' }, @{ name = 'book.docx'; text = 'PK\x03\x04' }
+        @{ name = 'setup.msi'; text = '\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1' }
+        @{ name = 'SYSTEM.LOG1'; text = 'regf' }, @{ name = 'edb.log'; text = '\x00\x01' }
+        @{ name = 'unknown.bin'; text = '\x00\x01\x02' }
     ) {
-        (Get-EvidenceType (New-Evidence $name $text)).Warnings | Should -BeNullOrEmpty
+        (Get-EvidenceType (New-Evidence $name ([regex]::Unescape($text)))).Warnings | Should -BeNullOrEmpty
     }
 
     It 'uses well-known names only when the content agrees' {
@@ -123,7 +124,8 @@ Describe 'Get-EvidenceType' {
 Describe 'Invoke-Investigation' {
     It 'reports a renamed program without checking the signature' {
         $file = New-Evidence "Analyst's [1]/notes.txt" (Get-PeText)
-        Mock Get-AuthenticodeSignature { throw 'must not be called' }
+        # The command exists only on Windows.
+        if ($IsWindows) { Mock Get-AuthenticodeSignature { throw 'must not be called' } }
         $result = Invoke-TestInvestigation $file
         $result.Manifest.Status | Should -Be 'Completed'
         $result.Manifest.InputPath | Should -Be $file
@@ -131,7 +133,7 @@ Describe 'Invoke-Investigation' {
         $result.Report.Hashes.SHA256 | Should -Be (Get-FileHash -LiteralPath $file).Hash
         $result.Report.Tools[0].Name | Should -Be 'pe tool'
         ($result.Lines -join "`n") | Should -Match 'the extension is \.txt'
-        Should -Not -Invoke Get-AuthenticodeSignature
+        if ($IsWindows) { Should -Not -Invoke Get-AuthenticodeSignature }
     }
 
     It 'calculates the known hashes of a file' {
