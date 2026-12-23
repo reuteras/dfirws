@@ -179,6 +179,7 @@ $BENIGN_SAMPLE_MAP = [ordered]@{
     ".bin"                   = @("$MUSEUM\NTFSArtifacts\J\Server2022\APTSimulatorVM\`$J")
     ".dat"                   = @("$MUSEUM\Amcache\Win2012R2\StolenSzechuan\Amcache.hve")
     ".hiv"                   = @("$MUSEUM\Amcache\Win2012R2\StolenSzechuan\Amcache.hve")
+    ".hve"                   = @("$MUSEUM\Amcache\Win2012R2\StolenSzechuan\Amcache.hve")
     ".asc"                   = @("$SAMPLES\GPG\Sample\message.txt.asc")
     ".sig"                   = @("$SAMPLES\GPG\Sample\message.txt.sig")
     ".pgp"                   = @("$SAMPLES\GPG\Sample\message.txt.pgp")
@@ -322,6 +323,13 @@ function Get-SampleFile {
         ".yml" = "case: 1"
         ".xml" = "<case>1</case>"
         ".toml" = "case = 1"
+        ".bat" = "@echo http://example.test/sample"
+        ".hta" = '<html><script language="VBScript">'' http://example.test/sample</script></html>'
+        ".html" = '<html><a href="http://example.test/sample">sample</a></html>'
+        ".ps1" = 'Write-Output "http://example.test/sample"'
+        ".vbs" = 'WScript.Echo "http://example.test/sample"'
+        ".reg" = "Windows Registry Editor Version 5.00`r`n`r`n[HKEY_CURRENT_USER\Software\Sample]`r`n`"Url`"=`"http://example.test/sample`""
+        ".plist" = '<?xml version="1.0"?><!DOCTYPE plist><plist version="1.0"><dict><key>case</key><integer>1</integer></dict></plist>'
     }
     if ($textSamples.ContainsKey($Extension)) {
         $file = Join-Path $OUT_DIR "Analyst's sample $Extension"
@@ -443,6 +451,17 @@ function Get-MenuVerb {
             $label = [string](Get-ItemProperty -LiteralPath $key.PSPath -ErrorAction SilentlyContinue).MUIVerb
             $group = if ($label -match ': (.+)$') { $Matches[1] } else { '' }
             $roots += [PSCustomObject]@{ Extension = $menu.Extension; Key = "$($key.PSPath)\shell"; Group = $group }
+        }
+    }
+    # "dfirws - Investigate" is a command without a submenu.
+    foreach ($menu in $splitMenus) {
+        $key = "$($menu.Shell)\dfirws_investigate"
+        if (!(Test-Path -LiteralPath $key)) { continue }
+        [PSCustomObject]@{
+            Extension = $menu.Extension
+            Group     = ''
+            Name      = (Get-ItemProperty -LiteralPath $key).MUIVerb
+            Command   = (Get-ItemProperty -LiteralPath "$key\command" -ErrorAction SilentlyContinue).'(default)'
         }
     }
     $roots += [PSCustomObject]@{ Extension = "hash"; Key = "Registry::HKEY_CLASSES_ROOT\*\shell\hash\shell" }
@@ -738,6 +757,25 @@ function Invoke-TerminalVerb {
             return 'FAIL (incorrect folder triage results)'
         }
         return 'OK (folder triage reports checked)'
+    }
+    if ($Program -like '*\Invoke-Investigation.ps1') {
+        $runs = @($newEntries -like 'investigate-*')
+        if ($runs.Count -ne 1) { return 'FAIL (expected one investigation)' }
+        $run = Join-Path $WORK_DIR $runs[0]
+        $manifest = Get-Content -LiteralPath (Join-Path $run 'run.json') -Raw -ErrorAction Stop | ConvertFrom-Json
+        $report = Get-Content -LiteralPath (Join-Path $run 'report.json') -Raw -ErrorAction Stop | ConvertFrom-Json
+        $correct = if (Test-Path -LiteralPath $Sample -PathType Container) {
+            $files = @(Get-ChildItem -LiteralPath $Sample -File -Recurse -Force)
+            $report.FileCount -eq $files.Count -and
+                @(Import-Csv -LiteralPath (Join-Path $run 'evidence.csv') -ErrorAction Stop).Count -eq $files.Count
+        } else {
+            $report.Signature -eq 'Not checked' -and
+                $report.Hashes.SHA256 -eq (Get-FileHash -LiteralPath $Sample -Algorithm SHA256).Hash
+        }
+        if (!$correct -or $manifest.Status -ne 'Completed' -or $manifest.InputPath -ne $Sample) {
+            return 'FAIL (incorrect investigation results)'
+        }
+        return 'OK (investigation report checked)'
     }
     if ($Program -like '*\Export-EvtxRun.ps1') {
         $runs = @($newEntries -like 'evtx-export-*')

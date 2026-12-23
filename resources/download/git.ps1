@@ -954,7 +954,8 @@ $TOOL_DEFINITIONS += @{
     )
     InstallVerifyCommand = ""
     Verify = @()
-    FileExtensions = @()
+    FileExtensions = @(".ps1")
+    ContextMenuSkipReason = "Runs parts of the script to deobfuscate it."
     Tags = @("powershell", "deobfuscation", "malware-analysis")
     Notes = "PowerDecode is a PowerShell-based tool that allows to deobfuscate PowerShell scripts obfuscated across multiple layers. The tool performs code dynamic analysis, extracting malware hosting URLs and checking http response.It can also detect if the malware attempts to inject shellcode into memory."
     Tips = "Deobfuscates layered PowerShell and extracts URLs and shellcode. Run it in the offline sandbox so URL checks fail safely, or in the network sandbox if you want live HTTP responses; deobshell is the AST based alternative."
@@ -1427,7 +1428,8 @@ $TOOL_DEFINITIONS += @{
     )
     InstallVerifyCommand = ""
     Verify = @()
-    FileExtensions = @()
+    FileExtensions = @(".ps1")
+    ContextMenuSkipReason = "Takes several steps on the command line."
     Tags = @("powershell", "deobfuscation", "malware-analysis")
     Notes = "Powershell script deobfuscation using AST in Python."
     Tips = "Rebuilds obfuscated PowerShell from its AST. Use it after PowerDecode when a script relies on string concatenation and format operators; output goes to stdout so redirect it to a file."

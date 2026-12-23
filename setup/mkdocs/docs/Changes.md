@@ -4,6 +4,9 @@ This changelog is for changes affecting the usage of the **dfirws** sandbox. Mos
 
 ## 2026-12-23
 
+- New right-click menu **dfirws - Investigate** for files and folders. For a file it shows the real type, hashes, Mark of the Web, warnings (wrong or double extension) and matching tools. For a folder it groups the files by kind of evidence in a suggested order of work. It does not open or run the evidence. The signature is only checked with `Invoke-Investigation.ps1 <file> -CheckSignature`.
+- **findtool** matches every word (`findtool deobfuscate javascript`), knows common synonyms (`eventlog`, `lateral movement`) and puts the best matches first. `findtool -Path <file>` recognizes files by content and name, also without an extension, and `-Json` returns JSON.
+- New right-click entries: **Indicators** for `.bat`, `.hta`, `.html`, `.ps1`, `.reg` and `.vbs`, **olevba** for `.vbs`, **regipy** for `.hve` and **Display as JSON** for `.plist`.
 - New script `scripts\Invoke-SandboxTest.ps1` for development. It keeps an offline sandbox open and runs menu, shortcut and fixture tests or single commands in it, without a full `-Verify`. See *Faster tests in a running sandbox* in the README.
 - `downloadFiles.ps1` closes only the build sandbox it opened, if it can identify its window, and does not run at the same time as a test sandbox.
 - `sync_to_usb.ps1` updates the sync scripts on the USB drive from the workspace and restarts if it was itself updated. Copy the new version to the drive by hand once.

@@ -144,7 +144,8 @@ foreach ($ip in $ips) {
 
 Describe 'Indicator menu' {
     It 'registers extract and enrich actions for <ext>' -ForEach @(
-        @{ ext = '.txt' }, @{ ext = '.log' }, @{ ext = '.csv' }
+        @{ ext = '.txt' }, @{ ext = '.log' }, @{ ext = '.csv' }, @{ ext = '.ps1' }, @{ ext = '.vbs' }
+        @{ ext = '.bat' }, @{ ext = '.hta' }, @{ ext = '.html' }, @{ ext = '.reg' }
     ) {
         $reg = Get-Content "$PSScriptRoot/../setup/reg/right-click.reg"
         $key = "HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\$ext\shell\dfirws\shell\group-Indicators\shell"
