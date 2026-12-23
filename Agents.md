@@ -87,8 +87,11 @@ dfirws/
 │   ├── Get-DotNetToolVersions.ps1 # Reports which .NET runtime each downloaded tool needs
 │   ├── Get-JavaToolVersions.ps1   # Reports which Java version each jar (and Ghidra) needs
 │   ├── Get-PythonToolVersions.ps1 # Reports which Python versions each venv and project can move to
+│   ├── Invoke-SandboxTest.ps1     # Runs tests in a sandbox that stays open (wsb exec)
 │   └── lib/
-│       └── Get-ToolDefinitionAst.ps1  # Shared static AST parser (never executes scripts)
+│       ├── Get-ToolDefinitionAst.ps1  # Shared static AST parser (never executes scripts)
+│       ├── SandboxLock.ps1        # Lock shared by downloadFiles.ps1 and Invoke-SandboxTest.ps1
+│       └── SandboxTest.ps1        # Functions for Invoke-SandboxTest.ps1
 ├── tests/
 │   ├── changelog.Tests.ps1        # Pester tests for changelog.ps1 (runs in CI)
 │   ├── tool-files.Tests.ps1       # Pester tests for generated files (runs in CI)
@@ -303,6 +306,22 @@ The analysis sandbox runs **offline**. It:
 | `C:\enrichment\` | Threat intel data (read-only) |
 | `C:\local\` | User configuration (read-only) |
 | `Desktop\readwrite\` | User working directory (read-write) |
+
+## Testing in a Running Sandbox
+
+Use `scripts/Invoke-SandboxTest.ps1` to test changes without a full `-Verify`:
+`-Start`, then `-Test menus -Filter "*.evtx*"`, `-Test shortcuts`, `-Test fixtures`
+or `-Command "<PowerShell>"`, and `-Stop` when done. It returns the exit code of the
+test and prints the output, which is also saved in `tmp\sandbox-test\runs\`.
+
+- `setup/` is mapped live. Restart after changes to tools, `start_sandbox.ps1` or
+  registry fragments.
+- Only one sandbox can run at a time. Never start one with `wsb` or a `.wsb` file
+  directly while `downloadFiles.ps1` runs: its build sandbox then fails and the run
+  waits for hours. The script checks this with `tmp\sandbox.lock`.
+- `wsb exec` returns no output, and its own exit code is 0 when the command fails.
+  `setup/utils/run-sandbox-job.ps1` saves the output inside the sandbox.
+- `wsb exec --run-as ExistingLogin` works only while the sandbox window is open.
 
 ## Documentation Pipeline
 

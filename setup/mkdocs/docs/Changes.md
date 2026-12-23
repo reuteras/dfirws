@@ -2,6 +2,12 @@
 
 This changelog is for changes affecting the usage of the **dfirws** sandbox. Most updates to installed tools will not be listed here.
 
+## 2026-12-23
+
+- New script `scripts\Invoke-SandboxTest.ps1` for development. It keeps an offline sandbox open and runs menu, shortcut and fixture tests or single commands in it, without a full `-Verify`. See *Faster tests in a running sandbox* in the README.
+- `downloadFiles.ps1` closes only the build sandbox it opened, if it can identify its window, and does not run at the same time as a test sandbox.
+- `sync_to_usb.ps1` updates the sync scripts on the USB drive from the workspace and restarts if it was itself updated. Copy the new version to the drive by hand once.
+
 ## 2026-12-21
 
 - New setting `WSDFIR_WIRESHARK_PROFILES` in `config.txt`. It is `Yes` by default, so `dfirws-install.ps1 -Wireshark` installs the Wireshark profiles that come with **dfirws** as before. Set `$WSDFIR_WIRESHARK_PROFILES="No"` in `local\config.txt` to only install your own profiles from `local\wireshark\profiles`. A `config.txt` without the setting works as `Yes`.

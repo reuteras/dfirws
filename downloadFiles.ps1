@@ -444,6 +444,15 @@ if (! $AllowCurlAlias.IsPresent) {
 # Ensure configuration exists for rclone
 rclone.exe config touch | Out-Null
 
+# Keep Invoke-SandboxTest.ps1 from starting a sandbox until this run ends. Do not wrap
+# the run in try/finally: errors that it now continues after would then stop it.
+. "$PSScriptRoot\scripts\lib\SandboxLock.ps1"
+$sandboxLock = Enter-SandboxLock -Root $PSScriptRoot
+if (!$sandboxLock) {
+    Write-DateLog "Another download or a test sandbox start is running, or a stopped download has not released tmp\sandbox.lock. Close its PowerShell window."
+    Exit 1
+}
+
 if ( tasklist | Select-String "(WindowsSandboxClient|WindowsSandboxRemote)" ) {
     Write-DateLog "Sandbox can't be running while updating."
     Exit 1
@@ -745,6 +754,8 @@ if ($ClamScan.IsPresent -and $YaraScan.IsPresent) {
     .\resources\download\yarascan.ps1 | Out-Null
     Write-DateLog "YARA scan done."
 }
+
+$sandboxLock.Dispose()
 
 } # end if (-not $ShowErrors.IsPresent)
 
