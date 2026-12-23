@@ -60,8 +60,9 @@ if (Test-Path -Path "C:\Tools\msys64\usr\bin\bash.exe") {
     & "C:\Tools\msys64\usr\bin\bash.exe" -lc 'pacman --noconfirm -Sy' 2>&1 | ForEach-Object{ "$_" } >> "C:\log\msys2.txt"
     $MSYS2_PENDING = @(& "C:\Tools\msys64\usr\bin\bash.exe" -lc 'pacman -Qqu' 2>$null)
     # A runtime update applied in place by an earlier run leaves the db ahead of the DLL on
-    # disk; -Qkk detects that through the package mtree checksums.
-    $MSYS2_RUNTIME_BROKEN = [bool](& "C:\Tools\msys64\usr\bin\bash.exe" -lc 'pacman -Qkk msys2-runtime' 2>&1 | ForEach-Object{ "$_" } | Select-String -Pattern "msys-2\.0\.dll" -Quiet)
+    # disk; -Qkk detects that through the package mtree checksums. The modification time
+    # always differs after the copy to C:\Tools, so it says nothing about the content.
+    $MSYS2_RUNTIME_BROKEN = [bool](& "C:\Tools\msys64\usr\bin\bash.exe" -lc 'pacman -Qkk msys2-runtime' 2>&1 | ForEach-Object{ "$_" } | Select-String -Pattern "msys-2\.0\.dll(?! \(Modification time mismatch\))" -Quiet)
     if (($MSYS2_PENDING -contains "msys2-runtime") -or ($MSYS2_PENDING -contains "bash") -or $MSYS2_RUNTIME_BROKEN) {
         Write-DateLog "msys2-runtime or bash update pending, or runtime mismatch, reinstalling MSYS2." 2>&1 | ForEach-Object{ "$_" } >> "C:\log\msys2.txt"
         Write-Output "msys2-runtime or bash update pending, reinstalling MSYS2."
