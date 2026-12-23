@@ -17,7 +17,7 @@ $env:MSYSTEM = 'UCRT64'
 
 # Explicitly installed packages - also used for changelog version tracking.
 $MSYS2_PACKAGES = @(
-    "bc", "binutils", "cpio", "expect", "git", "gnu-netcat",
+    "bc", "binutils", "cpio", "expect", "git", "openbsd-netcat",
     "mingw-w64-ucrt-x86_64-autotools", "mingw-w64-ucrt-x86_64-cmake",
     "mingw-w64-ucrt-x86_64-gcc", "mingw-w64-ucrt-x86_64-make",
     "mingw-w64-ucrt-x86_64-toolchain", "nasm", "ncurses", "ncurses-devel",
@@ -31,6 +31,22 @@ $MSYS2_PACKAGES = @(
 function Remove-RussianMirrors {
     param([string]$Bash)
     & $Bash -lc "sed -i -E '/^[[:space:]]*Server[[:space:]]*=[[:space:]]*https?:\/\/[^\/]*\.ru([:\/]|$)/d' /etc/pacman.d/mirrorlist.*" 2>&1 | ForEach-Object{ "$_" } >> "C:\log\msys2.txt"
+}
+
+# pacman installs nothing when one of the packages or groups does not exist. Report those
+# that MSYS2 has removed or renamed, and return the rest.
+function Get-AvailableMsys2Package {
+    param([string]$Bash, [string[]]$Packages)
+    $available = @(& $Bash -lc "pacman -Slq; pacman -Sg" 2>$null | ForEach-Object { "$_".Trim() })
+    # Leave the error to pacman if the package lists could not be read.
+    if ($available.Count -eq 0) { return $Packages }
+    foreach ($package in $Packages) {
+        if ($available -ccontains $package) {
+            $package
+        } else {
+            Write-DateLog "WARNING: MSYS2 package $package does not exist anymore, skipping it. Update install_msys2.ps1." 2>&1 | ForEach-Object{ "$_" } >> "C:\log\msys2.txt"
+        }
+    }
 }
 
 # An msys2-runtime update cannot be applied in place: pacman itself has msys-2.0.dll
@@ -60,6 +76,10 @@ if (Test-Path -Path "C:\Tools\msys64\usr\bin\bash.exe") {
     Write-DateLog "MSYS2 already installed, updating." 2>&1 | ForEach-Object{ "$_" } >> "C:\log\msys2.txt"
     Write-Output "MSYS2 already installed, updating."
     & "C:\Tools\msys64\usr\bin\bash.exe" -lc 'pacman --noconfirm -Syuu' 2>&1 | ForEach-Object{ "$_" } >> "C:\log\msys2.txt"
+    # Add packages that are new in the list or missing after a failed installation.
+    $MSYS2_AVAILABLE = @(Get-AvailableMsys2Package -Bash "C:\Tools\msys64\usr\bin\bash.exe" -Packages $MSYS2_PACKAGES)
+    & "C:\Tools\msys64\usr\bin\bash.exe" -lc "pacman --noconfirm -S --needed --quiet $($MSYS2_AVAILABLE -join ' ')" 2>&1 |
+        ForEach-Object{ "$_" } | Where-Object { $_ -notmatch "is up to date -- skipping" } >> "C:\log\msys2.txt"
     Save-Msys2Metadata -Packages $MSYS2_PACKAGES 2>&1 | ForEach-Object{ "$_" } >> "C:\log\msys2.txt"
     Write-DateLog "MSYS2 update done." 2>&1 | ForEach-Object{ "$_" } >> "C:\log\msys2.txt"
     Write-Output "MSYS2 update done."
@@ -93,7 +113,8 @@ if (Test-Path -Path "C:\Tools\msys64\usr\bin\bash.exe") {
     Start-Sleep -Seconds 3
     Remove-RussianMirrors -Bash $MSYS2_BASH
     & $MSYS2_BASH -lc 'pacman --noconfirm -Syuu' 2>&1 | ForEach-Object{ "$_" } >> "C:\log\msys2.txt"
-    & $MSYS2_BASH -lc "pacman --noconfirm -Syu $($MSYS2_PACKAGES -join ' ')" 2>&1 | ForEach-Object{ "$_" } >> "C:\log\msys2.txt"
+    $MSYS2_AVAILABLE = @(Get-AvailableMsys2Package -Bash $MSYS2_BASH -Packages $MSYS2_PACKAGES)
+    & $MSYS2_BASH -lc "pacman --noconfirm -Syu $($MSYS2_AVAILABLE -join ' ')" 2>&1 | ForEach-Object{ "$_" } >> "C:\log\msys2.txt"
     & $MSYS2_BASH -lc 'gpgconf --kill all' 2>&1 | ForEach-Object{ "$_" } >> "C:\log\msys2.txt"
     Get-Process | Where-Object { try { $_.MainModule.FileName -like "${MSYS2_LOCAL}\*" } catch { $false } } | Stop-Process -Force -ErrorAction SilentlyContinue
     Start-Sleep -Seconds 3
