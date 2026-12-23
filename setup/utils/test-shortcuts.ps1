@@ -31,4 +31,5 @@ $results = @(
     }
 )
 $results | Export-Csv C:\log\shortcut-results.csv -NoTypeInformation -Encoding utf8
+$results | Where-Object Status -like 'FAIL*' | ForEach-Object { "$($_.Status): $($_.Name) -> $($_.Program)" }
 if ($results.Status -like 'FAIL*') { exit 1 }

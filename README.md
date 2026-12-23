@@ -160,6 +160,19 @@ The host prints stage changes and polls `log/verify-progress.txt` every five sec
 
 Check `log/verify.txt` and `log/verify-summary.json` for results. The same directory contains `metadata-validation.txt`, `menu-coverage.json`, `pester-results.xml`, `pester-output.txt`, `shortcut-results.csv`, `context-menu-results.csv`, `menu-output.txt` and the runtime reports.
 
+#### Faster tests in a running sandbox
+
+`scripts\Invoke-SandboxTest.ps1` keeps one offline sandbox open so that you can repeat tests without a new setup. It uses `wsb.exe`, which is included with Windows Sandbox in current versions of Windows 11.
+
+```PowerShell
+.\scripts\Invoke-SandboxTest.ps1 -Start                          # Start and wait for setup
+.\scripts\Invoke-SandboxTest.ps1 -Test menus -Filter "*.evtx*"   # Or: shortcuts, fixtures
+.\scripts\Invoke-SandboxTest.ps1 -Command "hayabusa.exe help"    # Any PowerShell command
+.\scripts\Invoke-SandboxTest.ps1 -Stop
+```
+
+The exit code is the exit code of the test. Output is saved in `tmp\sandbox-test\runs`. Changes to scripts in `setup\` are visible at once. Restart the sandbox after changes to tools, `start_sandbox.ps1` or registry files. Without `-InstallAll` on `-Start`, tools that are installed on demand are missing: `menus` accepts that, but `shortcuts` reports their links as failed. Keep the sandbox window open, and stop the sandbox before you run `downloadFiles.ps1`. Run `-Verify` for the complete check.
+
 If you like to cache a local copy of Visual Studio Build Tools you can run. **Important: The Visual Studio Build Tools downloader runs on the host and not in a sandbox!**
 
 ```PowerShell

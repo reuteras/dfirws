@@ -911,7 +911,7 @@ function Wait-Sandbox {
         Start-Sleep -Seconds 5
     }
 
-    Stop-Sandbox
+    Stop-Sandbox -WSBPath $WSBPath
 
     if (Test-Path -Path $WSBPath) {
         Remove-Item -Force $WSBPath | Out-Null
@@ -953,8 +953,13 @@ function Test-ToolIncluded {
 function Stop-Sandbox {
     [CmdletBinding(SupportsShouldProcess)]
     param (
+        [Parameter(Mandatory=$True)] [string]$WSBPath
     )
-    Stop-Process -Name WindowsSandboxClient -Force -ErrorAction SilentlyContinue
-    Stop-Process -Name WindowsSandboxRemoteSession -Force -ErrorAction SilentlyContinue
+    # Close only the window opened from this file. Fall back to all windows if none matches.
+    $name = "\$(Split-Path -Leaf $WSBPath)"
+    $windows = @(Get-CimInstance Win32_Process -Filter "Name='WindowsSandboxRemoteSession.exe' or Name='WindowsSandboxClient.exe'" -ErrorAction SilentlyContinue)
+    $own = @($windows | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($name) })
+    if ($own) { $windows = $own }
+    $windows | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
     Start-Sleep 5
 }

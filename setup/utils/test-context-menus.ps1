@@ -42,6 +42,10 @@
     For each terminal verb that does not pass, its log and the files it wrote
     (up to 10 MB each) are copied to C:\log\context-menu-logs\.
 
+.PARAMETER AllowMissingOnDemand
+    Use with -Automated: menus for tools installed on demand may be missing.
+    For a sandbox where install_all.ps1 has not run.
+
 .PARAMETER ExpectNone
     Use with WSDFIR_RIGHTCLICK="No": passes when no dfirws verbs are found.
 
@@ -61,6 +65,7 @@ param (
     [string]$Filter = "*",
     [switch]$ExpectNone,
     [switch]$Automated,
+    [switch]$AllowMissingOnDemand,
     [int]$TimeoutSeconds = 180,
     [int]$GuiWaitSeconds = 6
 )
@@ -840,7 +845,8 @@ if ($Automated) {
             elseif ($key -and $line -match '^@="(.+)"$') {
                 $command = $Matches[1].Replace('\"','"').Replace('\\','\').Replace('TERMINAL_INSTALL_DIR',"$terminal")
                 $registered = (Get-ItemProperty -LiteralPath $key -ErrorAction SilentlyContinue).'(default)'
-                if ($registered -cne $command) {
+                $optional = $AllowMissingOnDemand -and $null -eq $registered -and $fragment.Name -like 'ondemand_*'
+                if ($registered -cne $command -and !$optional) {
                     $results += [pscustomobject]@{ Extension=''; Group=''; Name=$key; Kind='registry'
                         Status='FAIL (missing or changed registration)'; Program=''; Sample=''; SampleAvailable=$null; Log=''; Command=$command }
                     $problems++
