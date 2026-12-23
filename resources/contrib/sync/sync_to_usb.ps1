@@ -2,6 +2,26 @@
 $SOURCE_DIRECTORY="$HOME\Documents\workspace\dfirws"
 $CURRENT="$PWD"
 
+# Update the sync scripts that already exist next to this script or in its sync folder.
+$SCRIPT_SOURCE = "$SOURCE_DIRECTORY\resources\contrib\sync"
+$RESTART = $false
+foreach ($name in "dfirws.ps1", "sync_from_usb.ps1", "sync_to_usb.ps1") {
+    if (! (Test-Path "$SCRIPT_SOURCE\$name")) { continue }
+    foreach ($copy in "$PSScriptRoot\$name", "$PSScriptRoot\sync\$name") {
+        if (! (Test-Path $copy)) { continue }
+        if ((Get-FileHash $copy).Hash -eq (Get-FileHash "$SCRIPT_SOURCE\$name").Hash) { continue }
+        # Stop on errors, or a write-protected copy would restart forever.
+        Copy-Item "$SCRIPT_SOURCE\$name" $copy -Force -ErrorAction Stop
+        Write-Output "Updated $copy"
+        if ($copy -eq "$PSScriptRoot\sync_to_usb.ps1") { $RESTART = $true }
+    }
+}
+if ($RESTART) {
+    Write-Output "Restarting with the updated script"
+    & "$PSScriptRoot\sync_to_usb.ps1" @args
+    return
+}
+
 # Read $SYNC_UV_CACHE from dfirws-config.ps1 (or the template) without dot-sourcing it,
 # since the config may call a password manager to read secrets.
 $SYNC_UV_CACHE = $true
