@@ -192,8 +192,8 @@ command line**, with one entry per extension they handle (see
 full paths (the menu's shell does not get the sandbox PATH) and start in
 `Desktop\readwrite`, where tools that write files put their output. Do not use
 `;` in commands, because Windows Terminal (`wt.exe`) treats it as a command
-separator. Generic menus for all files and folders (Hash, Investigate, Folder,
-pwsh) stay in `setup/reg/right-click.reg`.
+separator. Generic menus for all files and folders (Hash, Folder, pwsh,
+Copy, Windows metadata, and Hex and Base64 under View) stay in `setup/reg/right-click.reg`.
 
 Entries for tools that are installed on demand set `RequiresInstall` to the
 `dfirws-install.ps1` switch name. They are written to
