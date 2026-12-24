@@ -45,6 +45,31 @@ function ConvertTo-Icon {
     }
 }
 
+$CURL = "C:\Windows\system32\curl.exe"
+
+# Runs curl and retries when the connection fails. Some hosts reset many IPv6 connections,
+# so the last half of the attempts use IPv4 only. Returns the output of the last attempt.
+# $LASTEXITCODE is 0 on success. HTTP errors such as 404 are not connection errors.
+function Invoke-CurlRequest {
+    param (
+        [Parameter(Mandatory=$True)] [string]$Url,
+        [Parameter(Mandatory=$False)] [string[]]$Arguments = @(),
+        [Parameter(Mandatory=$False)] [int[]]$DelaySeconds = @(2, 4, 8, 16, 30)
+    )
+
+    $attempts = $DelaySeconds.Count + 1
+    for ($attempt = 1; $attempt -le $attempts; $attempt++) {
+        [string[]]$ipArgs = if ($attempt -gt $attempts / 2) { @("--ipv4") } else { @() }
+        $output = & $CURL @ipArgs @Arguments "$Url"
+        if ($LASTEXITCODE -eq 0 -or $attempt -eq $attempts) {
+            return $output
+        }
+        # Avoid words that the log check reports: a later attempt often works.
+        Write-SynchronizedLog "No answer from $Url (curl exit code ${LASTEXITCODE}, attempt $attempt of $attempts). Trying again."
+        Start-Sleep -Seconds $DelaySeconds[$attempt - 1]
+    }
+}
+
 function Get-FileFromUri {
     Param (
         [Parameter(Mandatory=$True)] [string]$Uri,
@@ -87,9 +112,7 @@ function Get-FileFromUri {
     $CleanPath = $FilePath -replace "^..", ""
     $TmpFilePath= "$PSScriptRoot\..\..\tmp\$CleanPath"
     $FilePath = "$PSScriptRoot\..\..\$CleanPath"
-    $retries = 3
     $downloaded = $false
-    $ProgressPreference = 'SilentlyContinue'
 
     If (! ( Test-Path ([System.IO.FileInfo]$FilePath).DirectoryName )) {
         New-Item ([System.IO.FileInfo]$FilePath).DirectoryName -force -type directory | Out-Null
@@ -119,9 +142,9 @@ function Get-FileFromUri {
         $Z_FLAGS = @()
     } else {
         if (Test-Path "${ETAG_FILE}") {
-            $ETAG_FLAGS = @("--etag-compare", "${ETAG_FILE}", "--etag-save", "${ETAG_FILE}")
+            $ETAG_FLAGS = @("--etag-compare", "${ETAG_FILE}", "--etag-save", "${ETAG_FILE}.new")
         } else {
-            $ETAG_FLAGS = @("--etag-save", "${ETAG_FILE}")
+            $ETAG_FLAGS = @("--etag-save", "${ETAG_FILE}.new")
         }
         if ($fileIsFromUri) {
             $Z_FLAGS = @("-z", "$FilePath")
@@ -130,59 +153,44 @@ function Get-FileFromUri {
         }
     }
 
-    while($true) {
-        try {
-            Remove-Item -Force $TmpFilePath -ErrorAction SilentlyContinue
+    Remove-Item -Force $TmpFilePath, "${ETAG_FILE}.new" -ErrorAction SilentlyContinue
 
-            if ($Uri -like "*github.com*" -and "" -ne $GH_USER -and "" -ne $GH_PASS) {
-                $GH_FLAGS = @("-u", "${GH_USER}:${GH_PASS}")
-            } else {
-                $GH_FLAGS = @()
-            }
+    if ($Uri -like "*github.com*" -and "" -ne $GH_USER -and "" -ne $GH_PASS) {
+        $GH_FLAGS = @("-u", "${GH_USER}:${GH_PASS}")
+    } else {
+        $GH_FLAGS = @()
+    }
 
-            if ($Uri -like "*sourceforge.net*") {
-                $UA_FLAGS = @("--user-agent", "Wget x64")
-            } elseif ($Uri -like "*.amazonaws.com*") {
-                $UA_FLAGS = @("--user-agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36")
-            } else {
-                $UA_FLAGS = @()
-            }
+    if ($Uri -like "*sourceforge.net*") {
+        $UA_FLAGS = @("--user-agent", "Wget x64")
+    } elseif ($Uri -like "*.amazonaws.com*") {
+        $UA_FLAGS = @("--user-agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36")
+    } elseif ($Uri -like "*marketplace.visualstudio.com*") {
+        # The marketplace can send the file compressed.
+        $UA_FLAGS = @("--compressed")
+    } else {
+        $UA_FLAGS = @()
+    }
 
-            if ($Uri -like "*marketplace.visualstudio.com*") {
-                Invoke-WebRequest -uri "${Uri}" -outfile "${TmpFilePath}"
-            } else {
-                $CMD = "C:\Windows\system32\curl.exe"
-                $FLAGS = @()
-                $FLAGS += $ETAG_FLAGS
-                $FLAGS += $Z_FLAGS
-                $FLAGS += $GH_FLAGS
-                $FLAGS += $UA_FLAGS
-                $FLAGS += @("-L", "--silent", "--output", "$TmpFilePath", "$Uri")
-                & $CMD @FLAGS
-            }
-            if (Test-Path $TmpFilePath) {
-                Write-SynchronizedLog "Downloaded $Uri to $FilePath."
-                $downloaded = $true
-                if (Test-Path $ETAG_FILE) {
-                    if ((Get-Item $ETAG_FILE).length -lt 10) {
-                        Remove-Item -Force $ETAG_FILE
-                    }
-                }
-            }
-            break
-        }
-        catch {
-            if ($retries -gt 0) {
-                $retries--
-                Write-SynchronizedLog "Waiting 10 seconds before retrying. Retries left: $retries"
-                Start-Sleep -Seconds 10
-            } else {
-                $exceptionMessage = $_.Exception.Message
-                Write-SynchronizedLog "Failed to download '$Uri': $exceptionMessage"
-                Write-DateLog "ERROR: Failed to download '$Uri': $exceptionMessage"
-                return $false
-            }
-        }
+    $FLAGS = $ETAG_FLAGS + $Z_FLAGS + $GH_FLAGS + $UA_FLAGS + @("-L", "--silent", "--output", "$TmpFilePath")
+    Invoke-CurlRequest -Url $Uri -Arguments $FLAGS | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        # Log to the file only: Write-DateLog would become part of the returned value.
+        Write-SynchronizedLog "ERROR: Failed to download '$Uri' (curl exit code ${LASTEXITCODE})."
+        # The file can be incomplete, so neither it nor its etag is used.
+        Remove-Item -Force $TmpFilePath, "${ETAG_FILE}.new" -ErrorAction SilentlyContinue
+        return $false
+    }
+    if (Test-Path $TmpFilePath) {
+        Write-SynchronizedLog "Downloaded $Uri to $FilePath."
+        $downloaded = $true
+    }
+    if ((Test-Path "${ETAG_FILE}.new") -and (Get-Item "${ETAG_FILE}.new").Length -ge 10) {
+        Move-Item -Force "${ETAG_FILE}.new" $ETAG_FILE
+    } else {
+        Remove-Item -Force "${ETAG_FILE}.new" -ErrorAction SilentlyContinue
+        # The old etag does not belong to a new file.
+        if ($downloaded) { Remove-Item -Force $ETAG_FILE -ErrorAction SilentlyContinue }
     }
 
     if (Test-Path $TmpFilePath) {
@@ -233,7 +241,6 @@ function Get-FileFromUri {
         Write-SynchronizedLog "Already downloaded $Uri according to etag (${ETAG_FILE})."
         return $false
     }
-    $ProgressPreference = 'Continue'
 
     return $fileDownloadedOrChanged
 }
@@ -594,7 +601,10 @@ function Get-DownloadUrlFromPage {
     for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
         $downloadUrl = ""
         try {
-            $found = curl.exe @curlArgs "$Url" | Select-String -Pattern "$RegEx" | Select-Object -ExpandProperty Matches | Select-Object -ExpandProperty Value
+            $page = Invoke-CurlRequest -Url $Url -Arguments $curlArgs
+            # The connection has already been retried.
+            if ($LASTEXITCODE -ne 0) { break }
+            $found = $page | Select-String -Pattern "$RegEx" | Select-Object -ExpandProperty Matches | Select-Object -ExpandProperty Value
             if ($last) {
                 $downloadUrl = $found | Select-Object -Last 1
             } else {
