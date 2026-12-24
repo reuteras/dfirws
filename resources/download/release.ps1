@@ -3602,13 +3602,15 @@ $TOOL_DEFINITIONS += @{
             Extension = "directory"
             Group     = "Browser artifacts"
             Name      = "HindSight (Chromium profile)"
-            Command   = (New-ExplorerCommand 'C:\Tools\bin\hindsight.exe -i $args[0] -o hindsight-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff)')
+            # The default log and temp folders are next to hindsight.exe, which is read-only.
+            # Without --temp_dir the report is empty and the exit code is still 0.
+            Command   = (New-ExplorerCommand 'Set-Location (New-Item -ItemType Directory -Path hindsight-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop) && C:\Tools\bin\hindsight.exe -i $args[0] -o hindsight -l hindsight.log --temp_dir $env:TEMP\hindsight')
         }
     )
     Tags = @("browser-forensics", "browser", "artifact-extraction")
     Notes = "Browser forensics tool for Google Chrome (and other Chromium-based browsers)."
     Tips = "Parses Chromium history, downloads, cookies, cache, autofill and more into XLSX, SQLite or JSONL. hindsight_gui starts a local web interface. See forensic-webhistory for Firefox and IE."
-    Usage = "hindsight.exe -i <Chrome profile folder> -o report"
+    Usage = "hindsight.exe -i <Chrome profile folder> -o report -l hindsight.log --temp_dir `${env:TEMP}\hindsight"
     SampleCommands = @()
     SampleFiles = @()
     Dependencies = @()
@@ -5139,12 +5141,13 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".jsonl"
             Name      = "Takajo (analyze Hayabusa JSONL)"
-            Command   = (New-ExplorerCommand 'C:\Tools\takajo\takajo.exe automagic -t $args[0] -o takajo-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff)')
+            # Takajo only starts from its own folder, so the output needs a full path.
+            Command   = (New-ExplorerCommand 'Push-Location C:\Tools\takajo && C:\Tools\takajo\takajo.exe automagic -t $args[0] -o C:\Users\WDAGUtilityAccount\Desktop\readwrite\takajo-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) && Pop-Location')
         }
     )
     Tags = @("log-analysis", "timeline")
     Notes = "Takajō (鷹匠) is a Hayabusa results analyzer."
-    Tips = "Post processes hayabusa JSONL output: automagic runs every analyser, or use timeline-logon, timeline-suspicious-processes, list-domains and extract-vt individually."
+    Tips = "Post processes hayabusa JSONL output: automagic runs every analyser, or use timeline-logon, timeline-suspicious-processes, list-domains and extract-vt individually. Run it from C:\Tools\takajo, otherwise it does not start."
     Usage = "takajo.exe automagic -t <hayabusa jsonl> -o <output dir>"
     SampleCommands = @()
     SampleFiles = @()

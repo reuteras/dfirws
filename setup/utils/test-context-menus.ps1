@@ -240,10 +240,9 @@ $VERB_SAMPLE_MAP = [ordered]@{
     # .dot is also a Word template. A value starting with "." means the fixture for that extension.
     "Graphviz*" = @(".gv")
     "Sigma (validate rule)" = @("C:\git\sigma\rules\windows\process_creation\proc_creation_win_7zip_password_compression.yml")
-    # No harmless Hayabusa JSONL timeline, Chromium profile or Defender mpenginedb.db yet.
-    "Takajo*" = @()
-    "HindSight*" = @()
-    "Defender (folder containing mpenginedb.db)" = @()
+    # Defender's database is encrypted. An ordinary SQLite file gives exit code 0 and empty reports.
+    "Defender (parse mpenginedb.db)" = @("$MUSEUM\WindowsDefenderMpengineDB\Win10\StolenSzechuan\mpenginedb.db")
+    "Defender (folder containing mpenginedb.db)" = @("$MUSEUM\WindowsDefenderMpengineDB\Win10\StolenSzechuan")
 }
 
 # Verbs that are skipped instead of reported as a missing sample.
@@ -505,7 +504,9 @@ function Get-CommandPlan {
     }
     if ($Command -match '-CommandWithArgs "([^"]+)" "%1"$') {
         $inner = $Matches[1]
-        $program = if ($inner -match "^& '([^']+)'") { $Matches[1] } else { ($inner -split '\s+')[0] }
+        # Check the tool itself, not the change of folder before it.
+        $call = $inner -replace '^(?:Set|Push)-Location [^&]+ && ', ''
+        $program = if ($call -match "^& '([^']+)'") { $Matches[1] } else { ($call -split '\s+')[0] }
         if ($inner -match '^Set-Clipboard ') { $program = 'Set-Clipboard' }
         if ($inner -match 'Get-FileHash ') { $program = 'Get-FileHash' }
         return [PSCustomObject]@{ Kind = "terminal"; Program = $program; Inner = $inner }
@@ -551,11 +552,30 @@ function Get-VerbSample {
         }
         return $folder
     }
+    if ($Name -like 'Takajo*') {
+        # Takajo reads a Hayabusa timeline, so make one from the EVTX sample.
+        $file = Join-Path $OUT_DIR "Analyst's timeline sample.jsonl"
+        $hayabusa = 'C:\Tools\hayabusa\hayabusa.exe'
+        $log = Get-SampleFile '.evtx'
+        if (!$log -or !(Test-Path -LiteralPath $hayabusa)) { return $null }
+        Push-Location (Split-Path -Parent $hayabusa)
+        try { & $hayabusa dfir-timeline -f $log -t jsonl -o $file -w -q -Q -C | Out-Null } finally { Pop-Location }
+        if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $file -PathType Leaf)) { return $file }
+        return $null
+    }
+    if ($Name -like 'HindSight*') {
+        $folder = Join-Path $OUT_DIR "Analyst's Chromium profile"
+        [IO.Directory]::CreateDirectory($folder) | Out-Null
+        & 'C:\venv\default\Scripts\python.exe' "$PSScriptRoot\new-chromium-sample.py" $folder | Out-Null
+        if ($LASTEXITCODE -eq 0) { return $folder }
+        return $null
+    }
     foreach ($pattern in $VERB_SAMPLE_MAP.Keys) {
         if ($Name -like $pattern) {
             foreach ($path in @($VERB_SAMPLE_MAP[$pattern])) {
                 if ($path -like '.*') { return Get-SampleFile -Extension $path }
-                if ($path -and (Test-Path -LiteralPath $path -PathType Leaf)) { return $path }
+                $type = if ($Extension -eq 'directory') { 'Container' } else { 'Leaf' }
+                if ($path -and (Test-Path -LiteralPath $path -PathType $type)) { return $path }
             }
             # A specialized viewer cannot use an arbitrary file sharing its extension.
             return $null
@@ -670,6 +690,8 @@ function Invoke-TerminalVerb {
     $launchTime = Get-Date
     $filesBefore = Get-OutputEntry
     $commandLine = ConvertTo-TestCommand -Command $Inner
+    # The progress bar needs a console, and the test sends the output to a file.
+    if ($Program -like '*\takajo.exe') { $commandLine = $commandLine.Replace(' automagic ', ' automagic -s ') }
     $parameters = if ($Inner.Contains('$args[0]')) {
         '-CommandWithArgs "{0}" "{1}"' -f $commandLine, $Sample
     } else {
@@ -757,6 +779,24 @@ function Invoke-TerminalVerb {
             return 'FAIL (incorrect folder triage results)'
         }
         return 'OK (folder triage reports checked)'
+    }
+    # These end with exit code 0 also when they could not read the evidence or write the result.
+    $contentCheck = switch -Wildcard ($Inner) {
+        '*\hindsight.exe *' { @{ Folder = 'hindsight-*'; File = 'hindsight.log'; Pattern = 'URL records: parsed 1$' } }
+        '*\takajo.exe *' { @{ Folder = 'takajo-*'; File = 'MetricsComputers.csv'; Pattern = '^"?PC04\.example\.corp' } }
+        '*\APT-Hunter.py *' { @{ Folder = 'apt-hunter-*'; File = 'apt\apt_TimeSketch.csv'; Pattern = '^message,timestamp,' } }
+        '*\synchrony.cmd *' { @{ Folder = 'synchrony-*.js'; File = ''; Pattern = '\S' } }
+        '*\mpenginedb_parser.py *' { @{ Folder = 'defender-*'; File = 'timeline.csv'; Pattern = '^"?\d{4}-\d\d-\d\d' } }
+    }
+    if ($contentCheck) {
+        $entry = [string]@($newEntries -like $contentCheck.Folder)[0]
+        $file = Join-Path $WORK_DIR $entry
+        if ($contentCheck.File) { $file = Join-Path $file $contentCheck.File }
+        if ((Test-Path -LiteralPath $file -PathType Leaf) -and
+            (Select-String -LiteralPath $file -Pattern $contentCheck.Pattern -Quiet)) {
+            return 'OK (report content checked)'
+        }
+        return "FAIL (expected content missing in $file)"
     }
     if ($Program -like '*\Invoke-Investigation.ps1') {
         $runs = @($newEntries -like 'investigate-*')

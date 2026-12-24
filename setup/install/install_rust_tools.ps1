@@ -366,6 +366,7 @@ $TOOL_DEFINITIONS += @{
                 Extension = $extension
                 Name      = "SSHniff (SSH session metadata)"
                 Command   = (New-ExplorerCommand 'C:\Tools\cargo\bin\sshniff.exe -f $args[0]')
+                RequiresInstall = "Wireshark" # It runs tshark.
             }
         }
     )

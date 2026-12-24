@@ -220,8 +220,11 @@ Describe "Menu coverage report" {
         $result.Output | Should -Match 'invalid menu group capitalization'
     }
 
-    It "accepts a new output folder before an absolute program path" {
-        $command = 'Set-Location (New-Item -ItemType Directory -Path out-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop) && PROGRAM $args[0]'
+    It "accepts <Name> before an absolute program path" -ForEach @(
+        @{ Name = 'a new output folder'; Prefix = 'Set-Location (New-Item -ItemType Directory -Path out-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop)' }
+        @{ Name = 'the folder of the tool'; Prefix = 'Push-Location C:\Tools\tool' }
+    ) {
+        $command = "$Prefix && PROGRAM `$args[0]"
         $template = (New-Definition).Replace('    Tips =', @'
     FileExtensions = @(".csv")
     ContextMenu = @(@{ Extension = ".csv"; Name = "Inspect"; Command = (New-ExplorerCommand 'COMMAND') })

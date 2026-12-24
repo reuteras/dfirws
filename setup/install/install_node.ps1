@@ -143,13 +143,13 @@ $TOOL_DEFINITIONS += @{
         @{
             Extension = ".js"
             Name      = "synchrony (deobfuscate)"
-            Command   = (New-ExplorerCommand 'C:\Tools\node\synchrony.cmd deobfuscate $args[0]')
+            Command   = (New-ExplorerCommand 'C:\Tools\node\synchrony.cmd deobfuscate $args[0] -o synchrony-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).js')
         }
     )
     Tags = @("javascript", "deobfuscation", "malware-analysis")
     Notes = "javascript-obfuscator cleaner & deobfuscator"
     Tips = "Cleans output from javascript-obfuscator (string arrays, control flow flattening, dead code). Run js-beautify on the result for readability, then box-js to observe behaviour."
-    Usage = "synchrony deobfuscate <file.js>"
+    Usage = "synchrony deobfuscate <file.js> -o <output.js>"
     SampleCommands = @()
     SampleFiles = @()
     Dependencies = @("nodejs")

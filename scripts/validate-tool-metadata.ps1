@@ -191,7 +191,8 @@ function Test-MenuDefinition {
             }, $true)
             # A tool that always writes to the current folder may first move into a new
             # output folder: Set-Location (New-Item -ItemType Directory ...) && <program>.
-            $program = if ($literal) { $literal.Value -replace '^Set-Location \(New-Item -ItemType Directory [^&]*\) && ', '' }
+            # A tool that only starts in its own folder may use Push-Location C:\... && <program>.
+            $program = if ($literal) { $literal.Value -replace '^(?:Set-Location \(New-Item -ItemType Directory [^&]*\)|Push-Location [A-Za-z]:\\[^&]*) && ', '' }
             if (!$program -or $program -notmatch "^(?:& ')?[A-Za-z]:\\") {
                 $errors.Add("$Location terminal command must use an absolute program path")
             }
