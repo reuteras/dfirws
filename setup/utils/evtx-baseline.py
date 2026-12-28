@@ -5,6 +5,7 @@ import contextlib
 import csv
 import hashlib
 import html
+import io
 import json
 import re
 import shutil
@@ -694,7 +695,8 @@ def main():
 
 if __name__ == "__main__":
     # Rule titles can have characters that the console cannot show.
-    sys.stdout.reconfigure(errors="replace")
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(errors="replace")
     try:
         main()
     except (OSError, sqlite3.Error, ValueError, KeyError) as error:
