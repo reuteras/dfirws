@@ -27,3 +27,5 @@ Usage: Run **dfirws.ps1** in PowerShell to update the DFIRWS tools and start the
 ## Golden-image EVTX baselines
 
 Publish approved baselines directly to `dfirws\enrichment\golden-images\<image-name>\evtx-baseline.sqlite3` on the internal file share. The USB export excludes this subtree from the directory copy and ZIP. The USB import excludes it from both the copy and mirror deletion, so the air-gapped team can maintain the share's copy. Workstations continue to mirror it from the internal share. The sandbox reads it through the enrichment mapping and makes a working copy in `Desktop\readwrite` for comparisons. See [EVTX golden-image baselines](../../../docs/evtx-baselines.md) for publication, use and an offline test checklist.
+
+The guide is synced to `docs`, and the script that collects event logs from hosts to `resources\contrib\evtx`.

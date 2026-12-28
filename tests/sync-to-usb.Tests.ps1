@@ -41,6 +41,14 @@ Describe 'sync_to_usb.ps1 self-update' {
         @(Invoke-SyncScript) -like 'robocopy *docs .\dfirws\docs /MIR*' | Should -HaveCount 1
     }
 
+    It 'copies the documentation and resources from USB to the file share' {
+        $script = Get-Content "$repo/sync_from_usb.ps1" -Raw
+        $calls = pwsh -NoProfile -Command "function Robocopy.exe { Write-Host `"robocopy `$args`" }; $script"
+        foreach ($folder in 'docs', 'resources') {
+            @($calls) -like "robocopy E:\dfirws\$folder M:\IT\dfirws\dfirws\$folder /MIR*" | Should -HaveCount 1
+        }
+    }
+
     It 'keeps running without the script source' {
         Remove-Item $source -Recurse
         Invoke-SyncScript | Should -Contain 'Done'
