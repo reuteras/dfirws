@@ -77,6 +77,25 @@ Describe 'Download retries' {
         $calls.Count | Should -Be 3
     }
 
+    It 'finds the first and last URL when the page is a single line' {
+        $script:page = '[{"url":"https://host/v1/a.zip"},{"url":"https://host/v2/a.zip"}]'
+        Get-DownloadUrlFromPage -Url 'https://host/' -RegEx 'https://[^"]*a\.zip' | Should -Be 'https://host/v1/a.zip'
+        Get-DownloadUrlFromPage -Url 'https://host/' -RegEx 'https://[^"]*a\.zip' -last | Should -Be 'https://host/v2/a.zip'
+    }
+
+    It 'skips the download when the URI is <Name>' -TestCases @(
+        @{ Name = 'empty'; Uri = '' }
+        @{ Name = 'not a web address'; Uri = 'download/a.zip' }
+    ) {
+        # Any other output would make the result true for the caller.
+        function Write-DateLog { param($Message) $Message }
+        $result = @(Get-FileFromUri -Uri $Uri -FilePath './downloads/a.zip')
+        $result.Count | Should -Be 1
+        $result[0] | Should -BeFalse
+        $calls.Count | Should -Be 0
+        $log[-1] | Should -BeLike 'Error:*./downloads/a.zip*'
+    }
+
     # Get-FileFromUri uses Windows paths.
     Context 'Files' -Skip:(!$IsWindows) {
         BeforeEach {
