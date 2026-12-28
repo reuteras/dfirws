@@ -99,6 +99,9 @@ Robocopy.exe $SOURCE_DIRECTORY\resources .\dfirws\resources /MIR /MT:96 | Out-Nu
 Write-Output "Syncing setup"
 Robocopy.exe $SOURCE_DIRECTORY\setup .\dfirws\setup /MIR /MT:96 | Out-Null
 
+Write-Output "Syncing docs"
+Robocopy.exe $SOURCE_DIRECTORY\docs .\dfirws\docs /MIR /MT:96 | Out-Null
+
 Write-Output "Copying files"
 Copy-Item $SOURCE_DIRECTORY\createSandboxConfig.ps1 .\dfirws\
 Copy-Item $SOURCE_DIRECTORY\README.md .\dfirws\

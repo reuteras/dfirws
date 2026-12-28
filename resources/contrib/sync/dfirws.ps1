@@ -45,6 +45,9 @@ Robocopy.exe /MT:96 /MIR "${source}\dfirws\resources" "${HOME}\dfirws\resources"
 Write-Output "Update setup."
 Robocopy.exe /MT:96 /MIR "${source}\dfirws\setup" "${HOME}\dfirws\setup" /XF "config.txt" | Out-Null
 
+Write-Output "Update docs."
+Robocopy.exe /MT:96 /MIR "${source}\dfirws\docs" "${HOME}\dfirws\docs" | Out-Null
+
 Write-Output "Update other files."
 if (Test-Path "${PWD}\dfirws.ps1" ) {
 	Copy-Item "${source}\dfirws.ps1" "${PWD}\dfirws.ps1" | Out-Null
