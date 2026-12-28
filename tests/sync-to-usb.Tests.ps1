@@ -2,7 +2,7 @@ BeforeAll {
     $script:repo = (Resolve-Path "$PSScriptRoot/../resources/contrib/sync").Path
     # Run in a separate process with another $HOME and without copying any data.
     function Invoke-SyncScript {
-        $code = "Set-Variable HOME '$TestDrive' -Force; function Robocopy.exe { }; " +
+        $code = "Set-Variable HOME '$TestDrive' -Force; function Robocopy.exe { Write-Host `"robocopy `$args`" }; " +
             "function Start-Process { 'zip ran' }; function Copy-Item { if (`$args[0] -like '*.zip') { return }; Microsoft.PowerShell.Management\Copy-Item @args }; " +
             "Set-Location '$TestDrive/usb'; & ./sync_to_usb.ps1 $args"
         pwsh -NoProfile -Command $code 2>&1 | ForEach-Object { "$_" }
@@ -35,6 +35,10 @@ Describe 'sync_to_usb.ps1 self-update' {
         @($output -eq 'Done').Count | Should -Be 1
         (Get-FileHash "$usb/sync/sync_from_usb.ps1").Hash | Should -Be (Get-FileHash "$source/sync_from_usb.ps1").Hash
         Test-Path "$usb/sync/dfirws.ps1" | Should -BeFalse
+    }
+
+    It 'copies the documentation' {
+        @(Invoke-SyncScript) -like 'robocopy *docs .\dfirws\docs /MIR*' | Should -HaveCount 1
     }
 
     It 'keeps running without the script source' {
