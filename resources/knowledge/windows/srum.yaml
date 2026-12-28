@@ -1,0 +1,83 @@
+---
+name: WindowsSystemResourceUsageMonitorDatabaseFile
+doc: SRUDB.dat, the System Resource Usage Monitor database with resource and network use for each program.
+sources:
+  - type: FILE
+    attributes:
+      paths: ['%%environ_systemroot%%\System32\sru\SRUDB.dat']
+      separator: \
+  - type: REGISTRY_KEY
+    attributes:
+      keys: ['HKEY_LOCAL_MACHINE\Software\Microsoft\Windows NT\CurrentVersion\SRUM\Extensions']
+supported_os:
+  - Windows
+urls:
+  - https://github.com/libyal/esedb-kb/blob/main/documentation/System%20Resource%20Usage%20Monitor%20(SRUM).asciidoc
+knowledge:
+  title: SRUM (SRUDB.dat)
+  first_seen: Windows 8
+  last_reviewed: 2026-12-28
+  confidence: medium
+  confidence_note: >-
+    The tables are documented. How often data is written and how long it is kept comes from blogs and tool
+    documentation, not from Microsoft. Check it on the same Windows build before you quote a number.
+  report:
+    summary: Shows that a program used resources or network during a period of about an hour, and as which user.
+    shows:
+      - Programs that ran, with path and the SID of the user, also after they were deleted.
+      - Bytes sent and received for each program, which can point to data that left the computer.
+    does_not_prove:
+      - Exactly when a program started or stopped. A row covers a period, and the time is when it was saved.
+      - What was sent or to whom. Only the amount is stored.
+      - That a file was stolen. A high number of bytes can be backup, sync or updates.
+    watch_out:
+      - Write "during the hour before" in a report, not "at".
+      - Collect the SOFTWARE hive too. It gives names to networks, and can have data not yet in the database.
+      - Data is usually kept for about 30 days. A copy from a running computer can need repair first.
+  interpretation:
+    - Each row has a time stamp, a program (AppId) and a user (UserId), which point to SruDbIdMapTable. [libyal]
+    - >-
+      Data is written about once an hour and at shutdown. Until then it is in the registry, so the newest activity can
+      be missing from the database. [magnet] [psmths]
+    - >-
+      Bytes are counted per hour. The first and last row are therefore not the first and last execution. [psmths]
+    - The SOFTWARE hive gives the names of the network profiles. [srumdump]
+  caveats:
+    - >-
+      Elcomsoft writes that SRUM shows the exact times programs started and stopped. That does not fit with data that is
+      saved once an hour, and is not used here. [elcomsoft] [psmths]
+    - >-
+      Most sources say 30 days, and some say up to 60. Old data is removed when Windows runs, so an image of the disk
+      keeps more than a computer that is started again. [elcomsoft] [srumdump]
+    - Network traffic itself is not stored, only metadata. [elcomsoft]
+    - After an unclean shutdown the database may need repair with esentutl. Work on a copy. [psmths]
+  parsing:
+    - tool: SrumECmd
+      example: SrumECmd.exe -f <SRUDB.dat> -r <SOFTWARE> --csv <out>
+    - tool: srum-dump
+      example: srum_dump -i <SRUDB.dat> -r <SOFTWARE> -o <out>
+  correlate_with:
+    - Prefetch and event 4688 or Sysmon 1 for the exact start
+    - Firewall, proxy and Sysmon 3 for the destination
+  references:
+    - id: libyal
+      title: System Resource Usage Monitor (SRUM) database
+      author: Joachim Metz
+      url: https://github.com/libyal/esedb-kb/blob/main/documentation/System%20Resource%20Usage%20Monitor%20(SRUM).asciidoc
+    - id: magnet
+      title: SRUM - Forensic Analysis of Windows System Resource Utilization Monitor
+      author: Magnet Forensics
+      url: https://www.magnetforensics.com/blog/srum-forensic-analysis-of-windows-system-resource-utilization-monitor/
+    - id: psmths
+      title: Windows Forensic Artifacts - SRUM
+      author: Psmths
+      url: https://github.com/Psmths/windows-forensic-artifacts/blob/main/execution/srum-db.md
+    - id: srumdump
+      title: SRUM-DUMP
+      author: Mark Baggett
+      url: https://github.com/MarkBaggett/srum-dump
+    - id: elcomsoft
+      title: Analyzing the Windows SRUM Database
+      author: Elcomsoft
+      date: 2025-08
+      url: https://blog.elcomsoft.com/2025/08/analyzing-the-windows-srum-database/

@@ -24,6 +24,11 @@ knowledge:
   first_seen: Windows build or version where it was first observed
   last_reviewed: YYYY-MM-DD
   confidence: low | medium | high     # how well tested the description is
+  report:                             # shown by "dfirws - Investigate", see below
+    summary: One sentence
+    shows: []
+    does_not_prove: []
+    watch_out: []
   analysis_value: []                  # short statements of what the artifact can show
   mitre_attack: []                    # ATT&CK technique IDs it helps with
   files: []                           # path, format, contents, lifetime
@@ -34,8 +39,12 @@ knowledge:
   collection: []                      # commands or tool steps to acquire it
   parsing: []                         # dfirws tools and example queries
   correlate_with: []                  # other artifacts to pair with
-  references: []                      # title, url, author, date
+  references: []                      # id, title, url, author, date
 ```
+
+`dfirws - Investigate` shows the `report` block, and reads it without a YAML parser. Write each value there on one line, without quotes, and without a colon or `#` followed or preceded by a space. Connect the entry to a file type with `Notes` in `setup\utils\evidence-type.ps1`.
+
+End each entry in `interpretation` and `caveats` with the `id` of its sources, for example `[ms-usn]`. Use `[test]` for something that was tested for the entry, with the build in `confidence_note`, and `[unconfirmed]` for a claim without a source. `aidd.yaml` is older and has no markers.
 
 Keep facts tied to a reference, and record the build the observations came from. Write down what is unknown as well as what is known.
 

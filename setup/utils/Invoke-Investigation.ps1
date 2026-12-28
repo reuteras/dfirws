@@ -12,6 +12,9 @@
     evidence (event logs, registry hives, memory images and so on) in a suggested order
     of work, with matching right-click entries and all warnings.
 
+    For common artifacts it also says what they show and what they do not prove. The full notes,
+    with sources, are in C:\enrichment\knowledge.
+
     Nothing is run, opened or parsed: the script reads the first bytes of each file and
     hashes a single file. The Authenticode signature is not checked by default. That can be
     slow, and Windows then parses the untrusted file. Use -CheckSignature to include it.
@@ -35,7 +38,8 @@ param(
     [switch]$CheckSignature,
     [switch]$HashLarge,
     [string]$OutputRoot = $PWD.ProviderPath,
-    [string]$ToolsJsonPath = ''
+    [string]$ToolsJsonPath = '',
+    [string]$KnowledgePath = 'C:\enrichment\knowledge\windows'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -54,7 +58,7 @@ $ORDER = @(
     @{ Category = 'Memory'; Title = 'Memory images and dumps'; Why = 'Processes, network connections and keys that are not on disk.'; Group = '' }
     @{ Category = 'Disk'; Title = 'Disk images'; Why = 'Extract or mount them first. Most other evidence is inside.'; Group = 'Disk and filesystem' }
     @{ Category = 'EventLog'; Title = 'Logs'; Why = 'A Sigma scan and a timeline give a first overview of what happened and when.'; Group = 'Event logs' }
-    @{ Category = 'Execution'; Title = 'Traces of programs and opened files'; Why = 'Shows what ran and what was opened.'; Group = '' }
+    @{ Category = 'Execution'; Title = 'Traces of programs and opened files'; Why = 'Points to programs that ran and files that were opened.'; Group = '' }
     @{ Category = 'Registry'; Title = 'Registry and directory databases'; Why = 'Persistence, users, devices and settings.'; Group = '' }
     @{ Category = 'Persistence'; Title = 'Scheduled tasks and WMI'; Why = 'Programs that start by themselves. Most of them are a normal part of Windows.'; Group = '' }
     @{ Category = 'FileSystem'; Title = 'File system metadata'; Why = 'File activity, including deleted files.'; Group = 'Windows artifacts' }
@@ -113,6 +117,33 @@ function Get-FileStreamReport {
     $report
 }
 
+function Get-ArtifactNote {
+    # The report block of an artifact in the knowledge base. Every value there is on one line.
+    param([string]$Name)
+    if (!$Name) { return }
+    $file = Join-Path $KnowledgePath "$Name.yaml"
+    if (!(Test-Path -LiteralPath $file -PathType Leaf)) { return }
+    $note = [ordered]@{ Name = $Name; Title = ''; Confidence = ''; Reviewed = ''; Summary = ''; Shows = @(); DoesNotProve = @(); WatchOut = @(); File = $file }
+    $lists = @{ shows = 'Shows'; does_not_prove = 'DoesNotProve'; watch_out = 'WatchOut' }
+    $inReport = $false
+    $list = ''
+    foreach ($line in Get-Content -LiteralPath $file) {
+        if ($line -match '^  (\w+):\s*(.*)$') {
+            $inReport = $Matches[1] -eq 'report'
+            switch ($Matches[1]) {
+                'title' { $note.Title = $Matches[2] }
+                'confidence' { $note.Confidence = $Matches[2] }
+                'last_reviewed' { $note.Reviewed = $Matches[2] }
+            }
+        } elseif ($inReport -and $line -match '^    (\w+):\s*(.*)$') {
+            if ($Matches[1] -eq 'summary') { $note.Summary = $Matches[2] } else { $list = $lists[$Matches[1]] }
+        } elseif ($inReport -and $list -and $line -match '^      - (.+)$') {
+            $note[$list] += $Matches[1]
+        }
+    }
+    if ($note.Summary) { $note }
+}
+
 function Get-ActionText {
     param($Action)
     $text = $Action.Name
@@ -137,6 +168,7 @@ function Get-FileReport {
         Hashes = $null
         Signature = 'Not checked'
         Streams = Get-FileStreamReport $File.FullName
+        ArtifactNote = Get-ArtifactNote $evidence.Notes
         Tools = @()
     }
     if ($File.Length -le $HASH_LIMIT -or $HashLarge) { $data.Hashes = Get-FileDigest $File.FullName }
@@ -171,6 +203,19 @@ function Get-FileReport {
     if ($data.Warnings.Count) {
         $lines += ''
         $lines += $data.Warnings | ForEach-Object { "WARNING: $(ConvertTo-SafeText $_)" }
+    }
+
+    $note = $data.ArtifactNote
+    if ($note) {
+        $lines += ''
+        $lines += "About $($note.Title):"
+        $lines += "  $($note.Summary)"
+        $parts = [ordered]@{ 'Shows' = $note.Shows; 'Does not prove' = $note.DoesNotProve; 'Watch out' = $note.WatchOut }
+        foreach ($part in $parts.GetEnumerator()) {
+            $lines += "  $($part.Key):"
+            $lines += $part.Value | ForEach-Object { "    - $_" }
+        }
+        $lines += "  Confidence: $($note.Confidence), reviewed $($note.Reviewed). Sources and details: $($note.File)"
     }
 
     $lines += ''
@@ -235,6 +280,7 @@ function Get-FolderReport {
             Warnings = $evidence.Warnings -join ' '
             Search = $evidence.SearchExtensions
             Keyword = $evidence.Keyword
+            Notes = $evidence.Notes
         }
     })
     Write-Progress -Activity 'Recognizing files' -Completed
@@ -276,6 +322,7 @@ function Get-FolderReport {
             Where-Object { !@(Get-DfirwsFileAction -Tool $_ -Extensions (@($extensions) + 'directory')).Count } |
             Select-Object -ExpandProperty Name -Unique
         $kinds = @($members | Group-Object { if ($_.Artifact) { $_.Artifact } else { $_.Type } } | Sort-Object Count -Descending)
+        $notes = @($members.Notes | Where-Object { $_ } | Select-Object -Unique | ForEach-Object { Get-ArtifactNote $_ })
         $groups += [ordered]@{
             Category = $entry.Category
             Files = $members.Count
@@ -283,6 +330,7 @@ function Get-FolderReport {
             FolderActions = @($folderActions | ForEach-Object { Get-ActionText $_ })
             FileActions = @($fileActions | ForEach-Object { Get-ActionText $_ })
             OtherTools = @($otherTools)
+            ArtifactNotes = $notes
         }
         $lines += "$($groups.Count). $($entry.Title): $($members.Count)"
         $lines += "   $($entry.Why)"
@@ -292,6 +340,7 @@ function Get-FolderReport {
             })
             $lines += "   - $($kind.Name): $($kind.Count) ($($examples -join ', ')$(if ($kind.Count -gt $MAX_EXAMPLES) { ', ...' }))"
         }
+        foreach ($note in $notes) { $lines += "   Note on $($note.Title): $($note.Summary)" }
         if ($folderActions.Count) {
             $lines += "   On the folder, `"dfirws - Folder: $($entry.Group)`": $(@($folderActions | ForEach-Object { Get-ActionText $_ }) -join '; ')"
         }
@@ -316,7 +365,7 @@ function Get-FolderReport {
             Evidence = $groups
         }
         Lines = $lines
-        Rows = @($rows | Select-Object * -ExcludeProperty Search, Keyword)
+        Rows = @($rows | Select-Object * -ExcludeProperty Search, Keyword, Notes)
         Status = if ($unreadable.Count) { 'Partial' } else { 'Completed' }
     }
 }

@@ -250,3 +250,90 @@ Describe 'Invoke-Investigation' {
         $commands | Should -Not -Match 'CheckSignature'
     }
 }
+
+Describe 'Artifact notes' {
+    BeforeDiscovery {
+        $script:noteFiles = @(Get-ChildItem (Join-Path $PSScriptRoot '../resources/knowledge/windows') -Filter '*.yaml')
+    }
+
+    BeforeAll {
+        $script:knowledge = (Resolve-Path (Join-Path $PSScriptRoot '../resources/knowledge/windows')).Path
+        $script:prefetch = [string][char]77 + 'AM' + [char]4 + ('x' * 100)
+
+        function Get-NoteReport {
+            param([string]$Path, [string]$KnowledgePath = $script:knowledge)
+            $output = Join-Path $TestDrive "notes-$([guid]::NewGuid())"
+            [IO.Directory]::CreateDirectory($output) | Out-Null
+            $text = & $script:investigate $Path -OutputRoot $output -ToolsJsonPath $script:metadata -KnowledgePath $KnowledgePath
+            [pscustomobject]@{
+                Text = $text -join "`n"
+                Data = Get-ChildItem $output -Recurse -Filter report.json | Get-Content -Raw | ConvertFrom-Json
+            }
+        }
+    }
+
+    It 'has a note for every name in evidence-type.ps1' {
+        $names = @(@($EVIDENCE_SIGNATURES) + @($EVIDENCE_NAMES) | ForEach-Object { $_.Notes } | Where-Object { $_ } | Select-Object -Unique)
+        $names | Sort-Object | Should -Be ((Get-ChildItem $script:knowledge -Filter '*.yaml').BaseName | Sort-Object)
+    }
+
+    It 'recognizes <Name> as <Notes>' -ForEach @(
+        @{ Name = 'Amcache.hve'; Text = 'regf' + ('x' * 100); Notes = 'amcache' }
+        @{ Name = '$MFT'; Text = 'FILE0' + ('x' * 100); Notes = 'mft' }
+        @{ Name = 'copy.bin'; Text = 'FILE0' + ('x' * 100); Notes = 'mft' }
+        @{ Name = '$J'; Text = [string][char]0 * 100; Notes = 'usnjrnl' }
+        @{ Name = 'SRUDB.dat'; Text = "abcd$([char]0xEF)$([char]0xCD)$([char]0xAB)$([char]0x89)" + ('x' * 100); Notes = 'srum' }
+        @{ Name = 'Amcache.hve'; Text = 'plain text'; Notes = '' }
+        @{ Name = 'notes.txt'; Text = 'plain text'; Notes = '' }
+    ) {
+        (Get-EvidenceType -LiteralPath (New-Evidence "type-$([guid]::NewGuid())/$Name" $Text)).Notes | Should -Be $Notes
+    }
+
+    It 'shows what a file proves and does not prove' {
+        $report = Get-NoteReport (New-Evidence 'note/CMD.EXE-12345678.pf' $script:prefetch)
+        $report.Text | Should -Match 'About Prefetch'
+        $report.Text | Should -Match 'Does not prove:\n    - Which user started the program'
+        $report.Text | Should -Match 'Confidence: high, reviewed \d{4}-\d\d-\d\d\. Sources and details: .*prefetch\.yaml'
+        $report.Data.ArtifactNote.DoesNotProve.Count | Should -BeGreaterThan 1
+    }
+
+    It 'shows one line for each kind in a folder' {
+        New-Evidence 'notefolder/A.EXE-12345678.pf' $script:prefetch | Out-Null
+        $folder = Split-Path (New-Evidence 'notefolder/B.EXE-12345678.pf' $script:prefetch)
+        $report = Get-NoteReport $folder
+        [regex]::Matches($report.Text, 'Note on Prefetch').Count | Should -Be 1
+        $report.Data.Evidence[0].ArtifactNotes[0].Name | Should -Be 'prefetch'
+    }
+
+    It 'works without the knowledge base' {
+        $report = Get-NoteReport (New-Evidence 'nonote/CMD.EXE-12345678.pf' $script:prefetch) (Join-Path $TestDrive 'missing')
+        $report.Text | Should -Not -Match 'About Prefetch'
+        $report.Text | Should -Match 'Prefetch'
+    }
+
+    It 'has a complete report block in <_.Name>' -ForEach $noteFiles {
+        $lines = Get-Content -LiteralPath $_.FullName
+        $start = [array]::IndexOf($lines, '  report:')
+        $start | Should -BeGreaterThan 0
+        $block = @(for ($i = $start + 1; $lines[$i] -match '^    '; $i++) { $lines[$i] })
+        # Anything else would need a YAML parser.
+        $block | Where-Object { $_ -notmatch '^    (summary: [A-Z].+|(shows|does_not_prove|watch_out):|  - [A-Z].+)$' } | Should -BeNullOrEmpty
+        $block | Where-Object { ($_ -replace '^    (summary: |  - )') -match ': | #' } | Should -BeNullOrEmpty
+        foreach ($key in 'summary: .+', 'shows:', 'does_not_prove:', 'watch_out:') { @($block -match "^    $key").Count | Should -Be 1 }
+        ($lines -match '^  (title|confidence|last_reviewed): \S').Count | Should -Be 3
+    }
+
+    It 'has a source for each claim in <_.Name>' -ForEach ($noteFiles | Where-Object BaseName -ne 'aidd') {
+        $text = (Get-Content -LiteralPath $_.FullName -Raw) -replace "`r"
+        $known = @([regex]::Matches($text, '(?m)^    - id: (\S+)$') | ForEach-Object { $_.Groups[1].Value })
+        $used = @(foreach ($section in 'interpretation', 'caveats') {
+            $text -match "(?ms)^  ${section}:\n(.+?)(?=^  \w)" | Should -BeTrue
+            foreach ($claim in $Matches[1] -split '(?m)^    - ' | Where-Object { $_.Trim() }) {
+                $claim.Trim() | Should -Match '\[[\w-]+\]$'
+                [regex]::Matches($claim, '\[([\w-]+)\]') | ForEach-Object { $_.Groups[1].Value }
+            }
+        })
+        $used | Where-Object { $_ -notin $known + 'test' + 'unconfirmed' } | Should -BeNullOrEmpty
+        $known | Where-Object { $_ -notin $used } | Should -BeNullOrEmpty
+    }
+}

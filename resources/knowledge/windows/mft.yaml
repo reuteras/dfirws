@@ -1,0 +1,81 @@
+---
+name: NTFSMFTFiles
+doc: The NTFS master file table ($MFT), with a record for each file and folder on a volume.
+sources:
+  - type: FILE
+    attributes:
+      paths: ['%%environ_systemdrive%%\$MFT']
+      separator: \
+supported_os:
+  - Windows
+urls:
+  - https://learn.microsoft.com/en-us/windows/win32/fileio/master-file-table
+knowledge:
+  title: NTFS master file table ($MFT)
+  last_reviewed: 2026-12-28
+  confidence: high
+  confidence_note: >-
+    Based on Microsoft and Velociraptor documentation. The behavior marked [test] was checked on Windows 11 26H2
+    (26300.10253) on 2026-12-28.
+  report:
+    summary: Shows which files exist or existed, and their times. Times can be changed or inherited, so check them.
+    shows:
+      - Name, folder, size and times of files, and of deleted files until their record is used again.
+      - The whole content of very small files, which is stored in the record itself.
+    does_not_prove:
+      - That a file was run or opened.
+      - That a file was created on this computer at its creation time. Programs can set the times.
+      - That time stamps were forged, only because the two sets of times differ.
+      - That a file never existed. The record of a deleted file is used again for a new file.
+    watch_out:
+      - A file that was modified before it was created is normal for a copy.
+      - A new file with the same name as one deleted seconds before gets the old creation time.
+      - Do not use the last access time as proof that a user opened the file.
+  interpretation:
+    - >-
+      A record has two sets of times, $STANDARD_INFORMATION (0x10) and $FILE_NAME (0x30). Programs can set the first
+      set directly. A rename copies it to the second set, so that set can be changed too. [velociraptor]
+    - >-
+      0x10 times before 0x30 times can mean changed time stamps, but archive programs such as 7-Zip set old times on
+      purpose. Such a match alone is not reliable. [velociraptor]
+    - A copy gets a new creation time and keeps the modification time of the original. [test]
+    - >-
+      NTFS gives a new file the creation time of a file with the same name that was just deleted (file system
+      tunneling). It happened when the file was made again at once, and not after 20 seconds. [test]
+    - Times are stored in UTC. [ms-times]
+  caveats:
+    - >-
+      The record of a deleted file is marked as free and can be used again. The table does not get smaller. [ms-mft]
+    - >-
+      The last access time can be up to an hour late, and updates can be switched off with fsutil behavior set
+      disablelastaccess. On the tested computer it was on and managed by the system. [ms-times] [ms-fsutil] [test]
+    - >-
+      Small files are stored in the record, up to about 600 bytes. The exact limit varies. [psmths]
+  parsing:
+    - tool: MFTECmd
+      example: MFTECmd.exe -f <$MFT> --csv <out>  (add --at to always get the 0x30 times)
+  correlate_with:
+    - NTFS change journal and $LogFile for when something happened
+    - Volume shadow copies for older versions of the table
+    - Prefetch and event 4688 or Sysmon 1 for execution
+  references:
+    - id: velociraptor
+      title: NTFS Analysis
+      author: Velociraptor
+      url: https://docs.velociraptor.app/docs/forensic/filesystem/ntfs/
+    - id: ms-mft
+      title: Master File Table (Local File Systems)
+      author: Microsoft
+      url: https://learn.microsoft.com/en-us/windows/win32/fileio/master-file-table
+    - id: ms-times
+      title: File Times
+      author: Microsoft
+      url: https://learn.microsoft.com/en-us/windows/win32/sysinfo/file-times
+    - id: ms-fsutil
+      title: fsutil behavior
+      author: Microsoft
+      url: https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/fsutil-behavior
+    - id: psmths
+      title: Windows Forensic Artifacts - Master File Table
+      author: Psmths
+      url: https://github.com/Psmths/windows-forensic-artifacts/blob/main/file-activity/mft.md

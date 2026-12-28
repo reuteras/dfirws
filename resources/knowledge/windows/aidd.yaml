@@ -50,6 +50,17 @@ knowledge:
     Based on one public write-up (static analysis of aidd.dll, pcasvc.dll and inventorysvc.dll plus dynamic
     tests on a single laptop and build) and the earlier Hexacorn post. Verify against your own build before
     relying on timing or threshold values.
+  report:
+    summary: Shows which programs loaded which DLLs and drivers. It exists only on new versions of Windows 11.
+    shows:
+      - Path, publisher and version of programs and the DLLs and drivers they loaded, also after they were deleted.
+      - A known program that loaded a DLL from an unexpected folder.
+    does_not_prove:
+      - That the code in the program ran. Only that a process was created.
+      - Who started the program. User names and command lines are not stored.
+      - That a DLL was never loaded. DLLs that are loaded and released between two checks are missed.
+    watch_out:
+      - The description comes from one computer and one build. Check it on the same build before you rely on it.
   purpose: >-
     Microsoft can push a list of inbox DLL names through cloud configuration (CurrentDllRequests). AIDD
     records which executables load those DLLs, with publisher, version and a 12-month usage histogram,

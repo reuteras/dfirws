@@ -24,11 +24,11 @@ $EVIDENCE_SIGNATURES = @(
     @{ Offset = 4; Magic = 'LfLe'; Type = 'Windows event log (EVT)'; Category = 'EventLog'; Extensions = '.evt' }
     @{ Magic = 'LPKSHHRH'; Type = 'systemd journal'; Category = 'EventLog'; Extensions = '.journal' }
     @{ Magic = 'regf'; Type = 'Registry hive'; Category = 'Registry'; Extensions = '.hiv', '.hve', '.dat', '.log', '.log1', '.log2'; Search = '.hiv', '.hve', '.dat' }
-    @{ Magic = 'MAM' + [char]4; Type = 'Windows Prefetch file (compressed)'; Category = 'Execution'; Extensions = '.pf' }
-    @{ Offset = 4; Magic = 'SCCA'; Type = 'Windows Prefetch file'; Category = 'Execution'; Extensions = '.pf' }
+    @{ Magic = 'MAM' + [char]4; Type = 'Windows Prefetch file (compressed)'; Category = 'Execution'; Extensions = '.pf'; Notes = 'prefetch' }
+    @{ Offset = 4; Magic = 'SCCA'; Type = 'Windows Prefetch file'; Category = 'Execution'; Extensions = '.pf'; Notes = 'prefetch' }
     @{ Hex = '4C0000000114020000000000C000000000000046'; Type = 'Windows shortcut'; Category = 'Execution'; Extensions = '.lnk' }
     @{ Magic = 'CMMM'; Type = 'Thumbnail cache'; Category = 'Execution'; Extensions = '.db' }
-    @{ Magic = 'FILE0'; Type = 'NTFS master file table'; Category = 'FileSystem'; Extensions = '.mft' }
+    @{ Magic = 'FILE0'; Type = 'NTFS master file table'; Category = 'FileSystem'; Extensions = '.mft'; Notes = 'mft' }
     @{ Hex = 'CCAC0000'; Type = 'WMI repository index'; Category = 'Persistence'; Extensions = '.btr'; Search = @(); Keyword = 'wmi persistence' }
     @{ Hex = 'CDAB0000'; Type = 'WMI repository map'; Category = 'Persistence'; Extensions = '.map'; Search = @(); Keyword = 'wmi persistence' }
     @{ Magic = 'RDP8bmp' + [char]0; Type = 'RDP bitmap cache'; Category = 'Execution'; Extensions = '.bin'; Search = @(); Keyword = 'rdp bitmap' }
@@ -86,8 +86,8 @@ foreach ($signature in $EVIDENCE_SIGNATURES) {
 $EVIDENCE_NAMES = @(
     @{ Name = '^(SYSTEM|SOFTWARE|SAM|SECURITY|DEFAULT|COMPONENTS)$'; Artifact = 'Windows system registry hive'; Category = 'Registry'; Content = 'Registry hive'; Search = '.hiv'; Keyword = 'registry' }
     @{ Name = '^(NTUSER|USRCLASS)\.DAT$'; Artifact = 'User registry hive'; Category = 'Registry'; Content = 'Registry hive'; Search = '.hiv'; Keyword = 'registry' }
-    @{ Name = '^Amcache\.hve$'; Artifact = 'Amcache (programs that were present or ran)'; Category = 'Execution'; Content = 'Registry hive'; Search = '.hiv'; Keyword = 'amcache' }
-    @{ Name = '^SRUDB\.dat$'; Artifact = 'SRUM (application and network use)'; Category = 'Execution'; Content = 'ESE database'; Search = '.edb'; Keyword = 'srum' }
+    @{ Name = '^Amcache\.hve$'; Artifact = 'Amcache (programs that were on the computer)'; Category = 'Execution'; Content = 'Registry hive'; Search = '.hiv'; Keyword = 'amcache'; Notes = 'amcache' }
+    @{ Name = '^SRUDB\.dat$'; Artifact = 'SRUM (application and network use)'; Category = 'Execution'; Content = 'ESE database'; Search = '.edb'; Keyword = 'srum'; Notes = 'srum' }
     @{ Name = '^WebCacheV\d+\.dat$'; Artifact = 'Internet Explorer and Edge WebCache'; Category = 'Browser'; Content = 'ESE database'; Search = '.edb'; Keyword = 'browser forensics' }
     @{ Name = '^Windows\.edb$'; Artifact = 'Windows Search index'; Category = 'FileSystem'; Content = 'ESE database'; Search = '.edb'; Keyword = 'windows search' }
     @{ Name = '^ntds\.dit$'; Artifact = 'Active Directory database'; Category = 'Registry'; Content = 'ESE database'; Search = '.dit'; Keyword = 'active directory' }
@@ -95,15 +95,15 @@ $EVIDENCE_NAMES = @(
     @{ Name = '^(places|cookies|formhistory|downloads)\.sqlite$'; Artifact = 'Firefox browser database'; Category = 'Browser'; Content = 'SQLite database'; Search = '.sqlite'; Keyword = 'browser forensics' }
     @{ Name = '^ActivitiesCache\.db$'; Artifact = 'Windows Timeline activity'; Category = 'Execution'; Content = 'SQLite database'; Search = '.sqlite'; Keyword = '' }
     @{ Name = '^mpenginedb\.db$'; Artifact = 'Microsoft Defender database'; Category = 'Execution'; Search = '.db'; Keyword = 'defender' }
-    @{ Name = '^\$?MFT$'; Artifact = 'NTFS master file table'; Category = 'FileSystem'; Content = 'NTFS master file table'; Search = '.mft'; Keyword = 'mft' }
-    @{ Name = '^\$(J|UsnJrnl.*)$'; Artifact = 'NTFS change journal'; Category = 'FileSystem'; Search = @(); Keyword = 'usnjrnl' }
+    @{ Name = '^\$?MFT$'; Artifact = 'NTFS master file table'; Category = 'FileSystem'; Content = 'NTFS master file table'; Search = '.mft'; Keyword = 'mft'; Notes = 'mft' }
+    @{ Name = '^\$(J|UsnJrnl.*)$'; Artifact = 'NTFS change journal'; Category = 'FileSystem'; Search = @(); Keyword = 'usnjrnl'; Notes = 'usnjrnl' }
     @{ Name = '^\$Boot$'; Artifact = 'NTFS boot sector'; Category = 'FileSystem'; Search = @(); Keyword = '' }
     @{ Name = '^\$LogFile$'; Artifact = 'NTFS transaction log'; Category = 'FileSystem'; Search = @(); Keyword = 'ntfs' }
     @{ Name = '^\$I[0-9A-Z]{6}(\.[^.]+)?$'; Artifact = 'Recycle Bin record (original path and time of deletion)'; Category = 'FileSystem'; Content = 'Recycle Bin record'; Search = @(); Keyword = 'recycle bin' }
     @{ Name = '^INFO2$'; Artifact = 'Recycle Bin index (Windows XP and 2003)'; Category = 'FileSystem'; Content = 'Recycle Bin index (INFO2)'; Search = @(); Keyword = 'recycle bin' }
     @{ Name = '^OBJECTS\.DATA$'; Artifact = 'WMI repository (can hold event subscriptions)'; Category = 'Persistence'; Content = 'Unknown'; Search = @(); Keyword = 'wmi persistence' }
     @{ Name = '^bcache\d+\.bmc$'; Artifact = 'RDP bitmap cache'; Category = 'Execution'; Content = 'Unknown'; Search = @(); Keyword = 'rdp bitmap' }
-    @{ Name = '^ProcessLoadedDllList\.db$'; Artifact = 'AIDD (programs and the DLLs they loaded)'; Category = 'Execution'; Content = 'SQLite database'; Search = '.db'; Keyword = 'aidd' }
+    @{ Name = '^ProcessLoadedDllList\.db$'; Artifact = 'AIDD (programs and the DLLs they loaded)'; Category = 'Execution'; Content = 'SQLite database'; Search = '.db'; Keyword = 'aidd'; Notes = 'aidd' }
     @{ Name = '^(hiberfil|pagefile|swapfile)\.sys$'; Artifact = 'Windows hibernation or page file'; Category = 'Memory'; Search = @(); Keyword = 'memory forensics' }
     @{ Name = '^ConsoleHost_history\.txt$'; Artifact = 'PowerShell command history'; Category = 'Execution'; Content = 'Text'; Search = '.txt'; Keyword = '' }
     @{ Name = '^(auth\.log|secure|syslog|messages|audit\.log)$'; Artifact = 'Linux log'; Category = 'EventLog'; Content = 'Text'; Search = '.log'; Keyword = 'linux logs' }
@@ -289,7 +289,7 @@ function Get-EvidenceType {
         Recognize a file from its first bytes, name and extension.
     .OUTPUTS
         Type, Category, Artifact (what a well-known file name means), SearchExtensions and
-        Keyword (what to look up tools for), Basis (Content, Name, Extension or Unknown)
+        Keyword (what to look up tools for), Notes (file in the artifact knowledge base), Basis (Content, Name, Extension or Unknown)
         and Warnings.
     #>
     param([Parameter(Mandatory)][string]$LiteralPath)
@@ -310,6 +310,7 @@ function Get-EvidenceType {
         Basis = 'Unknown'
         SearchExtensions = @()
         Keyword = ''
+        Notes = ''
         Warnings = @()
     }
     if ($content) {
@@ -323,6 +324,7 @@ function Get-EvidenceType {
         if ($extension -in $normal -and $extension -notin $GENERIC_EXTENSIONS) { $search = @($extension) + $search }
         $evidence.SearchExtensions = @($search | Select-Object -Unique)
         $evidence.Keyword = "$($content.Keyword)"
+        $evidence.Notes = "$($content.Notes)"
         $other = !$content.AnyName -and $extension -and $extension -notin $normal
         if ($other -and $extension -in ($BINARY_EXTENSIONS + $TEXT_EXTENSIONS)) {
             $warnings += "The content is '$($content.Type)', but the extension is $extension."
@@ -358,6 +360,7 @@ function Get-EvidenceType {
         $evidence.Artifact = $entry.Artifact
         $evidence.Category = $entry.Category
         $evidence.Keyword = $entry.Keyword
+        $evidence.Notes = "$($entry.Notes)"
         $evidence.SearchExtensions = @($entry.Search | Where-Object { $_ })
         if (!$known -and !$isText) {
             $evidence.Type = $entry.Artifact
