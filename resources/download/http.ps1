@@ -3174,7 +3174,9 @@ $TOOL_DEFINITIONS += @{
 
 
 # https://codeberg.org/hrbrmstr/geolocus-cli/releases - Geolocus CLI
-$geolocus_url = Get-DownloadUrlFromPage -url "https://codeberg.org/hrbrmstr/geolocus-cli/releases" -RegEx 'https://[^"]*geolocus-cli-windows\.exe\.zip' -last
+# Codeberg sometimes stops in the middle of the web page, so use the smaller API answer. It lists
+# the newest release last, and releases/latest returns an older one.
+$geolocus_url = Get-DownloadUrlFromPage -url "https://codeberg.org/api/v1/repos/hrbrmstr/geolocus-cli/releases" -RegEx 'https://[^"]*geolocus-cli-windows\.exe\.zip' -last
 $status = Get-FileFromUri -uri "${geolocus_url}" -FilePath ".\downloads\geolocus.zip" -CheckURL "Yes" -check "Zip archive data"
 if ($status) {
     Install-ToolFromArchive -Archive "${SETUP_PATH}\geolocus.zip" -Destination "${TOOLS}\geolocus" -Target "${TOOLS}\geolocus"

@@ -72,22 +72,23 @@ function Invoke-CurlRequest {
 
 function Get-FileFromUri {
     Param (
-        [Parameter(Mandatory=$True)] [string]$Uri,
+        # Empty when Get-DownloadUrlFromPage found no URL. Handled below.
+        [Parameter(Mandatory=$True)] [AllowEmptyString()] [string]$Uri,
         [Parameter(Mandatory=$True)] [string]$FilePath,
         [Parameter(Mandatory=$False)] [string]$CheckURL = "",
         [Parameter(Mandatory=$False)] [string]$check = "",
         [Parameter(Mandatory=$False)] [string]$Sha256 = ""
     )
 
+    # Log to the file only: Write-DateLog would become part of the returned value,
+    # and the caller would see it as true.
     if ([string]::IsNullOrWhiteSpace($Uri)) {
         Write-SynchronizedLog "Error: Empty URI provided for $FilePath. Skipping download."
-        Write-DateLog "ERROR: Empty URI provided for $FilePath. Skipping download."
         return $false
     }
 
     if ($Uri -notmatch '^https?://') {
         Write-SynchronizedLog "Error: Invalid URI '$Uri' for $FilePath. URI must start with http:// or https://. Skipping download."
-        Write-DateLog "ERROR: Invalid URI '$Uri' for $FilePath. URI must start with http:// or https://. Skipping download."
         return $false
     }
 
@@ -604,7 +605,7 @@ function Get-DownloadUrlFromPage {
             $page = Invoke-CurlRequest -Url $Url -Arguments $curlArgs
             # The connection has already been retried.
             if ($LASTEXITCODE -ne 0) { break }
-            $found = $page | Select-String -Pattern "$RegEx" | Select-Object -ExpandProperty Matches | Select-Object -ExpandProperty Value
+            $found = $page | Select-String -Pattern "$RegEx" -AllMatches | Select-Object -ExpandProperty Matches | Select-Object -ExpandProperty Value
             if ($last) {
                 $downloadUrl = $found | Select-Object -Last 1
             } else {
