@@ -2,20 +2,39 @@
 
 Use one database per golden image. Capture comparable, complete sets of EVTX exports from a known-good installation and its candidate update. Keep the original EVTX files for investigation. Use DFIRWS with its default Python environment, evtx_dump, and Hayabusa available. To test the whole workflow, follow the [offline test checklist](#offline-test-checklist).
 
-## Capture the event logs
+## Add Sysmon to the golden image
 
-In an **elevated** PowerShell terminal on the golden-image machine, export the same channels for every capture. The Security channel needs elevation. Set the start time to just before the workload, in UTC, and use a new folder for each capture.
+Sysmon records process starts, network connections and other events that the standard logs leave out, and many Hayabusa rules need it. `Sysmon64.exe` and a configuration are in the DFIRWS folder on the workstation: `mount\Tools\sysinternals\Sysmon64.exe` and `downloads\sysmonconfig-export.xml` (SwiftOnSecurity). Copy both to the golden-image machine and run in an **elevated** terminal:
 
 ```powershell
-$destination = 'C:\golden-A'
-$startUtc = '2027-01-02T08:00:00.000Z' # Replace with the start of this capture.
-New-Item -ItemType Directory -Path $destination -ErrorAction Stop | Out-Null
-$query = "*[System[TimeCreated[@SystemTime >= '$startUtc']]]"
-foreach ($channel in 'System', 'Application', 'Security') {
-    & wevtutil.exe epl $channel (Join-Path $destination "$channel.evtx") "/q:$query"
-    if ($LASTEXITCODE -ne 0) { throw "Could not export $channel" }
-}
+.\Sysmon64.exe -accepteula -i .\sysmonconfig-export.xml
+wevtutil.exe sl Microsoft-Windows-Sysmon/Operational /ms:268435456  # 256 MB, so that old events are kept longer
+.\Sysmon64.exe -c                                                   # Shows the active configuration
 ```
+
+- Use the same Sysmon version and configuration for all captures of an image, and on the hosts you compare with it. Other settings give differences that are not caused by the host.
+- Write down the version, and the SHA256 of the configuration. After a change of either, make a new capture, and compare and promote it.
+- Without Sysmon on a host, `coverage.json` lists its channel under `BaselineChannelsNotObserved`. That is a gap, not a clean result.
+- In a baseline without Sysmon, all Sysmon events are new. Install it before the first capture.
+
+## Capture the event logs
+
+Use `Export-HostEvtx.ps1` in `resources\contrib\evtx`. The sync scripts copy it to the air-gapped network. Run it on a Windows computer in the network, not in the sandbox, which has no network. It collects System, Application, Security and Sysmon, or the channels in `-Channel`. A log that cannot be collected is an error, so that a gap is not missed.
+
+Collect the same channels for every capture. Set the start time to just before the workload, in UTC, and use a new folder for each capture.
+
+| Where the logs are | Command |
+| --- | --- |
+| This computer (elevated terminal) | `.\Export-HostEvtx.ps1 C:\golden-A -StartUtc '2027-01-02T08:00:00Z'` |
+| Remote hosts, with PowerShell remoting (WinRM) | Add `-ComputerName host01, host02` |
+| Remote hosts, as a file copy from `\\host\C$` (SMB) | Add `-ComputerName host01, host02 -Method FileCopy` |
+| A mounted disk, or files that somebody else has copied | Add `-ComputerName host01 -Method FileCopy -LogDirectory <folder>` |
+
+The account must be administrator on the remote hosts. Use `-Credential (Get-Credential)` for another account. If scripts are blocked, start it with `powershell.exe -ExecutionPolicy Bypass -File .\Export-HostEvtx.ps1 ...`.
+
+Use the export when you can. **A file copy of a running host can miss the newest events**, because Windows writes them to disk later. Wait a few minutes after the workload, or shut the host down and copy from its disk. Without `-StartUtc`, a file copy also has all older events in the log, which makes counts hard to compare.
+
+The result folder has the logs in `evtx\<host>`, and `collection.json` with the method, SHA256 and errors. With `FileCopy` and `-StartUtc`, the unchanged files are kept in `original\<host>`. Give only the `evtx` folder to `Invoke-EvtxBaseline.ps1`, or events are counted twice. All hosts under it are counted as one capture. To compare one host, use `evtx\<host>`.
 
 Copy the folder to `readonly` in the DFIRWS folder on the workstation (`$HOME\dfirws\readonly` with the sync scripts). The sandbox shows it in `Desktop\readonly`.
 
@@ -24,8 +43,8 @@ Copy the folder to `readonly` in the DFIRWS folder on the workstation (`$HOME\df
 In the sandbox PowerShell terminal:
 
 ```powershell
-Invoke-EvtxBaseline.ps1 Create 'C:\Users\WDAGUtilityAccount\Desktop\readonly\golden-A'
-Invoke-EvtxBaseline.ps1 Compare 'C:\Users\WDAGUtilityAccount\Desktop\readonly\golden-B'
+Invoke-EvtxBaseline.ps1 Create 'C:\Users\WDAGUtilityAccount\Desktop\readonly\golden-A\evtx'
+Invoke-EvtxBaseline.ps1 Compare 'C:\Users\WDAGUtilityAccount\Desktop\readonly\golden-B\evtx'
 Open-CaseResults.ps1
 Invoke-EvtxBaseline.ps1 Promote '<candidate ID>' -Against '<baseline ID>'
 Invoke-EvtxBaseline.ps1 History
@@ -50,7 +69,7 @@ DFIRWS reuses evtx_dump summaries for byte-identical EVTX files and reuses a com
 3. After the workstation sync, compare in the sandbox:
 
    ```powershell
-   Invoke-EvtxBaseline.ps1 Compare "$HOME\Desktop\readonly\investigation-evtx" -GoldenName 'win11-standard'
+   Invoke-EvtxBaseline.ps1 Compare "$HOME\Desktop\readonly\investigation\evtx\host01" -GoldenName 'win11-standard'
    ```
 
    DFIRWS creates a local working copy for each published revision and writes the comparison under `Desktop\readwrite`. Refresh the case index to open its reports. Local captures, comparisons, and notes stay in `readwrite`.
@@ -63,7 +82,8 @@ Write down the DFIRWS version or sync date, the Windows build, the Hayabusa vers
 
 ### 1. Make two captures
 
-- [ ] Start the clone, let it settle, run a short typical workload and export it to `golden-A` as described in [Capture the event logs](#capture-the-event-logs).
+- [ ] Start the clone and install Sysmon as described in [Add Sysmon to the golden image](#add-sysmon-to-the-golden-image).
+- [ ] Let it settle, run a short typical workload and export it to `golden-A` as described in [Capture the event logs](#capture-the-event-logs).
 - [ ] Install a real image update. Repeat the same workload over about the same length of time, and add one known event from an elevated terminal:
 
   ```powershell
@@ -71,7 +91,14 @@ Write down the DFIRWS version or sync date, the Windows build, the Hayabusa vers
   ```
 
 - [ ] Export the same channels to `golden-B`, with the start time of this second capture.
-- [ ] Copy both folders to `readonly` on the workstation and start the sandbox.
+- [ ] Collect the second capture again from another computer, once with `-ComputerName` and once with `-ComputerName` and `-Method FileCopy`, with the same start time. Both finish without errors, or `collection.json` says why. Compare the number of events in the files. Fewer in the file copy are events that were not on disk yet.
+
+  ```powershell
+  Get-ChildItem <capture>\evtx -Recurse -Filter *.evtx |
+      Select-Object Name, @{ Name = 'Events'; Expression = { @(Get-WinEvent -Path $_.FullName -ErrorAction SilentlyContinue).Count } }
+  ```
+
+- [ ] Copy the folders to `readonly` on the workstation and start the sandbox.
 
 ### 2. Compare and promote
 
@@ -81,8 +108,8 @@ Use a separate test database, so that a real working database is not changed:
 $in = "$HOME\Desktop\readonly"
 $out = "$HOME\Desktop\readwrite"
 $db = "$out\baseline-test.sqlite3"
-Invoke-EvtxBaseline.ps1 Create "$in\golden-A" -Database $db
-Invoke-EvtxBaseline.ps1 Compare "$in\golden-B" -Database $db
+Invoke-EvtxBaseline.ps1 Create "$in\golden-A\evtx" -Database $db
+Invoke-EvtxBaseline.ps1 Compare "$in\golden-B\evtx" -Database $db
 Open-CaseResults.ps1
 ```
 
@@ -90,19 +117,19 @@ Open-CaseResults.ps1
 - [ ] The candidate time in that row is in UTC and matches the event in the file:
 
   ```powershell
-  Get-WinEvent -Path "$in\golden-B\Application.evtx" | Where-Object ProviderName -eq 'DfirwsBaselineTest' |
+  Get-WinEvent -Path "$in\golden-B\evtx\<host>\Application.evtx" | Where-Object ProviderName -eq 'DfirwsBaselineTest' |
       ForEach-Object { $_.TimeCreated.ToUniversalTime().ToString('o') }
   ```
 
-- [ ] `coverage.json` lists all exported channels that had events, including Security.
+- [ ] `coverage.json` lists all exported channels that had events, including Security and Sysmon.
 - [ ] `findings.csv` has the Hayabusa findings for B. Findings that were also in A are still there, with their `BaselineCount`. Without any findings in A, write down that this was not tested.
 - [ ] The case index is readable and its links open.
 - [ ] Run the same `Compare` again. The candidate ID is the same.
 - [ ] Compare a copy of B without one channel. `coverage.json` lists `Application` under `BaselineChannelsNotObserved`. Do not promote this candidate.
 
   ```powershell
-  Copy-Item "$in\golden-B" "$out\golden-B-incomplete" -Recurse
-  Remove-Item "$out\golden-B-incomplete\Application.evtx"
+  Copy-Item "$in\golden-B\evtx" "$out\golden-B-incomplete" -Recurse
+  Remove-Item "$out\golden-B-incomplete\<host>\Application.evtx"
   Invoke-EvtxBaseline.ps1 Compare "$out\golden-B-incomplete" -Database $db
   ```
 
@@ -134,7 +161,7 @@ Open-CaseResults.ps1
 
   ```powershell
   Invoke-EvtxBaseline.ps1 History -GoldenName 'win11-test'
-  Invoke-EvtxBaseline.ps1 Compare "$HOME\Desktop\readonly\<capture>" -GoldenName 'win11-test'
+  Invoke-EvtxBaseline.ps1 Compare "$HOME\Desktop\readonly\<capture>\evtx" -GoldenName 'win11-test'
   ```
 
 - [ ] The SHA256 of the baseline on the share is still unchanged.
