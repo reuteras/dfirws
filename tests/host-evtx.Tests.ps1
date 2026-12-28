@@ -16,11 +16,22 @@ Describe 'Export-HostEvtx.ps1' -Skip:(!$IsWindows) {
         Set-Content -LiteralPath "$logs/Microsoft-Windows-Sysmon%4Operational.evtx" 'sysmon'
     }
 
+    BeforeAll {
+        function Read-Manifest { param([string]$Name = $testHost) Get-Content -LiteralPath "$output/evtx/$Name/collection.json" -Raw | ConvertFrom-Json }
+        function Invoke-Collection {
+            # A copy of $logs with -IfExists and other arguments.
+            param([hashtable]$Options = @{})
+            $all = @{ Destination = $output; Method = 'FileCopy'; LogDirectory = $logs; ComputerName = $testHost; Channel = 'System' }
+            foreach ($key in $Options.Keys) { $all[$key] = $Options[$key] }
+            & $collect @all 3>&1 | Out-Null
+        }
+    }
+
     It 'copies log files with the file names Windows uses' {
         & $collect $output -Method FileCopy -LogDirectory $logs -ComputerName $testHost -Channel System, 'Microsoft-Windows-Sysmon/Operational' | Out-Null
-        $manifest = Get-Content -LiteralPath "$output/collection.json" -Raw | ConvertFrom-Json
+        $manifest = Read-Manifest
         $manifest.Status | Should -Be 'Completed'
-        $manifest.Files.File | Should -Be @('evtx\host01\System.evtx', 'evtx\host01\Microsoft-Windows-Sysmon%4Operational.evtx')
+        $manifest.Files.File | Should -Be @('System.evtx', 'Microsoft-Windows-Sysmon%4Operational.evtx')
         $manifest.Files[1].SHA256 | Should -Be (Get-FileHash -LiteralPath "$logs/Microsoft-Windows-Sysmon%4Operational.evtx").Hash
         Test-Path "$output/original" | Should -BeFalse
     }
@@ -28,15 +39,15 @@ Describe 'Export-HostEvtx.ps1' -Skip:(!$IsWindows) {
     It 'reports a missing log and keeps the others' {
         pwsh -NoProfile -File $collect $output -Method FileCopy -LogDirectory $logs 3>&1 | Out-Null
         $LASTEXITCODE | Should -Be 1
-        $manifest = Get-Content -LiteralPath "$output/collection.json" -Raw | ConvertFrom-Json
+        $manifest = Read-Manifest $env:COMPUTERNAME
         $manifest.Status | Should -Be 'Partial'
         @($manifest.Files | Where-Object Error).Channel | Should -Be @('Application', 'Security')
     }
 
     It 'keeps the original apart from the capture and reports a file that cannot be filtered' {
         & $collect $output -Method FileCopy -LogDirectory $logs -Channel System -StartUtc '2027-01-02 08:00' 3>&1 | Out-Null
-        $manifest = Get-Content -LiteralPath "$output/collection.json" -Raw | ConvertFrom-Json
-        $manifest.StartUtc | Should -Be ([datetime]::new(2027, 1, 2, 8, 0, 0, [DateTimeKind]::Utc))
+        $manifest = Read-Manifest $env:COMPUTERNAME
+        $manifest.Files[0].StartUtc | Should -Be ([datetime]::new(2027, 1, 2, 8, 0, 0, [DateTimeKind]::Utc))
         $manifest.Files[0].Error | Should -Match 'wevtutil exit code'
         Get-Content -LiteralPath "$output/original/$env:COMPUTERNAME/System.evtx" | Should -Be 'system'
     }
@@ -55,8 +66,81 @@ Describe 'Export-HostEvtx.ps1' -Skip:(!$IsWindows) {
         Get-PSDrive -Name "dfirws$PID" -ErrorAction SilentlyContinue | Should -BeNullOrEmpty
     }
 
-    It 'rejects an existing destination and unsafe names' {
-        { & $collect $logs -Method FileCopy -LogDirectory $logs } | Should -Throw '*already exists*'
+    It 'adds another host to the same folder without a question' {
+        Invoke-Collection
+        Invoke-Collection @{ ComputerName = 'host02' }
+        (Get-ChildItem "$output/evtx").Name | Should -Be @('host01', 'host02')
+        (Read-Manifest 'host02').Status | Should -Be 'Completed'
+        (Get-ChildItem $output).Name | Should -Be 'evtx'
+    }
+
+    It 'updates the collected logs and keeps the others' {
+        Invoke-Collection @{ Channel = 'System', 'Microsoft-Windows-Sysmon/Operational' }
+        Set-Content -LiteralPath "$logs/System.evtx" 'newer'
+        Invoke-Collection @{ IfExists = 'Update' }
+        Get-Content -LiteralPath "$output/evtx/$testHost/System.evtx" | Should -Be 'newer'
+        Get-Content -LiteralPath "$output/evtx/$testHost/Microsoft-Windows-Sysmon%4Operational.evtx" | Should -Be 'sysmon'
+        (Read-Manifest).Files | Should -HaveCount 2
+        ((Read-Manifest).Files | Where-Object Channel -eq 'System').SHA256 | Should -Be (Get-FileHash -LiteralPath "$logs/System.evtx").Hash
+        Test-Path "$output/previous" | Should -BeFalse
+    }
+
+    It 'saves a new version and keeps the earlier one outside the capture' {
+        Invoke-Collection
+        Set-Content -LiteralPath "$logs/System.evtx" 'newer'
+        Invoke-Collection @{ IfExists = 'NewVersion' }
+        Get-Content -LiteralPath "$output/evtx/$testHost/System.evtx" | Should -Be 'newer'
+        @(Get-ChildItem "$output/evtx" -Recurse -Filter *.evtx) | Should -HaveCount 1
+        $earlier = @(Get-ChildItem "$output/previous/$testHost" -Recurse -File)
+        $earlier.Name | Sort-Object | Should -Be @('collection.json', 'System.evtx')
+        Get-Content -LiteralPath ($earlier | Where-Object Name -eq 'System.evtx').FullName | Should -Be 'system'
+    }
+
+    It 'keeps the earlier logs with <_> when the new ones cannot be collected' -ForEach 'Update', 'NewVersion', 'Skip' {
+        Invoke-Collection
+        Remove-Item -LiteralPath "$logs/System.evtx"
+        Invoke-Collection @{ IfExists = $_ }
+        Get-Content -LiteralPath "$output/evtx/$testHost/System.evtx" | Should -Be 'system'
+        (Get-ChildItem $output).Name | Should -Be 'evtx'
+    }
+
+    It 'shows in the manifest that a log could not be updated' {
+        Invoke-Collection @{ Channel = 'System', 'Microsoft-Windows-Sysmon/Operational' }
+        $before = (Read-Manifest).Files[0].SHA256
+        Remove-Item -LiteralPath "$logs/System.evtx"
+        Invoke-Collection @{ Channel = 'System', 'Microsoft-Windows-Sysmon/Operational'; IfExists = 'Update' }
+        (Read-Manifest).Status | Should -Be 'Partial'
+        $system = (Read-Manifest).Files | Where-Object Channel -eq 'System'
+        $system.Error | Should -BeLike '*The earlier log was kept.'
+        $system.SHA256 | Should -Be $before
+    }
+
+    It 'follows the answer <answer> in <shell>' -ForEach @(
+        foreach ($shell in 'pwsh', 'powershell') {
+            @{ shell = $shell; answer = ''; content = 'newer'; versions = 1 }
+            @{ shell = $shell; answer = 'N'; content = 'newer'; versions = 1 }
+            @{ shell = $shell; answer = 'U'; content = 'newer'; versions = 0 }
+            @{ shell = $shell; answer = 'S'; content = 'system'; versions = 0 }
+        }
+    ) {
+        Invoke-Collection
+        Set-Content -LiteralPath "$logs/System.evtx" 'newer'
+        $answer | & $shell -NoProfile -ExecutionPolicy Bypass -File $collect $output -Method FileCopy -LogDirectory $logs -ComputerName $testHost -Channel System | Out-Null
+        $LASTEXITCODE | Should -Be 0
+        Get-Content -LiteralPath "$output/evtx/$testHost/System.evtx" | Should -Be $content
+        @(Get-ChildItem "$output/previous/$testHost" -ErrorAction SilentlyContinue) | Should -HaveCount $versions
+    }
+
+    It 'stops before collecting when nobody can answer' {
+        Invoke-Collection
+        pwsh -NoProfile -NonInteractive -File $collect $output -Method FileCopy -LogDirectory $logs -ComputerName $testHost -Channel System 2>&1 |
+            Out-String | Should -Match 'IfExists'
+        $LASTEXITCODE | Should -Not -Be 0
+        (Get-ChildItem $output).Name | Should -Be 'evtx'
+    }
+
+    It 'rejects a file as destination and unsafe names' {
+        { & $collect "$logs/System.evtx" -Method FileCopy -LogDirectory $logs } | Should -Throw '*is a file*'
         { & $collect $output -ComputerName $badHost } | Should -Throw
         { & $collect $output -Channel '..\x' } | Should -Throw
         { & $collect $output -LogDirectory $logs } | Should -Throw '*FileCopy*'
