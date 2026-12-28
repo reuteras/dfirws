@@ -1,0 +1,100 @@
+---
+name: WindowsPrefetchFiles
+doc: Prefetch files, which Windows makes to start programs faster.
+sources:
+  - type: FILE
+    attributes:
+      paths: ['%%environ_systemroot%%\Prefetch\*.pf']
+      separator: \
+supported_os:
+  - Windows
+urls:
+  - https://github.com/libyal/libscca/blob/main/documentation/Windows%20Prefetch%20File%20(PF)%20format.asciidoc
+knowledge:
+  title: Prefetch (*.pf)
+  last_reviewed: 2026-12-28
+  confidence: high
+  confidence_note: >-
+    The format is well documented and the run times are described the same way in several sources. The number of
+    files that is kept, and how a failed start is handled, is less certain.
+  report:
+    summary: Strong evidence that a program was started. It does not show who started it or what it did.
+    shows:
+      - That a program with this name was started, how many times, and the last run times (up to 8 from Windows 8).
+      - Files and folders that were used in the first seconds, which can include files that are now deleted.
+    does_not_prove:
+      - Which user started the program.
+      - That a listed file was run or opened by the user. The program may only have loaded it.
+      - That a program did not run. Files are deleted when there are too many, and servers often have none.
+    watch_out:
+      - Use the run times inside the file as they are. Do not subtract 10 seconds from them.
+      - The creation time of the file is only a hint of the first run, because the file can be made again.
+      - Several files for the same program can mean different paths, or for svchost.exe different command lines.
+  interpretation:
+    - The file stores a run count, and up to 8 last run times from format version 26, the newest first. [libscca]
+    - >-
+      The kernel follows a program for the first 10 seconds and then hands over the data. The .pf file is therefore
+      written later than the start. [y0sh1mitsu] [trustedsec]
+    - >-
+      The SANS ISC diary says that 10 seconds must be removed from the times. Its own example shows a stored run time
+      that is already 10 seconds before the file was created, and an example by Psmths shows 3 seconds. The delay
+      applies to the time of the .pf file, not to the stored run times. [isc] [psmths]
+    - >-
+      The name has a hash of the full device path of the program. For programs such as svchost.exe the command line
+      is part of it. [libscca] [chakir]
+    - The stored name of the program has at most 29 characters. [libscca]
+  caveats:
+    - >-
+      Windows 7 and older keep 128 files, Windows 8 and newer 1,024. Psmths advises against relying on one fixed
+      limit. [isc] [psmths]
+    - >-
+      Prefetch is off by default on servers. The value EnablePrefetcher in the registry key PrefetchParameters
+      (under Session Manager\Memory Management) shows the setting, where 0 is off. Some sources also say
+      that it is off with an SSD, which is not confirmed for current versions. [mandiant] [trustedsec]
+    - >-
+      A program that is run from an alternate data stream gets a Prefetch file with a colon in the name, which ends up
+      as a stream on another file. [libscca] [hexacorn]
+    - >-
+      Not confirmed: a failed or blocked start is said to sometimes leave a Prefetch file too. No source that could be
+      checked was found. Do not state that a program finished its work from Prefetch alone. [unconfirmed]
+  parsing:
+    - tool: PECmd
+      example: PECmd.exe -f <file.pf> --csv <out>
+  correlate_with:
+    - Event 4688 or Sysmon 1, and SRUM, for the user
+    - NTFS change journal, where the .pf file shows up when it is created or changed
+    - Amcache for the SHA-1
+  references:
+    - id: libscca
+      title: Windows Prefetch File (PF) format
+      author: Joachim Metz
+      url: https://github.com/libyal/libscca/blob/main/documentation/Windows%20Prefetch%20File%20(PF)%20format.asciidoc
+    - id: psmths
+      title: Windows Forensic Artifacts - Prefetch
+      author: Psmths
+      url: https://github.com/Psmths/windows-forensic-artifacts/blob/main/execution/prefetch.md
+    - id: isc
+      title: Forensic Value of Prefetch
+      author: SANS Internet Storm Center
+      date: 2022-10-20
+      url: https://isc.sans.edu/diary/29168
+    - id: y0sh1mitsu
+      title: How are Prefetch files created
+      author: y0sh1mitsu
+      url: https://y0sh1mitsu.github.io/posts/how-are-prefetch-created
+    - id: chakir
+      title: Prefetch
+      author: Omayma Chakir
+      url: https://omayma-chakir.github.io/posts/prefetch/
+    - id: trustedsec
+      title: Prefetch - The Little Snitch That Tells on You
+      author: TrustedSec
+      url: https://trustedsec.com/blog/prefetch-the-little-snitch-that-tells-on-you
+    - id: mandiant
+      title: Did It Execute?
+      author: Mandiant
+      url: https://cloud.google.com/blog/topics/threat-intelligence/execute
+    - id: hexacorn
+      title: Prefetch data hidden in an alternate data stream (answer to riddle 3)
+      author: Hexacorn
+      url: https://www.hexacorn.com/blog/wp-json/wp/v2/posts/210

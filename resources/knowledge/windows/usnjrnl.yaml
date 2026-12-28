@@ -1,0 +1,79 @@
+---
+name: NTFSUSNJournal
+doc: The NTFS change journal ($UsnJrnl:$J), a log of changes to files and folders on a volume.
+sources:
+  - type: FILE
+    attributes:
+      paths: ['%%environ_systemdrive%%\$Extend\$UsnJrnl']
+      separator: \
+supported_os:
+  - Windows
+urls:
+  - https://learn.microsoft.com/en-us/windows/win32/fileio/change-journals
+knowledge:
+  title: NTFS change journal ($UsnJrnl:$J)
+  last_reviewed: 2026-12-28
+  confidence: high
+  confidence_note: Based on the documentation from Microsoft.
+  report:
+    summary: Shows that a file was created, changed, renamed or deleted, and when. Not what changed or by whom.
+    shows:
+      - Names and times of files that were created, changed, renamed or deleted, also when they are gone.
+      - A file that was made and deleted quickly, such as a tool or a Prefetch file.
+    does_not_prove:
+      - Which user or program made the change.
+      - What was changed in the file.
+      - That a file was opened or read. Reading is not recorded.
+      - That nothing happened earlier. Old records are removed all the time.
+    watch_out:
+      - A rename gives two records, with the old and the new name. Moving a file within the volume looks the same.
+      - Several writes while a file is open can give a single record.
+      - Parse it together with the $MFT to get full paths.
+  interpretation:
+    - >-
+      The journal logs only that a file changed and the reason, not enough to undo the change. A repeated change of the
+      same kind before the file is closed gives no new record. [ms-records]
+    - Times are in UTC. Reasons add up until the file is closed, and the last record has the Close flag. [ms-usn]
+    - A rename or move gives two records, for the old and the new parent folder. [ms-usn]
+    - >-
+      BasicInfoChange means that attributes or time stamps were changed. It is a lead for changed time stamps, but
+      normal programs cause it too. [ms-usn]
+    - >-
+      The record has the ID of the parent folder, not its path. MFTECmd with -m rebuilds the path as it was when the
+      record was written. [mftecmd] [ms-usn]
+  caveats:
+    - >-
+      The file is sparse. NTFS removes the oldest part, and often only 30 to 40 MB are left. How many days that covers
+      depends on the activity. [velociraptor]
+    - >-
+      An administrator can delete the journal, which also resets the USN of every file on the volume to zero.
+      [ms-delete]
+    - >-
+      DataOverwrite can also come from Windows moving data without changing it. SourceInfo shows that. [ms-usn]
+  parsing:
+    - tool: MFTECmd
+      example: MFTECmd.exe -f <$J> -m <$MFT> --csv <out>
+  correlate_with:
+    - NTFS master file table, $LogFile and Recycle Bin records
+    - Event 4688 or Sysmon 1 and 11 for the program and the user
+  references:
+    - id: ms-records
+      title: Change Journal Records
+      author: Microsoft
+      url: https://learn.microsoft.com/en-us/windows/win32/fileio/change-journal-records
+    - id: ms-usn
+      title: USN_RECORD_V2 structure
+      author: Microsoft
+      url: https://learn.microsoft.com/en-us/windows/win32/api/winioctl/ns-winioctl-usn_record_v2
+    - id: ms-delete
+      title: Creating, Modifying, and Deleting a Change Journal
+      author: Microsoft
+      url: https://learn.microsoft.com/en-us/windows/win32/fileio/creating-modifying-and-deleting-a-change-journal
+    - id: velociraptor
+      title: NTFS Analysis
+      author: Velociraptor
+      url: https://docs.velociraptor.app/docs/forensic/filesystem/ntfs/
+    - id: mftecmd
+      title: MFTECmd README
+      author: Eric Zimmerman
+      url: https://github.com/EricZimmerman/MFTECmd

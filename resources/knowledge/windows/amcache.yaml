@@ -1,0 +1,71 @@
+---
+name: WindowsAMCacheHveFile
+doc: Amcache.hve, a registry hive with an inventory of programs, files and drivers for application compatibility.
+sources:
+  - type: FILE
+    attributes:
+      paths:
+        - '%%environ_systemroot%%\AppCompat\Programs\Amcache.hve'
+        - '%%environ_systemroot%%\AppCompat\Programs\Amcache.hve.LOG1'
+        - '%%environ_systemroot%%\AppCompat\Programs\Amcache.hve.LOG2'
+      separator: \
+supported_os:
+  - Windows
+urls:
+  - https://securelist.com/amcache-forensic-artifact/117622/
+knowledge:
+  title: Amcache (Amcache.hve)
+  last_reviewed: 2026-12-28
+  confidence: medium
+  confidence_note: >-
+    Two independent descriptions agree on the contents. They do not agree on how strong it is as evidence of
+    execution. ANSSI published a detailed analysis in 2019 that could not be opened for this review.
+  report:
+    summary: An entry shows that a file was on the computer. It does not prove that the program ran.
+    shows:
+      - Path, size, publisher and SHA-1 of a program that was on the computer, also after it was deleted.
+      - Installed applications and drivers.
+    does_not_prove:
+      - That the program ran, or when. Windows also records files that it only found in a scan.
+      - Who used the program.
+      - That a program was absent. Files newer than the last scan can be missing.
+    watch_out:
+      - The SHA-1 covers only the first 31,457,280 bytes. For a larger file it does not match the hash of the file.
+      - LinkDate comes from the program itself. It is not the time of installation or execution.
+      - Collect the LOG1 and LOG2 files too, because the newest changes can be there.
+  interpretation:
+    - >-
+      The hive records files in folders scanned by the Microsoft Compatibility Appraiser, programs and drivers
+      copied while a program ran, and programs with a window that needed a compatibility fix. Only the last kind
+      reliably shows execution, and entries do not say which kind they are. [kaspersky]
+    - FileId is the SHA-1 with four zeros in front. [kaspersky] [psmths]
+    - >-
+      InventoryApplicationFile and InventoryApplication are updated when the Compatibility Appraiser task runs
+      (compattelrunner.exe). LastScanTime under InventoryApplication has the time. [psmths]
+    - LinkDate is the compilation time from the PE header. [kaspersky]
+    - >-
+      A file with a ProgramId that is not in InventoryApplication was not installed as part of an application.
+      [psmths]
+  caveats:
+    - The SHA-1 covers only the first 31,457,280 bytes, while Size has the real size. [kaspersky]
+    - >-
+      The contents depend on the version of the DLLs that fill the hive, so computers with the same Windows
+      version can differ. [kaspersky]
+    - >-
+      Kaspersky calls Amcache robust for showing execution in one part of the article, and says in another that it
+      is not a true execution log. The careful reading is used here. [kaspersky]
+  parsing:
+    - tool: AmcacheParser
+      example: AmcacheParser.exe -f <Amcache.hve> -i --csv <out>
+  correlate_with:
+    - Prefetch, SRUM and event 4688 or Sysmon 1 for execution
+    - NTFS master file table and change journal for when the file was created or deleted
+  references:
+    - id: kaspersky
+      title: AmCache artifact - forensic value and a tool for data extraction
+      author: Cristian Souza (Kaspersky)
+      url: https://securelist.com/amcache-forensic-artifact/117622/
+    - id: psmths
+      title: Windows Forensic Artifacts - Amcache.hve
+      author: Psmths
+      url: https://github.com/Psmths/windows-forensic-artifacts/blob/main/execution/amcache.md
