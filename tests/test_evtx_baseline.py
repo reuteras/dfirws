@@ -43,7 +43,8 @@ class BaselineTest(unittest.TestCase):
             def events(_parser, source, _work):
                 is_new = source.read_bytes() == b"new"
                 when = "2026-01-02T03:04:05+00:00"
-                return [["Application" if is_new else "System", "Fixture", "7", 1, when, when]]
+                entry = {"Count": 1, "First": when, "Last": when, "RecordID": 1, "Computer": "host01"}
+                return {"Events": [["Application" if is_new else "System", "Fixture", "7", entry]], "Values": []}
 
             def findings(_scanner, _rules, sources, _work):
                 rows = []
@@ -77,7 +78,7 @@ class BaselineTest(unittest.TestCase):
                 self.assertEqual(promoted["Baseline"], comparison["Candidate"])
                 with self.assertRaisesRegex(ValueError, "active baseline changed"):
                     command("promote", comparison["Candidate"], "--against", old)
-                with baseline.sqlite3.connect(root / "test.sqlite3") as database:
+                with contextlib.closing(baseline.sqlite3.connect(root / "test.sqlite3")) as database:
                     history = database.execute("SELECT capture FROM promotions ORDER BY sequence").fetchall()
                 self.assertEqual(history, [(old,), (comparison["Candidate"],)])
 
@@ -89,12 +90,219 @@ class BaselineTest(unittest.TestCase):
                     self.assertFalse(json.load(stream)["SameHayabusaConfiguration"])
                 published = root / "published.sqlite3"
                 command("publish", published)
-                with baseline.sqlite3.connect(published) as database:
+                with contextlib.closing(baseline.sqlite3.connect(published)) as database:
                     captures = database.execute("SELECT id, metadata FROM captures").fetchall()
                 self.assertEqual(len(captures), 1)
                 self.assertEqual(captures[0][0], comparison["Candidate"])
                 self.assertEqual(set(json.loads(captures[0][1])["Sources"].values()),
                                  {"system.evtx", "application.evtx"})
+
+
+WHEN = "2026-01-02T03:04:05.1234567Z"
+SECURITY = ("Security", "Microsoft-Windows-Security-Auditing")
+SYSMON = ("Microsoft-Windows-Sysmon/Operational", "Microsoft-Windows-Sysmon")
+
+
+def event(log, identifier, data, record=1, computer="host01.example.test"):
+    return {"Event": {"System": {
+        "Provider": {"#attributes": {"Name": log[1]}}, "EventID": identifier, "Channel": log[0],
+        "TimeCreated": {"#attributes": {"SystemTime": WHEN}}, "EventRecordID": record, "Computer": computer,
+    }, "EventData": data}}
+
+
+def program(path, record=1):
+    return event(SYSMON, 1, {"Image": path, "User": "user", "CommandLine": f"{path} -x"}, record)
+
+
+def logon(name, domain="EXAMPLE", computer="host01.example.test"):
+    return event(SECURITY, 4624, {"TargetUserName": name, "TargetDomainName": domain, "LogonType": 3}, 1, computer)
+
+
+def finding(title, level="high", details="", timestamp="2026-01-02 03:04:05"):
+    row = dict.fromkeys(baseline.FINDING_FIELDS, "")
+    row.update(RuleID=title, RuleTitle=title, Level=level, Channel="Sysmon", EventID="1", Computer="host01",
+               RecordID="1", Details=details, Timestamp=timestamp)
+    return row
+
+
+class SummaryTest(unittest.TestCase):
+    """Each capture file has JSON lines: events for the parser and findings for the scanner."""
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        for name in ("config", "rules/config"):
+            (self.root / name).mkdir(parents=True)
+        (self.root / "rules/config/channel_eid_info.txt").write_text(
+            "Channel,EventID,EventTitle\nSystem,7045,New service\nSecurity,4720,User account created\n",
+            encoding="utf-8")
+        for name in ("evtx_dump", "hayabusa"):
+            (self.root / name).write_bytes(name.encode())
+
+        def run_tool(command, _directory, stdout=None):
+            lines = Path(command[-1]).read_text(encoding="utf-8").splitlines()
+            stdout.write("\n".join(line for line in lines if '"Event"' in line).encode())
+
+        def scan(_scanner, _rules, sources, _work):
+            return [
+                {**json.loads(line), "SourceSHA256": digest} for digest, path in sources.items()
+                for line in path.read_text(encoding="utf-8").splitlines() if '"RuleID"' in line
+            ]
+
+        for name, replacement in (("run_tool", run_tool), ("scan_findings", scan)):
+            patcher = patch.object(baseline, name, side_effect=replacement)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def capture(self, name, *rows):
+        (self.root / name).mkdir()
+        (self.root / name / "log.evtx").write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
+        return self.root / name
+
+    def command(self, action, *args, database="test.sqlite3"):
+        options = {
+            "create": ["--evtx-dump", self.root / "evtx_dump", "--hayabusa", self.root / "hayabusa"],
+        }
+        options["compare"] = [*options["create"], "--output-root", self.root]
+        argv = ["x", "--db", self.root / database, action, *args, *options.get(action, [])]
+        output = io.StringIO()
+        with patch("sys.argv", list(map(str, argv))), contextlib.redirect_stdout(output):
+            baseline.main()
+        return dict(line.split(": ", 1) for line in output.getvalue().splitlines() if ": " in line)
+
+    def compare(self, candidate, **options):
+        result = self.command("compare", candidate, **options)
+        report = Path(result["Comparison"])
+        with (report / "new-values.csv").open(encoding="utf-8-sig", newline="") as stream:
+            result["Values"] = [(row["Type"], row["Value"]) for row in csv.DictReader(stream)]
+        result["Summary"] = (report / "summary.html").read_text(encoding="utf-8")
+        return result
+
+    def test_summary_shows_only_what_is_new(self):
+        first = self.capture("a", program("C:\\old.exe"), finding("Known rule"))
+        second = self.capture(
+            "b", program("C:\\old.exe"), finding("Known rule"), finding("Low rule", "low"),
+            finding("Medium rule", "med"), finding("Critical rule", "crit", "<script>alert(1)</script>"),
+            finding("Critical rule", "crit", "later", "2026-01-02 04:00:00"))
+        self.command("create", first)
+        result = self.compare(second)
+        self.assertEqual(result["New findings, medium or higher"], "2 rules")
+        page = result["Summary"]
+        self.assertLess(page.index("Critical rule"), page.index("Medium rule"))
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", page)
+        for text in ("<script", "Known rule", "Low rule", "later"):
+            self.assertNotIn(text, page)
+        self.assertIn("1 findings of level medium or higher are not shown", page)
+        self.assertIn("1 new findings of level low", page)
+        with (Path(result["Comparison"]) / "run.json").open(encoding="utf-8") as stream:
+            self.assertEqual(json.load(stream)["Outputs"][0], "summary.html")
+
+    def test_summary_describes_event_types_and_gaps(self):
+        system, application = ("System", "Service Control Manager"), ("Application", "App")
+        first = self.capture("a", event(system, 1, {}), event(application, 1, {}))
+        second = self.capture("b", event(system, 1, {}), event(system, 7045, {"ServiceName": "svc"}, 42), logon("bob"))
+        self.command("create", first)
+        result = self.compare(second)
+        self.assertEqual(result["New event types"], "1")
+        self.assertIn("<td>7045</td><td>Possibly: New service</td>", result["Summary"])
+        self.assertIn("<td>42</td>", result["Summary"])
+        self.assertIn("Application: in the baseline, but no events", result["Summary"])
+        self.assertIn("Security: not in the baseline. Its 1 event types", result["Summary"])
+
+    def test_new_program_with_known_event_id(self):
+        first = self.capture("a", program(r"C:\Users\anna\App\1.2.3.4\app.exe"))
+        second = self.capture(
+            "b", program(r"C:\Users\bob\App\1.2.4.0\app.exe"), program(r"C:\Users\Public\app.exe", 9))
+        self.command("create", first)
+        result = self.compare(second)
+        self.assertEqual(result["New event types"], "0")
+        self.assertEqual(result["Values"], [("Program", r"C:\Users\Public\app.exe")])
+
+    def test_accounts_ignore_the_name_of_the_computer(self):
+        first = self.capture("a", logon("HOST01$"), logon("admin", "HOST01"), logon("DWM-1", "Window Manager"))
+        second = self.capture(
+            "b", *(logon(*names, "host02.example.test") for names in (
+                ("HOST02$", "EXAMPLE"), ("admin", "HOST02"), ("DWM-3", "Window Manager"), ("admin", "EXAMPLE"))))
+        self.command("create", first)
+        self.assertEqual(self.compare(second)["Values"], [("Account", "EXAMPLE\\admin")])
+
+    def test_task_with_known_name_and_new_command(self):
+        def task(command):
+            content = f"<Task><Exec><Command>{command}</Command><Arguments>a &amp; b</Arguments></Exec></Task>"
+            return event(SECURITY, 4698, {"TaskName": "\\Update", "TaskContent": content})
+
+        self.command("create", self.capture("a", logon("bob"), task("good.exe")))
+        result = self.compare(self.capture("b", logon("bob"), task("good.exe"), task("bad.exe")))
+        self.assertEqual(result["Values"], [("Scheduled task", "\\Update | bad.exe | a & b")])
+
+    def test_task_with_another_class_id(self):
+        def task(number):
+            content = f"<Task><ClassId>{{{number * 8}-1111-2222-3333-444455556666}}</ClassId></Task>"
+            return event(SECURITY, 4698, {"TaskName": "\\Update", "TaskContent": content})
+
+        self.command("create", self.capture("a", task("1")))
+        self.assertEqual(len(self.compare(self.capture("b", task("1"), task("2")))["Values"]), 1)
+
+    def test_programs_are_not_compared_without_a_source(self):
+        first = self.capture("a", logon("bob"))
+        second = self.capture("b", logon("bob"), event(SECURITY, 4688, {"NewProcessName": "x.exe"}))
+        self.command("create", first)
+        result = self.compare(second)
+        self.assertEqual(result["Values"], [])
+        self.assertIn("Programs were not compared: no Sysmon 1 or Security 4688 events in the baseline",
+                      result["Summary"])
+
+    def test_baseline_from_several_captures(self):
+        captures = [self.capture(name, program(f"C:\\{name}.exe"), finding(name)) for name in "abc"]
+        last = self.capture("d", *(program(f"C:\\{name}.exe") for name in "abcd"), *map(finding, "abcd"))
+        both = self.command("create", *captures[:2])["Baseline"]
+        self.assertEqual([value for _, value in self.compare(last)["Values"]], ["C:\\c.exe", "C:\\d.exe"])
+        candidate = self.compare(captures[2])["Candidate"]
+        added = self.command("add", candidate, "--against", both)["Baseline"]
+        self.assertNotEqual(added, both)
+        result = self.compare(last)
+        self.assertEqual(result["Values"], [("Program", "C:\\d.exe")])
+        self.assertEqual(result["New findings, medium or higher"], "1 rules")
+        with (Path(result["Comparison"]) / "event-diff.csv").open(encoding="utf-8-sig") as stream:
+            self.assertEqual(next(csv.DictReader(stream))["BaselineCount"], "1")
+        self.command("publish", self.root / "published.sqlite3")
+        shared = self.compare(last, database="published.sqlite3")
+        self.assertEqual((shared["Baseline"], shared["Values"]), (added, result["Values"]))
+        with self.assertRaisesRegex(ValueError, "active baseline changed"):
+            self.command("add", candidate, "--against", both)
+
+    def test_new_analysis_replaces_the_earlier_one(self):
+        captures = [self.capture(name, program(f"C:\\{name}.exe")) for name in "ab"]
+        active = self.command("create", *captures)["Baseline"]
+        (self.root / "rules" / "updated.yml").write_text("new", encoding="utf-8")
+        result = self.compare(captures[0])
+        self.assertIn("Hayabusa or its rules are not the same", result["Summary"])
+        for capture in captures:
+            active = self.command("add", self.compare(capture)["Candidate"], "--against", active)["Baseline"]
+        self.assertNotIn("Hayabusa or its rules are not the same", self.compare(captures[0])["Summary"])
+        with contextlib.closing(baseline.sqlite3.connect(self.root / "test.sqlite3")) as database, database:
+            self.assertEqual(len(baseline.load_members(database, active)), 2)
+
+    def test_baseline_from_an_earlier_version(self):
+        first = self.capture("a", program("C:\\old.exe"))
+        self.command("create", first)
+        with contextlib.closing(baseline.sqlite3.connect(self.root / "test.sqlite3")) as database, database:
+            old = [[*SYSMON, "1", 1, WHEN, WHEN]]
+            database.execute("UPDATE event_cache SET summary = ?", (json.dumps(old),))
+        result = self.compare(self.capture("b", program("C:\\new.exe")))
+        self.assertEqual(result["Values"], [])
+        self.assertIn("baseline is from an earlier version", result["Summary"])
+
+    def test_volatile_parts_are_ignored(self):
+        for first, second in (
+            (r"C:\{A3F1B2C4-1111-2222-3333-444455556666}\x.exe", r"C:\{B3F1B2C4-1111-2222-3333-444455556667}\x.exe"),
+            (r"\Task-S-1-5-21-1-2-3-1001", r"\Task-S-1-5-21-4-5-6-1002"),
+            (r"C:\Temp\is-AB12C.tmp\setup.exe", r"C:\Temp\is-ZZ99Q.tmp\setup.exe"),
+        ):
+            self.assertEqual(baseline.normalize(first), baseline.normalize(second))
+        for first, second in ((r"C:\a\svchost.exe", r"C:\b\svchost.exe"), ("deadbeef", "facade00f")):
+            self.assertNotEqual(baseline.normalize(first), baseline.normalize(second))
 
 
 if __name__ == "__main__":
