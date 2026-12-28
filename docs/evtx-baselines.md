@@ -21,7 +21,7 @@ wevtutil.exe sl Microsoft-Windows-Sysmon/Operational /ms:268435456  # 256 MB, so
 
 Use `Export-HostEvtx.ps1` in `resources\contrib\evtx`. The sync scripts copy it to the air-gapped network. Run it on a Windows computer in the network, not in the sandbox, which has no network. It collects System, Application, Security and Sysmon, or the channels in `-Channel`. A log that cannot be collected is an error, so that a gap is not missed.
 
-Collect the same channels for every capture. Set the start time to just before the workload, in UTC, and use a new folder for each capture.
+Collect the same channels for every capture. Set the start time to just before the workload, in UTC, and use a new folder for each capture. Hosts that belong to the same capture can share a folder, also when you collect them one at a time.
 
 | Where the logs are | Command |
 | --- | --- |
@@ -34,7 +34,15 @@ The account must be administrator on the remote hosts. Use `-Credential (Get-Cre
 
 Use the export when you can. **A file copy of a running host can miss the newest events**, because Windows writes them to disk later. Wait a few minutes after the workload, or shut the host down and copy from its disk. Without `-StartUtc`, a file copy also has all older events in the log, which makes counts hard to compare.
 
-The result folder has the logs in `evtx\<host>`, and `collection.json` with the method, SHA256 and errors. With `FileCopy` and `-StartUtc`, the unchanged files are kept in `original\<host>`. Give only the `evtx` folder to `Invoke-EvtxBaseline.ps1`, or events are counted twice. All hosts under it are counted as one capture. To compare one host, use `evtx\<host>`.
+The result folder has the logs in `evtx\<host>`, together with `collection.json`, which has the method, time, SHA256 and errors. With `FileCopy` and `-StartUtc`, the unchanged files are kept in `original\<host>`. Give only the `evtx` folder to `Invoke-EvtxBaseline.ps1`, or events are counted twice. All hosts under it are counted as one capture. To compare one host, use `evtx\<host>`.
+
+If the folder already has logs from a host, the script asks before it collects anything:
+
+- **Update** replaces the logs that are collected now and keeps the others. Use it to collect again, or to add a log with `-Channel`.
+- **New version** moves the earlier logs to `previous\<host>\<time>`, outside `evtx`, and saves the new ones.
+- **Skip** leaves the host as it is.
+
+Use `-IfExists Update`, `NewVersion` or `Skip` to answer in advance, for example in a scheduled task. Earlier logs are kept when new ones cannot be collected.
 
 Copy the folder to `readonly` in the DFIRWS folder on the workstation (`$HOME\dfirws\readonly` with the sync scripts). The sandbox shows it in `Desktop\readonly`.
 
