@@ -17,7 +17,8 @@ $ZIP_EXTENSIONS = @('.zip', '.jar', '.apk', '.war', '.ear', '.xpi', '.odt', '.od
     '.whl', '.nupkg', '.vsix', '.ipa', '.kmz', '.appx', '.msix') + $OFFICE_ZIP_EXTENSIONS
 
 # Extensions: normal extensions for the type. Search: extensions to look up tools for when the
-# file has another one. The default is the first of Extensions.
+# file has another one. The default is the first of Extensions. Keyword: words to look up tools
+# for. AnyName: the extension says nothing about the content, so it gives no warning.
 $EVIDENCE_SIGNATURES = @(
     @{ Magic = 'ElfFile' + [char]0; Type = 'Windows event log (EVTX)'; Category = 'EventLog'; Extensions = '.evtx' }
     @{ Offset = 4; Magic = 'LfLe'; Type = 'Windows event log (EVT)'; Category = 'EventLog'; Extensions = '.evt' }
@@ -28,6 +29,9 @@ $EVIDENCE_SIGNATURES = @(
     @{ Hex = '4C0000000114020000000000C000000000000046'; Type = 'Windows shortcut'; Category = 'Execution'; Extensions = '.lnk' }
     @{ Magic = 'CMMM'; Type = 'Thumbnail cache'; Category = 'Execution'; Extensions = '.db' }
     @{ Magic = 'FILE0'; Type = 'NTFS master file table'; Category = 'FileSystem'; Extensions = '.mft' }
+    @{ Hex = 'CCAC0000'; Type = 'WMI repository index'; Category = 'Persistence'; Extensions = '.btr'; Search = @(); Keyword = 'wmi persistence' }
+    @{ Hex = 'CDAB0000'; Type = 'WMI repository map'; Category = 'Persistence'; Extensions = '.map'; Search = @(); Keyword = 'wmi persistence' }
+    @{ Magic = 'RDP8bmp' + [char]0; Type = 'RDP bitmap cache'; Category = 'Execution'; Extensions = '.bin'; Search = @(); Keyword = 'rdp bitmap' }
     @{ Offset = 4; Hex = 'EFCDAB89'; Type = 'ESE database'; Category = 'Database'; Extensions = '.edb', '.dit', '.dat' }
     @{ Magic = 'SQLite format 3' + [char]0; Type = 'SQLite database'; Category = 'Database'; Extensions = '.sqlite', '.sqlite3', '.db', '.db3' }
     @{ Magic = 'MDMP'; Type = 'Windows minidump'; Category = 'Memory'; Extensions = '.dmp', '.mdmp', '.hdmp' }
@@ -78,7 +82,7 @@ foreach ($signature in $EVIDENCE_SIGNATURES) {
 }
 
 # Files recognized by name. Content is set when the content must be of that type: a program
-# called SYSTEM is not a registry hive.
+# called SYSTEM is not a registry hive. 'Unknown' is for formats without a fixed value.
 $EVIDENCE_NAMES = @(
     @{ Name = '^(SYSTEM|SOFTWARE|SAM|SECURITY|DEFAULT|COMPONENTS)$'; Artifact = 'Windows system registry hive'; Category = 'Registry'; Content = 'Registry hive'; Search = '.hiv'; Keyword = 'registry' }
     @{ Name = '^(NTUSER|USRCLASS)\.DAT$'; Artifact = 'User registry hive'; Category = 'Registry'; Content = 'Registry hive'; Search = '.hiv'; Keyword = 'registry' }
@@ -95,6 +99,11 @@ $EVIDENCE_NAMES = @(
     @{ Name = '^\$(J|UsnJrnl.*)$'; Artifact = 'NTFS change journal'; Category = 'FileSystem'; Search = @(); Keyword = 'usnjrnl' }
     @{ Name = '^\$Boot$'; Artifact = 'NTFS boot sector'; Category = 'FileSystem'; Search = @(); Keyword = '' }
     @{ Name = '^\$LogFile$'; Artifact = 'NTFS transaction log'; Category = 'FileSystem'; Search = @(); Keyword = 'ntfs' }
+    @{ Name = '^\$I[0-9A-Z]{6}(\.[^.]+)?$'; Artifact = 'Recycle Bin record (original path and time of deletion)'; Category = 'FileSystem'; Content = 'Recycle Bin record'; Search = @(); Keyword = 'recycle bin' }
+    @{ Name = '^INFO2$'; Artifact = 'Recycle Bin index (Windows XP and 2003)'; Category = 'FileSystem'; Content = 'Recycle Bin index (INFO2)'; Search = @(); Keyword = 'recycle bin' }
+    @{ Name = '^OBJECTS\.DATA$'; Artifact = 'WMI repository (can hold event subscriptions)'; Category = 'Persistence'; Content = 'Unknown'; Search = @(); Keyword = 'wmi persistence' }
+    @{ Name = '^bcache\d+\.bmc$'; Artifact = 'RDP bitmap cache'; Category = 'Execution'; Content = 'Unknown'; Search = @(); Keyword = 'rdp bitmap' }
+    @{ Name = '^ProcessLoadedDllList\.db$'; Artifact = 'AIDD (programs and the DLLs they loaded)'; Category = 'Execution'; Content = 'SQLite database'; Search = '.db'; Keyword = 'aidd' }
     @{ Name = '^(hiberfil|pagefile|swapfile)\.sys$'; Artifact = 'Windows hibernation or page file'; Category = 'Memory'; Search = @(); Keyword = 'memory forensics' }
     @{ Name = '^ConsoleHost_history\.txt$'; Artifact = 'PowerShell command history'; Category = 'Execution'; Content = 'Text'; Search = '.txt'; Keyword = '' }
     @{ Name = '^(auth\.log|secure|syslog|messages|audit\.log)$'; Artifact = 'Linux log'; Category = 'EventLog'; Content = 'Text'; Search = '.log'; Keyword = 'linux logs' }
@@ -109,6 +118,7 @@ $EVIDENCE_EXTENSIONS = @{
     Email = '.eml', '.mbox', '.msg'
     Script = '.ps1', '.psm1', '.psd1', '.vbs', '.vbe', '.js', '.jse', '.wsf', '.hta', '.bat', '.cmd', '.sh', '.py'
     Registry = '.reg'
+    Persistence = '.job'
     Document = '.html', '.htm', '.xml'
     Mobile = '.plist'
 }
@@ -125,7 +135,7 @@ $TEXT_EXTENSIONS = @('.txt', '.log', '.csv', '.tsv', '.json', '.jsonl', '.ndjson
 $GENERIC_EXTENSIONS = @('.dat', '.bin', '.raw', '.img', '.tmp', '.bak', '.old', '.001', '.data', '.sample', '.vir', '.malware', '.mal')
 
 $BINARY_EXTENSIONS = @($EVIDENCE_SIGNATURES | ForEach-Object { $_.Extensions }) + $ZIP_EXTENSIONS + $PE_EXTENSIONS + $OLE_EXTENSIONS + '.pdf', '.class' |
-    Where-Object { $_ -notin $GENERIC_EXTENSIONS -and $_ -notin $TEXT_EXTENSIONS -and $_ -notin '.vmdk', '.plist', '.rtf' } | Sort-Object -Unique
+    Where-Object { $_ -notin $GENERIC_EXTENSIONS -and $_ -notin $TEXT_EXTENSIONS -and $_ -notin '.vmdk', '.plist', '.rtf', '.map' } | Sort-Object -Unique
 
 function ConvertTo-SafeText {
     # Evidence names and streams can hold terminal escape sequences or text direction marks.
@@ -220,6 +230,18 @@ function Get-ContentType {
     if ($text.Substring(0, [Math]::Min(1024, $text.Length)).IndexOf('%PDF-', $ordinal) -ge 0) {
         return @{ Type = 'PDF document'; Category = 'Document'; Extensions = '.pdf' }
     }
+    # Recycle Bin records have no magic value, but a version and a length that must match.
+    # Read as two numbers: eight bytes can be too large for a signed 64-bit number.
+    $version = if ((Get-HeaderNumber -Text $text -Offset 4 -Bytes 4) -eq 0) { Get-HeaderNumber -Text $text -Offset 0 -Bytes 4 } else { -1 }
+    if (($version -eq 1 -and $Header.Length -eq 544) -or
+        ($version -eq 2 -and $Header.Length -eq 28 + 2 * (Get-HeaderNumber -Text $text -Offset 24 -Bytes 4))) {
+        # They keep the extension of the deleted file.
+        return @{ Type = 'Recycle Bin record'; Category = 'FileSystem'; Extensions = @(); Search = @(); Keyword = 'recycle bin'; AnyName = $true }
+    }
+    # Version 5, two counters and the size of each record.
+    if ((Get-HeaderNumber -Text $text -Offset 0 -Bytes 4) -eq 5 -and (Get-HeaderNumber -Text $text -Offset 12 -Bytes 4) -in 280, 800) {
+        return @{ Type = 'Recycle Bin index (INFO2)'; Category = 'FileSystem'; Extensions = @(); Search = @(); Keyword = 'recycle bin'; AnyName = $true }
+    }
     foreach ($signature in $EVIDENCE_SIGNATURES) {
         $offset = [int]$signature.Offset
         $magic = $signature.Magic
@@ -237,6 +259,20 @@ function Get-ContentType {
     $plain = $sample.TrimStart([char]0xEF, [char]0xBB, [char]0xBF, [char]0xFF, [char]0xFE).TrimStart()
     if ($plain.StartsWith('Windows Registry Editor', $ordinal) -or $plain.StartsWith('REGEDIT4', $ordinal)) {
         return @{ Type = 'Registry export'; Category = 'Registry'; Extensions = '.reg', '.txt' }
+    }
+    if ($plain.StartsWith('<', $ordinal) -and $plain.IndexOf('<Task ', $ordinal) -ge 0 -and
+        $plain.IndexOf('schemas.microsoft.com/windows/2004/02/mit/task', $ordinal) -ge 0) {
+        # The file name is the name of the task, which can contain a dot.
+        return @{ Type = 'Scheduled task (XML)'; Category = 'Persistence'; Extensions = '.xml'; Keyword = 'scheduled task'; AnyName = $true }
+    }
+    if ($plain.StartsWith('[Device Install Log]', $ordinal) -or $plain.StartsWith('[SetupAPI Log]', $ordinal)) {
+        return @{ Type = 'Device installation log (setupapi)'; Category = 'EventLog'; Extensions = '.log', '.txt', '.old'; Keyword = 'usb activity' }
+    }
+    if ($plain.StartsWith('#Software: Microsoft Internet Information Services', $ordinal)) {
+        return @{ Type = 'IIS web server log'; Category = 'EventLog'; Extensions = '.log', '.txt' }
+    }
+    if ($plain.StartsWith('#Software: Microsoft HTTP API', $ordinal)) {
+        return @{ Type = 'HTTP.sys error log (HTTPERR)'; Category = 'EventLog'; Extensions = '.log', '.txt' }
     }
     if ($plain.IndexOf('<!DOCTYPE plist', $ordinal) -ge 0) {
         return @{ Type = 'Property list (XML)'; Category = 'Mobile'; Extensions = '.plist', '.xml' }
@@ -283,10 +319,11 @@ function Get-EvidenceType {
     }
     if ($known) {
         $normal = @($content.Extensions)
-        $search = if ($content.Search) { @($content.Search) } else { @($normal[0]) }
+        $search = if ($content.ContainsKey('Search')) { @($content.Search) } else { @($normal[0]) }
         if ($extension -in $normal -and $extension -notin $GENERIC_EXTENSIONS) { $search = @($extension) + $search }
         $evidence.SearchExtensions = @($search | Select-Object -Unique)
-        $other = $extension -and $extension -notin $normal
+        $evidence.Keyword = "$($content.Keyword)"
+        $other = !$content.AnyName -and $extension -and $extension -notin $normal
         if ($other -and $extension -in ($BINARY_EXTENSIONS + $TEXT_EXTENSIONS)) {
             $warnings += "The content is '$($content.Type)', but the extension is $extension."
         } elseif ($other -and $content.Category -eq 'Executable' -and $extension -notin '.bin', '.raw', '.sample', '.vir', '.malware', '.mal') {
@@ -312,8 +349,10 @@ function Get-EvidenceType {
 
     foreach ($entry in $EVIDENCE_NAMES) {
         if ($name -notmatch $entry.Name) { continue }
+        if ($evidence.Type -eq 'Empty file' -and $entry.Content -eq 'Unknown') { break }
         if ($entry.Content -and $evidence.Type -ne $entry.Content) {
-            $warnings += "The name suggests '$($entry.Artifact)', but the content is not '$($entry.Content)'."
+            $actual = if ($entry.Content -eq 'Unknown') { "is '$($evidence.Type)'" } else { "is not '$($entry.Content)'" }
+            $warnings += "The name suggests '$($entry.Artifact)', but the content $actual."
             break
         }
         $evidence.Artifact = $entry.Artifact

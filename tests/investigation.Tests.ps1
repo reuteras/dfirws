@@ -32,6 +32,7 @@ BeforeAll {
         @{ Name = 'log tool'; Notes = 'Reads logs.'; FileExtensions = @('.evtx'); ContextMenu = @(
             @{ Extension = '.evtx'; Name = 'log tool' }
             @{ Extension = 'directory'; Group = 'Event logs'; Name = 'log tool (folder)' }) }
+        @{ Name = 'bitmap tool'; Notes = 'Reads the RDP bitmap cache.'; FileExtensions = @(); ContextMenu = @() }
     ) } | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $script:metadata 'tools_test.json')
 
     function Invoke-TestInvestigation {
@@ -109,6 +110,50 @@ Describe 'Get-EvidenceType' {
         $program.Warnings | Should -BeLike '*registry hive*'
     }
 
+    It 'recognizes <type> as <name>' -ForEach @(
+        @{ name = '$IABC123.exe'; text = '\x02' + '\x00' * 7 + 'x' * 16 + '\x02\x00\x00\x00' + 'C\x00\x00\x00'; type = 'Recycle Bin record'; category = 'FileSystem'; keyword = 'recycle bin' }
+        @{ name = 'renamed'; text = '\x01' + '\x00' * 543; type = 'Recycle Bin record'; category = 'FileSystem'; keyword = 'recycle bin' }
+        @{ name = 'INFO2'; text = '\x05\x00\x00\x00\x02\x00\x00\x00\x04\x00\x00\x00' + '\x20\x03\x00\x00'; type = 'Recycle Bin index (INFO2)'; category = 'FileSystem'; keyword = 'recycle bin' }
+        @{ name = 'Update v4.0.exe'; text = '<?xml version="1.0"?><Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">'; type = 'Scheduled task (XML)'; category = 'Persistence'; keyword = 'scheduled task' }
+        @{ name = 'OBJECTS.DATA'; text = '\x16\xBA\x00\x01'; type = 'WMI repository (can hold event subscriptions)'; category = 'Persistence'; keyword = 'wmi persistence' }
+        @{ name = 'INDEX.BTR'; text = '\xCC\xAC\x00\x00'; type = 'WMI repository index'; category = 'Persistence'; keyword = 'wmi persistence' }
+        @{ name = 'MAPPING1.MAP'; text = '\xCD\xAB\x00\x00'; type = 'WMI repository map'; category = 'Persistence'; keyword = 'wmi persistence' }
+        @{ name = 'Cache0000.bin'; text = 'RDP8bmp\x00'; type = 'RDP bitmap cache'; category = 'Execution'; keyword = 'rdp bitmap' }
+        @{ name = 'setupapi.dev.log'; text = '[Device Install Log]'; type = 'Device installation log (setupapi)'; category = 'EventLog'; keyword = 'usb activity' }
+        @{ name = 'u_ex261228.log'; text = '#Software: Microsoft Internet Information Services 10.0'; type = 'IIS web server log'; category = 'EventLog'; keyword = '' }
+        @{ name = 'httperr1.log'; text = '#Software: Microsoft HTTP API 2.0'; type = 'HTTP.sys error log (HTTPERR)'; category = 'EventLog'; keyword = '' }
+        @{ name = 'ProcessLoadedDllList.db'; text = 'SQLite format 3\x00'; type = 'SQLite database'; category = 'Execution'; keyword = 'aidd' }
+    ) {
+        $result = Get-EvidenceType (New-Evidence "artifacts/$name" ([regex]::Unescape($text)))
+        $result.Type | Should -Be $type
+        $result.Category | Should -Be $category
+        $result.Keyword | Should -Be $keyword
+        $result.Warnings | Should -BeNullOrEmpty
+    }
+
+    It 'recognizes a scheduled task in UTF-16' {
+        $file = Join-Path $TestDrive 'GameOver'
+        [IO.File]::WriteAllText($file, '<?xml version="1.0"?><Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">', [Text.Encoding]::Unicode)
+        (Get-EvidenceType $file).Type | Should -Be 'Scheduled task (XML)'
+    }
+
+    It 'warns when <name> has other content' -ForEach @(
+        @{ name = '$IABC123.txt' }, @{ name = 'OBJECTS.DATA' }, @{ name = 'INFO2' }, @{ name = 'ProcessLoadedDllList.db' }
+    ) {
+        $result = Get-EvidenceType (New-Evidence "fake/$name" (Get-PeText))
+        $result.Category | Should -Be 'Executable'
+        $result.Warnings -like 'The name suggests*' | Should -HaveCount 1
+    }
+
+    It 'does not mistake similar files for artifacts' {
+        # Wrong length for a Recycle Bin record, a source map and an empty cache file.
+        (Get-EvidenceType (New-Evidence 'counter.bin' ("$([char]2)" + "`0" * 40))).Type | Should -Be 'Unknown'
+        (Get-EvidenceType (New-Evidence 'app.js.map' '{"version":3}')).Warnings | Should -BeNullOrEmpty
+        $empty = Get-EvidenceType (New-Evidence 'bcache24.bmc' '')
+        $empty.Type | Should -Be 'Empty file'
+        $empty.Warnings | Should -BeNullOrEmpty
+    }
+
     It 'handles empty and truncated files' {
         (Get-EvidenceType (New-Evidence 'empty.exe' '')).Type | Should -Be 'Empty file'
         (Get-EvidenceType (New-Evidence 'short.exe' 'MZ')).Category | Should -Be 'Executable'
@@ -169,6 +214,24 @@ Describe 'Invoke-Investigation' {
         $result.Report.Evidence[0].FolderActions | Should -Contain 'log tool (folder)'
         $result.Report.Evidence[2].FileActions | Should -Contain 'pe tool'
         @(Import-Csv -LiteralPath "$($result.Run)/evidence.csv").Count | Should -Be 4
+    }
+
+    It 'names tools without a menu entry for artifacts in a folder' {
+        New-Evidence 'rdp/Cache0000.bin' "RDP8bmp`0" | Out-Null
+        $result = Invoke-TestInvestigation (Join-Path $TestDrive 'rdp')
+        $result.Report.Evidence[0].OtherTools | Should -Be 'bitmap tool'
+        ($result.Lines -join "`n") | Should -Match 'Other tools.*bitmap tool'
+        (Get-Content -LiteralPath "$($result.Run)/evidence.csv" -TotalCount 1) | Should -Not -Match 'Keyword|Search'
+    }
+
+    It 'does not name tools for a keyword that matches many of them' {
+        $many = Join-Path $TestDrive 'many'
+        [IO.Directory]::CreateDirectory($many) | Out-Null
+        @{ Tools = @(1..4 | ForEach-Object { @{ Name = "tool $_"; Notes = 'Reads the RDP bitmap cache.' } }) } |
+            ConvertTo-Json -Depth 5 | Set-Content (Join-Path $many 'tools_test.json')
+        New-Evidence 'rdp2/Cache0000.bin' "RDP8bmp`0" | Out-Null
+        & $script:investigate (Join-Path $TestDrive 'rdp2') -OutputRoot $many -ToolsJsonPath $many |
+            Should -Not -Match 'Other tools'
     }
 
     It 'handles an empty folder and rejects a missing path' {
