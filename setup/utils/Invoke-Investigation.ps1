@@ -46,6 +46,7 @@ $options = @{ Path = $Path; MetadataPath = $ToolsJsonPath }
 $HASH_LIMIT = 2GB
 $MAX_TOOLS = 10
 $MAX_EXAMPLES = 3
+$MAX_KEYWORD_TOOLS = 3
 $MAX_FOLDER_WARNINGS = 20
 
 # Suggested order of work. Group is the folder menu ("dfirws - Folder: <Group>") that fits.
@@ -55,6 +56,7 @@ $ORDER = @(
     @{ Category = 'EventLog'; Title = 'Logs'; Why = 'A Sigma scan and a timeline give a first overview of what happened and when.'; Group = 'Event logs' }
     @{ Category = 'Execution'; Title = 'Traces of programs and opened files'; Why = 'Shows what ran and what was opened.'; Group = '' }
     @{ Category = 'Registry'; Title = 'Registry and directory databases'; Why = 'Persistence, users, devices and settings.'; Group = '' }
+    @{ Category = 'Persistence'; Title = 'Scheduled tasks and WMI'; Why = 'Programs that start by themselves. Most of them are a normal part of Windows.'; Group = '' }
     @{ Category = 'FileSystem'; Title = 'File system metadata'; Why = 'File activity, including deleted files.'; Group = 'Windows artifacts' }
     @{ Category = 'Browser'; Title = 'Browser data'; Why = 'Downloads and visited sites.'; Group = 'Browser artifacts' }
     @{ Category = 'Email'; Title = 'Email'; Why = 'A common way in.'; Group = '' }
@@ -232,6 +234,7 @@ function Get-FolderReport {
             Basis = $evidence.Basis
             Warnings = $evidence.Warnings -join ' '
             Search = $evidence.SearchExtensions
+            Keyword = $evidence.Keyword
         }
     })
     Write-Progress -Activity 'Recognizing files' -Completed
@@ -261,6 +264,17 @@ function Get-FolderReport {
         $fileActions = @(foreach ($tool in $Tools) { Get-DfirwsFileAction -Tool $tool -Extensions $extensions }) |
             Sort-Object Name -Unique
         $folderActions = @(if ($entry.Group) { $folderVerbs | Where-Object Group -eq $entry.Group })
+        # Tools without a menu entry. Keywords that match many tools, such as "memory
+        # forensics", are too broad to suggest from. Of the others, keep the best matches.
+        $keywords = @($members.Keyword | Where-Object { $_ } | Select-Object -Unique)
+        $otherTools = @(foreach ($keyword in $keywords) {
+            $matching = @(Find-DfirwsTool -Tools $Tools -Keyword $keyword)
+            if (!$matching.Count -or $matching.Count -gt $MAX_KEYWORD_TOOLS) { continue }
+            $terms = @(Get-SearchTerm $keyword)
+            ($matching | Group-Object { Get-KeywordRank -Tool $_ -Keyword $keyword -Terms $terms } | Sort-Object { [int]$_.Name } | Select-Object -First 1).Group
+        }) |
+            Where-Object { !@(Get-DfirwsFileAction -Tool $_ -Extensions (@($extensions) + 'directory')).Count } |
+            Select-Object -ExpandProperty Name -Unique
         $kinds = @($members | Group-Object { if ($_.Artifact) { $_.Artifact } else { $_.Type } } | Sort-Object Count -Descending)
         $groups += [ordered]@{
             Category = $entry.Category
@@ -268,6 +282,7 @@ function Get-FolderReport {
             Kinds = @($kinds | ForEach-Object { [ordered]@{ Name = $_.Name; Files = $_.Count } })
             FolderActions = @($folderActions | ForEach-Object { Get-ActionText $_ })
             FileActions = @($fileActions | ForEach-Object { Get-ActionText $_ })
+            OtherTools = @($otherTools)
         }
         $lines += "$($groups.Count). $($entry.Title): $($members.Count)"
         $lines += "   $($entry.Why)"
@@ -282,6 +297,9 @@ function Get-FolderReport {
         }
         if ($fileActions) {
             $lines += "   On a file: $(@($fileActions | Select-Object -First 8 | ForEach-Object { Get-ActionText $_ }) -join '; ')"
+        }
+        if ($otherTools) {
+            $lines += "   Other tools (see findtool <name>): $(@($otherTools) -join '; ')"
         }
         $lines += ''
     }
@@ -298,7 +316,7 @@ function Get-FolderReport {
             Evidence = $groups
         }
         Lines = $lines
-        Rows = @($rows | Select-Object * -ExcludeProperty Search)
+        Rows = @($rows | Select-Object * -ExcludeProperty Search, Keyword)
         Status = if ($unreadable.Count) { 'Partial' } else { 'Completed' }
     }
 }
