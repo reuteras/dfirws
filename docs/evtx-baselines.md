@@ -51,26 +51,79 @@ Copy the folder to `readonly` in the DFIRWS folder on the workstation (`$HOME\df
 In the sandbox PowerShell terminal:
 
 ```powershell
-Invoke-EvtxBaseline.ps1 Create 'C:\Users\WDAGUtilityAccount\Desktop\readonly\golden-A\evtx'
-Invoke-EvtxBaseline.ps1 Compare 'C:\Users\WDAGUtilityAccount\Desktop\readonly\golden-B\evtx'
+$in = "$HOME\Desktop\readonly"
+Invoke-EvtxBaseline.ps1 Create "$in\golden-A\evtx"
+Invoke-EvtxBaseline.ps1 Compare "$in\golden-B\evtx"
 Open-CaseResults.ps1
 Invoke-EvtxBaseline.ps1 Promote '<candidate ID>' -Against '<baseline ID>'
 Invoke-EvtxBaseline.ps1 History
 ```
 
-Compare prints both IDs. Review the report before promoting. The report lists event counts and coverage by channel, provider, and event ID, plus Hayabusa rule counts and every candidate finding. A finding seen in the golden image remains visible. Raw counts depend on the collection window. A channel with no observed events has unknown coverage, and the report cannot tell whether it was cleared, disabled, or simply absent. Include each evidence file once and avoid exports with overlapping event coverage.
+Compare prints both IDs and what is new. Review the report before promoting.
+
+### Read the result
+
+Open `summary.html` first. It is the first link in the case index, and shows only what the baseline does not have:
+
+- **Gaps and limits:** logs that are missing from the new capture, and what could not be compared. Read this first, because an empty page does not prove that a host is clean.
+- **New findings:** Hayabusa rules of level medium or higher that never matched in the baseline, the most severe first.
+- **New event types:** with a description when Hayabusa has one.
+- **New programs, services, tasks and accounts:** values that are new although the event ID is common. It is collapsed, because normal software also shows up here.
+
+Each row has the file and record number of its first event. Open the file in FullEventLogView, or use the command at the end of the page. For sorting and filtering, open the CSV files in Timeline Explorer from the right-click menu:
+
+| File | Contents |
+| --- | --- |
+| `findings.csv` | Every finding. `BaselineCount` is 0 for new ones, and empty when Hayabusa or its rules have changed. |
+| `event-diff.csv` | Counts for all event types |
+| `new-values.csv` | The new programs, services, tasks and accounts. `ComparedAs` shows the text that was compared. |
+| `rule-diff.csv` | Counts for all Hayabusa rules |
+| `coverage.json` | Logs, source files and tool versions |
+
+The values come from these events. Other settings on the host decide if they are logged:
+
+| Value | Events |
+| --- | --- |
+| Program | Sysmon 1, Security 4688 |
+| Service, with its path | System 7045, Security 4697 |
+| Scheduled task, with its command | Security 4698 and 4702. `Microsoft-Windows-TaskScheduler/Operational` 106 and 140 only have the name, and must be added with `-Channel`. |
+| Account | Security 4624 (logon) and 4720 (created) |
+
+User names in paths, versions, GUIDs, SIDs and long hexadecimal names are ignored in the comparison, or normal software would be new on every host. A program with the same path as in the baseline is therefore not shown, even if the file is another one.
+
+### Use several captures as the baseline
+
+One short capture misses normal events that happen rarely. A baseline from several captures, for example after a restart, during updates and on different days, gives fewer false results:
+
+```powershell
+Invoke-EvtxBaseline.ps1 Create "$in\golden-A\evtx", "$in\golden-B\evtx", "$in\golden-C\evtx"
+```
+
+Add one more later, after you have compared and reviewed it. `Add` keeps the earlier captures, and `Promote` replaces them:
+
+```powershell
+Invoke-EvtxBaseline.ps1 Add '<candidate ID>' -Against '<baseline ID>'
+```
+
+**Add only captures that you know are clean.** Everything in the baseline is hidden from the summary. Counts for the baseline are the highest in one capture.
+
+After an update of Hayabusa or its rules, the summary says that the rules are not the same. Compare each of the baseline's own captures again and `Add` it, which replaces its earlier analysis, or create a new database from them. Do the same with a baseline from an earlier DFIRWS version, which has no programs, services, tasks or accounts.
+
+### How it works
+
+The CSV files list event counts and coverage by channel, provider, and event ID, plus Hayabusa rule counts and every candidate finding. A finding seen in the golden image remains visible there. Raw counts depend on the collection window. A channel with no observed events has unknown coverage, and the report cannot tell whether it was cleared, disabled, or simply absent. Include each evidence file once and avoid exports with overlapping event coverage.
 
 DFIRWS reuses evtx_dump summaries for byte-identical EVTX files and reuses a complete Hayabusa scan for identical capture contents and analysis settings. Hayabusa scans the complete capture when inputs or settings change, so rules that correlate events across files see the entire capture. `-Rules <directory>` selects another local rules directory. Rule comparisons are marked when settings differ. The report records the tool, rule, and configuration hashes. It preserves prior local promotions and rejects promotion if the active baseline changed since comparison.
 
 ## Publish inside the air-gapped network
 
-1. On the machine maintaining the golden image, promote the reviewed capture and export just that baseline:
+1. On the machine maintaining the golden image, promote the reviewed capture and export just that baseline, with all captures in it:
 
    ```powershell
    Invoke-EvtxBaseline.ps1 Publish "$HOME\Desktop\readwrite\evtx-baseline.sqlite3.publish"
    ```
 
-   Use a new destination for each publication. The command creates a fresh SQLite database containing the active capture and its findings. Unpromoted candidates and prior snapshots stay in the working database. Published findings can still contain computer names and event details.
+   Use a new destination for each publication. The command creates a fresh SQLite database containing the captures of the active baseline and their findings. Unpromoted candidates and prior snapshots stay in the working database. Published data can still contain computer names, account names, command lines and event details.
 
 2. On the **internal file share**, place the published file at `dfirws\enrichment\golden-images\<image-name>\evtx-baseline.sqlite3` under the distribution root. Choose letters, digits, hyphens, and underscores for the image name. To distribute approved source EVTX exports for later rescanning, keep them in a versioned `captures\<revision>` folder beside the database. Publish only curated golden data to this mirrored directory. The [USB import](../resources/contrib/sync/README.md) excludes this subtree from copying and deletion. Workstation sync pulls the internally maintained copy, and the sandbox sees it through its read-only enrichment mapping.
 
@@ -121,6 +174,7 @@ Invoke-EvtxBaseline.ps1 Compare "$in\golden-B\evtx" -Database $db
 Open-CaseResults.ps1
 ```
 
+- [ ] `summary.html` is the first link in the case index. It lists `DfirwsBaselineTest` under the new event types.
 - [ ] `event-diff.csv` has a row for `Application`, `DfirwsBaselineTest`, `900` with baseline count 0, candidate count 1 and change `New`.
 - [ ] The candidate time in that row is in UTC and matches the event in the file:
 
@@ -146,6 +200,14 @@ Open-CaseResults.ps1
   ```powershell
   Invoke-EvtxBaseline.ps1 Promote '<B candidate ID>' -Against '<A baseline ID>' -Database $db
   Invoke-EvtxBaseline.ps1 History -Database $db
+  ```
+
+- [ ] Create a baseline from both captures in another database. `History` says `2 capture(s)`, and a comparison with B shows nothing new.
+
+  ```powershell
+  Invoke-EvtxBaseline.ps1 Create "$in\golden-A\evtx", "$in\golden-B\evtx" -Database "$out\baseline-test2.sqlite3"
+  Invoke-EvtxBaseline.ps1 History -Database "$out\baseline-test2.sqlite3"
+  Invoke-EvtxBaseline.ps1 Compare "$in\golden-B\evtx" -Database "$out\baseline-test2.sqlite3"
   ```
 
 - [ ] Run the same `Promote` once more. It is rejected with `The active baseline changed`.
@@ -176,4 +238,4 @@ Open-CaseResults.ps1
 
 ### 4. Clean up
 
-- [ ] Remove `win11-test` from `golden-images` on the share, and delete the test captures, `baseline-test.sqlite3`, `win11-test.sqlite3`, `golden-win11-test-*.sqlite3`, `golden-B-incomplete` and the `evtx-comparison-*` folders from this test.
+- [ ] Remove `win11-test` from `golden-images` on the share, and delete the test captures, `baseline-test.sqlite3`, `baseline-test2.sqlite3`, `win11-test.sqlite3`, `golden-win11-test-*.sqlite3`, `golden-B-incomplete` and the `evtx-comparison-*` folders from this test.

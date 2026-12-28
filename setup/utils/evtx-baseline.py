@@ -4,7 +4,9 @@ import argparse
 import contextlib
 import csv
 import hashlib
+import html
 import json
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -28,6 +30,18 @@ FINDING_FIELDS = (
     "Timestamp", "RuleID", "RuleTitle", "Level", "Computer",
     "Channel", "EventID", "RecordID", "Details", "SourceSHA256",
 )
+LEVELS = ("emer", "crit", "high", "med", "low", "info")
+SHOWN_LEVELS = 4
+TABLE_ROWS = 200
+# Parts of a value that differ between hosts or versions, without being a new program or task.
+VOLATILE = [(re.compile(pattern), text) for pattern, text in (
+    (r"\{?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\}?", "<guid>"),
+    (r"s-1-5-21-\d+-\d+-\d+-\d+", "<sid>"),
+    (r"\\users\\(?!public\\)[^\\]+", r"\\users\\<user>"),
+    (r"\\is-[a-z0-9]{5}\.tmp", r"\\is-<random>.tmp"),
+    (r"\d+(?:\.\d+){2,}(?:-\d+)?", "<version>"),
+    (r"(?<![0-9a-z])(?=[a-f]*[0-9])[0-9a-f]{8,}(?![0-9a-z])", "<hex>"),
+)]
 HAYABUSA_OPTIONS = ("dfir-timeline", "-w", "-a", "-Q", "-p", "verbose", "--iso-8601")
 
 
@@ -74,23 +88,102 @@ def utc(value):
     return date.astimezone(timezone.utc).isoformat()
 
 
+def normalize(value):
+    value = value.strip().lower()
+    for pattern, text in VOLATILE:
+        value = pattern.sub(text, value)
+    return value
+
+
+def account(data, computer):
+    """Return the account as it was logged, and without the name of its own computer."""
+    name, domain = str(data.get("TargetUserName") or ""), str(data.get("TargetDomainName") or "")
+    if name in ("", "-"):
+        return None
+    host = computer.split(".")[0].lower()
+    known_name = "<computer>$" if name.lower() == f"{host}$" else re.sub(r"^(dwm|umfd)-\d+$", r"\1-<n>", name.lower())
+    known_domain = "<computer>" if domain.lower() == host else domain.lower()
+    return f"{domain}\\{name}", f"{known_domain}\\{known_name}"
+
+
+def event_value(channel, provider, identifier, data, computer):
+    """Return kind, value, normalized value and details for events that name something worth comparing."""
+    def text(name):
+        return str(data.get(name) or "").strip()
+
+    user = text("User") or text("SubjectUserName")
+    if (provider, identifier) in (("Microsoft-Windows-Sysmon", "1"), ("Microsoft-Windows-Security-Auditing", "4688")):
+        value = text("Image") or text("NewProcessName")
+        details = f"User: {user} | Command line: {text('CommandLine')}"
+        return ("Program", value, normalize(value), details) if value else None
+    if (provider, identifier) in (
+        ("Service Control Manager", "7045"), ("Microsoft-Windows-Security-Auditing", "4697"),
+    ):
+        path = text("ImagePath") or text("ServiceFileName")
+        # Windows adds a random number to the services it creates for each user.
+        name = re.sub(r"_[0-9a-f]{4,8}$", "_<random>", text("ServiceName").lower())
+        details = f"Account: {text('AccountName') or text('ServiceAccount')}"
+        return "Service", f"{text('ServiceName')} | {path}", f"{normalize(name)} | {normalize(path)}", details
+    if (provider, identifier) in (
+        ("Microsoft-Windows-Security-Auditing", "4698"), ("Microsoft-Windows-Security-Auditing", "4702"),
+        ("Microsoft-Windows-TaskScheduler", "106"), ("Microsoft-Windows-TaskScheduler", "140"),
+    ):
+        content = text("TaskContent") or text("TaskContentNew")
+        names, classes = (
+            [html.unescape(found).strip() for found in re.findall(rf"<(?:{tags})>(.*?)</", content, re.DOTALL)]
+            for tags in ("Command|Arguments", "ClassId")
+        )
+        # A class ID says what the task runs, so it is compared as it is.
+        normalized = [*map(normalize, [text("TaskName"), *names]), *map(str.lower, classes)]
+        details = f"User: {user or text('UserContext') or text('UserName')}"
+        return "Scheduled task", " | ".join([text("TaskName"), *names, *classes]), " | ".join(normalized), details
+    if channel == "Security" and identifier in ("4624", "4720"):
+        found = account(data, computer)
+        if found:
+            logon = f"Logon type: {text('LogonType')} | From: {text('IpAddress')}"
+            return "Account", *found, "Account created" if identifier == "4720" else logon
+    return None
+
+
 def event_summary(parser, source, work):
+    """Count event types and collect the programs, services, tasks and accounts in one EVTX file."""
     output = work / "events.jsonl"
     with output.open("wb") as stream:
         run_tool([parser, "-o", "jsonl", "--stop-after-one-error", source], parser.parent, stream)
-    groups = {}
+    groups, values = {}, {}
+
+    def add(target, key, time, first_seen):
+        entry = target.setdefault(key, {"Count": 0, "First": time, "Last": time, **first_seen})
+        entry["Count"] += 1
+        if time < entry["First"]:
+            entry.update(first_seen, First=time)
+        entry["Last"] = max(entry["Last"], time)
+
     with output.open(encoding="utf-8-sig") as stream:
         for line in stream:
-            system = json.loads(line)["Event"]["System"]
-            provider = system["Provider"]["#attributes"]["Name"]
+            event = json.loads(line)["Event"]
+            system = event["System"]
+            provider = system["Provider"]["#attributes"]["Name"] or "(unknown)"
             identifier = system["EventID"]
             if isinstance(identifier, dict):
                 identifier = identifier["#text"]
-            key = (system["Channel"] or "(unknown)", provider or "(unknown)", str(identifier))
+            channel, identifier = system["Channel"] or "(unknown)", str(identifier)
             time = utc(system["TimeCreated"]["#attributes"]["SystemTime"])
-            count, first, last = groups.get(key, (0, time, time))
-            groups[key] = (count + 1, min(first, time), max(last, time))
-    return [[*key, *summary] for key, summary in sorted(groups.items())]
+            seen = {"RecordID": system.get("EventRecordID", ""), "Computer": system.get("Computer") or ""}
+            add(groups, (channel, provider, identifier), time, seen)
+            data = event.get("EventData")
+            if not isinstance(data, dict):
+                continue
+            found = event_value(channel, provider, identifier, data, seen["Computer"])
+            if found:
+                kind, value, normalized, details = found
+                add(values, (kind, normalized), time, {
+                    **seen, "Value": value, "Details": details[:1000], "Channel": channel, "EventID": identifier,
+                })
+    return {
+        "Events": [[*key, entry] for key, entry in sorted(groups.items())],
+        "Values": [[*key, entry] for key, entry in sorted(values.items())],
+    }
 
 
 def scan_findings(scanner, rules, sources, work):
@@ -122,8 +215,8 @@ def scan_findings(scanner, rules, sources, work):
     return findings
 
 
-def capture_inputs(db, args):
-    source_dir = args.input.resolve(strict=True)
+def capture_inputs(db, args, directory):
+    source_dir = directory.resolve(strict=True)
     if not source_dir.is_dir():
         raise ValueError("Input must be a directory containing a complete snapshot of EVTX exports.")
     sources = {}
@@ -136,7 +229,7 @@ def capture_inputs(db, args):
     scanner = args.hayabusa.resolve(strict=True)
     rules = (args.rules or scanner.parent / "rules").resolve(strict=True)
     parser_sha = sha256(parser)
-    parser_id = fingerprint(["evtx_dump", 1, parser_sha])
+    parser_id = fingerprint(["evtx_dump", 2, parser_sha])
     scanner_id = {
         "HayabusaSHA256": sha256(scanner),
         "RulesSHA256": tree_digest(rules),
@@ -154,17 +247,17 @@ def capture_inputs(db, args):
         return capture_id, capture
 
     event_ids = []
-    with tempfile.TemporaryDirectory(prefix="dfirws-baseline-") as directory:
-        work = Path(directory)
+    with tempfile.TemporaryDirectory(prefix="dfirws-baseline-") as temporary:
+        work = Path(temporary)
         for digest, path in sources.items():
             cache_id = fingerprint([parser_id, digest])
             event_ids.append(cache_id)
             cached = db.execute("SELECT 1 FROM event_cache WHERE id = ?", (cache_id,)).fetchone()
             if not cached:
-                rows = event_summary(parser, path, work)
+                summary = {"Source": digest, **event_summary(parser, path, work)}
                 if sha256(path) != digest:
                     raise ValueError(f"EVTX changed while being parsed: {path}")
-                db.execute("INSERT INTO event_cache VALUES (?, ?)", (cache_id, json.dumps(rows)))
+                db.execute("INSERT INTO event_cache VALUES (?, ?)", (cache_id, json.dumps(summary)))
         if not db.execute("SELECT 1 FROM scan_cache WHERE id = ?", (scan_id,)).fetchone():
             findings = scan_findings(scanner, rules, sources, work)
             db.execute("INSERT INTO scan_cache VALUES (?, ?)", (scan_id, json.dumps(findings)))
@@ -183,25 +276,56 @@ def load_capture(db, identifier):
     return json.loads(db.execute("SELECT metadata FROM captures WHERE id = ?", (identifier,)).fetchone()[0])
 
 
+def load_members(db, identifier):
+    """Return the captures of a baseline. A baseline from one capture is that capture."""
+    capture = load_capture(db, identifier)
+    return {member: load_capture(db, member) for member in capture["Members"]} if "Members" in capture else {
+        identifier: capture,
+    }
+
+
+def combine(db, members):
+    """Store a baseline that consists of several captures."""
+    if len(members) == 1:
+        return next(iter(members))
+    identifier = fingerprint(["baseline", sorted(members)])
+    db.execute("INSERT OR IGNORE INTO captures VALUES (?, ?)", (identifier, json.dumps({
+        "CreatedUtc": now(), "InputPath": f"{len(members)} captures", "Members": sorted(members),
+    })))
+    return identifier
+
+
+def add_capture(db, active, candidate):
+    """Return a baseline with one more capture. A new analysis of the same files replaces the earlier one."""
+    added = load_capture(db, candidate)
+    members = {
+        key: value for key, value in load_members(db, active).items()
+        if value["Sources"].keys() != added["Sources"].keys()
+    }
+    return combine(db, {**members, candidate: added})
+
+
 def publish(db, active, destination):
-    """Write a fresh database containing only the approved active capture."""
+    """Write a fresh database containing only the captures of the active baseline."""
     destination = destination.resolve()
     if destination.exists():
         raise ValueError(f"Destination already exists: {destination}")
-    candidate = load_capture(db, active)
-    candidate["InputPath"] = "Published golden image"
-    candidate["Sources"] = {key: Path(value).name for key, value in candidate["Sources"].items()}
+    members = load_members(db, active)
     # Stage beside the target so a failed publication leaves no incomplete seed.
     with tempfile.TemporaryDirectory(dir=destination.parent) as directory:
         staged = Path(directory) / "baseline.sqlite3"
         with contextlib.closing(sqlite3.connect(staged)) as shared, shared:
             shared.executescript(SCHEMA)
-            for identifier in candidate["EventCache"]:
-                row = db.execute("SELECT * FROM event_cache WHERE id = ?", (identifier,)).fetchone()
-                shared.execute("INSERT INTO event_cache VALUES (?, ?)", row)
-            row = db.execute("SELECT * FROM scan_cache WHERE id = ?", (candidate["ScanCache"],)).fetchone()
-            shared.execute("INSERT INTO scan_cache VALUES (?, ?)", row)
-            shared.execute("INSERT INTO captures VALUES (?, ?)", (active, json.dumps(candidate)))
+            for member, capture in members.items():
+                capture["InputPath"] = "Published golden image"
+                capture["Sources"] = {key: Path(value).name for key, value in capture["Sources"].items()}
+                for identifier in capture["EventCache"]:
+                    row = db.execute("SELECT * FROM event_cache WHERE id = ?", (identifier,)).fetchone()
+                    shared.execute("INSERT OR IGNORE INTO event_cache VALUES (?, ?)", row)
+                row = db.execute("SELECT * FROM scan_cache WHERE id = ?", (capture["ScanCache"],)).fetchone()
+                shared.execute("INSERT OR IGNORE INTO scan_cache VALUES (?, ?)", row)
+                shared.execute("INSERT INTO captures VALUES (?, ?)", (member, json.dumps(capture)))
+            combine(shared, members)
             shared.execute("INSERT INTO promotions (capture, time) VALUES (?, ?)", (active, now()))
         # Exclusive destination creation avoids replacing another publisher's file.
         target = destination.open("xb")
@@ -213,15 +337,48 @@ def publish(db, active, destination):
             raise
 
 
-def event_counts(db, capture):
-    result = {}
+def merge(target, key, entry):
+    old = target.get(key)
+    if old is None:
+        target[key] = dict(entry)
+        return
+    merged = dict(entry if entry["First"] < old["First"] else old)
+    merged.update(Count=old["Count"] + entry["Count"], Last=max(old["Last"], entry["Last"]))
+    target[key] = merged
+
+
+def load_events(db, capture):
+    """Return event types and values of a capture. Values are None in captures from earlier versions."""
+    events, values = {}, {}
     for cache_id in capture["EventCache"]:
-        value = db.execute("SELECT summary FROM event_cache WHERE id = ?", (cache_id,)).fetchone()[0]
-        for channel, provider, event_id, count, first, last in json.loads(value):
-            key = (channel, provider, event_id)
-            old_count, old_first, old_last = result.get(key, (0, first, last))
-            result[key] = (old_count + count, min(old_first, first), max(old_last, last))
-    return result
+        summary = json.loads(db.execute("SELECT summary FROM event_cache WHERE id = ?", (cache_id,)).fetchone()[0])
+        if isinstance(summary, list):
+            values = None
+            for channel, provider, event_id, count, first, last in summary:
+                merge(events, (channel, provider, event_id), {"Count": count, "First": first, "Last": last})
+            continue
+        for *key, entry in summary["Events"]:
+            merge(events, tuple(key), {**entry, "Source": summary["Source"]})
+        if values is not None:
+            for *key, entry in summary["Values"]:
+                merge(values, tuple(key), {**entry, "Source": summary["Source"]})
+    return events, values
+
+
+def load_baseline(db, members):
+    """Combine captures. Counts are the highest in one capture, so that more captures do not raise them."""
+    events, rules, values = {}, Counter(), set()
+    for capture in members.values():
+        capture_events, capture_values = load_events(db, capture)
+        for key, entry in capture_events.items():
+            old = events.get(key, entry)
+            events[key] = {
+                "Count": max(old["Count"], entry["Count"]),
+                "First": min(old["First"], entry["First"]), "Last": max(old["Last"], entry["Last"]),
+            }
+        rules |= Counter(map(finding_key, load_findings(db, capture)))
+        values = None if values is None or capture_values is None else values | capture_values.keys()
+    return events, rules, values
 
 
 def finding_key(row):
@@ -260,55 +417,219 @@ def write_json(path, value):
     path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
 
 
-def compare(db, base_id, base, candidate_id, candidate, root):
-    before, after = event_counts(db, base), event_counts(db, candidate)
-    base_channels = {key[0] for key in before}
-    candidate_channels = {key[0] for key in after}
-    base_findings, candidate_findings = load_findings(db, base), load_findings(db, candidate)
-    before_rules = Counter(map(finding_key, base_findings))
+def level_rank(level):
+    return next((rank for rank, name in enumerate(LEVELS) if level.lower().startswith(name)), len(LEVELS))
+
+
+def event_titles(scanner):
+    """Read the event descriptions that come with Hayabusa."""
+    path = scanner.parent / "rules" / "config" / "channel_eid_info.txt"
+    if not path.is_file():
+        return {}
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        return {(row["Channel"].lower(), row["EventID"]): row["EventTitle"] for row in csv.DictReader(stream)}
+
+
+def group_findings(findings, before_rules):
+    """Group findings the baseline does not have by rule, the most severe first."""
+    groups = {}
+    for row in findings:
+        if before_rules[finding_key(row)] or level_rank(row["Level"]) >= SHOWN_LEVELS:
+            continue
+        group = groups.setdefault((level_rank(row["Level"]), row["RuleTitle"], row["RuleID"]), {
+            "Rows": 0, "Hosts": set(), "First": row, "Last": row["Timestamp"],
+        })
+        group["Rows"] += 1
+        group["Hosts"].add(row["Computer"])
+        group["Last"] = max(group["Last"], row["Timestamp"])
+        if row["Timestamp"] < group["First"]["Timestamp"]:
+            group["First"] = row
+    return [groups[key] for key in sorted(groups)]
+
+
+def html_table(header, rows, file):
+    if not rows:
+        return "<p>None.</p>"
+    cells = "".join(f"<th>{html.escape(name)}</th>" for name in header)
+    body = "\n".join(
+        "<tr>" + "".join(f"<td>{html.escape(str(value))}</td>" for value in row) + "</tr>"
+        for row in rows[:TABLE_ROWS]
+    )
+    more = f"<p>{len(rows) - TABLE_ROWS} more are in {file}.</p>" if len(rows) > TABLE_ROWS else ""
+    return f"<table><thead><tr>{cells}</tr></thead><tbody>{body}</tbody></table>{more}"
+
+
+def write_summary(path, info, notes, findings, events, values):
+    """Write the page that shows what the baseline does not have."""
+    note_html = "".join(f"<li>{html.escape(note)}</li>" for note in notes)
+    path.write_text(f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EVTX comparison</title>
+<style>
+body {{ font: 1rem system-ui, sans-serif; margin: 2rem; }}
+table {{ border-collapse: collapse; width: 100%; }}
+th, td {{ padding: .4rem .6rem; text-align: left; vertical-align: top; border-bottom: 1px solid #888;
+  overflow-wrap: anywhere; }}
+summary {{ font-size: 1.5rem; font-weight: bold; margin: 1rem 0; cursor: pointer; }}
+</style>
+</head>
+<body>
+<h1>EVTX comparison</h1>
+<p>{html.escape(info)}</p>
+<p>This page shows what the baseline does not have. An empty page does not prove that a host is clean.</p>
+<h2>Gaps and limits</h2>
+{f"<ul>{note_html}</ul>" if notes else "<p>All logs in the baseline are also in the new capture.</p>"}
+<h2>New findings ({len(findings)} rules)</h2>
+{html_table(("Level", "Rule", "Count", "Hosts", "First", "Last", "First event", "File", "Record"),
+            findings, "findings.csv")}
+<h2>New event types ({len(events)})</h2>
+{html_table(("Log", "Provider", "Event ID", "Description", "Count", "First", "Last", "Host", "File", "Record"),
+            events, "event-diff.csv")}
+<details>
+<summary>New programs, services, tasks and accounts ({len(values)})</summary>
+<p>User names, versions, GUIDs and random parts are ignored in the comparison. Expect normal software here too.</p>
+{html_table(("Type", "Value", "Count", "First", "Last", "Host", "Details", "File", "Record"), values, "new-values.csv")}
+</details>
+<h2>Look at an event</h2>
+<p>Open the file in FullEventLogView, or use the file and record number in PowerShell:</p>
+<pre>Get-WinEvent -Path '&lt;file&gt;' -FilterXPath '*[System[EventRecordID=&lt;record&gt;]]' | Format-List *</pre>
+</body>
+</html>
+""", encoding="utf-8")
+
+
+def coverage_notes(before, after, before_values, after_values):
+    """Return what the comparison could not see, and the logs that only the new capture has."""
+    base_channels, channels = {key[0] for key in before}, {key[0] for key in after}
+    notes = [
+        f"{channel}: in the baseline, but no events in the new capture. Nothing is known about this log."
+        for channel in sorted(base_channels - channels)
+    ]
+    extra = channels - base_channels
+    for channel in sorted(extra):
+        types = sum(1 for key in after if key[0] == channel)
+        notes.append(f"{channel}: not in the baseline. Its {types} event types are only in event-diff.csv.")
+    skipped = set()
+    if before_values is None:
+        notes.append(
+            "Programs, services, tasks and accounts were not compared, because the baseline is from an earlier "
+            "version. Compare its own capture again and promote it.")
+        return notes, extra, {"Program", "Service", "Scheduled task", "Account"}
+    for kind, source in (("Program", "Sysmon 1 or Security 4688"), ("Account", "Security 4624")):
+        missing = [name for name, values in (("baseline", before_values), ("new capture", after_values))
+                   if not any(key[0] == kind for key in values)]
+        if missing:
+            skipped.add(kind)
+            notes.append(f"{kind}s were not compared: no {source} events in the {' or the '.join(missing)}.")
+    return notes, extra, skipped
+
+
+def compare(db, base_id, candidate_id, candidate, root, scanner):
+    members = load_members(db, base_id)
+    before, before_rules, before_values = load_baseline(db, members)
+    after, after_values = load_events(db, candidate)
+    candidate_findings = load_findings(db, candidate)
     after_rules = Counter(map(finding_key, candidate_findings))
-    same_rules = base["Hayabusa"] == candidate["Hayabusa"]
+    same_rules = all(member["Hayabusa"] == candidate["Hayabusa"] for member in members.values())
+    base_channels, candidate_channels = {key[0] for key in before}, {key[0] for key in after}
+    sources = candidate["Sources"]
     run = root.resolve(strict=True) / f"evtx-comparison-{uuid.uuid4().hex}"
     run.mkdir()
-    files = ("event-diff.csv", "rule-diff.csv", "findings.csv", "coverage.json")
+    files = ("summary.html", "event-diff.csv", "rule-diff.csv", "findings.csv", "new-values.csv", "coverage.json")
     manifest = {
         "Action": "EVTX baseline comparison", "InputPath": candidate["InputPath"],
         "StartedUtc": now(), "Status": "Partial", "Outputs": files,
-        "Baseline": base_id, "Candidate": candidate_id, "SameHayabusaConfiguration": same_rules,
+        "Baseline": base_id, "BaselineCaptures": len(members), "Candidate": candidate_id,
+        "SameHayabusaConfiguration": same_rules,
     }
     write_json(run / "run.json", manifest)
-    event_rows = []
+    absent = {"Count": 0, "First": "", "Last": ""}
+    event_rows, new_events = [], []
+    notes, extra, skipped = coverage_notes(before, after, before_values, after_values)
+    titles = event_titles(scanner)
     for key in sorted(before.keys() | after.keys()):
-        old, old_first, old_last = before.get(key, (0, "", ""))
-        new, first, last = after.get(key, (0, "", ""))
-        state = "Channel not observed" if key[0] not in candidate_channels else change(old, new)
-        event_rows.append((*key, old, new, old_first, old_last, first, last, state))
-    write_csv(run / files[0], (
+        old, new = before.get(key, absent), after.get(key, absent)
+        state = "Channel not observed" if key[0] not in candidate_channels else change(old["Count"], new["Count"])
+        event_rows.append((*key, old["Count"], new["Count"], old["First"], old["Last"],
+                           new["First"], new["Last"], state))
+        if state == "New" and key[0] not in extra:
+            title = titles.get((key[0].lower(), key[2]), "")
+            # Many providers share these logs, and the list does not say which one it describes.
+            if title and key[0] in ("System", "Application"):
+                title = f"Possibly: {title}"
+            new_events.append((*key, title, new["Count"], new["First"], new["Last"], new["Computer"],
+                               sources.get(new["Source"], ""), new["RecordID"]))
+    new_events.sort(key=lambda row: not row[3])
+    write_csv(run / "event-diff.csv", (
         "Channel", "Provider", "EventId", "BaselineCount", "CandidateCount",
         "BaselineFirstUtc", "BaselineLastUtc",
         "CandidateFirstUtc", "CandidateLastUtc", "Change",
     ), event_rows)
-    write_csv(run / files[1], ("RuleID", "Channel", "EventID", "BaselineCount", "CandidateCount", "Change"), (
+    write_csv(run / "rule-diff.csv", ("RuleID", "Channel", "EventID", "BaselineCount", "CandidateCount", "Change"), (
         (*key, before_rules[key], after_rules[key],
          change(before_rules[key], after_rules[key]) if same_rules else "Scanner or rules changed")
         for key in sorted(before_rules.keys() | after_rules.keys())
     ))
-    write_csv(run / files[2], (*FINDING_FIELDS, "SourcePath", "BaselineCount"), (
+    write_csv(run / "findings.csv", (*FINDING_FIELDS, "SourcePath", "BaselineCount"), (
         (*[row[field] for field in FINDING_FIELDS],
-         candidate["Sources"].get(row["SourceSHA256"], ""),
+         sources.get(row["SourceSHA256"], ""),
          before_rules[finding_key(row)] if same_rules else "")
         for row in candidate_findings
     ))
-    write_json(run / files[3], {
+    new_values = [
+        (kind, entry["Value"], entry["Count"], entry["First"], entry["Last"], entry["Computer"], entry["Details"],
+         sources.get(entry["Source"], ""), entry["RecordID"], entry["Channel"], entry["EventID"], normalized)
+        for (kind, normalized), entry in sorted(after_values.items())
+        if kind not in skipped and (kind, normalized) not in before_values
+    ]
+    write_csv(run / "new-values.csv", (
+        "Type", "Value", "Count", "FirstUtc", "LastUtc", "Computer", "Details", "SourcePath", "RecordID",
+        "Channel", "EventID", "ComparedAs",
+    ), new_values)
+    write_json(run / "coverage.json", {
         "BaselineChannels": sorted(base_channels), "CandidateChannels": sorted(candidate_channels),
         "BaselineChannelsNotObserved": sorted(base_channels - candidate_channels),
-        "BaselineSources": base["Sources"], "CandidateSources": candidate["Sources"],
-        "BaselineEvtxDumpSHA256": base["EvtxDumpSHA256"],
-        "CandidateEvtxDumpSHA256": candidate["EvtxDumpSHA256"],
-        "BaselineHayabusa": base["Hayabusa"], "CandidateHayabusa": candidate["Hayabusa"],
+        "BaselineCaptures": [
+            {"Id": key, **{name: member[name] for name in ("Sources", "EvtxDumpSHA256", "Hayabusa")}}
+            for key, member in members.items()
+        ],
+        "CandidateSources": sources, "CandidateEvtxDumpSHA256": candidate["EvtxDumpSHA256"],
+        "CandidateHayabusa": candidate["Hayabusa"],
     })
+    if not same_rules:
+        notes.append(
+            "Hayabusa or its rules are not the same as for the baseline. "
+            "A finding can be new because the rule is new.")
+    known = lower = 0
+    for row in candidate_findings:
+        severe = level_rank(row["Level"]) < SHOWN_LEVELS
+        known += severe and before_rules[finding_key(row)] > 0
+        lower += not severe and not before_rules[finding_key(row)]
+    if known:
+        notes.append(
+            f"{known} findings of level medium or higher are not shown, because the baseline has the same rule.")
+    if lower:
+        notes.append(f"{lower} new findings of level low or informational are only in findings.csv.")
+    new_findings = [
+        (group["First"]["Level"], group["First"]["RuleTitle"], group["Rows"], ", ".join(sorted(group["Hosts"])),
+         group["First"]["Timestamp"], group["Last"], group["First"]["Details"][:500],
+         sources.get(group["First"]["SourceSHA256"], ""), group["First"]["RecordID"])
+        for group in group_findings(candidate_findings, before_rules)
+    ]
+    write_summary(run / "summary.html", (
+        f"{candidate['InputPath']}, compared with a baseline from {len(members)} capture(s). Times are in UTC."
+    ), notes, new_findings, new_events, [row[:9] for row in new_values])
     manifest["Status"] = "Completed"
     write_json(run / "run.json", manifest)
+    print(f"New findings, medium or higher: {len(new_findings)} rules")
+    for level, title, count, *_ in new_findings[:10]:
+        print(f"  {level:<5} {count:>5}  {title}")
+    print(f"New event types: {len(new_events)}")
+    print(f"New programs, services, tasks and accounts: {len(new_values)}")
+    print(f"Gaps and limits: {len(notes)}")
     return run
 
 
@@ -318,31 +639,32 @@ def main():
     commands = parser.add_subparsers(dest="action", required=True)
     for name in ("create", "compare"):
         command = commands.add_parser(name)
-        command.add_argument("input", type=Path)
+        command.add_argument("input", type=Path, nargs="+" if name == "create" else None)
         command.add_argument("--evtx-dump", type=Path, default=Path(r"C:\Tools\bin\evtx_dump.exe"))
         command.add_argument("--hayabusa", type=Path, default=Path(r"C:\Tools\hayabusa\hayabusa.exe"))
         command.add_argument("--rules", type=Path)
         if name == "compare":
             command.add_argument("--output-root", type=Path, default=Path.cwd())
-    promote = commands.add_parser("promote")
-    promote.add_argument("candidate")
-    promote.add_argument("--against", required=True)
+    for name in ("promote", "add"):
+        command = commands.add_parser(name)
+        command.add_argument("candidate")
+        command.add_argument("--against", required=True)
     commands.add_parser("history")
     publication = commands.add_parser("publish")
     publication.add_argument("destination", type=Path)
     args = parser.parse_args()
-    with sqlite3.connect(args.db, timeout=30) as db:
+    with contextlib.closing(sqlite3.connect(args.db, timeout=30)) as db, db:
         db.executescript(SCHEMA)
         db.execute("BEGIN IMMEDIATE")
         row = db.execute("SELECT capture FROM promotions ORDER BY sequence DESC LIMIT 1").fetchone()
         active = row[0] if row else None
         if args.action == "history":
             for identifier, time in db.execute("SELECT capture, time FROM promotions ORDER BY sequence DESC"):
-                print(f"{identifier}  {time}")
+                print(f"{identifier}  {time}  {len(load_members(db, identifier))} capture(s)")
         elif args.action == "create":
             if active:
                 raise ValueError("This database already has a baseline. Use compare and promote to update it.")
-            identifier, _ = capture_inputs(db, args)
+            identifier = combine(db, dict(capture_inputs(db, args, directory) for directory in args.input))
             db.execute("INSERT INTO promotions (capture, time) VALUES (?, ?)", (identifier, now()))
             print(f"Baseline: {identifier}")
         elif not active:
@@ -350,7 +672,7 @@ def main():
         elif args.action == "publish":
             publish(db, active, args.destination)
             print(f"Published: {args.destination}")
-        elif args.action == "promote":
+        elif args.action in ("promote", "add"):
             if args.against != active:
                 raise ValueError(f"The active baseline changed. Compare again against {active}.")
             if args.candidate != active:
@@ -359,18 +681,20 @@ def main():
                     (active, args.candidate),
                 ).fetchone()
                 if not reviewed:
-                    raise ValueError("Compare this candidate against the active baseline before promoting it.")
-                db.execute("INSERT INTO promotions (capture, time) VALUES (?, ?)", (args.candidate, now()))
-            print(f"Baseline: {args.candidate}")
+                    raise ValueError("Compare this candidate with the active baseline before promoting or adding it.")
+                active = add_capture(db, active, args.candidate) if args.action == "add" else args.candidate
+                db.execute("INSERT INTO promotions (capture, time) VALUES (?, ?)", (active, now()))
+            print(f"Baseline: {active}")
         else:
-            identifier, capture = capture_inputs(db, args)
-            base = load_capture(db, active)
-            path = compare(db, active, base, identifier, capture, args.output_root)
+            identifier, capture = capture_inputs(db, args, args.input)
+            path = compare(db, active, identifier, capture, args.output_root, args.hayabusa.resolve())
             db.execute("INSERT OR IGNORE INTO comparisons VALUES (?, ?)", (active, identifier))
             print(f"Baseline: {active}\nCandidate: {identifier}\nComparison: {path}")
 
 
 if __name__ == "__main__":
+    # Rule titles can have characters that the console cannot show.
+    sys.stdout.reconfigure(errors="replace")
     try:
         main()
     except (OSError, sqlite3.Error, ValueError, KeyError) as error:
