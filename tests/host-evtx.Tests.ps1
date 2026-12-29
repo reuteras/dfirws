@@ -125,8 +125,27 @@ Describe 'Export-HostEvtx.ps1' -Skip:(!$IsWindows) {
     ) {
         Invoke-Collection
         Set-Content -LiteralPath "$logs/System.evtx" 'newer'
-        $answer | & $shell -NoProfile -ExecutionPolicy Bypass -File $collect $output -Method FileCopy -LogDirectory $logs -ComputerName $testHost -Channel System | Out-Null
-        $LASTEXITCODE | Should -Be 0
+        # PowerShell writes the question to the console, also when the output is redirected.
+        # Without a window it does not show up in the output of downloadFiles.ps1 -Verify.
+        $start = [Diagnostics.ProcessStartInfo]::new($shell)
+        $start.CreateNoWindow = $true
+        $start.UseShellExecute = $false
+        $start.RedirectStandardInput = $true
+        $start.RedirectStandardOutput = $true
+        $start.RedirectStandardError = $true
+        # Windows PowerShell cannot use the modules of PowerShell 7.
+        if ($shell -eq 'powershell') { $start.Environment.Remove('PSModulePath') | Out-Null }
+        foreach ($argument in '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $collect, $output, '-Method', 'FileCopy',
+            '-LogDirectory', $logs, '-ComputerName', $testHost, '-Channel', 'System') { $start.ArgumentList.Add($argument) }
+        $process = [Diagnostics.Process]::Start($start)
+        $text = $process.StandardOutput.ReadToEndAsync(), $process.StandardError.ReadToEndAsync()
+        $process.StandardInput.WriteLine($answer)
+        $process.StandardInput.Close()
+        if (!$process.WaitForExit(60000)) {
+            $process.Kill($true)
+            throw 'The script did not finish within 60 seconds.'
+        }
+        $process.ExitCode | Should -Be 0 -Because ($text.Result -join '')
         Get-Content -LiteralPath "$output/evtx/$testHost/System.evtx" | Should -Be $content
         @(Get-ChildItem "$output/previous/$testHost" -ErrorAction SilentlyContinue) | Should -HaveCount $versions
     }
