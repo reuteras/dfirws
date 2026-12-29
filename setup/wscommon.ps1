@@ -1468,6 +1468,13 @@ function Install-VLC {
         if (!(Test-Path -LiteralPath "${env:ProgramFiles}\VideoLAN\VLC\vlc.exe")) {
             throw "VLC installation did not produce the expected executable"
         }
+        # Skip the privacy question at the first start, and do not look for updates or media information online.
+        $vlcSettings = "${env:APPDATA}\vlc\vlcrc"
+        if (!(Test-Path -LiteralPath $vlcSettings)) {
+            New-Item -ItemType Directory -Force -Path "${env:APPDATA}\vlc" | Out-Null
+            Set-Content -LiteralPath $vlcSettings -Encoding Ascii -Value @(
+                "[qt]", "qt-privacy-ask=0", "qt-updates-notif=0", "[core]", "metadata-network-access=0")
+        }
         Import-OnDemandContextMenu -Name VLC
         New-Item -ItemType File -Path "${env:ProgramFiles}\dfirws" -Name "installed-vlc.txt" | Out-Null
         Add-ToUserPath "${env:ProgramFiles}\VideoLAN\VLC"

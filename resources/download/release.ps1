@@ -1037,19 +1037,29 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".mp4", ".avi", ".mkv", ".mov", ".mp3", ".wav", ".flac")
+    FileExtensions = @(".mp4", ".avi", ".mkv", ".mov", ".mp3", ".wav", ".flac", ".ogg", ".aiff", ".m4a", ".aac", ".opus", ".wma", ".amr", ".m4v", ".webm", ".3gp", ".wmv")
     ContextMenu = @(
-        foreach ($extension in @(".mp4", ".avi", ".mkv", ".mov", ".mp3", ".wav", ".flac")) {
+        foreach ($extension in @(".mp4", ".avi", ".mkv", ".mov", ".mp3", ".wav", ".flac", ".ogg", ".aiff", ".m4a", ".aac", ".opus", ".wma", ".amr", ".m4v", ".webm", ".3gp", ".wmv")) {
             @{
                 Extension = $extension
                 Name      = "ffprobe (container and streams)"
                 Command   = (New-ExplorerCommand 'C:\Tools\ffmpeg\bin\ffprobe.exe -hide_banner -show_format -show_streams $args[0]')
             }
+            @{
+                Extension = $extension
+                Name      = "ffmpeg (sound to WAV in readwrite)"
+                Command   = (New-ExplorerCommand 'C:\Tools\ffmpeg\bin\ffmpeg.exe -hide_banner -nostdin -i $args[0] -vn -rf64 auto sound-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).wav')
+            }
+            @{
+                Extension = $extension
+                Name      = "ffmpeg (spectrogram PNG to readwrite)"
+                Command   = (New-ExplorerCommand 'C:\Tools\ffmpeg\bin\ffmpeg.exe -hide_banner -nostdin -i $args[0] -lavfi showspectrumpic=s=1920x1080 spectrogram-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).png')
+            }
         }
     )
     Tags = @("audio", "conversion")
     Notes = "ffmpeg is a free and open-source multimedia framework for processing video and audio files. It can be used to convert between different formats, extract audio from video files, and perform various other multimedia processing tasks."
-    Tips = "Convert media or extract audio and frames from video evidence (ffmpeg -i in.mp4 -vf fps=1 frame%04d.png). ffprobe prints container and stream metadata."
+    Tips = "Convert media or extract audio and frames from video evidence (ffmpeg -i in.mp4 -vf fps=1 frame%04d.png). ffprobe prints container and stream metadata. Convert a recording to WAV to open it in Audacity. A spectrogram can show edits, silence and hidden signals."
     Usage = "ffmpeg -i input.mp4 output.wav"
     SampleCommands = @()
     SampleFiles = @()
@@ -4672,9 +4682,9 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".pcap", ".pcapng", ".mp4", ".mp3", ".flac", ".zip", ".tar", ".gif", ".png")
+    FileExtensions = @(".pcap", ".pcapng", ".mp4", ".mp3", ".flac", ".zip", ".tar", ".gif", ".png", ".m4a", ".m4v", ".webm", ".3gp", ".aac", ".opus")
     ContextMenu = @(
-        foreach ($extension in @(".pcap", ".pcapng", ".mp4", ".mp3", ".flac", ".zip", ".tar", ".gif", ".png")) {
+        foreach ($extension in @(".pcap", ".pcapng", ".mp4", ".mp3", ".flac", ".zip", ".tar", ".gif", ".png", ".m4a", ".m4v", ".webm", ".3gp", ".aac", ".opus")) {
             @{
                 Extension = $extension
                 Name      = "fq (decode binary structure)"

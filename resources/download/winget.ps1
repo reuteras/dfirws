@@ -324,9 +324,9 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".mp4", ".avi", ".mkv", ".mov", ".mp3", ".wav", ".flac")
+    FileExtensions = @(".mp4", ".avi", ".mkv", ".mov", ".mp3", ".wav", ".flac", ".ogg", ".aiff", ".m4a", ".aac", ".opus", ".wma", ".amr", ".m4v", ".webm", ".3gp", ".wmv")
     ContextMenu = @(
-        foreach ($extension in @(".mp4", ".avi", ".mkv", ".mov", ".mp3", ".wav", ".flac")) {
+        foreach ($extension in @(".mp4", ".avi", ".mkv", ".mov", ".mp3", ".wav", ".flac", ".ogg", ".aiff", ".m4a", ".aac", ".opus", ".wma", ".amr", ".m4v", ".webm", ".3gp", ".wmv")) {
             @{
                 Extension = $extension
                 Name      = "VLC (play media)"
@@ -337,7 +337,7 @@ $TOOL_DEFINITIONS += @{
     )
     Tags = @("audio", "viewer")
     Notes = "VLC is a versatile media player that supports a wide range of audio and video formats. It can be used for playing media files, streaming content, and even basic media conversion tasks."
-    Tips = "Install on demand to play audio and video recovered from evidence or screen recordings; it handles partial and damaged files better than most players."
+    Tips = "Install on demand to play audio and video recovered from evidence or screen recordings; it handles partial and damaged files better than most players. The privacy question, update check and online lookup of media information are turned off."
     Usage = "dfirws-install.ps1 -VLC"
     SampleCommands = @()
     SampleFiles = @()

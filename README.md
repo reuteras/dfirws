@@ -495,6 +495,8 @@ Use `resources\contrib\evtx\Export-HostEvtx.ps1` on a computer in the network to
 
 **Windows metadata** shows file times, permissions, Authenticode information, alternate streams and Mark of the Web. **View** includes the first 256 bytes in hex and Base64 for files up to 1 MiB. **Copy** puts the filename or full path on the clipboard. **dfirws - Folder: File types and metadata** can export a recursive stream inventory. These actions report what the sandbox can see. A mapped folder may hide NTFS streams, so a missing Zone.Identifier does not establish that the original file lacked one.
 
+Audio and video files, including `.m4a`, `.opus`, `.amr` and `.webm`, have actions for metadata, conversion to WAV and a spectrogram. Convert a recording to WAV if Audacity cannot open it. A spectrogram can show edits, silence and hidden signals.
+
 Audacity opens audio files, and Recaf and Bytecode Viewer inspect Java artifacts. Installing Foxit Reader or PDFStreamDumper adds the corresponding PDF actions. PDFStreamDumper extracts objects to a new directory in `Desktop\readwrite`.
 
 Folder reports also cover extension counts and sizes, empty files and directories, and a text tree of relative paths. ExifTool can export recursive metadata, list detected types or flag possible extension mismatches. Treat mismatches as leads because formats can share a container or use several valid suffixes. Sigcheck inventories signatures offline with revocation checks disabled. Hayabusa and Chainsaw process folders of event logs.
@@ -505,7 +507,7 @@ Use **Disk and filesystem** to open a collection in Dissect or extract features 
 
 Use the file menus to inspect disk partitions, export MFT and USN records, run registry plugins, check Office encryption and examine email headers. QEMU image information and VLC playback appear after installing the respective applications with `dfirws-install.ps1`.
 
-File-specific actions include read-only SQLite inspection, archive listing and integrity checks, JSON and CSV inspection, media metadata, QR decoding and exports to Markdown, JSONL or PCAPNG. YARA scans appear for available Forge core and extended rules. ClamAV scans appear after installation.
+File-specific actions include read-only SQLite inspection, archive listing and integrity checks, JSON and CSV inspection, media metadata, QR decoding and exports to Markdown, JSONL or PCAPNG. YARA scans appear for available Forge core and extended rules. A folder scan always saves its result, also without matches, and is listed in Case Results. The status is `Partial` if some files could not be scanned. ClamAV scans appear after installation.
 
 Regenerate the tool files with `downloadFiles.ps1` and start a fresh sandbox after updating menus. To check them in a running sandbox, run:
 
