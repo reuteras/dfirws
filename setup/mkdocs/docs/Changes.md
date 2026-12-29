@@ -2,6 +2,14 @@
 
 This changelog is for changes affecting the usage of the **dfirws** sandbox. Most updates to installed tools will not be listed here.
 
+## 2026-12-29
+
+- New tool [whisper.cpp](https://github.com/ggml-org/whisper.cpp) turns speech into text, offline. Right-click an audio or video file and choose Swedish, English or automatic language detection. The transcript is a lead, not evidence, so check it against the recording.
+- New setting `$WHISPER_MODELS` in `dfirws-config.ps1`. The default models take 1.7 GB. Choose other models there, or set it to `@()` to download none. A `dfirws-config.ps1` without the setting gets the default models.
+- More right-click entries for audio and video files such as `.m4a`, `.opus`, `.amr` and `.webm`, and new entries to save the sound as WAV and a spectrogram as PNG.
+- YARA scans of folders always save their result, also without matches, and are listed in Case Results.
+- VLC no longer asks about privacy and network access at the first start.
+
 ## 2026-12-23
 
 - New right-click menu **dfirws - Investigate** for files and folders. For a file it shows the real type, hashes, Mark of the Web, warnings (wrong or double extension) and matching tools. For a folder it groups the files by kind of evidence in a suggested order of work. It does not open or run the evidence. The signature is only checked with `Invoke-Investigation.ps1 <file> -CheckSignature`.

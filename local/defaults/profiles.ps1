@@ -61,6 +61,7 @@ $DFIRWS_PROFILES = @{
             "Audacity",
             "Zui",
             "ffmpeg",
+            "whisper.cpp",
             "cmder",
             "DBeaver",
             "godap",
