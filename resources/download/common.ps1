@@ -906,7 +906,7 @@ function Wait-Sandbox {
         if ($ProgressLog) {
             $update = Get-Content -LiteralPath $ProgressLog -Tail 1 -ErrorAction SilentlyContinue
             if ($update -and $update -ne $lastUpdate) {
-                Write-Host "[Verify] $update"
+                Write-Host "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') - [Verify] $update"
                 $lastUpdate = $update
             }
         }

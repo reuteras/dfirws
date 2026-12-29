@@ -2,7 +2,7 @@
 
 $ROOT_PATH = "${PWD}"
 
-Write-Host "[Verify] Starting offline sandbox"
+Write-Host "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') - [Verify] Starting offline sandbox"
 Set-Content "$ROOT_PATH\log\verify-progress.txt" "Waiting for sandbox setup"
 
 if (Test-Path -Path "${ROOT_PATH}\log\verify_done" ) {
