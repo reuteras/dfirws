@@ -141,7 +141,7 @@ function Invoke-HostVerification {
     param([string[]]$ExcludedTools)
     $ErrorActionPreference = 'Stop'
     try {
-        Write-Host "[Verify] Checking PowerShell syntax"
+        Write-Host "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') - [Verify] Checking PowerShell syntax"
         $files = @(Get-ChildItem -File -Filter '*.ps1')
         $files += Get-ChildItem resources,setup,scripts,tests,local/defaults -File -Recurse -Filter '*.ps1'
         $issues = @(Test-ScriptSyntax $files)
@@ -150,14 +150,14 @@ function Invoke-HostVerification {
     } catch { New-VerificationResult -Check Syntax -Status Failed -Detail "$_" }
 
     try {
-        Write-Host "[Verify] Checking metadata and menu coverage"
+        Write-Host "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') - [Verify] Checking metadata and menu coverage"
         & pwsh -NoProfile -File scripts/validate-tool-metadata.ps1 -Strict -CoveragePath log/menu-coverage.json *> log/metadata-validation.txt
         if ($LASTEXITCODE -ne 0 -or !(Test-Path log/menu-coverage.json)) { throw 'See log/metadata-validation.txt' }
         New-VerificationResult -Check Metadata -Status Passed -Detail 'See log/menu-coverage.json'
     } catch { New-VerificationResult -Check Metadata -Status Failed -Detail "$_" }
 
     try {
-        Write-Host "[Verify] Running Pester tests"
+        Write-Host "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') - [Verify] Running Pester tests"
         & pwsh -NoProfile -NonInteractive -File scripts/Invoke-VerificationTests.ps1 *> log/pester-output.txt
         $pesterExit = $LASTEXITCODE
         if (!(Test-Path log/pester-results.xml)) { throw 'See log/pester-output.txt (requires Pester 5)' }
@@ -171,7 +171,7 @@ function Invoke-HostVerification {
         if ($pesterExit -ne 0) { throw 'See log/pester-output.txt and log/pester-results.xml' }
     } catch { New-VerificationResult -Check Pester -Status Failed -Detail "$_" }
 
-    Write-Host "[Verify] Checking generated tool files"
+    Write-Host "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') - [Verify] Checking generated tool files"
     try { Test-GeneratedFiles downloads/dfirws $ExcludedTools }
     catch { New-VerificationResult -Check 'Generated files' -Status Failed -Detail "$_" }
 
@@ -256,6 +256,6 @@ function Invoke-Verification {
         "$label - $($result.Check) - $($result.Detail)"
     }
     if ($messages) { Add-Content log/verify.txt -Value $messages }
-    Write-Host "Verification $($counts.Passed) passed, $($counts.Failed) failed, $($counts.Warning) warnings, $($counts.Skipped) skipped. See log/verify-summary.json."
+    Write-Host "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') - Verification $($counts.Passed) passed, $($counts.Failed) failed, $($counts.Warning) warnings, $($counts.Skipped) skipped. See log/verify-summary.json."
     return $summary
 }

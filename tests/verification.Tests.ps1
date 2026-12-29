@@ -287,6 +287,6 @@ Describe 'Sandbox progress' {
         $messages = @(Wait-Sandbox -WSBPath "$TestDrive/sandbox.wsb" -WaitForPath "$TestDrive/done" -ProgressLog "$TestDrive/progress" 6>&1)
         $messages.Count | Should -Be 1
         $messages[0] | Should -BeOfType System.Management.Automation.InformationRecord
-        $messages[0].ToString() | Should -Be '[Verify] Explorer [12/40] .csv Timeline Explorer'
+        $messages[0].ToString() | Should -Match '^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d - \[Verify\] Explorer \[12/40\] \.csv Timeline Explorer$'
     }
 }
