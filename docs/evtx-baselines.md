@@ -2,6 +2,17 @@
 
 Use one database per golden image. Capture comparable, complete sets of EVTX exports from a known-good installation and its candidate update. Keep the original EVTX files for investigation. Use DFIRWS with its default Python environment, evtx_dump, and Hayabusa available. To test the whole workflow, follow the [offline test checklist](#offline-test-checklist).
 
+If somebody else maintains the baselines, you only need [Use a shared baseline](#use-a-shared-baseline).
+
+## Plan the baselines
+
+- **Make one baseline for each image and role,** such as `win11-25h2-office`, `win11-25h2-admin` and `server2025-web`. The programs and accounts differ between them.
+- **Put all common hardware models in the same baseline,** with a clean capture from each. Otherwise drivers for the other models are reported as new. The downside is that a driver that is normal on one model is then also hidden on the others.
+- **One person or team owns the baselines,** and is the only one who changes the published files.
+- **Keep the captures.** They are needed to make the baseline again after an update of Hayabusa.
+
+Update a baseline after a new image version, a new hardware model, a changed Sysmon version or configuration, or when the summary says that the Hayabusa rules are not the same. Compare a known-clean host now and then. If its summary is not nearly empty, add the capture after a review.
+
 ## Add Sysmon to the golden image
 
 Sysmon records process starts, network connections and other events that the standard logs leave out, and many Hayabusa rules need it. `Sysmon64.exe` and a configuration are in the DFIRWS folder on the workstation: `mount\Tools\sysinternals\Sysmon64.exe` and `downloads\sysmonconfig-export.xml` (SwiftOnSecurity). Copy both to the golden-image machine and run in an **elevated** terminal:
@@ -34,7 +45,7 @@ The account must be administrator on the remote hosts. Use `-Credential (Get-Cre
 
 Use the export when you can. **A file copy of a running host can miss the newest events**, because Windows writes them to disk later. Wait a few minutes after the workload, or shut the host down and copy from its disk. Without `-StartUtc`, a file copy also has all older events in the log, which makes counts hard to compare.
 
-The result folder has the logs in `evtx\<host>`, together with `collection.json`, which has the method, time, SHA256 and errors. With `FileCopy` and `-StartUtc`, the unchanged files are kept in `original\<host>`. Give only the `evtx` folder to `Invoke-EvtxBaseline.ps1`, or events are counted twice. All hosts under it are counted as one capture. To compare one host, use `evtx\<host>`.
+The result folder has the logs in `evtx\<host>`, together with `collection.json`, which has the method, time, SHA256 and errors. With `FileCopy` and `-StartUtc`, the unchanged files are kept in `original\<host>`. An export also saves the Windows version and hardware model, which a file copy cannot read. Give only the `evtx` folder to `Invoke-EvtxBaseline.ps1`, or events are counted twice. All hosts under it are counted as one capture. To compare one host, use `evtx\<host>`.
 
 If the folder already has logs from a host, the script asks before it collects anything:
 
@@ -65,10 +76,12 @@ Compare prints both IDs and what is new. Review the report before promoting.
 
 Open `summary.html` first. It is the first link in the case index, and shows only what the baseline does not have:
 
-- **Gaps and limits:** logs that are missing from the new capture, and what could not be compared. Read this first, because an empty page does not prove that a host is clean.
+- **Gaps and limits:** logs that are missing from the new capture, and what could not be compared. It also says when the Windows version or hardware model of a host is not in the baseline. Read this first, because an empty page does not prove that a host is clean.
 - **New findings:** Hayabusa rules of level medium or higher that never matched in the baseline, the most severe first.
 - **New event types:** with a description when Hayabusa has one.
 - **New programs, services, tasks and accounts:** values that are new although the event ID is common. It is collapsed, because normal software also shows up here.
+
+Personal accounts, a letter and seven digits such as `u1234567`, are compared only by type, which is the letter. A baseline cannot know the users of all hosts. The gaps section lists the personal accounts on the host, so check that they are expected.
 
 Each row has the file and record number of its first event. Open the file in FullEventLogView, or use the command at the end of the page. For sorting and filtering, open the CSV files in Timeline Explorer from the right-click menu:
 
@@ -120,10 +133,14 @@ DFIRWS reuses evtx_dump summaries for byte-identical EVTX files and reuses a com
 1. On the machine maintaining the golden image, promote the reviewed capture and export just that baseline, with all captures in it:
 
    ```powershell
-   Invoke-EvtxBaseline.ps1 Publish "$HOME\Desktop\readwrite\evtx-baseline.sqlite3.publish"
+   Invoke-EvtxBaseline.ps1 Publish "$HOME\Desktop\readwrite\evtx-baseline.sqlite3.publish" -Description 'Office image 25H2, owner: <team>'
    ```
 
-   Use a new destination for each publication. The command creates a fresh SQLite database containing the captures of the active baseline and their findings. Unpromoted candidates and prior snapshots stay in the working database. Published data can still contain computer names, account names, command lines and event details.
+   Use a new destination for each publication. The command creates a fresh SQLite database containing the captures of the active baseline and their findings. Unpromoted candidates and prior snapshots stay in the working database. The published file leaves out command lines, details of events and findings, computer names, IP addresses, record numbers and file names. Commands of services and scheduled tasks are stored as a hash. The working database keeps everything.
+
+   Personal accounts (a letter and seven digits) are numbered in the order they are found, and the accounts of one person get the same number: `u1234567` and `a1234567` become `u0000001` and `a0000001`. The numbers can change the next time you publish, and the list is not saved.
+
+   The file is still internal. It has domain names, other account names, and names and paths of programs, services and tasks, and it shows what the summary hides. Your description is saved as you write it. Let only the owner write to `golden-images`, and write down the SHA256 of the file.
 
 2. On the **internal file share**, place the published file at `dfirws\enrichment\golden-images\<image-name>\evtx-baseline.sqlite3` under the distribution root. Choose letters, digits, hyphens, and underscores for the image name. To distribute approved source EVTX exports for later rescanning, keep them in a versioned `captures\<revision>` folder beside the database. Publish only curated golden data to this mirrored directory. The [USB import](../resources/contrib/sync/README.md) excludes this subtree from copying and deletion. Workstation sync pulls the internally maintained copy, and the sandbox sees it through its read-only enrichment mapping.
 
@@ -134,6 +151,27 @@ DFIRWS reuses evtx_dump summaries for byte-identical EVTX files and reuses a com
    ```
 
    DFIRWS creates a local working copy for each published revision and writes the comparison under `Desktop\readwrite`. Refresh the case index to open its reports. Local captures, comparisons, and notes stay in `readwrite`.
+
+## Use a shared baseline
+
+1. Run `dfirws.ps1` on the workstation to get the latest baselines, and start the sandbox.
+2. Find the baseline for the image and role of the host. The list shows description, Windows versions, hardware models and date:
+
+   ```powershell
+   Invoke-EvtxBaseline.ps1 List
+   ```
+
+3. Compare the logs, and open `summary.html` from the case index:
+
+   ```powershell
+   Invoke-EvtxBaseline.ps1 Compare "$HOME\Desktop\readonly\host01\evtx" -GoldenName win11-25h2-office
+   Open-CaseResults.ps1
+   ```
+
+4. Read the gaps first. If the Windows version or hardware model is not in the baseline, new drivers, services and programs are expected. Ask the owner to add a clean capture from such a computer.
+5. Report what is normal but shows up every time to the owner. Do not add it yourself: your copy is local, and a capture from a host under investigation must never be in a baseline.
+
+Find the Windows version and hardware model of a host in `collection.json`, or in Registry Explorer: `Microsoft\Windows NT\CurrentVersion` in the SOFTWARE hive and `ControlSet001\Control\SystemInformation` in the SYSTEM hive. Baselines and captures from earlier versions do not have them. Collect again with an export to record them.
 
 ## Offline test checklist
 

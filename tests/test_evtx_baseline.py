@@ -93,9 +93,8 @@ class BaselineTest(unittest.TestCase):
                 with contextlib.closing(baseline.sqlite3.connect(published)) as database:
                     captures = database.execute("SELECT id, metadata FROM captures").fetchall()
                 self.assertEqual(len(captures), 1)
-                self.assertEqual(captures[0][0], comparison["Candidate"])
-                self.assertEqual(set(json.loads(captures[0][1])["Sources"].values()),
-                                 {"system.evtx", "application.evtx"})
+                self.assertEqual(json.loads(captures[0][1])["PublishedFrom"], comparison["Candidate"])
+                self.assertEqual(set(json.loads(captures[0][1])["Sources"].values()), {""})
 
 
 WHEN = "2026-01-02T03:04:05.1234567Z"
@@ -268,7 +267,8 @@ class SummaryTest(unittest.TestCase):
             self.assertEqual(next(csv.DictReader(stream))["BaselineCount"], "1")
         self.command("publish", self.root / "published.sqlite3")
         shared = self.compare(last, database="published.sqlite3")
-        self.assertEqual((shared["Baseline"], shared["Values"]), (added, result["Values"]))
+        self.assertEqual(shared["Values"], result["Values"])
+        self.assertEqual(shared["New findings, medium or higher"], "1 rules")
         with self.assertRaisesRegex(ValueError, "active baseline changed"):
             self.command("add", candidate, "--against", both)
 
@@ -293,6 +293,107 @@ class SummaryTest(unittest.TestCase):
         result = self.compare(self.capture("b", program("C:\\new.exe")))
         self.assertEqual(result["Values"], [])
         self.assertIn("baseline is from an earlier version", result["Summary"])
+
+    def add_system(self, capture, windows, model):
+        (capture / "collection.json").write_text(
+            json.dumps({"Host": capture.name, "System": {"Windows": windows, "Build": "1.2", "Model": model}}),
+            encoding="utf-8-sig")
+
+    def test_other_windows_and_hardware_are_noted(self):
+        first, second = (self.capture(name, program(f"C:\\{name}.exe")) for name in "ab")
+        self.add_system(first, "Windows 11 24H2", "Maker A")
+        self.add_system(second, "Windows 11 24H2", "Maker B")
+        self.command("create", first)
+        page = self.compare(second)["Summary"]
+        self.assertIn("b: the hardware model Maker B is not in the baseline", page)
+        self.assertNotIn("Windows version", page)
+        # The files are the same, so this must also be noticed in a stored capture.
+        self.add_system(second, "Windows 11 25H2", "Maker A")
+        page = self.compare(second)["Summary"]
+        self.assertIn("b: the Windows version Windows 11 25H2 is not in the baseline", page)
+        self.assertNotIn("hardware model", page)
+
+    def test_missing_system_information_is_noted(self):
+        first, second = (self.capture(name, program(f"C:\\{name}.exe")) for name in "ab")
+        (first / "collection.json").write_text("not json", encoding="utf-8")
+        self.add_system(second, "Windows 11 24H2", "Maker A")
+        self.command("create", first)
+        self.assertIn("The hardware model was not compared, because the baseline does not have it.",
+                      self.compare(second)["Summary"])
+
+    def test_list_published_baselines(self):
+        captures = [self.capture(name, program(f"C:\\{name}.exe")) for name in "ab"]
+        self.add_system(captures[0], "Windows 11 24H2", "Maker A")
+        self.add_system(captures[1], "Windows 11 24H2", "Maker B")
+        self.command("create", *captures)
+        golden = self.root / "golden images"
+        for name in ("office", "broken"):
+            (golden / name).mkdir(parents=True)
+        self.command("publish", golden / "office/evtx-baseline.sqlite3", "--description=Office computers")
+        (golden / "broken/evtx-baseline.sqlite3").write_text("not a database", encoding="utf-8")
+        before = (golden / "office/evtx-baseline.sqlite3").read_bytes()
+        output = io.StringIO()
+        with patch("sys.argv", ["x", "list", str(golden)]), contextlib.redirect_stdout(output):
+            baseline.main()
+        for text in ("office\n  Description: Office computers", "Captures:    2", "Windows:     Windows 11 24H2\n",
+                     "Models:      Maker A, Maker B", "broken\n  Could not be read"):
+            self.assertIn(text, output.getvalue())
+        self.assertEqual((golden / "office/evtx-baseline.sqlite3").read_bytes(), before)
+        self.assertEqual(len(list((golden / "office").iterdir())), 1)
+
+    def test_published_file_has_no_details(self):
+        service = ("System", "Service Control Manager")
+
+        def rows(user, admin, command="run.exe --key Secret1"):
+            return (
+                logon(user, "EXAMPLE", "secrethost.example.test"), logon(admin, "EXAMPLE", "secrethost.example.test"),
+                logon("svc_backup"), program("C:\\tool.exe"),
+                event(SYSMON, 1, {"Image": "C:\\tool.exe", "CommandLine": "tool.exe --password Secret1"}),
+                event(service, 7045, {"ServiceName": f"Sync {user}", "ImagePath": f"{command} {user}"}),
+                finding("Rule", "high", "Secret1"),
+            )
+
+        first = self.capture("secretfolder", *rows("u1234567", "a1234567"), logon("U2345678"))
+        self.add_system(first, "Windows 11", "Maker A")
+        self.command("create", first)
+        self.command("publish", self.root / "published.sqlite3")
+        data = (self.root / "published.sqlite3").read_bytes().lower()
+        for text in ("1234567", "2345678", "secret", "run.exe", "host01"):
+            self.assertNotIn(text.encode(), data)
+        for text in ("u0000001", "a0000001", "u0000002", "svc_backup", "tool.exe", "maker a"):
+            self.assertIn(text.encode(), data)
+        # The working database still has everything.
+        self.assertIn(b"Secret1", (self.root / "test.sqlite3").read_bytes())
+
+        other = self.capture("b", *rows("u7654321", "a7654321"))
+        for database in ("test.sqlite3", "published.sqlite3"):
+            result = self.compare(other, database=database)
+            self.assertEqual(result["Values"], [])
+            self.assertIn("EXAMPLE\\a7654321, EXAMPLE\\u7654321", result["Summary"])
+        changed = self.capture("c", *rows("u7654321", "x7654321", "evil.exe"))
+        self.assertEqual(self.compare(changed, database="published.sqlite3")["Values"], [
+            ("Account", "EXAMPLE\\x7654321"), ("Service", "Sync u7654321 | evil.exe u7654321")])
+        # The same files as in the baseline still get a full analysis.
+        self.assertIn("EXAMPLE\\u1234567", self.compare(first, database="published.sqlite3")["Summary"])
+
+    def test_computer_names_longer_than_15_characters(self):
+        host = "very-long-computer-name.example.test"
+        short = "VERY-LONG-COMPU"
+        task = event(SECURITY, 4698, {"TaskName": f"\\\\Sync-{short}"}, 1, host)
+        first = self.capture("a", logon("admin", short, host), logon(f"{short}$", "EXAMPLE", host), task)
+        self.command("create", first)
+        self.command("publish", self.root / "published.sqlite3")
+        self.assertNotIn(b"very-long", (self.root / "published.sqlite3").read_bytes().lower())
+        second = self.capture("b", logon("admin", "HOST01"), logon("HOST01$"))
+        self.assertEqual(self.compare(second, database="published.sqlite3")["Values"], [])
+
+    def test_people_are_numbered_in_order(self):
+        people = baseline.Pseudonyms()
+        for name, expected in (
+            ("u1234567", "u0000001"), ("u2345678", "u0000002"), ("a1234567", "a0000001"),
+            (r"example\U2345678", r"example\U0000002"), ("kb5001234", "kb5001234"), ("u12345671", "u12345671"),
+        ):
+            self.assertEqual(people.replace(name), expected)
 
     def test_volatile_parts_are_ignored(self):
         for first, second in (
