@@ -15,7 +15,7 @@
 
     The output folder can be used again for more hosts. It gets:
       evtx\<host>\             the event logs to compare, and collection.json with method, time,
-                               SHA256 and errors. Give the evtx folder to Invoke-EvtxBaseline.ps1.
+                               SHA256, errors, Windows version and hardware model. Give the evtx folder to Invoke-EvtxBaseline.ps1.
       original\<host>\         with FileCopy and -StartUtc: the files before older events were removed.
       previous\<host>\<time>\  earlier versions. They are kept apart, or events are counted twice.
 
@@ -115,10 +115,24 @@ function Get-ExistingAction {
 }
 
 function Read-Collection {
-    # The files listed in an earlier collection.json, if there is one.
+    # An earlier collection.json, if there is one.
     param([string]$Folder)
     $manifest = Join-Path $Folder 'collection.json'
-    if (Test-Path -LiteralPath $manifest) { (Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json).Files }
+    if (Test-Path -LiteralPath $manifest) { Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json }
+}
+
+# Windows version and hardware model, which explain many differences from a baseline.
+$readSystem = {
+    $windows = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+    $bios = Get-ItemProperty -LiteralPath 'HKLM:\HARDWARE\DESCRIPTION\System\BIOS' -ErrorAction SilentlyContinue
+    $name = "$($windows.ProductName)"
+    # Windows 11 still has the product name of Windows 10 in the registry.
+    if ([int]$windows.CurrentBuildNumber -ge 22000) { $name = $name -replace '^Windows 10', 'Windows 11' }
+    @{
+        Windows = "$name $($windows.DisplayVersion)".Trim()
+        Build = "$($windows.CurrentBuildNumber).$($windows.UBR)"
+        Model = "$($bios.SystemManufacturer) $($bios.SystemProductName)".Trim()
+    }
 }
 
 $root = (New-Item -ItemType Directory -Path $Destination -Force).FullName
@@ -145,6 +159,7 @@ foreach ($name in $hosts) {
     $remoteFolder = $null
     $drive = $null
     $collected = @()
+    $system = $null
     try {
         try {
             if ($Method -eq 'Export' -and $remote) {
@@ -168,6 +183,13 @@ foreach ($name in $hosts) {
         } catch {
             $results += [pscustomobject]@{ Host = $name; Channel = ''; Length = 0; Error = "Could not connect: $_ Check the name, the firewall and that the account is administrator there." }
             continue
+        }
+
+        # A share or a copied folder does not give access to the registry of the host.
+        if ($Method -eq 'Export') {
+            try {
+                $system = if ($session) { Invoke-Command -Session $session -ScriptBlock $readSystem } else { & $readSystem }
+            } catch { Write-Warning "The Windows version and hardware model of $name could not be read: $_" }
         }
 
         foreach ($log in $Channel) {
@@ -211,7 +233,9 @@ foreach ($name in $hosts) {
             if (Test-Path -LiteralPath $original) { Move-Item -LiteralPath $original -Destination (Join-Path $version 'original') }
         }
         New-Item -ItemType Directory -Path $evtx -Force | Out-Null
-        $entries = @(Read-Collection $evtx)
+        $previous = Read-Collection $evtx
+        $entries = @(if ($previous) { $previous.Files })
+        if (!$system -and $previous) { $system = $previous.System }
         foreach ($result in $collected) {
             $earlier = $entries | Where-Object { $_.Channel -eq $result.Channel } | Select-Object -First 1
             $entries = @($entries | Where-Object { $_.Channel -ne $result.Channel })
@@ -235,9 +259,12 @@ foreach ($name in $hosts) {
             }
             $entries += $result
         }
+        $systemEntry = $null
+        if ($system) { $systemEntry = [ordered]@{ Windows = $system.Windows; Build = $system.Build; Model = $system.Model } }
         [ordered]@{
             Host = $name
             Status = if (@($entries | Where-Object Error).Count) { 'Partial' } else { 'Completed' }
+            System = $systemEntry
             Files = $entries
         } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $evtx 'collection.json') -Encoding UTF8
     } finally {

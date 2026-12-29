@@ -139,11 +139,40 @@ Describe 'Export-HostEvtx.ps1' -Skip:(!$IsWindows) {
         (Get-ChildItem $output).Name | Should -Be 'evtx'
     }
 
+    It 'saves Windows version and hardware model with an export in <_>, and keeps them in a later file copy' -ForEach 'pwsh', 'powershell' {
+        $name = $env:COMPUTERNAME
+        & $_ -NoProfile -ExecutionPolicy Bypass -File $collect $output -Channel Application -StartUtc ([datetime]::UtcNow.AddMinutes(-5).ToString('o')) | Out-Null
+        $LASTEXITCODE | Should -Be 0
+        $system = (Read-Manifest $name).System
+        $system.Windows | Should -Match '^Windows '
+        $system.Build | Should -Match '^\d+\.\d+$'
+        $system.Model | Should -Not -BeNullOrEmpty
+        Invoke-Collection @{ ComputerName = $name; IfExists = 'Update' }
+        (Read-Manifest $name).System.Model | Should -Be $system.Model
+        (Read-Manifest $name).Files | Should -HaveCount 2
+    }
+
+    It 'does not guess the Windows version in a file copy' {
+        Invoke-Collection
+        (Read-Manifest).System | Should -BeNullOrEmpty
+    }
+
     It 'rejects a file as destination and unsafe names' {
         { & $collect "$logs/System.evtx" -Method FileCopy -LogDirectory $logs } | Should -Throw '*is a file*'
         { & $collect $output -ComputerName $badHost } | Should -Throw
         { & $collect $output -Channel '..\x' } | Should -Throw
         { & $collect $output -LogDirectory $logs } | Should -Throw '*FileCopy*'
         Test-Path $output | Should -BeFalse
+    }
+}
+
+Describe 'Invoke-EvtxBaseline.ps1' {
+    It 'names List when a baseline does not exist' {
+        { & (Join-Path $PSScriptRoot '../setup/utils/Invoke-EvtxBaseline.ps1') Compare x -GoldenName missing -GoldenRoot $TestDrive } |
+            Should -Throw '*no published baseline called missing. Use List*'
+    }
+
+    It 'accepts a description only for Publish' {
+        { & (Join-Path $PSScriptRoot '../setup/utils/Invoke-EvtxBaseline.ps1') Create x -Description text } | Should -Throw '*with Publish*'
     }
 }

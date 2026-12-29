@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS captures (id TEXT PRIMARY KEY, metadata TEXT NOT NULL
 CREATE TABLE IF NOT EXISTS comparisons (
     baseline TEXT NOT NULL, candidate TEXT NOT NULL, PRIMARY KEY (baseline, candidate)
 );
+CREATE TABLE IF NOT EXISTS info (name TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS promotions (sequence INTEGER PRIMARY KEY, capture TEXT NOT NULL, time TEXT NOT NULL);
 """
 FINDING_FIELDS = (
@@ -43,6 +44,8 @@ VOLATILE = [(re.compile(pattern), text) for pattern, text in (
     (r"\d+(?:\.\d+){2,}(?:-\d+)?", "<version>"),
     (r"(?<![0-9a-z])(?=[a-f]*[0-9])[0-9a-f]{8,}(?![0-9a-z])", "<hex>"),
 )]
+# Personal accounts: a letter for the type of account, and the number of the person.
+PERSON = re.compile(r"(?<![a-z0-9])([a-z])([0-9]{7})(?![a-z0-9])", re.IGNORECASE)
 HAYABUSA_OPTIONS = ("dfir-timeline", "-w", "-a", "-Q", "-p", "verbose", "--iso-8601")
 
 
@@ -96,14 +99,31 @@ def normalize(value):
     return value
 
 
+def comparable(kind, normalized):
+    """Return the text to compare: personal accounts by type, and what services and tasks run as a hash."""
+    text = PERSON.sub(r"\1<person>", normalized)
+    name, separator, command = text.partition(" | ")
+    if kind not in ("Service", "Scheduled task") or not separator or re.fullmatch(r"sha256:[0-9a-f]{64}", command):
+        return text
+    return f"{name} | sha256:{hashlib.sha256(command.encode()).hexdigest()}"
+
+
+def computer_names(computer):
+    """Return the name without its domain, also as the 15 characters that Windows uses in account names."""
+    name = computer.split(".")[0].lower()
+    return {name, name[:15]} - {""}
+
+
 def account(data, computer):
     """Return the account as it was logged, and without the name of its own computer."""
     name, domain = str(data.get("TargetUserName") or ""), str(data.get("TargetDomainName") or "")
     if name in ("", "-"):
         return None
-    host = computer.split(".")[0].lower()
-    known_name = "<computer>$" if name.lower() == f"{host}$" else re.sub(r"^(dwm|umfd)-\d+$", r"\1-<n>", name.lower())
-    known_domain = "<computer>" if domain.lower() == host else domain.lower()
+    hosts = computer_names(computer)
+    known_name = re.sub(r"^(dwm|umfd)-\d+$", r"\1-<n>", name.lower())
+    if known_name.endswith("$") and known_name[:-1] in hosts:
+        known_name = "<computer>$"
+    known_domain = "<computer>" if domain.lower() in hosts else domain.lower()
     return f"{domain}\\{name}", f"{known_domain}\\{known_name}"
 
 
@@ -216,6 +236,22 @@ def scan_findings(scanner, rules, sources, work):
     return findings
 
 
+def read_hosts(directory):
+    """Read Windows version and hardware model from the collection.json files of Export-HostEvtx.ps1."""
+    hosts = []
+    for path in sorted(directory.rglob("collection.json")):
+        try:
+            collection = json.loads(path.read_text(encoding="utf-8-sig"))
+            system = collection.get("System") or {}
+            hosts.append({
+                "Host": str(collection.get("Host") or path.parent.name),
+                **{name: str(system.get(name) or "") for name in ("Windows", "Build", "Model")},
+            })
+        except (AttributeError, ValueError):
+            hosts.append({"Host": path.parent.name, "Windows": "", "Build": "", "Model": ""})
+    return hosts
+
+
 def capture_inputs(db, args, directory):
     source_dir = directory.resolve(strict=True)
     if not source_dir.is_dir():
@@ -230,7 +266,7 @@ def capture_inputs(db, args, directory):
     scanner = args.hayabusa.resolve(strict=True)
     rules = (args.rules or scanner.parent / "rules").resolve(strict=True)
     parser_sha = sha256(parser)
-    parser_id = fingerprint(["evtx_dump", 2, parser_sha])
+    parser_id = fingerprint(["evtx_dump", 3, parser_sha])
     scanner_id = {
         "HayabusaSHA256": sha256(scanner),
         "RulesSHA256": tree_digest(rules),
@@ -243,6 +279,9 @@ def capture_inputs(db, args, directory):
     existing = db.execute("SELECT metadata FROM captures WHERE id = ?", (capture_id,)).fetchone()
     if existing:
         capture = json.loads(existing[0])
+        if (hosts := read_hosts(source_dir)) and hosts != capture.get("Hosts"):
+            capture["Hosts"] = hosts
+            db.execute("UPDATE captures SET metadata = ? WHERE id = ?", (json.dumps(capture), capture_id))
         capture["InputPath"] = str(source_dir)
         capture["Sources"] = {key: str(path) for key, path in sources.items()}
         return capture_id, capture
@@ -264,7 +303,7 @@ def capture_inputs(db, args, directory):
             db.execute("INSERT INTO scan_cache VALUES (?, ?)", (scan_id, json.dumps(findings)))
 
     capture = {
-        "CreatedUtc": now(), "InputPath": str(source_dir),
+        "CreatedUtc": now(), "InputPath": str(source_dir), "Hosts": read_hosts(source_dir),
         "Sources": {key: str(path) for key, path in sources.items()},
         "EventCache": event_ids, "ScanCache": scan_id,
         "EvtxDumpSHA256": parser_sha, "Hayabusa": scanner_id,
@@ -306,8 +345,47 @@ def add_capture(db, active, candidate):
     return combine(db, {**members, candidate: added})
 
 
-def publish(db, active, destination):
-    """Write a fresh database containing only the captures of the active baseline."""
+class Pseudonyms:
+    """Number the people in the order they are found. All accounts of one person get the same number."""
+
+    def __init__(self):
+        self.numbers = {}
+
+    def replace(self, text):
+        return PERSON.sub(
+            lambda match: f"{match[1]}{self.numbers.setdefault(match[2], len(self.numbers) + 1):07d}", text)
+
+
+def public_summary(summary, people):
+    """Keep only what a comparison needs from one EVTX file."""
+    if isinstance(summary, list):
+        return summary
+    counts = ("Count", "First", "Last")
+    entries = [row[-1] for row in summary["Events"] + summary["Values"]]
+    hosts = set().union(*(computer_names(entry.get("Computer", "")) for entry in entries))
+    names = "|".join(re.escape(name) for name in sorted(hosts, key=len, reverse=True))
+    host_name = re.compile(rf"(?<![a-z0-9])(?:{names})(?![a-z0-9])") if names else None
+    values = []
+    for kind, normalized, entry in summary["Values"]:
+        name, separator, _ = normalized.partition(" | ")
+        text = normalized
+        if kind in ("Service", "Scheduled task") and separator:
+            text = f"{name} | {comparable(kind, normalized).rpartition(' | ')[2]}"
+        if host_name:
+            text = host_name.sub("<computer>", text)
+        values.append([kind, people.replace(text), {field: entry[field] for field in counts}])
+    return {
+        "Source": "",
+        "Events": [[*key, {field: entry[field] for field in counts}] for *key, entry in summary["Events"]],
+        "Values": values,
+    }
+
+
+def publish(db, active, destination, description):
+    """Write a fresh database with only what is needed to compare with the active baseline.
+
+    The shortened data gets other IDs, or it would be used instead of a full analysis of the same files.
+    """
     destination = destination.resolve()
     if destination.exists():
         raise ValueError(f"Destination already exists: {destination}")
@@ -317,17 +395,33 @@ def publish(db, active, destination):
         staged = Path(directory) / "baseline.sqlite3"
         with contextlib.closing(sqlite3.connect(staged)) as shared, shared:
             shared.executescript(SCHEMA)
+            people = Pseudonyms()
+            published = {}
             for member, capture in members.items():
-                capture["InputPath"] = "Published golden image"
-                capture["Sources"] = {key: Path(value).name for key, value in capture["Sources"].items()}
+                caches = []
                 for identifier in capture["EventCache"]:
-                    row = db.execute("SELECT * FROM event_cache WHERE id = ?", (identifier,)).fetchone()
-                    shared.execute("INSERT OR IGNORE INTO event_cache VALUES (?, ?)", row)
-                row = db.execute("SELECT * FROM scan_cache WHERE id = ?", (capture["ScanCache"],)).fetchone()
-                shared.execute("INSERT OR IGNORE INTO scan_cache VALUES (?, ?)", row)
+                    summary = db.execute("SELECT summary FROM event_cache WHERE id = ?", (identifier,)).fetchone()[0]
+                    caches.append(fingerprint(["published", identifier]))
+                    shared.execute("INSERT OR IGNORE INTO event_cache VALUES (?, ?)", (
+                        caches[-1], json.dumps(public_summary(json.loads(summary), people))))
+                kept = ("RuleID", "RuleTitle", "Level", "Channel", "EventID")
+                findings = [
+                    {**dict.fromkeys(FINDING_FIELDS, ""), **{field: row[field] for field in kept}}
+                    for row in load_findings(db, capture)
+                ]
+                scan = fingerprint(["published", capture["ScanCache"]])
+                shared.execute("INSERT OR IGNORE INTO scan_cache VALUES (?, ?)", (scan, json.dumps(findings)))
+                capture.update(
+                    InputPath="Published golden image", PublishedFrom=member, EventCache=caches, ScanCache=scan,
+                    Sources=dict.fromkeys(capture["Sources"], ""),
+                    Hosts=[{**host, "Host": ""} for host in capture.get("Hosts", [])],
+                )
+                published[fingerprint(["published", member])] = capture
+            for member, capture in published.items():
                 shared.execute("INSERT INTO captures VALUES (?, ?)", (member, json.dumps(capture)))
-            combine(shared, members)
-            shared.execute("INSERT INTO promotions (capture, time) VALUES (?, ?)", (active, now()))
+            baseline = combine(shared, published)
+            shared.execute("INSERT INTO info VALUES ('Description', ?)", (description,))
+            shared.execute("INSERT INTO promotions (capture, time) VALUES (?, ?)", (baseline, now()))
         # Exclusive destination creation avoids replacing another publisher's file.
         target = destination.open("xb")
         try:
@@ -336,6 +430,37 @@ def publish(db, active, destination):
         except OSError:
             destination.unlink()
             raise
+
+
+def known_systems(captures, name):
+    """Return the different Windows versions or hardware models in some captures."""
+    return sorted({host[name] for capture in captures for host in capture.get("Hosts", []) if host[name]})
+
+
+def list_baselines(root):
+    """Print the published baselines, without changing them."""
+    found = sorted(root.glob("*/evtx-baseline.sqlite3")) if root.is_dir() else []
+    if not found:
+        print(f"No baselines in {root}")
+    for path in found:
+        print(path.parent.name)
+        try:
+            # The folder is read-only, so SQLite must not try to make a lock file.
+            with contextlib.closing(sqlite3.connect(f"{path.resolve().as_uri()}?immutable=1", uri=True)) as db:
+                active, published = db.execute(
+                    "SELECT capture, time FROM promotions ORDER BY sequence DESC LIMIT 1").fetchone()
+                members = load_members(db, active).values()
+                has_info = db.execute("SELECT 1 FROM sqlite_master WHERE name = 'info'").fetchone()
+                row = has_info and db.execute("SELECT value FROM info WHERE name = 'Description'").fetchone()
+        except (sqlite3.Error, TypeError, ValueError, KeyError) as error:
+            print(f"  Could not be read: {error}")
+            continue
+        for title, value in (
+            ("Description", row[0] if row else ""), ("Published", published[:10]), ("Captures", len(members)),
+            ("Windows", ", ".join(known_systems(members, "Windows"))),
+            ("Models", ", ".join(known_systems(members, "Model"))),
+        ):
+            print(f"  {title + ':':<13}{value or 'not recorded'}")
 
 
 def merge(target, key, entry):
@@ -378,7 +503,10 @@ def load_baseline(db, members):
                 "First": min(old["First"], entry["First"]), "Last": max(old["Last"], entry["Last"]),
             }
         rules |= Counter(map(finding_key, load_findings(db, capture)))
-        values = None if values is None or capture_values is None else values | capture_values.keys()
+        if values is None or capture_values is None:
+            values = None
+        else:
+            values |= {(kind, comparable(kind, normalized)) for kind, normalized in capture_values}
     return events, rules, values
 
 
@@ -528,6 +656,27 @@ def coverage_notes(before, after, before_values, after_values):
     return notes, extra, skipped
 
 
+def system_notes(members, candidate):
+    """Return differences in Windows version and hardware model, which explain new drivers and services."""
+    notes = []
+    for name, title, effect in (
+        ("Windows", "Windows version", "Programs, services and tasks can be new because of that."),
+        ("Model", "hardware model", "Drivers and their services can be new because of that."),
+    ):
+        known = known_systems(members, name)
+        hosts = candidate.get("Hosts", [])
+        if not known or not any(host[name] for host in hosts):
+            where = "new capture" if known else "baseline"
+            notes.append(f"The {title} was not compared, because the {where} does not have it.")
+            continue
+        for host in hosts:
+            if not host[name]:
+                notes.append(f"{host['Host']}: the {title} is unknown.")
+            elif host[name] not in known:
+                notes.append(f"{host['Host']}: the {title} {host[name]} is not in the baseline. {effect}")
+    return notes
+
+
 def compare(db, base_id, candidate_id, candidate, root, scanner):
     members = load_members(db, base_id)
     before, before_rules, before_values = load_baseline(db, members)
@@ -550,6 +699,15 @@ def compare(db, base_id, candidate_id, candidate, root, scanner):
     absent = {"Count": 0, "First": "", "Last": ""}
     event_rows, new_events = [], []
     notes, extra, skipped = coverage_notes(before, after, before_values, after_values)
+    notes += system_notes(members.values(), candidate)
+    personal = [] if "Account" in skipped else sorted({
+        entry["Value"] for (kind, normalized), entry in after_values.items()
+        if kind == "Account" and PERSON.search(normalized) and (kind, comparable(kind, normalized)) in before_values
+    })
+    if personal:
+        notes.append(
+            f"Personal accounts are only compared by type (first letter). Check that these {len(personal)} are "
+            f"expected on the host: {', '.join(personal[:20])}{', ...' if len(personal) > 20 else ''}")
     titles = event_titles(scanner)
     for key in sorted(before.keys() | after.keys()):
         old, new = before.get(key, absent), after.get(key, absent)
@@ -584,7 +742,7 @@ def compare(db, base_id, candidate_id, candidate, root, scanner):
         (kind, entry["Value"], entry["Count"], entry["First"], entry["Last"], entry["Computer"], entry["Details"],
          sources.get(entry["Source"], ""), entry["RecordID"], entry["Channel"], entry["EventID"], normalized)
         for (kind, normalized), entry in sorted(after_values.items())
-        if kind not in skipped and (kind, normalized) not in before_values
+        if kind not in skipped and (kind, comparable(kind, normalized)) not in before_values
     ]
     write_csv(run / "new-values.csv", (
         "Type", "Value", "Count", "FirstUtc", "LastUtc", "Computer", "Details", "SourcePath", "RecordID",
@@ -594,10 +752,12 @@ def compare(db, base_id, candidate_id, candidate, root, scanner):
         "BaselineChannels": sorted(base_channels), "CandidateChannels": sorted(candidate_channels),
         "BaselineChannelsNotObserved": sorted(base_channels - candidate_channels),
         "BaselineCaptures": [
-            {"Id": key, **{name: member[name] for name in ("Sources", "EvtxDumpSHA256", "Hayabusa")}}
+            {"Id": key, "Hosts": member.get("Hosts", []),
+             **{name: member[name] for name in ("Sources", "EvtxDumpSHA256", "Hayabusa")}}
             for key, member in members.items()
         ],
-        "CandidateSources": sources, "CandidateEvtxDumpSHA256": candidate["EvtxDumpSHA256"],
+        "CandidateHosts": candidate.get("Hosts", []), "CandidateSources": sources,
+        "CandidateEvtxDumpSHA256": candidate["EvtxDumpSHA256"],
         "CandidateHayabusa": candidate["Hayabusa"],
     })
     if not same_rules:
@@ -636,7 +796,7 @@ def compare(db, base_id, candidate_id, candidate, root, scanner):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--db", required=True, type=Path)
+    parser.add_argument("--db", type=Path)
     commands = parser.add_subparsers(dest="action", required=True)
     for name in ("create", "compare"):
         command = commands.add_parser(name)
@@ -653,7 +813,14 @@ def main():
     commands.add_parser("history")
     publication = commands.add_parser("publish")
     publication.add_argument("destination", type=Path)
+    publication.add_argument("--description", default="")
+    commands.add_parser("list").add_argument("root", type=Path)
     args = parser.parse_args()
+    if args.action == "list":
+        list_baselines(args.root)
+        return
+    if not args.db:
+        parser.error("--db is required")
     with contextlib.closing(sqlite3.connect(args.db, timeout=30)) as db, db:
         db.executescript(SCHEMA)
         db.execute("BEGIN IMMEDIATE")
@@ -671,7 +838,7 @@ def main():
         elif not active:
             raise ValueError("Create a baseline first.")
         elif args.action == "publish":
-            publish(db, active, args.destination)
+            publish(db, active, args.destination, args.description)
             print(f"Published: {args.destination}")
         elif args.action in ("promote", "add"):
             if args.against != active:
