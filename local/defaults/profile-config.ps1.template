@@ -26,7 +26,7 @@ $DFIRWS_PROFILE = ""
 #                "LibreOffice", "Elastic Stack (ELK + Beats)",
 #                "Tor Browser", "VeraCrypt", "capa Explorer Web",
 #                "ProcDOT", "vscode-cpp", "vscode-mermaid", "vscode-ruff"
-#   release.ps1: "Audacity", "Zui", "ffmpeg", "cmder", "DBeaver",
+#   release.ps1: "Audacity", "Zui", "ffmpeg", "whisper.cpp", "cmder", "DBeaver",
 #                "godap", "Recaf", "4n4lDetector", "Dokany", "adalanche",
 #                "Cutter", "Fibratus", "h2database", "Strawberry Perl",
 #                "zaproxy", "YAMAGoya", "Velociraptor", "fqlite",

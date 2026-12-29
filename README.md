@@ -95,6 +95,8 @@ cp dfirws-config.ps1.template dfirws-config.ps1
 
 The file *dfirws-config.ps1* is used by the scripts to specify token for MaxMind and GitHub. If you prefer not to save the GitHub token in *dfirws-config.ps1* file you can enter it manually when you run **downloadFiles.ps1**. Another safer alternative is to use your password manager and enter the cli command to get the token from the password manager. Examples for 1Password are available in the file *dfirws-config.ps1.template*.
 
+The same file selects the speech-to-text models with `$WHISPER_MODELS`. The default is one model for Swedish and one for English and other languages, 1.7 GB in total. Set it to `@()` to download no models. Models that are not listed are removed at the next download with `-Release`.
+
 ## Download tools and enrichment data
 
 Before using a sandbox or creating a VM all the tools has to be downloaded and prepared for use in DFIRWS. Sandboxes will be started to run and install packages for Python, bash, Rust, Node.js and more. Since Windows only allows one running Sandbox at the time you have to close any running sandbox before running **downloadFiles.ps1**.
@@ -496,6 +498,8 @@ Use `resources\contrib\evtx\Export-HostEvtx.ps1` on a computer in the network to
 **Windows metadata** shows file times, permissions, Authenticode information, alternate streams and Mark of the Web. **View** includes the first 256 bytes in hex and Base64 for files up to 1 MiB. **Copy** puts the filename or full path on the clipboard. **dfirws - Folder: File types and metadata** can export a recursive stream inventory. These actions report what the sandbox can see. A mapped folder may hide NTFS streams, so a missing Zone.Identifier does not establish that the original file lacked one.
 
 Audio and video files, including `.m4a`, `.opus`, `.amr` and `.webm`, have actions for metadata, conversion to WAV and a spectrogram. Convert a recording to WAV if Audacity cannot open it. A spectrogram can show edits, silence and hidden signals.
+
+**Whisper** transcribes speech in audio and video files offline. Choose Swedish, English or automatic language detection. Each run saves `transcript.txt`, `transcript.srt` with times, and a log, and is listed in Case Results. The transcript can miss speech and contain words that were never said, so check it against the recording. Parts without detected speech are skipped. To include them, run `Invoke-Transcription.ps1 sv <file> -AllAudio`.
 
 Audacity opens audio files, and Recaf and Bytecode Viewer inspect Java artifacts. Installing Foxit Reader or PDFStreamDumper adds the corresponding PDF actions. PDFStreamDumper extracts objects to a new directory in `Desktop\readwrite`.
 

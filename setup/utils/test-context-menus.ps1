@@ -807,6 +807,7 @@ function Invoke-TerminalVerb {
         '*\takajo.exe *' { @{ Folder = 'takajo-*'; File = 'MetricsComputers.csv'; Pattern = '^"?PC04\.example\.corp' } }
         '*\APT-Hunter.py *' { @{ Folder = 'apt-hunter-*'; File = 'apt\apt_TimeSketch.csv'; Pattern = '^message,timestamp,' } }
         '*\synchrony.cmd *' { @{ Folder = 'synchrony-*.js'; File = ''; Pattern = '\S' } }
+        '*\Invoke-Transcription.ps1 *' { @{ Folder = 'transcript-*'; File = 'run.json'; Pattern = '"Status": "(Completed|No speech found)"' } }
         '*\Invoke-YaraScan.ps1 *' { @{ Folder = 'yara-*'; File = 'run.json'; Pattern = '"Status": "(Completed|No matches)"' } }
         '*\mpenginedb_parser.py *' { @{ Folder = 'defender-*'; File = 'timeline.csv'; Pattern = '^"?\d{4}-\d\d-\d\d' } }
     }

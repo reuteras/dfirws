@@ -33,6 +33,16 @@ $GIT_FILE = "C:\Program Files\Git\usr\bin\file.exe"
 # sync_to_usb.ps1 reads this line without running the rest of the file, so keep it a literal value.
 $SYNC_UV_CACHE = $true
 
+# Speech-to-text models for whisper.cpp, downloaded by downloadFiles.ps1 -Release.
+# Set to @() to download no models. Models that are not listed are removed.
+# Swedish (National Library of Sweden):
+#   "kb-large-q5" 1.1 GB, "kb-large" 3.1 GB, "kb-medium-q5" 0.5 GB, "kb-medium" 1.5 GB,
+#   "kb-small-q5" 0.2 GB, "kb-small" 0.5 GB
+# English and other languages:
+#   "large-v3-turbo-q5" 0.6 GB, "large-v3-turbo-q8" 0.9 GB, "large-v3-turbo" 1.6 GB,
+#   "large-v3-q5" 1.1 GB, "large-v3" 3.1 GB, "medium-q5" 0.5 GB, "small-q5" 0.2 GB
+$WHISPER_MODELS = @("kb-large-q5", "large-v3-turbo-q5")
+
 # Supply chain security audits (pip-audit, npm audit, govulncheck, cargo audit)
 # Set to $false to skip all supply chain security audit checks during installation
 $SUPPLY_CHAIN_SECURITY_AUDIT = $true
@@ -72,6 +82,7 @@ $null = $GITHUB_TOKEN
 $null = $MAXMIND_LICENSE_KEY
 $null = $HAVE_VISUAL_STUDIO_BUILD_TOOLS
 $null = $SYNC_UV_CACHE
+$null = $WHISPER_MODELS
 $null = $SUPPLY_CHAIN_SECURITY_AUDIT
 $null = $RUSTSEC_ALLOWLIST
 $null = $NPM_AUDIT_ALLOWLIST

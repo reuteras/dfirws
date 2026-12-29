@@ -1071,6 +1071,78 @@ $TOOL_DEFINITIONS += @{
     PythonVersion = ""
 }
 
+# whisper.cpp
+. ".\resources\download\whisper-models.ps1"
+$whisperModels = @()
+if (Test-ToolIncluded -ToolName "whisper.cpp") {
+    if (-not (Test-Path variable:WHISPER_MODELS)) { $WHISPER_MODELS = $WHISPER_DEFAULT_MODELS }
+    # The newest release can be without files for Windows. An earlier one is used then.
+    $status = Get-GitHubRelease -repo "ggml-org/whisper.cpp" -path "${SETUP_PATH}\whisper.zip" -match "/whisper-bin-x64\.zip$" -check "Zip archive data"
+    if ($status) {
+        Install-ToolFromArchive -Archive "${SETUP_PATH}\whisper.zip" -Destination "${TOOLS}" -Target "${TOOLS}\whisper" -MoveFrom "${TOOLS}\Release"
+    }
+    $whisperModels = @(Update-WhisperModel -Selected $WHISPER_MODELS)
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "whisper.cpp"
+    Category = "Utilities\Media"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Utilities\Media\whisper-cli (speech to text).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command C:\Tools\whisper\whisper-cli.exe --help"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\whisper\whisper-cli.exe"
+            Expect = "PE32"
+        }
+    )
+    FileExtensions = @(".wav", ".mp3", ".flac", ".ogg", ".aiff", ".m4a", ".aac", ".opus", ".wma", ".amr", ".mp4", ".avi", ".mkv", ".mov", ".m4v", ".webm", ".3gp", ".wmv")
+    ContextMenu = @(
+        foreach ($extension in @(".wav", ".mp3", ".flac", ".ogg", ".aiff", ".m4a", ".aac", ".opus", ".wma", ".amr", ".mp4", ".avi", ".mkv", ".mov", ".m4v", ".webm", ".3gp", ".wmv")) {
+            if ($whisperModels) {
+                @{
+                    Extension = $extension
+                    Name      = "Whisper (transcribe Swedish)"
+                    Command   = (New-ExplorerCommand 'C:\Users\WDAGUtilityAccount\Documents\tools\utils\Invoke-Transcription.ps1 sv $args[0]')
+                }
+            }
+            # The kb- models are only for Swedish.
+            if ($whisperModels -notlike "kb-*") {
+                @{
+                    Extension = $extension
+                    Name      = "Whisper (transcribe English)"
+                    Command   = (New-ExplorerCommand 'C:\Users\WDAGUtilityAccount\Documents\tools\utils\Invoke-Transcription.ps1 en $args[0]')
+                }
+                @{
+                    Extension = $extension
+                    Name      = "Whisper (transcribe, detect language)"
+                    Command   = (New-ExplorerCommand 'C:\Users\WDAGUtilityAccount\Documents\tools\utils\Invoke-Transcription.ps1 auto $args[0]')
+                }
+            }
+        }
+    )
+    Tags = @("audio", "conversion")
+    Notes = "Speech to text that runs offline. Uses the models selected with WHISPER_MODELS in dfirws-config.ps1."
+    Tips = "The transcript is a lead, not evidence. Whisper can miss speech and add words that were never said, so listen to the important parts. Models are in C:\Tools\whisper-models. Names with kb- are trained for Swedish by the National Library of Sweden."
+    Usage = "Invoke-Transcription.ps1 sv <file> (or en, auto, or another language code)"
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @("ffmpeg")
+    Homepage = "https://github.com/ggml-org/whisper.cpp"
+    Vendor = "ggml-org"
+    License = "MIT License"
+    LicenseUrl = "https://github.com/ggml-org/whisper.cpp/blob/master/LICENSE"
+    PythonVersion = ""
+}
+
 # ripgrep
 $status = Get-GitHubRelease -repo "BurntSushi/ripgrep" -path "${SETUP_PATH}\ripgrep.zip" -match "x86_64-pc-windows-msvc.zip$" -check "Zip archive data"
 if ($status) {
