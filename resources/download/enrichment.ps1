@@ -490,7 +490,7 @@ $TOOL_DEFINITIONS += @{
                 Extension = "directory"
                 Group     = "Scan"
                 Name      = "YARA (recursive Forge core to readwrite)"
-                Command   = (New-ExplorerCommand 'C:\Tools\bin\yara.exe -w -r C:\enrichment\yara\packages\core\yara-rules-core.yar $args[0] | Tee-Object -FilePath yara-core-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).txt')
+                Command   = (New-ExplorerCommand 'C:\Users\WDAGUtilityAccount\Documents\tools\utils\Invoke-YaraScan.ps1 core $args[0]')
             }
         }
     )
@@ -530,7 +530,7 @@ $TOOL_DEFINITIONS += @{
                 Extension = "directory"
                 Group     = "Scan"
                 Name      = "YARA (recursive Forge extended to readwrite)"
-                Command   = (New-ExplorerCommand 'C:\Tools\bin\yara.exe -w -r C:\enrichment\yara\packages\extended\yara-rules-extended.yar $args[0] | Tee-Object -FilePath yara-extended-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).txt')
+                Command   = (New-ExplorerCommand 'C:\Users\WDAGUtilityAccount\Documents\tools\utils\Invoke-YaraScan.ps1 extended $args[0]')
             }
         }
     )

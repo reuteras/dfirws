@@ -368,6 +368,27 @@ public static extern bool MiniDumpWriteDump(IntPtr hProcess, uint processId, Mic
         $resolvedSamples[$Extension] = $result
         return $result
     }
+    # Media formats that are not in the samples are converted from the harmless ones.
+    $mediaSamples = @{
+        ".m4a" = "$SAMPLES\AUDIO\Sample\tone.wav"
+        ".aac" = "$SAMPLES\AUDIO\Sample\tone.wav"
+        ".opus" = "$SAMPLES\AUDIO\Sample\tone.wav"
+        ".wma" = "$SAMPLES\AUDIO\Sample\tone.wav"
+        ".amr" = "$SAMPLES\AUDIO\Sample\tone.wav"
+        ".m4v" = "$SAMPLES\VIDEO\Sample\test.mp4"
+        ".webm" = "$SAMPLES\VIDEO\Sample\test.mp4"
+        ".3gp" = "$SAMPLES\VIDEO\Sample\test.mp4"
+        ".wmv" = "$SAMPLES\VIDEO\Sample\test.mp4"
+    }
+    if ($mediaSamples.ContainsKey($Extension)) {
+        $file = Join-Path $OUT_DIR "Analyst's media sample$Extension"
+        # AMR is a speech format: 8 kHz and one channel.
+        $options = if ($Extension -eq ".amr") { @("-ar", "8000", "-ac", "1") } elseif ($Extension -eq ".3gp") { @("-c:v", "mpeg4", "-c:a", "aac") } else { @() }
+        & "C:\Tools\ffmpeg\bin\ffmpeg.exe" -v error -nostdin -y -i $mediaSamples[$Extension] @options $file | Out-Null
+        if ($LASTEXITCODE -ne 0) { return $null }
+        $resolvedSamples[$Extension] = $file
+        return $file
+    }
     $archiveSamples = @(".zip", ".7z")
     if ($Extension -in $archiveSamples) {
         $file = Join-Path $OUT_DIR "archive$Extension"
@@ -786,6 +807,7 @@ function Invoke-TerminalVerb {
         '*\takajo.exe *' { @{ Folder = 'takajo-*'; File = 'MetricsComputers.csv'; Pattern = '^"?PC04\.example\.corp' } }
         '*\APT-Hunter.py *' { @{ Folder = 'apt-hunter-*'; File = 'apt\apt_TimeSketch.csv'; Pattern = '^message,timestamp,' } }
         '*\synchrony.cmd *' { @{ Folder = 'synchrony-*.js'; File = ''; Pattern = '\S' } }
+        '*\Invoke-YaraScan.ps1 *' { @{ Folder = 'yara-*'; File = 'run.json'; Pattern = '"Status": "(Completed|No matches)"' } }
         '*\mpenginedb_parser.py *' { @{ Folder = 'defender-*'; File = 'timeline.csv'; Pattern = '^"?\d{4}-\d\d-\d\d' } }
     }
     if ($contentCheck) {

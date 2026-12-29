@@ -1527,9 +1527,9 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".exe", ".dll", ".png", ".jpg", ".zip", ".tar", ".gz", ".mp4", ".avi", ".mkv", ".mov", ".mp3", ".wav", ".flac", ".jpeg")
+    FileExtensions = @(".exe", ".dll", ".png", ".jpg", ".zip", ".tar", ".gz", ".mp4", ".avi", ".mkv", ".mov", ".mp3", ".wav", ".flac", ".jpeg", ".m4a", ".m4v", ".webm", ".wma", ".wmv")
     ContextMenu = @(
-        foreach ($extension in @(".mp4", ".avi", ".mkv", ".mov", ".mp3", ".wav", ".flac", ".png", ".jpg", ".jpeg")) {
+        foreach ($extension in @(".mp4", ".avi", ".mkv", ".mov", ".mp3", ".wav", ".flac", ".png", ".jpg", ".jpeg", ".m4a", ".m4v", ".webm", ".wma", ".wmv")) {
             @{
                 Extension = $extension
                 Name      = "Hachoir (media metadata)"
