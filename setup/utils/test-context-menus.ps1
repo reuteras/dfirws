@@ -250,9 +250,10 @@ $VERB_SAMPLE_MAP = [ordered]@{
     # Defender's database is encrypted. An ordinary SQLite file gives exit code 0 and empty reports.
     "Defender (parse mpenginedb.db)" = @("$MUSEUM\WindowsDefenderMpengineDB\Win10\StolenSzechuan\mpenginedb.db")
     "Defender (folder containing mpenginedb.db)" = @("$MUSEUM\WindowsDefenderMpengineDB\Win10\StolenSzechuan")
-    # speakeasy cannot emulate .NET programs and binlex does not read ARM code.
+    # speakeasy cannot emulate .NET programs and binlex does not read the ARM
+    # sample for .elf.
     "speakeasy*" = @("C:\Tools\bin\recbin.exe")
-    "binlex*" = @("C:\git\PacketCircle\installer\linux-x86_64\v.0.4.7\packetcircle-ws40.so")
+    "binlex*" = @("$SAMPLES\NET\Benign-Hello\Hello.exe")
     # Tools written in Go, and a tool that is packed with UPX.
     "redress*" = @("C:\Tools\GoReSym\GoReSym.exe")
     "GoReSym*" = @("C:\Tools\GoReSym\GoReSym.exe")
