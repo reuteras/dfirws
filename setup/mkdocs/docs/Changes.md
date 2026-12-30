@@ -23,6 +23,7 @@ This changelog is for changes affecting the usage of the **dfirws** sandbox. Mos
 - **findtool** also knows evt2sigma, OpenSSL, pe2pic, Pygments and `dfirws-install.ps1`.
 - `protodump` and `nvim` are found in PATH again, and the shortcuts for `email-analyzer.py` and `dotnetfile_dump.py` work.
 - Removed shortcuts to programs that are not installed: LogParser, es4forensics and pydisasm.
+- The environment report (`$WSDFIR_REPORT`) shows tips, all example commands, file types and right-click actions for each tool, and searches in them. It also shows whether a tool that is installed on demand is installed, lists the ones you can install, and leaves out tools that are not in your profile.
 
 ## 2026-12-29
 

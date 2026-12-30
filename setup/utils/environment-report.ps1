@@ -8,6 +8,8 @@
 # Dot-sourcing only defines the functions (used by Pester tests); the report
 # is generated when the script is executed directly.
 
+. (Join-Path $PSScriptRoot "findtool.ps1")
+
 function ConvertTo-EscapedHtml {
     param (
         [AllowEmptyString()]
@@ -66,71 +68,33 @@ function Get-EnvironmentReportData {
         [string]$VenvPath,
         [string]$InstalledMarkersPath,
         [string]$Environment,
-        [string]$NetworkStatus
+        [string]$NetworkStatus,
+        [AllowEmptyCollection()] [string[]]$ExcludedTools = @(),
+        [AllowEmptyCollection()] [string[]]$InstallSwitches = @()
     )
 
-    $tools = @()
-    if (Test-Path -Path $ToolsJsonPath) {
-        $files = @(Get-ChildItem -Path $ToolsJsonPath -Filter "tools_*.json" -File -ErrorAction SilentlyContinue)
-        foreach ($file in $files) {
-            $json = $null
-            try {
-                $json = Get-Content -Path $file.FullName -Raw -ErrorAction SilentlyContinue | ConvertFrom-Json
-            } catch {
-                $json = $null
-            }
-            if ($null -eq $json) {
-                continue
-            }
-            # New-CreateToolFiles exports a wrapper object with a Tools array;
-            # fall back to a bare array for hand-written fixtures.
-            $toolList = $json
-            if ($json.PSObject.Properties["Tools"]) {
-                $toolList = $json.Tools
-            }
-            foreach ($tool in @($toolList)) {
-                if ($null -eq $tool -or -not $tool.PSObject.Properties["Name"] -or -not $tool.Name) {
-                    continue
-                }
-                $sourceType = ""
-                if ($tool.PSObject.Properties["SourceType"] -and $tool.SourceType) {
-                    $sourceType = [string]$tool.SourceType
-                } else {
-                    $sourceType = $file.BaseName -replace "^tools_", ""
-                }
-                $category = "Uncategorized"
-                if ($tool.PSObject.Properties["Category"] -and $tool.Category) {
-                    $category = [string]$tool.Category
-                }
-                $tags = ""
-                if ($tool.PSObject.Properties["Tags"] -and $null -ne $tool.Tags) {
-                    $tags = (@($tool.Tags) -join ", ")
-                }
-                $notes = ""
-                if ($tool.PSObject.Properties["Notes"]) {
-                    $notes = [string]$tool.Notes
-                }
-                $sampleCommand = ""
-                if ($tool.PSObject.Properties["SampleCommands"] -and $null -ne $tool.SampleCommands) {
-                    $samples = @($tool.SampleCommands)
-                    if ($samples.Count -gt 0) {
-                        $sampleCommand = [string]$samples[0]
-                    }
-                }
-                $tools += [PSCustomObject]@{
-                    Name          = [string]$tool.Name
-                    Category      = $category
-                    Tags          = $tags
-                    Notes         = $notes
-                    SampleCommand = $sampleCommand
-                    SourceType    = $sourceType
-                }
-            }
-        }
-    }
-    # The same tool can be delivered via two channels (release binary + git
-    # clone); list each tool once in the inventory.
-    $tools = @($tools | Sort-Object -Property Name -Unique)
+    # Same metadata as findtool. A tool can be delivered via two channels (release
+    # binary and git clone), so list each tool once.
+    $entries = @(if (Test-Path -Path $ToolsJsonPath) {
+        Get-DfirwsToolEntry -ToolsJsonPath $ToolsJsonPath | Where-Object { $_.Name -and $_.Name -notin $ExcludedTools }
+    })
+    $installs = @(if ($InstallSwitches.Count) {
+        Get-DfirwsInstallList -Switches $InstallSwitches -Tools $entries -MarkerPath $InstalledMarkersPath
+    })
+    $tools = @($entries | Sort-Object -Property Name -Unique | ForEach-Object {
+        $record = ConvertTo-DfirwsToolRecord -Tool $_
+        if ($_.CategoryPath) { $record.Category = $_.CategoryPath }
+        if (!$record.Category) { $record.Category = "Uncategorized" }
+        $record.Menus = @($_.ContextMenu | Where-Object { $_ } | Group-Object Name | ForEach-Object {
+            $targets = $_.Group.Extension | Sort-Object -Unique | ForEach-Object { if ($_ -eq "*") { "all files" } elseif ($_ -eq "directory") { "folders" } else { $_ } }
+            "$($_.Name): $($targets -join ' ')"
+        })
+        $switch = if ($record.Install -match "dfirws-install(?:\.ps1)?\s+(-\w+)") { $Matches[1] } else { "" }
+        $record.InstallState = if (!$switch) { "" }
+            elseif ($installs | Where-Object { $_.Switch -eq $switch -and $_.Installed }) { "installed" }
+            else { "not installed" }
+        [PSCustomObject]$record
+    })
 
     $warnings = @()
     $bootStart = $null
@@ -180,7 +144,32 @@ function Get-EnvironmentReportData {
         Enrichment       = $enrichment
         Venvs            = $venvs
         OptionalInstalls = $optionalInstalls
+        Installs         = $installs
     }
+}
+
+function ConvertTo-ToolDescription {
+    # The description cell of a tool: what it does and an example, with the rest of
+    # the metadata folded.
+    param ([Parameter(Mandatory = $true)] $Tool)
+    $html = ConvertTo-EscapedHtml $Tool.Notes
+    if ($Tool.InstallState) {
+        $class = if ($Tool.InstallState -eq "installed") { "ok" } else { "warn" }
+        $html += " <span class=`"badge $class`">$($Tool.InstallState)</span> <code>$(ConvertTo-EscapedHtml $Tool.Install)</code>"
+    }
+    if ($Tool.SampleCommands.Count) {
+        $html += "<br><code>$(ConvertTo-EscapedHtml $Tool.SampleCommands[0])</code>"
+    }
+    $details = @()
+    if ($Tool.Tips) { $details += "<p><b>Tips:</b> $(ConvertTo-EscapedHtml $Tool.Tips)</p>" }
+    if ($Tool.Usage -and $Tool.Usage -ne "N/A") { $details += "<p><b>Usage:</b> $(ConvertTo-EscapedHtml $Tool.Usage)</p>" }
+    foreach ($command in ($Tool.SampleCommands | Select-Object -Skip 1)) { $details += "<p><code>$(ConvertTo-EscapedHtml $command)</code></p>" }
+    if ($Tool.FileExtensions.Count) { $details += "<p><b>Files:</b> $(ConvertTo-EscapedHtml ($Tool.FileExtensions -join ' '))</p>" }
+    if ($Tool.Menus.Count) { $details += "<p><b>Right-click:</b> $(ConvertTo-EscapedHtml ($Tool.Menus -join '; '))</p>" }
+    if ($Tool.Tags.Count) { $details += "<p><b>Tags:</b> $(ConvertTo-EscapedHtml ($Tool.Tags -join ', '))</p>" }
+    if ($Tool.Homepage) { $details += "<p><b>Homepage:</b> $(ConvertTo-EscapedHtml $Tool.Homepage)</p>" }
+    if ($details.Count) { $html += "<details><summary>More</summary>$($details -join '')</details>" }
+    $html
 }
 
 function New-DfirwsReport {
@@ -193,7 +182,9 @@ function New-DfirwsReport {
         [string]$InstalledMarkersPath = "${env:ProgramFiles}\dfirws",
         [string]$OutputPath = "",
         [string]$Environment = "Sandbox",
-        [string]$NetworkStatus = "Unknown"
+        [string]$NetworkStatus = "Unknown",
+        [AllowEmptyCollection()] [string[]]$ExcludedTools = @(),
+        [AllowEmptyCollection()] [string[]]$InstallSwitches = @()
     )
 
     if (-not $OutputPath) {
@@ -202,7 +193,8 @@ function New-DfirwsReport {
 
     $data = Get-EnvironmentReportData -ToolsJsonPath $ToolsJsonPath -LogPath $LogPath `
         -EnrichmentPath $EnrichmentPath -VenvPath $VenvPath `
-        -InstalledMarkersPath $InstalledMarkersPath -Environment $Environment -NetworkStatus $NetworkStatus
+        -InstalledMarkersPath $InstalledMarkersPath -Environment $Environment -NetworkStatus $NetworkStatus `
+        -ExcludedTools $ExcludedTools -InstallSwitches $InstallSwitches
 
     $categoryCounts = @($data.Tools | Group-Object -Property { ($_.Category -split "\\")[0] } | Sort-Object -Property Count -Descending)
 
@@ -245,17 +237,21 @@ $warningItems
     }
 
     $rows = foreach ($tool in $data.Tools) {
-        $searchText = ("{0} {1} {2} {3}" -f $tool.Name, $tool.Category, $tool.Tags, $tool.Notes).ToLowerInvariant()
-        $description = ConvertTo-EscapedHtml $tool.Notes
-        if ($tool.SampleCommand) {
-            $description = "$description<br><code>$(ConvertTo-EscapedHtml $tool.SampleCommand)</code>"
-        }
-        "          <tr data-search=`"$(ConvertTo-EscapedHtml $searchText)`"><td>$(ConvertTo-EscapedHtml $tool.Name)</td><td>$(ConvertTo-EscapedHtml $tool.Category)</td><td>$(ConvertTo-EscapedHtml $tool.SourceType)</td><td>$description</td></tr>"
+        $searchText = (@($tool.Name, $tool.Category, $tool.Tags, $tool.Notes, $tool.Tips, $tool.Usage, $tool.SampleCommands,
+                $tool.FileExtensions, $tool.Menus) | ForEach-Object { $_ }) -join " "
+        $searchText = $searchText.ToLowerInvariant()
+        $description = ConvertTo-ToolDescription -Tool $tool
+        "          <tr data-search=`"$(ConvertTo-EscapedHtml $searchText)`"><td>$(ConvertTo-EscapedHtml $tool.Name)</td><td>$(ConvertTo-EscapedHtml $tool.Category)</td><td>$(ConvertTo-EscapedHtml $tool.Source)</td><td>$description</td></tr>"
     }
 
     $enrichmentHtml = ConvertTo-ChipList -Items $data.Enrichment -EmptyText "No enrichment data synced."
     $venvsHtml = ConvertTo-ChipList -Items $data.Venvs -EmptyText "No Python environments found."
     $installsHtml = ConvertTo-ChipList -Items $data.OptionalInstalls -EmptyText "No optional installs recorded yet (see dfirws-install.ps1)."
+    $available = @($data.Installs | Where-Object { !$_.Installed })
+    if ($available.Count) {
+        $items = $available | ForEach-Object { "<li><code>dfirws-install.ps1 $(ConvertTo-EscapedHtml $_.Switch)</code> $(ConvertTo-EscapedHtml $_.Description)</li>" }
+        $installsHtml += "`n<details><summary>Available to install ($($available.Count))</summary><ul>`n$($items -join "`n")`n</ul></details>"
+    }
 
     $html = @"
 <!DOCTYPE html>
@@ -285,12 +281,15 @@ th, td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid #d2d
 th { position: sticky; top: 0; background: #ffffff; }
 code { background: rgba(127,127,127,0.15); border-radius: 4px; padding: 0.05rem 0.3rem; font-size: 0.85em; word-break: break-all; }
 .chip { display: inline-block; border: 1px solid #d2d2d7; border-radius: 999px; padding: 0.15rem 0.7rem; margin: 0.15rem; font-size: 0.9rem; }
+details { margin-top: 0.25rem; }
+details p { margin: 0.25rem 0; }
+summary { cursor: pointer; color: #6e6e73; }
 ul { margin: 0.25rem 0; padding-left: 1.25rem; }
 li { margin: 0.2rem 0; font-size: 0.92rem; }
 @media (prefers-color-scheme: dark) {
     body { background: #1c1c1e; color: #f2f2f2; }
     section { background: #2c2c2e; border-color: #3a3a3c; }
-    .meta { color: #a1a1a6; }
+    .meta, summary { color: #a1a1a6; }
     .badge.ok { background: #1d3a1d; color: #8ef08e; }
     .badge.warn { background: #4a3300; color: #ffd479; }
     .badge.info { background: #1d2f4a; color: #9ec3f5; }
@@ -310,7 +309,7 @@ li { margin: 0.2rem 0; font-size: 0.92rem; }
 $bootHealth
 <section id="inventory">
     <h2>Tool inventory <span class="badge info">$($data.Tools.Count) tools</span></h2>
-    <input id="tool-search" type="search" placeholder="Filter tools by name, category, tag or description..." autofocus>
+    <input id="tool-search" type="search" placeholder="Filter tools by name, category, tag, description or file type..." autofocus>
     <div id="category-cards">
 $cards
     </div>
@@ -380,7 +379,14 @@ if ($MyInvocation.InvocationName -ne ".") {
     }
 
     try {
-        $reportPath = New-DfirwsReport -Environment $reportEnvironment -NetworkStatus (Get-NetworkStatus)
+        # Tools that the profile leaves out are in the metadata, but not in the sandbox.
+        $DFIRWS_EXCLUDE_TOOLS = @()
+        if (Test-Path -Path "C:\Tools\dfirws-profile.ps1") { . "C:\Tools\dfirws-profile.ps1" }
+        $installSwitches = @((Get-Command (Join-Path $PSScriptRoot "dfirws-install.ps1")).Parameters.Values |
+            Where-Object { $_.SwitchParameter -and $_.Name -ne "List" -and $_.Name -notin [System.Management.Automation.PSCmdlet]::CommonParameters } |
+            ForEach-Object Name)
+        $reportPath = New-DfirwsReport -Environment $reportEnvironment -NetworkStatus (Get-NetworkStatus) `
+            -ExcludedTools @($DFIRWS_EXCLUDE_TOOLS) -InstallSwitches $installSwitches
         Write-Output "Environment report written to $reportPath"
         if (Test-Path -Path "C:\tmp") {
             New-Item -ItemType File -Path "C:\tmp" -Name "report_done.txt" -Force | Out-Null
