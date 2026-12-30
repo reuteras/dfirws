@@ -1196,11 +1196,12 @@ $TOOL_DEFINITIONS += @{
     )
     FileExtensions = @(".cart")
     ContextMenu = @(
+        # CaRT saves a relative output name in the folder of the input file.
         foreach ($extension in @(".cart")) {
             @{
                 Extension = $extension
                 Name      = "CaRT (unpack to readwrite)"
-                Command   = (New-ExplorerCommand 'C:\venv\bin\cart.exe $args[0] -o uncart-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).bin')
+                Command   = (New-ExplorerCommand 'C:\venv\bin\cart.exe $args[0] -o $PWD\uncart-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).bin')
             }
         }
         foreach ($extension in @(".cart")) {
