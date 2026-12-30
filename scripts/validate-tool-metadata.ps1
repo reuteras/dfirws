@@ -5,11 +5,14 @@
 #   error   - missing/empty Name or Category, unknown keys (typos), Category
 #             not in docs/categories-and-tags.md or not matching the first
 #             shortcut folder, fewer than 2 or more than 6 Tags, tags not in
-#             the canonical list or not lowercase-hyphenated
+#             the canonical list or not lowercase-hyphenated,
+#             a download without a tool definition, and a tool without a menu,
+#             verification or sample commands, unless the gap is listed in
+#             scripts/tool-metadata-exceptions.psd1
 #   warning - empty Homepage, Vendor, License, LicenseUrl;
 #             duplicate Names across files (some tools are intentionally
 #             delivered via two channels, e.g. a git clone and a release binary)
-#   info    - empty Usage, Tips, missing menus and unmapped samples (see -ShowInfo)
+#   info    - empty Usage, Tips and unmapped samples (see -ShowInfo)
 #
 # Exit code is non-zero when errors are found; -Strict also fails on warnings.
 # CI runs with -Strict.
@@ -90,6 +93,20 @@ if (Test-Path $runner) {
     }
 }
 
+# Known gaps. The lists may only get shorter: an entry that is no longer needed is
+# an error, just as a gap that is not listed.
+$exceptionsFile = Join-Path $repoRoot 'scripts/tool-metadata-exceptions.psd1'
+$exceptions = if (Test-Path $exceptionsFile) { Import-PowerShellDataFile $exceptionsFile } else { @{} }
+$usedExceptions = @{}
+
+function Add-Gap {
+    param([string]$List, [string]$Name, [string]$Message)
+    $known = if (!$exceptions.ContainsKey($List)) { $false }
+        elseif ($exceptions[$List] -is [hashtable]) { $exceptions[$List].ContainsKey($Name) }
+        else { $Name -in $exceptions[$List] }
+    if ($known) { $usedExceptions["$List/$Name"] = $true } else { $errors.Add($Message) }
+}
+
 $coverage = [System.Collections.Generic.List[object]]::new()
 $registryKeys = @{}
 $menuNames = @{}
@@ -158,7 +175,7 @@ function Test-MenuDefinition {
     } elseif ($declared -match '^\.[a-z0-9]') {
         $state = 'Review'
         $menuCoverage.Review++
-        $infos.Add("$Location has file extensions but no context menu")
+        Add-Gap -List MissingMenu -Name $Definition.Name -Message "$Location has file extensions but no ContextMenu (or ContextMenuSkipReason)"
     }
     foreach ($entry in $entries) {
         $fields = @{}
@@ -289,10 +306,12 @@ if (-not (Test-Path $categoriesDoc)) {
 }
 
 $shortcutNames = @{}
+$toolSources = [System.Collections.Generic.List[object]]::new()
 foreach ($dir in $scanDirs) {
     foreach ($file in (Get-ChildItem -Path $dir -Filter "*.ps1" | Sort-Object Name)) {
         try {
             $definitions = @(Get-ToolDefinitionsFromFile -Path $file.FullName)
+            Get-ToolSourcesFromFile -Path $file.FullName | ForEach-Object { $toolSources.Add($_) }
         } catch {
             $errors.Add("$($file.Name): $($_.Exception.Message)")
             continue
@@ -361,6 +380,27 @@ foreach ($dir in $scanDirs) {
                 }
             }
 
+            # A tool that can be started needs a check that it is installed, and a
+            # command line tool needs examples.
+            $text = @{}
+            foreach ($key in 'Shortcuts', 'ContextMenu', 'Verify') {
+                $text[$key] = if ($def.Keys.Contains($key)) { $def.Keys[$key].Ast.Extent.Text } else { '' }
+            }
+            $started = @([regex]::Matches($text.Shortcuts, 'Args\s*=\s*"([^\r\n]*)"') | ForEach-Object Value | Where-Object { $_ -notmatch 'dfirws-install' })
+            $examples = @(if ($def.Keys.Contains('SampleCommands')) {
+                $def.Keys['SampleCommands'].Ast.FindAll({ param($node)
+                    $node -is [System.Management.Automation.Language.StringConstantExpressionAst] -or
+                    $node -is [System.Management.Automation.Language.ExpandableStringExpressionAst] }, $true) |
+                    Where-Object { $_.Value -and $_.Value -ne 'N/A' }
+            })
+            if (($started.Count -or $text.ContextMenu -match '@\{') -and $text.Verify -notmatch '@\{') {
+                Add-Gap -List MissingVerify -Name $def.Name -Message "${where} (${label}): can be started but has no Verify"
+            }
+            if (('cli' -in $tags -or "$started" -match '\$\{CLI_TOOL_ARGS\}') -and 'library' -notin $tags -and
+                !$examples.Count) {
+                Add-Gap -List MissingSampleCommands -Name $def.Name -Message "${where} (${label}): command line tool without SampleCommands"
+            }
+
             foreach ($key in $def.Keys.Keys) {
                 if ($key -notin $TOOL_DEFINITION_KEYS) {
                     $errors.Add("${where} (${label}): unknown key '$key' (typo? schema is defined in setup/shared.ps1)")
@@ -388,6 +428,51 @@ $allDefinitions | Where-Object { $_.Name } | Group-Object Name |
         $locations = ($_.Group | ForEach-Object { "$(Split-Path $_.File -Leaf):$($_.Line)" }) -join ", "
         $warnings.Add("duplicate tool name '$($_.Name)' defined at: $locations")
     }
+
+# Everything that is downloaded or installed needs a definition: it is what the
+# menus, shortcuts, findtool, the documentation and the verification are made from.
+# Something matches a definition with the same name or repository. A downloaded file
+# can also be followed by its definition before the next download.
+$definedNames = @{}
+$definedRepos = @{}
+foreach ($def in $allDefinitions) {
+    if ($def.Name) {
+        $definedNames[(Get-NormalizedToolName $def.Name)] = $true
+        $definedNames[($def.Name.ToLowerInvariant() -replace '[^a-z0-9]')] = $true
+    }
+    foreach ($key in 'Homepage', 'LicenseUrl') {
+        if (!$def.Keys.Contains($key)) { continue }
+        $url = "$($def.Keys[$key].Value)"
+        if ($url -match '(?:github|githubusercontent)\.com/([^/]+/[^/]+?)(?:\.git)?(?:/|$)') { $definedRepos[$Matches[1]] = $true }
+        if ($url -match 'pypi\.org/project/([^/]+)') { $definedNames[(Get-NormalizedToolName $Matches[1])] = $true }
+    }
+}
+foreach ($group in ($toolSources | Group-Object File)) {
+    $items = @($group.Group | Sort-Object Offset)
+    $lines = @($allDefinitions | Where-Object File -eq $group.Name | ForEach-Object Line)
+    for ($i = 0; $i -lt $items.Count; $i++) {
+        $item = $items[$i]
+        $candidates = @($item.Id, ($item.Id -split '/')[-1])
+        if ($item.Type -eq 'winget') { $candidates += $item.Id -split '\.' }
+        if ($item.Type -eq 'file') { $candidates += [IO.Path]::GetFileNameWithoutExtension($item.Id) }
+        if ($definedRepos.ContainsKey($item.Id)) { continue }
+        if ($candidates | Where-Object { $definedNames.ContainsKey((Get-NormalizedToolName $_)) }) { continue }
+        if ($item.Type -eq 'file') {
+            $next = if ($i + 1 -lt $items.Count) { $items[$i + 1].Line } else { [int]::MaxValue }
+            if ($lines | Where-Object { $_ -gt $item.Line -and $_ -lt $next }) { continue }
+        }
+        Add-Gap -List WithoutDefinition -Name $item.Id -Message "$(Split-Path $item.File -Leaf):$($item.Line): '$($item.Id)' is downloaded but has no tool definition. Add one, or list it with a reason in scripts/tool-metadata-exceptions.psd1"
+    }
+}
+
+foreach ($list in $exceptions.Keys) {
+    $names = if ($exceptions[$list] -is [hashtable]) { $exceptions[$list].Keys } else { $exceptions[$list] }
+    foreach ($name in $names) {
+        if (!$usedExceptions.ContainsKey("$list/$name")) {
+            $errors.Add("tool-metadata-exceptions.psd1: '$name' in $list is no longer needed, remove it")
+        }
+    }
+}
 
 function Get-CoverageSummary {
     param([string]$Property)
