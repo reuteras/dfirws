@@ -148,3 +148,73 @@ function Get-ToolDefinitionsFromFile {
 
     return $definitions
 }
+
+function Get-NormalizedToolName {
+    param([string]$Name)
+    ($Name -replace '\s*\(.*\)$').ToLowerInvariant() -replace '[^a-z0-9]'
+}
+
+# Returns what a script downloads or installs, one object per item:
+#   Id (owner/repo, package name, winget AppId or downloaded file), Type, Line, Offset.
+# The items that only exist while the script runs, such as addresses found on a
+# web page, are identified by the file they are saved in.
+function Get-ToolSourcesFromFile {
+    param (
+        [Parameter(Mandatory=$True)] [string]$Path
+    )
+    $ast = [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $Path), [ref]$null, [ref]$null)
+    $isText = { param($node) $node -is [System.Management.Automation.Language.StringConstantExpressionAst] -or
+        $node -is [System.Management.Automation.Language.ExpandableStringExpressionAst] }
+
+    $found = [System.Collections.Generic.List[object]]::new()
+    $add = {
+        param($Type, $Id, $Extent)
+        if ($Type -eq 'package') { $Id = $Id -replace '^git\+' -replace '[\[<>=].*$' -replace '(?<=.)@[^/]*$' }
+        if ($Id -match '(?:github|githubusercontent)\.com/([^/]+/[^/]+?)(?:\.git)?(?:/|$)') { $Id = $Matches[1] }
+        $found.Add([PSCustomObject]@{ Type = $Type; Id = $Id; File = "$Path"; Line = $Extent.StartLineNumber; Offset = $Extent.StartOffset })
+    }
+
+    # Values of a command argument: a literal, or the list of a surrounding foreach.
+    $resolve = {
+        param($Node)
+        if ($Node -is [System.Management.Automation.Language.VariableExpressionAst]) {
+            for ($parent = $Node.Parent; $parent; $parent = $parent.Parent) {
+                if ($parent -is [System.Management.Automation.Language.ForEachStatementAst] -and
+                    $parent.Variable.VariablePath.UserPath -eq $Node.VariablePath.UserPath) {
+                    return $parent.Condition.FindAll($isText, $true)
+                }
+            }
+        } elseif (& $isText $Node) { return $Node }
+    }
+
+    foreach ($command in $ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.CommandAst] }, $true)) {
+        $elements = $command.CommandElements
+        $named = @{}
+        $positional = @()
+        for ($i = 1; $i -lt $elements.Count; $i++) {
+            if ($elements[$i] -is [System.Management.Automation.Language.CommandParameterAst]) {
+                if ($i + 1 -lt $elements.Count) { $named[$elements[$i].ParameterName] = $elements[$i + 1]; $i++ }
+            } else { $positional += $elements[$i] }
+        }
+        switch ($command.GetCommandName()) {
+            'Get-GitHubRelease' { foreach ($value in (& $resolve $named['repo'])) { & $add 'github' $value.Value $value.Extent } }
+            'Get-RawGitHubFile' { foreach ($value in (& $resolve $named['Url'])) { & $add 'github' $value.Value $value.Extent } }
+            'Install-UvTool' { foreach ($value in (& $resolve $named['Package'])) { & $add 'package' $value.Value $value.Extent } }
+            'Get-WinGet' { if ($positional.Count) { & $add 'winget' $positional[0].Value $command.Extent } }
+            'Get-FileFromUri' {
+                if ($named['FilePath'] -and (& $isText $named['FilePath'])) { & $add 'file' ($named['FilePath'].Value -split '[\\/]')[-1] $command.Extent }
+            }
+            { $_ -in 'npm', 'cargo', 'go' } {
+                $words = @($elements | Where-Object { $_ -isnot [System.Management.Automation.Language.CommandParameterAst] } | ForEach-Object { $_.Extent.Text.Trim('"') } | Where-Object { $_ -notlike '--*' })
+                if ($words.Count -gt 2 -and $words[1] -eq 'install' -and $command.Extent.Text -notmatch '--package-lock-only') { & $add 'package' $words[-1] $command.Extent }
+            }
+        }
+    }
+
+    # The list of repositories in git.ps1.
+    foreach ($assignment in $ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.AssignmentStatementAst] -and
+        $node.Left.Extent.Text -eq '$repourls' }, $true)) {
+        foreach ($value in $assignment.Right.FindAll($isText, $true)) { & $add 'github' $value.Value $value.Extent }
+    }
+    return $found
+}

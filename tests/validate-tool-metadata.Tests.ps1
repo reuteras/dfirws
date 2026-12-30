@@ -51,6 +51,7 @@ BeforeAll {
     Vendor = "vendor"
     License = "MIT"
     LicenseUrl = "https://example.com/license"
+    Verify = @(@{ Type = "command"; Name = "fixture.exe"; Expect = "PE32" })
     Usage = "fixture"
     Tips = "fixture"
 }
@@ -132,11 +133,64 @@ Describe "Menu validation" {
         $result.Output | Should -Match 'invalid RequiresInstall'
     }
 
-    It "keeps missing menus advisory under Strict" {
-        $definition = (New-Definition).Replace('    Tips =', '    FileExtensions = @(".csv")' + "`n    Tips =")
-        $result = Invoke-Validator (New-FixtureRepo $definition)
-        $result.ExitCode | Should -Be 0
-        $result.Output | Should -Match '1 info'
+}
+
+Describe "Known gaps" {
+    BeforeAll {
+        function Set-Exceptions {
+            param([string]$Root, [string]$Content)
+            New-Item -ItemType Directory -Path "$Root/scripts" -Force | Out-Null
+            Set-Content "$Root/scripts/tool-metadata-exceptions.psd1" "@{ $Content }"
+        }
+    }
+
+    It "fails for <Gap> unless it is listed" -ForEach @(
+        @{ Gap = 'a missing menu'; List = 'MissingMenu'; Expected = 'no ContextMenu'
+           From = '    Tips ='; To = '    FileExtensions = @(".csv")' + "`n    Tips =" }
+        @{ Gap = 'missing sample commands'; List = 'MissingSampleCommands'; Expected = 'without SampleCommands'
+           From = '"pcap")'; To = '"cli")' + "`n    SampleCommands = @(`"N/A`")" }
+        @{ Gap = 'missing verification'; List = 'MissingVerify'; Expected = 'no Verify'
+           From = '    Verify = @(@{ Type = "command"; Name = "fixture.exe"; Expect = "PE32" })'; To = '' }
+    ) {
+        $definition = (New-Definition -Lnk 'Network\fixture.lnk').Replace('Target = "x"', 'Target = "x"; Args = "-h"').Replace($From, $To)
+        $root = New-FixtureRepo $definition
+        $result = Invoke-Validator $root
+        $result.ExitCode | Should -Be 1
+        $result.Output | Should -Match $Expected
+        $result.Output | Should -Match '1 error'
+        Set-Exceptions $root "$List = @('fixture')"
+        (Invoke-Validator $root).ExitCode | Should -Be 0
+    }
+
+    It "fails for a listed gap that is fixed" {
+        $root = New-FixtureRepo (New-Definition)
+        Set-Exceptions $root "MissingMenu = @('fixture')"
+        $result = Invoke-Validator $root
+        $result.ExitCode | Should -Be 1
+        $result.Output | Should -Match "'fixture' in MissingMenu is no longer needed"
+    }
+}
+
+Describe "Downloads without a definition" {
+    It "reports each kind of download and accepts the ones that match" {
+        $script = @'
+$status = Get-GitHubRelease -repo "owner/fixture" -path "a.zip" -match "x"
+$status = Get-GitHubRelease -repo "owner/lost-release" -path "a.zip" -match "x"
+$status = Get-WinGet "Vendor.LostWinget" "a*.exe" "a.exe"
+$status = Get-FileFromUri -uri "https://example.com/x" -FilePath ".\downloads\lost-file.zip"
+$repourls = "https://github.com/owner/lost-repo.git", "https://github.com/other/fixture.git"
+foreach ($package in "lost-package[all]>=1.0", "fixture") { Install-UvTool -Package $package }
+npm install --global --ignore-scripts lost-npm | Out-Null
+$status = Get-FileFromUri -uri "https://example.com/y" -FilePath ".\downloads\followed-by-definition.zip"
+'@
+        $root = New-FixtureRepo ($script + "`n" + (New-Definition))
+        $result = Invoke-Validator $root
+        $lost = 'owner/lost-release', 'Vendor.LostWinget', 'lost-file.zip', 'owner/lost-repo', 'lost-package', 'lost-npm'
+        foreach ($id in $lost) { $result.Output | Should -Match "'$([regex]::Escape($id))' is downloaded" }
+        $result.Output | Should -Match '6 error'
+        New-Item -ItemType Directory -Path "$root/scripts" | Out-Null
+        "@{ WithoutDefinition = @{ $(($lost | ForEach-Object { "'$_' = 'reason'" }) -join '; ') } }" | Set-Content "$root/scripts/tool-metadata-exceptions.psd1"
+        (Invoke-Validator $root).ExitCode | Should -Be 0
     }
 }
 

@@ -408,7 +408,7 @@ The `Tags` field is an array of lowercase, hyphen-separated strings describing t
 - All tags must be **lowercase** and **hyphen-separated** (e.g., `malware-analysis`, `pe-analysis`)
 - Only use tags from the canonical list below — do not invent new tags without updating this list
 - Do **not** use tool names as tags (e.g., `ghidra`, `radare2`, `hayabusa`) — use descriptive tags instead
-- CI runs `scripts/validate-tool-metadata.ps1 -Strict`: a category or tag outside docs/categories-and-tags.md, a Category that differs from the shortcut folder, a tool without tags, fewer than 2 or more than 6 tags or an empty Homepage/Vendor/License/LicenseUrl fails the build. Add new categories or tags to that document in the same change
+- CI runs `scripts/validate-tool-metadata.ps1 -Strict`: a category or tag outside docs/categories-and-tags.md, a Category that differs from the shortcut folder, a tool without tags, fewer than 2 or more than 6 tags or an empty Homepage/Vendor/License/LicenseUrl fails the build. So does a download without a definition, a tool with file extensions but no menu (or `ContextMenuSkipReason`), a tool that can be started without `Verify`, and a command line tool without `SampleCommands`, unless it is listed in `scripts/tool-metadata-exceptions.psd1`. Do not add new tools to that file Add new categories or tags to that document in the same change
 - Use 2–6 tags per tool; avoid over-tagging. Libraries get `library` and runtimes get `runtime` next to the tags that describe them
 - Multiple tags describing the same concept are redundant — pick the most specific one
 

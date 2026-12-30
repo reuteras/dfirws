@@ -114,7 +114,16 @@ DFIRWS does not redistribute tools. Each user downloads them directly from upstr
 
 ## 8. Metadata requirements
 
-A tool is not complete until its `TOOL_DEFINITIONS` entry is. `scripts/validate-tool-metadata.ps1` runs in CI, and these fields are expected:
+A tool is not complete until its `TOOL_DEFINITIONS` entry is. The entry is what the right-click menus, shortcuts, `findtool`, the documentation and the verification are made from. `scripts/validate-tool-metadata.ps1` runs in CI and fails for:
+
+- a download or installed package without a definition
+- a tool with `FileExtensions` but neither `ContextMenu` nor `ContextMenuSkipReason`
+- a tool that can be started, from a shortcut or menu, without `Verify`
+- a command line tool without `SampleCommands`
+
+Known gaps are listed in `scripts/tool-metadata-exceptions.psd1`. The lists may only get shorter, and the validator also fails for an entry that is no longer needed. The exception is `WithoutDefinition`, for downloads that belong to another tool. Give the reason there.
+
+These fields are expected:
 
 - `Name`, `Homepage`, `Vendor`, `License` (and `LicenseUrl` when available).
 - `Category` from the canonical list, and 2-6 `Tags` from the canonical list. Libraries get `library` and runtimes `runtime`. See [categories-and-tags.md](categories-and-tags.md).
@@ -123,7 +132,7 @@ A tool is not complete until its `TOOL_DEFINITIONS` entry is. `scripts/validate-
 - `FileExtensions` when the tool is tied to specific formats.
 - `ContextMenu` entries whenever the tool can take a file on the command line, so it shows up in the right-click menu of the file types it handles (`FileExtensions` is a good starting point). Follow these rules:
   - Use full paths to the tool. Programs started directly by Explorer may not have the sandbox PATH. Terminal verbs do, because `New-ExplorerCommand` adds `--reloadEnvironment`.
-  - When a file association would be inappropriate or duplicates a separate handler, document why with a literal `ContextMenuSkipReason` string. Leave this field out for pending reviews. The validator reports these with `-ShowInfo` and rejects blank reasons or definitions that also declare menu actions.
+  - When a file association would be inappropriate or duplicates a separate handler, document why with a literal `ContextMenuSkipReason` string. The validator rejects blank reasons or definitions that also declare menu actions.
   - List every extension handled by a menu in `FileExtensions`. The special targets `*` and `directory` do not need entries. Keep action names distinct after punctuation and spaces are replaced by underscores, since Windows merges registry keys from different sources.
   - Set an optional `Group` on a menu entry to put it in a submenu, for example `Group = "Binary analysis"`. Use the same literal label across sources, starting with a capital letter or digit and using letters, digits and single spaces. Groups are created separately for each extension and only when a verb is included. For folders (`directory`) and all files (`*`) each group is its own top-level menu, such as **dfirws - Folder: Event logs**, because Explorer shows at most 16 entries (verbs and groups together) in one menu. Host verification fails when a merged menu has more entries. Omit the field for a direct action. Keep short menus flat.
   - For a terminal verb use `Command = (New-ExplorerCommand 'C:\Tools\bin\example.exe $args[0]')`. PowerShell receives the selected path as a separate argument. GUI programs use a quoted executable and quoted `"%1"`. Use `Extension = "*"` for all files or `"directory"` for folders.
