@@ -134,6 +134,32 @@ Describe "New-DfirwsReport" {
         ($html | Select-String -Pattern "<td>yara</td>" -AllMatches).Matches.Count | Should -Be 1
     }
 
+    It "shows the same tool data as findtool and searches in it" {
+        $root = Initialize-ReportFixture -ToolJson '{ "Tools": [{ "Name": "viewer", "Category": "Network", "Notes": "Shows captures.",
+            "Tips": "Start with statistics.", "SampleCommands": ["viewer a.pcap", "viewer -s a.pcap"], "FileExtensions": [".pcap"],
+            "InstallVerifyCommand": "dfirws-install.ps1 -Viewer",
+            "ContextMenu": [{ "Name": "viewer (open)", "Extension": ".pcap" }, { "Name": "viewer (open)", "Extension": "*" }] },
+            { "Name": "left-out", "Category": "Network", "Notes": "Not in this profile." }] }'
+        $arguments = @{
+            ToolsJsonPath = Join-Path $root "downloads/dfirws"; LogPath = Join-Path $root "missing"; EnrichmentPath = Join-Path $root "missing"
+            VenvPath = Join-Path $root "missing"; InstalledMarkersPath = Join-Path $root "markers"; OutputPath = Join-Path $root "report.html"
+            ExcludedTools = "left-out"; InstallSwitches = "Viewer", "Other"
+        }
+        $html = Get-Content (New-DfirwsReport @arguments) -Raw
+        $html | Should -Match "Start with statistics"
+        $html | Should -Match "viewer -s a.pcap"
+        $html | Should -Match "viewer \(open\): .*\.pcap"
+        $html | Should -Match 'data-search="[^"]*\.pcap'
+        $html | Should -Match "Available to install \(2\)"
+        $html | Should -Match ">not installed<"
+        $html | Should -Not -Match "left-out"
+        New-Item -ItemType Directory -Force -Path $arguments.InstalledMarkersPath | Out-Null
+        Set-Content -Path (Join-Path $arguments.InstalledMarkersPath "installed-viewer.txt") -Value ""
+        $html = Get-Content (New-DfirwsReport @arguments) -Raw
+        $html | Should -Match ">installed<"
+        $html | Should -Match "Available to install \(1\)"
+    }
+
     It "lists enrichment data, Python environments and optional installs as chips" {
         $root = Initialize-ReportFixture
         New-Item -ItemType Directory -Force -Path (Join-Path $root "enrichment/maxmind") | Out-Null
