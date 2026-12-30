@@ -1750,4 +1750,81 @@ $TOOL_DEFINITIONS += @{
     PythonVersion = ""
 }
 
+$TOOL_DEFINITIONS += @{
+    Name = "parseusbs"
+    Category = "Files and apps\Disk"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\parseUSBs.exe (Registry parser, to extract USB connection artifacts from SYSTEM, SOFTWARE, and NTUSER.dat hives).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command parseusbs.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "`${TOOLS}\bin\parseusbs.exe"
+            Expect = "PE32"
+        }
+    )
+    FileExtensions = @(".dat", ".hiv", ".hve")
+    ContextMenuSkipReason = "Needs several registry hives or a mounted volume."
+    Tags = @("forensics", "registry", "windows", "timeline", "cli")
+    Notes = "parseUSBs lists the USB devices that have been connected to a Windows computer, with serial numbers, drive letters, users and times. It reads registry hives, or a whole mounted volume."
+    Tips = "With -v it also reads event logs and LNK files from the mounted volume; run it in a terminal that is started as administrator. Keep the transaction logs in the same folder as the hives. -o csv writes usb-info.csv and usb-timeline.csv, so set -d to a folder in Desktop\readwrite."
+    Usage = "parseusbs.exe -s <SYSTEM> -w <SOFTWARE> -u <NTUSER.DAT> -o csv -d <output folder>, or parseusbs.exe -v <drive letter>:"
+    SampleCommands = @(
+        "parseusbs.exe -s SYSTEM -w SOFTWARE -u NTUSER.DAT -o csv -d usb-output",
+        "parseusbs.exe -v F:"
+    )
+    SampleFiles = @()
+    Dependencies = @()
+    PythonVersion = ""
+    Homepage = "https://github.com/khyrenz/parseusbs"
+    Vendor = "Kathryn Hedley (Khyrenz)"
+    License = "GPL-3.0"
+    LicenseUrl = "https://github.com/khyrenz/parseusbs/blob/main/LICENSE"
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "PowerSiem"
+    Category = "Files and apps\Log"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Log\PowerSiem.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command PowerSiem.ps1"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "`${TOOLS}\bin\PowerSiem.ps1"
+            Expect = "ASCII text"
+        }
+    )
+    FileExtensions = @()
+    ContextMenuSkipReason = "Shows live events and does not read files."
+    Tags = @("event-log", "monitoring", "dynamic-analysis", "powershell", "windows")
+    Notes = "PowerSiem shows new Sysmon events in the terminal as they happen, such as started processes, network connections and created files."
+    Tips = "Useful while running malware in the sandbox. Sysmon must be running: set WSDFIR_SYSMON to Yes in local\config.txt before starting the sandbox. Stop with Ctrl+C. It only shows live events and does not read saved .evtx files."
+    Usage = "PowerSiem.ps1"
+    SampleCommands = @(
+        "PowerSiem.ps1"
+    )
+    SampleFiles = @()
+    Dependencies = @()
+    PythonVersion = ""
+    Homepage = "https://github.com/IppSec/PowerSiem"
+    Vendor = "IppSec"
+    License = "No license stated"
+    LicenseUrl = "https://github.com/IppSec/PowerSiem"
+}
+
 New-CreateToolFiles -ToolDefinitions $TOOL_DEFINITIONS -Source "git"

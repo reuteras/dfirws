@@ -13,6 +13,9 @@ This changelog is for changes affecting the usage of the **dfirws** sandbox. Mos
   - The Office tools for the slide shows `.ppsx`, `.ppsm` and `.pps`.
   - **sidr** for the Windows Search index (`.edb`), **7-Zip** for `.tgz` and **minidump** for `.mdmp` and `.hdmp`.
 - File types that only have tools installed on demand, such as `.vhdx`, `.qcow2`, `.mem` and `.kml`, have an **Install** entry in the right-click menu. It installs the tool, and the entry is then replaced by the actions of the tool.
+- **findtool**, the environment report and the documentation now include CanaryTokenScanner, defender-dump, hash-id, Kanvas, mvt, notebook-navigator, parseusbs, PowerSiem, shellconv, sigs.py, smtpsmug and SQLiteWalker, which were installed but not listed. `mvt-ios`, `mvt-android`, CanaryTokenScanner and smtpsmug also have shortcuts.
+- New right-click entry **CanaryTokenScanner** for Office documents, `.pdf`, `.eml` and folders. It finds canary tokens and other addresses that a document contacts, without opening it.
+- Removed `dfirws-install.ps1 -ForensicTimeliner`, which did not work since the tool is no longer downloaded.
 
 ## 2026-12-29
 

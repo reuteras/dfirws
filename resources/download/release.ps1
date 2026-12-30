@@ -5832,6 +5832,27 @@ $TOOL_DEFINITIONS += @{
 }
 
 $TOOL_DEFINITIONS += @{
+    Name = "notebook-navigator"
+    Category = "Editors"
+    Shortcuts = @()
+    InstallVerifyCommand = ""
+    Verify = @()
+    FileExtensions = @()
+    Tags = @("markdown", "plugins")
+    Notes = "Obsidian plugin that replaces the file list with a two-pane view of folders, tags and notes with previews."
+    Tips = "Makes large case vaults easier to browse. Pin the current case folder and use tags for hosts, users and indicators."
+    Usage = "Install from the Tools folder in Obsidian (Settings -> Community plugins)."
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @()
+    PythonVersion = ""
+    Homepage = "https://github.com/johansan/notebook-navigator"
+    Vendor = "johansan"
+    License = "GPL-3.0"
+    LicenseUrl = "https://github.com/johansan/notebook-navigator/blob/main/LICENSE"
+}
+
+$TOOL_DEFINITIONS += @{
     Name = "Templater"
     Category = "Editors"
     Shortcuts = @()

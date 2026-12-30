@@ -93,6 +93,7 @@ $DFIRWS_PROFILES = @{
             "obsidian-kanban",
             "quickadd",
             "obsidian-calendar-plugin",
+            "notebook-navigator",
             "Templater",
             "obsidian-tasks",
             "obsidian-excalidraw-plugin",
