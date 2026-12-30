@@ -6,6 +6,12 @@ This changelog is for changes affecting the usage of the **dfirws** sandbox. Mos
 
 - Terminal windows opened from the right-click menu and the shortcuts in the **dfirws** folder have the same `PATH` as other terminal windows, so all tools can be run by name.
 - **findtool** lists the right-click actions when you search for a file extension (`findtool m4a` or `findtool -Extension .m4a`), and accepts `*.m4a`.
+- More right-click entries:
+  - The tools for `.exe` and `.dll` also for `.scr`, `.com`, `.cpl` and `.ocx`.
+  - **Indicators** for `.cmd`, `.htm`, `.psd1`, `.psm1`, `.py`, `.sh` and `.wsf`.
+  - **decode-vbe.py** shows the source of encoded scripts (`.vbe` and `.jse`) and saves it as a text file in `readwrite`.
+  - The Office tools for the slide shows `.ppsx`, `.ppsm` and `.pps`.
+  - **sidr** for the Windows Search index (`.edb`), **7-Zip** for `.tgz` and **minidump** for `.mdmp` and `.hdmp`.
 
 ## 2026-12-29
 

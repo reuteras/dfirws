@@ -1426,9 +1426,9 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".doc", ".docm", ".docx", ".xls", ".xlsm", ".xlsb", ".xlsx", ".ppt", ".pptm", ".pptx", ".rtf", ".one", ".eml", ".msg", ".dot", ".dotm", ".dotx", ".xlt", ".xltm", ".xltx", ".pot", ".potm", ".potx")
+    FileExtensions = @(".doc", ".docm", ".docx", ".xls", ".xlsm", ".xlsb", ".xlsx", ".ppt", ".pptm", ".pptx", ".rtf", ".one", ".eml", ".msg", ".dot", ".dotm", ".dotx", ".xlt", ".xltm", ".xltx", ".pot", ".potm", ".potx", ".ppsx", ".ppsm", ".pps")
     ContextMenu = @(
-        foreach ($maldocExtension in @(".doc", ".docm", ".docx", ".dot", ".dotm", ".dotx", ".xls", ".xlsb", ".xlsm", ".xlsx", ".xlt", ".xltm", ".xltx", ".ppt", ".pptm", ".pptx", ".pot", ".potm", ".potx", ".rtf", ".one", ".eml", ".msg")) {
+        foreach ($maldocExtension in @(".doc", ".docm", ".docx", ".dot", ".dotm", ".dotx", ".xls", ".xlsb", ".xlsm", ".xlsx", ".xlt", ".xltm", ".xltx", ".ppt", ".pptm", ".pptx", ".pot", ".potm", ".potx", ".ppsx", ".ppsm", ".pps", ".rtf", ".one", ".eml", ".msg")) {
             @{
                 Extension = $maldocExtension
                 Name      = "maldocTrace (analyze)"
@@ -1489,21 +1489,16 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".exe", ".dll")
+    FileExtensions = @(".exe", ".dll", ".scr", ".com")
     ContextMenu = @(
-        @{
-            Extension = ".exe"
-            Group     = "Managed code"
-            Name      = "dnSpy (.NET)"
-            Command   = "`"C:\Tools\dnSpy64\dnSpy.exe`" `"%1`""
-            Icon      = "C:\Tools\dnSpy64\dnSpy.exe"
-        }
-        @{
-            Extension = ".dll"
-            Group     = "Managed code"
-            Name      = "dnSpy (.NET)"
-            Command   = "`"C:\Tools\dnSpy64\dnSpy.exe`" `"%1`""
-            Icon      = "C:\Tools\dnSpy64\dnSpy.exe"
+        foreach ($extension in @(".exe", ".dll", ".scr", ".com")) {
+            @{
+                Extension = $extension
+                Group     = "Managed code"
+                Name      = "dnSpy (.NET)"
+                Command   = "`"C:\Tools\dnSpy64\dnSpy.exe`" `"%1`""
+                Icon      = "C:\Tools\dnSpy64\dnSpy.exe"
+            }
         }
     )
     Tags = @("dotnet", "debugging", "reverse-engineering")
@@ -2982,13 +2977,15 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".exe", ".dll", ".bin")
+    FileExtensions = @(".exe", ".dll", ".bin", ".scr", ".ocx", ".cpl", ".com")
     ContextMenu = @(
-        @{
-            Extension = ".exe"
-            Group     = "Extract"
-            Name      = "FLOSS (strings, saved to readwrite)"
-            Command   = (New-ExplorerCommand 'C:\Tools\floss\floss.exe $args[0] | Tee-Object -FilePath C:\Users\WDAGUtilityAccount\Desktop\readwrite\floss-$(Get-Date -Format yyyyMMdd-HHmmss).txt')
+        foreach ($extension in @(".exe", ".scr", ".ocx", ".cpl", ".com")) {
+            @{
+                Extension = $extension
+                Group     = "Extract"
+                Name      = "FLOSS (strings, saved to readwrite)"
+                Command   = (New-ExplorerCommand 'C:\Tools\floss\floss.exe $args[0] | Tee-Object -FilePath C:\Users\WDAGUtilityAccount\Desktop\readwrite\floss-$(Get-Date -Format yyyyMMdd-HHmmss).txt')
+            }
         }
         @{
             Extension = ".dll"
@@ -3202,9 +3199,9 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".exe", ".dll", ".sys")
+    FileExtensions = @(".exe", ".dll", ".sys", ".scr", ".ocx", ".cpl", ".com")
     ContextMenu = @(
-        foreach ($extension in @(".exe", ".dll")) {
+        foreach ($extension in @(".exe", ".dll", ".scr", ".ocx", ".cpl", ".com")) {
             @{
                 Extension = $extension
                 Group     = "Headers and imports"
@@ -4268,6 +4265,12 @@ $TOOL_DEFINITIONS += @{
             Group     = "Windows artifacts"
             Name      = "sidr (Windows Search index)"
             Command   = (New-ExplorerCommand 'C:\Tools\bin\sidr.exe -f csv -o (New-Item -ItemType Directory -Path search-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop).FullName $args[0]')
+        }
+        # sidr takes the folder with the database.
+        @{
+            Extension = ".edb"
+            Name      = "sidr (Windows Search index)"
+            Command   = (New-ExplorerCommand 'C:\Tools\bin\sidr.exe -f csv -o (New-Item -ItemType Directory -Path search-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop).FullName (Split-Path -LiteralPath $args[0])')
         }
     )
     Tags = @("browser-forensics", "forensics")
@@ -5561,21 +5564,16 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".exe", ".dll")
+    FileExtensions = @(".exe", ".dll", ".scr", ".com")
     ContextMenu = @(
-        @{
-            Extension = ".exe"
-            Group     = "Managed code"
-            Name      = "ILSpy (.NET)"
-            Command   = "`"C:\Tools\ILSpy\ILSpy.exe`" `"%1`""
-            Icon      = "C:\Tools\ILSpy\ILSpy.exe"
-        }
-        @{
-            Extension = ".dll"
-            Group     = "Managed code"
-            Name      = "ILSpy (.NET)"
-            Command   = "`"C:\Tools\ILSpy\ILSpy.exe`" `"%1`""
-            Icon      = "C:\Tools\ILSpy\ILSpy.exe"
+        foreach ($extension in @(".exe", ".dll", ".scr", ".com")) {
+            @{
+                Extension = $extension
+                Group     = "Managed code"
+                Name      = "ILSpy (.NET)"
+                Command   = "`"C:\Tools\ILSpy\ILSpy.exe`" `"%1`""
+                Icon      = "C:\Tools\ILSpy\ILSpy.exe"
+            }
         }
     )
     Tags = @("dotnet", "decompiler", "reverse-engineering")
@@ -5666,9 +5664,9 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".exe", ".dll")
+    FileExtensions = @(".exe", ".dll", ".scr", ".ocx", ".cpl", ".com")
     ContextMenu = @(
-        foreach ($extension in @(".exe", ".dll")) {
+        foreach ($extension in @(".exe", ".dll", ".scr", ".ocx", ".cpl", ".com")) {
             @{
                 Extension = $extension
                 Group     = "Headers and imports"

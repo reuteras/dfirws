@@ -62,7 +62,8 @@ function Get-MenuValues {
 # Read the sandbox runner's fixture declarations without executing it.
 # A mapping means that the runner knows where to look, not that the sample
 # repository has been downloaded or contains a suitable file for every verb.
-$sampleExtensions = @('directory')
+# The test runner makes a folder and a minidump itself.
+$sampleExtensions = @('directory', '.dmp')
 $sampleVerbs = @()
 $runner = Join-Path $repoRoot 'setup/utils/test-context-menus.ps1'
 if (Test-Path $runner) {
@@ -72,7 +73,7 @@ if (Test-Path $runner) {
         $node -is [System.Management.Automation.Language.AssignmentStatementAst]
     }, $true)) {
         $variable = $assignment.Left.Extent.Text
-        if ($variable -in '$SAMPLE_MAP', '$BENIGN_SAMPLE_MAP', '$VERB_SAMPLE_MAP', '$textSamples') {
+        if ($variable -in '$SAMPLE_MAP', '$BENIGN_SAMPLE_MAP', '$VERB_SAMPLE_MAP', '$textSamples', '$mediaSamples', '$renamedSamples') {
             $map = $assignment.Right.Find({ param($n) $n -is [System.Management.Automation.Language.HashtableAst] }, $true)
             # Skip assignments such as $SAMPLE_MAP = $BENIGN_SAMPLE_MAP that copy another map.
             if (!$map) { continue }

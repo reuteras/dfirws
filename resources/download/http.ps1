@@ -1065,7 +1065,7 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".exe", ".dll", ".sys")
+    FileExtensions = @(".exe", ".dll", ".sys", ".scr", ".ocx", ".cpl", ".com")
     ContextMenu = @(
         @{
             Extension = "directory"
@@ -1073,7 +1073,7 @@ $TOOL_DEFINITIONS += @{
             Name      = "Sigcheck (recursive signatures to CSV)"
             Command   = (New-ExplorerCommand 'C:\Tools\sysinternals\sigcheck64.exe -accepteula -nobanner -r -s -e -c $args[0] > signatures-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).csv')
         }
-        foreach ($extension in @(".exe", ".dll")) {
+        foreach ($extension in @(".exe", ".dll", ".scr", ".ocx", ".cpl", ".com")) {
             @{
                 Extension = $extension
                 Group     = "Signatures and resources"
@@ -3590,9 +3590,9 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".exe", ".dll", ".res")
+    FileExtensions = @(".exe", ".dll", ".res", ".scr", ".ocx", ".cpl", ".com")
     ContextMenu = @(
-        foreach ($extension in @(".exe", ".dll")) {
+        foreach ($extension in @(".exe", ".dll", ".scr", ".ocx", ".cpl", ".com")) {
             @{
                 Extension = $extension
                 Group     = "Signatures and resources"

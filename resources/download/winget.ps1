@@ -678,15 +678,17 @@ $TOOL_DEFINITIONS += @{
     Shortcuts = @()
     InstallVerifyCommand = "dfirws-install.ps1 -Windbg"
     Verify = @()
-    FileExtensions = @(".dmp", ".exe", ".dll", ".sys")
+    FileExtensions = @(".dmp", ".mdmp", ".hdmp", ".exe", ".dll", ".sys")
     # Added to the right-click menu by dfirws-install.ps1 -Windbg.
     ContextMenu = @(
-        @{
-            Extension       = ".dmp"
-            Name            = "WinDbg (open crash dump)"
-            Command         = "`"C:\Users\WDAGUtilityAccount\AppData\Local\Microsoft\WindowsApps\WinDbgX.exe`" -z `"%1`""
-            Icon            = ""
-            RequiresInstall = "Windbg"
+        foreach ($extension in @(".dmp", ".mdmp", ".hdmp")) {
+            @{
+                Extension       = $extension
+                Name            = "WinDbg (open crash dump)"
+                Command         = "`"C:\Users\WDAGUtilityAccount\AppData\Local\Microsoft\WindowsApps\WinDbgX.exe`" -z `"%1`""
+                Icon            = ""
+                RequiresInstall = "Windbg"
+            }
         }
     )
     Tags = @("debugging", "memory-forensics", "windows")
