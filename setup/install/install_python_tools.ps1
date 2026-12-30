@@ -4508,6 +4508,374 @@ $TOOL_DEFINITIONS += @{
     LicenseUrl = "https://pypi.org/project/maclookup/"
 }
 
+$TOOL_DEFINITIONS += @{
+    Name = "mvt"
+    Category = "Files and apps\Mobile"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Mobile\mvt-android (Mobile Verification Toolkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command mvt-android.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Mobile\mvt-ios (Mobile Verification Toolkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command mvt-ios.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\venv\bin\mvt-ios.exe"
+            Expect = "PE32"
+        }
+        @{
+            Type = "command"
+            Name = "C:\venv\bin\mvt-android.exe"
+            Expect = "PE32"
+        }
+    )
+    FileExtensions = @()
+    ContextMenuSkipReason = "The command depends on the platform and the type of acquisition."
+    Tags = @("mobile-forensics", "android", "ioc-scanner", "forensics", "cli")
+    Notes = "Mobile Verification Toolkit from Amnesty International finds traces of spyware in iPhone and Android backups, file system dumps, sysdiagnose archives and bug reports."
+    Tips = "The indicator files are downloaded when dfirws is updated and work offline. Use --disable-update-check and --disable-indicator-update-check before the command in the offline sandbox. Decrypt an encrypted iPhone backup with mvt-ios decrypt-backup first. Results are saved as JSON with -o, and matches are in the files that end with _detected.json."
+    Usage = "mvt-ios check-backup -o <output folder> <backup folder>. For Android: mvt-android check-androidqf, check-backup or check-bugreport."
+    SampleCommands = @(
+        "mvt-ios --disable-update-check --disable-indicator-update-check check-backup -o mvt-output backup",
+        "mvt-android --disable-update-check --disable-indicator-update-check check-bugreport -o mvt-output bugreport.zip"
+    )
+    SampleFiles = @()
+    Dependencies = @()
+    PythonVersion = $PYTHON_DEFAULT
+    Homepage = "https://github.com/mvt-project/mvt"
+    Vendor = "Amnesty International Security Lab"
+    License = "MVT License 1.1"
+    LicenseUrl = "https://github.com/mvt-project/mvt/blob/main/LICENSE"
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "shellconv"
+    Category = "Files and apps\PE"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\PE\shellconv.py.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command shellconv.py -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "`${TOOLS}\bin\shellconv.py"
+            Expect = "Python"
+        }
+    )
+    FileExtensions = @(".txt")
+    ContextMenuSkipReason = "Needs a text file with escaped bytes and the right architecture."
+    Tags = @("disassembler", "malware-analysis", "reverse-engineering", "cli")
+    Notes = "shellconv disassembles shellcode that is written as text, such as \x90\x31\xc0 in an exploit or script. It uses objdump."
+    Tips = "Reads \x escaped bytes from a text file, not a binary file. The default is 32-bit x86, use --arch i386:x86-64 for 64-bit code. The bytes are also saved as a binary file (out.tmp, or --outfile) that other tools such as speakeasy and rizin can open."
+    Usage = "shellconv.py --infile <text file> --outfile shellcode.bin"
+    SampleCommands = @(
+        "shellconv.py --infile shellcode.txt --arch i386:x86-64 --outfile shellcode.bin"
+    )
+    SampleFiles = @()
+    Dependencies = @("msys2")
+    PythonVersion = $PYTHON_DEFAULT
+    Homepage = "https://github.com/hasherezade/shellconv"
+    Vendor = "hasherezade"
+    License = "GPL"
+    LicenseUrl = "https://github.com/hasherezade/shellconv/blob/master/shellconv.py"
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "SQLiteWalker"
+    Category = "Files and apps\Database"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Database\SQLiteWalker.py.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command SQLiteWalker.py"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "`${TOOLS}\bin\SQLiteWalker.py"
+            Expect = "Python"
+        }
+    )
+    FileExtensions = @(".db", ".sqlite", ".sqlite3", ".zip", ".tar")
+    ContextMenuSkipReason = "Graphical tool where the input and output are chosen in the window."
+    Tags = @("sqlite", "database", "forensics", "triage", "gui")
+    Notes = "SQLiteWalker finds all SQLite databases in a folder or an archive and reports their tables, row counts, WAL and SHM files."
+    Tips = "A quick way to find interesting databases in a phone extraction or a collected user profile. Choose an output folder in Desktop\readwrite. The command line options -i, -o and -t do not work in version 1.0.0, so use the graphical interface."
+    Usage = "GUI: run SQLiteWalker.py without options, choose the input and output folders and select Run Scan."
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @()
+    PythonVersion = $PYTHON_DEFAULT
+    Homepage = "https://github.com/stark4n6/SQLiteWalker"
+    Vendor = "stark4n6"
+    License = "MIT"
+    LicenseUrl = "https://github.com/stark4n6/SQLiteWalker/blob/main/LICENSE"
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "CanaryTokenScanner"
+    Category = "Malware Analysis"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Malware Analysis\CanaryTokenScanner.py (find canary tokens and callbacks).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command CanaryTokenScanner.py -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "`${TOOLS}\bin\CanaryTokenScanner.py"
+            Expect = "Python"
+        }
+    )
+    FileExtensions = @(".docx", ".docm", ".xlsx", ".xlsm", ".pptx", ".pdf", ".eml")
+    ContextMenu = @(
+        @{
+            Extension = "directory"
+            Group     = "Scan"
+            Name      = "CanaryTokenScanner (recursive, tokens and callbacks)"
+            Command   = (New-ExplorerCommand 'C:\venv\default\Scripts\python.exe C:\Tools\bin\CanaryTokenScanner.py --no-fail $args[0]')
+        }
+        foreach ($extension in @(".docx", ".docm", ".xlsx", ".xlsm", ".pptx", ".pdf", ".eml")) {
+            @{
+                Extension = $extension
+                Name      = "CanaryTokenScanner (tokens and callbacks)"
+                Command   = (New-ExplorerCommand 'C:\venv\default\Scripts\python.exe C:\Tools\bin\CanaryTokenScanner.py --no-fail $args[0]')
+            }
+        }
+    )
+    Tags = @("malware-analysis", "detection", "static-analysis", "office", "pdf", "cli")
+    Notes = "CanaryTokenScanner finds canary tokens and other addresses that a document contacts when it is opened, without opening the document. It also looks inside archives, mail and embedded files."
+    Tips = "Run it before opening documents from an attacker or a leak on a computer with network access. Use --json for scripts, --quiet-clean to only list files with findings and --callback-domain to add your own domains. The exit code is 1 when something is found, unless --no-fail is used."
+    Usage = "CanaryTokenScanner.py <file or folder>"
+    SampleCommands = @(
+        "CanaryTokenScanner.py document.docx",
+        "CanaryTokenScanner.py --quiet-clean --json evidence"
+    )
+    SampleFiles = @()
+    Dependencies = @()
+    PythonVersion = $PYTHON_DEFAULT
+    Homepage = "https://github.com/0xNslabs/CanaryTokenScanner"
+    Vendor = "0xNslabs"
+    License = "No license stated"
+    LicenseUrl = "https://github.com/0xNslabs/CanaryTokenScanner"
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "defender-dump"
+    Category = "Malware Analysis"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Malware Analysis\defender-dump.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command defender-dump.py -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "`${TOOLS}\bin\defender-dump.py"
+            Expect = "Python"
+        }
+    )
+    FileExtensions = @()
+    ContextMenuSkipReason = "Needs the root of a volume or a Defender Quarantine folder."
+    Tags = @("malware-analysis", "data-recovery", "decryption", "windows", "cli")
+    Notes = "defender-dump lists and extracts files that Microsoft Defender has put in quarantine, from a mounted disk or a collected Quarantine folder."
+    Tips = "Without --dump it only lists the time, detection name and original path. --dump decrypts the files to quarantine.tar in the current folder, so run it in Desktop\readwrite. The files are real malware. maldump supports the quarantine of more antivirus products."
+    Usage = "defender-dump.py <root of mounted volume>, or defender-dump.py -q <Quarantine folder>. Add --dump to extract the files."
+    SampleCommands = @(
+        "defender-dump.py E:\",
+        "defender-dump.py -q Quarantine --dump"
+    )
+    SampleFiles = @()
+    Dependencies = @()
+    PythonVersion = $PYTHON_DEFAULT
+    Homepage = "https://github.com/AlexJ4n6/Defender-Quarantine-Dump"
+    Vendor = "AlexJ4n6"
+    License = "No license stated"
+    LicenseUrl = "https://github.com/AlexJ4n6/Defender-Quarantine-Dump"
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "smtpsmug"
+    Category = "Network"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Network\smtpsmug.py (test mail servers for SMTP smuggling).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command smtpsmug.py -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "`${TOOLS}\bin\smtpsmug.py"
+            Expect = "Python"
+        }
+    )
+    FileExtensions = @()
+    Tags = @("email", "security-testing", "vulnerability", "network", "cli")
+    Notes = "smtpsmug tests if a mail server is vulnerable to SMTP smuggling, where one message is split into two by unusual line endings."
+    Tips = "Sends test messages, so only use it against servers you are allowed to test, and from the network sandbox. Use --list-tests to see the tests and -c to choose one."
+    Usage = "smtpsmug.py -f <sender> -t <recipient> <mail server>"
+    SampleCommands = @(
+        "smtpsmug.py --list-tests",
+        "smtpsmug.py -c lflf -f alice@example.org -t bob@example.org mail.example.org"
+    )
+    SampleFiles = @()
+    Dependencies = @("online")
+    PythonVersion = $PYTHON_DEFAULT
+    Homepage = "https://github.com/hannob/smtpsmug"
+    Vendor = "hannob"
+    License = "0BSD"
+    LicenseUrl = "https://github.com/hannob/smtpsmug/blob/main/LICENSE"
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "sigs.py"
+    Category = "Utilities\Cryptography"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Utilities\Cryptography\sigs.py (hash files).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command sigs.py --help"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "`${TOOLS}\bin\sigs.py"
+            Expect = "Python"
+        }
+    )
+    FileExtensions = @()
+    ContextMenuSkipReason = "The Hash menu for all files covers this."
+    Tags = @("hashing", "file-analysis", "cli")
+    Notes = "sigs.py calculates MD5, SHA1, SHA256, SHA512 and SHA3 hashes of files, and checks files against a list of hashes."
+    Tips = "All common hashes are calculated by default. Use -r for folders, -p for pipe separated output and -c to check a saved list. The SHA512 value is Base64, not hex."
+    Usage = "sigs.py [-r] <files or folders>"
+    SampleCommands = @(
+        "sigs.py sample.exe",
+        "sigs.py -r -p evidence"
+    )
+    SampleFiles = @()
+    Dependencies = @()
+    PythonVersion = $PYTHON_DEFAULT
+    Homepage = "https://github.com/clausing/scripts"
+    Vendor = "Jim Clausing"
+    License = "BSD-3-Clause"
+    LicenseUrl = "https://github.com/clausing/scripts/blob/master/LICENSE"
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "hash-id"
+    Category = "Utilities\Cryptography"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Utilities\Cryptography\hash-id.py (identify hash types).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command hash-id.py"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "`${TOOLS}\bin\hash-id.py"
+            Expect = "Python"
+        }
+    )
+    FileExtensions = @()
+    ContextMenuSkipReason = "Takes a hash as text, not a file."
+    Tags = @("hashing", "password-cracking", "cryptography", "cli")
+    Notes = "hash-id suggests which algorithm a hash was made with, based on its length and characters."
+    Tips = "Interactive: paste one hash at a time and stop with Ctrl+C. The result is a guess, since many algorithms have the same length. name-that-hash knows more algorithms and shows the hashcat and John modes."
+    Usage = "hash-id.py"
+    SampleCommands = @(
+        "hash-id.py"
+    )
+    SampleFiles = @()
+    Dependencies = @()
+    PythonVersion = $PYTHON_DEFAULT
+    Homepage = "https://github.com/blackploit/hash-identifier"
+    Vendor = "Zion3R (blackploit)"
+    License = "GPL-3.0"
+    LicenseUrl = "https://github.com/blackploit/hash-identifier/blob/master/LICENSE"
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "Kanvas"
+    Category = "IR"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\IR\Kanvas (runs dfirws-install -Kanvas).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command dfirws-install.ps1 -Kanvas"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = "dfirws-install.ps1 -Kanvas"
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\venv\Kanvas\kanvas.py"
+            Expect = "Python"
+        }
+    )
+    FileExtensions = @(".xlsx")
+    ContextMenuSkipReason = "Graphical tool where the case file is opened in the window."
+    Tags = @("incident-response", "timeline", "visualization", "mitre-attack", "gui")
+    Notes = "Kanvas is a case management tool for incident response that keeps the case in a spreadsheet and draws timelines and lateral movement from it."
+    Tips = "Installed on demand, and not included in the Basic profile. Start from the included sod.xlsx, since the column names must match, and save the case in Desktop\readwrite. Lookups of IP addresses, domains and hashes need API keys and the network sandbox."
+    Usage = "dfirws-install.ps1 -Kanvas, then start Kanvas from the desktop shortcut."
+    SampleCommands = @()
+    SampleFiles = @()
+    Dependencies = @()
+    PythonVersion = $PYTHON_DEFAULT
+    Homepage = "https://github.com/WithSecureLabs/Kanvas"
+    Vendor = "WithSecureLabs"
+    License = "GPL-3.0"
+    LicenseUrl = "https://github.com/WithSecureLabs/Kanvas/blob/main/LICENSE"
+}
+
 New-CreateToolFiles -ToolDefinitions $TOOL_DEFINITIONS -Source "python"
 
 if ($SUPPLY_CHAIN_SECURITY_AUDIT) {

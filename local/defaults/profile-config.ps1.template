@@ -38,7 +38,7 @@ $DFIRWS_PROFILE = ""
 #
 # Note: Adding "Obsidian" also requires adding the Obsidian plugins:
 #   "obsidian-mitre-attack", "obsidian-dataview", "obsidian-kanban",
-#   "quickadd", "obsidian-calendar-plugin", "Templater",
+#   "quickadd", "obsidian-calendar-plugin", "notebook-navigator", "Templater",
 #   "obsidian-tasks", "obsidian-excalidraw-plugin", "admonitions",
 #   "obsidian-timeline"
 #
