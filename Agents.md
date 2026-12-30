@@ -191,7 +191,8 @@ fails when any merged menu, on-demand menus included, has more than 16 entries.
 **New tools should set `ContextMenu` whenever they can take a file on the
 command line**, with one entry per extension they handle (see
 `docs/tool-inclusion-guidelines.md`, section 8). Context menu commands use
-full paths (the menu's shell does not get the sandbox PATH) and start in
+full paths (programs started directly by Explorer may lack the sandbox PATH; terminal
+verbs reload it with `--reloadEnvironment`) and start in
 `Desktop\readwrite`, where tools that write files put their output. Do not use
 `;` in commands, because Windows Terminal (`wt.exe`) treats it as a command
 separator. Generic menus for all files and folders (Hash, Folder, pwsh,

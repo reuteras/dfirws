@@ -2,6 +2,11 @@
 
 This changelog is for changes affecting the usage of the **dfirws** sandbox. Most updates to installed tools will not be listed here.
 
+## 2026-12-30
+
+- Terminal windows opened from the right-click menu and the shortcuts in the **dfirws** folder have the same `PATH` as other terminal windows, so all tools can be run by name.
+- **findtool** lists the right-click actions when you search for a file extension (`findtool m4a` or `findtool -Extension .m4a`), and accepts `*.m4a`.
+
 ## 2026-12-29
 
 - New tool [whisper.cpp](https://github.com/ggml-org/whisper.cpp) turns speech into text, offline. Right-click an audio or video file and choose Swedish, English or automatic language detection. The transcript is a lead, not evidence, so check it against the recording.

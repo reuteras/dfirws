@@ -6,7 +6,8 @@
     Searches the tool metadata in C:\downloads\dfirws\tools_*.json (name,
     category, tags, notes, tips, usage, file extensions and menus) and prints
     matching tools with a short description, how to run or install them and their
-    right-click menus. Every word must match. Common synonyms are included, for
+    right-click menus. A search for a file extension (evtx, .evtx, *.evtx or
+    -Extension) also lists the right-click actions for it. Every word must match. Common synonyms are included, for
     example "eventlog" also finds "event log" and "evtx", and are listed last.
 
     -Path recognizes a file by its content, name and extension, and warns when they
@@ -105,7 +106,9 @@ function ConvertTo-SearchText {
 
 function ConvertTo-SearchWord {
     # Without the plural s, so that "logs" also finds "log".
+    # Without the * in "*.evtx".
     param([string]$Word)
+    $Word = $Word -replace '^\*(?=\.)', ''
     if ($Word.Length -ge 4 -and $Word -match "[^su]s$") { return $Word.Substring(0, $Word.Length - 1) }
     $Word
 }
@@ -162,6 +165,14 @@ function Get-KeywordRank {
     $rank
 }
 
+function ConvertTo-ExtensionName {
+    # "evtx", ".EVTX" and "*.evtx" are all ".evtx".
+    param([string]$Text)
+    $name = $Text.Trim().ToLowerInvariant() -replace '^\*(?=\.)', ''
+    if ($name -and !$name.StartsWith('.')) { $name = ".$name" }
+    $name
+}
+
 function Find-DfirwsTool {
     # Filters tools on keywords (all must match, see Get-KeywordRank), a tag and a file
     # extension (FileExtensions or ContextMenu). The best keyword matches are first.
@@ -171,10 +182,7 @@ function Find-DfirwsTool {
         [string]$Tag = "",
         [string]$Extension = ""
     )
-    $extensionFilter = $Extension.Trim().ToLower()
-    if ($extensionFilter -ne "" -and -not $extensionFilter.StartsWith(".")) {
-        $extensionFilter = "." + $extensionFilter
-    }
+    $extensionFilter = ConvertTo-ExtensionName $Extension
     $terms = @(Get-SearchTerm $Keyword)
     $results = foreach ($tool in @($Tools)) {
         if ($Tag -ne "" -and -not (@($tool.Tags) | Where-Object { "$_" -eq $Tag.ToLower() })) {
@@ -415,14 +423,17 @@ if ($MyInvocation.InvocationName -ne ".") {
     if (!$ToolsJsonPath) { $ToolsJsonPath = Get-DfirwsMetadataPath }
 
     $tools = @(Get-DfirwsToolEntry -ToolsJsonPath $ToolsJsonPath)
-    if ($evidence) { $tools += Get-DfirwsMenuTool }
+    # A single word can also be an extension: list its right-click actions.
+    $actionExtension = ConvertTo-ExtensionName $(if ($Extension) { $Extension } else { $searchText })
+    $menuTool = Get-DfirwsMenuTool
+    if ($evidence -or $actionExtension -in $menuTool.ContextMenu.Extension) { $tools += $menuTool }
     $matchingTools = @(if ($evidence) {
         $filtered = @($tools)
         if ($searchText -or $Tag) { $filtered = @(Find-DfirwsTool -Tools $tools -Keyword $searchText -Tag $Tag) }
         Find-DfirwsToolForFile -Tools $filtered -Evidence $evidence
     } else {
         Find-DfirwsTool -Tools $tools -Keyword $searchText -Tag $Tag -Extension $Extension |
-            ForEach-Object { [PSCustomObject]@{ Tool = $_; Actions = @() } }
+            ForEach-Object { [PSCustomObject]@{ Tool = $_; Actions = @(Get-DfirwsFileAction -Tool $_ -Extensions $actionExtension) } }
     })
     if ($Json) {
         [ordered]@{

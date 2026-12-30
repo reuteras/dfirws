@@ -18,7 +18,7 @@ Windows Registry Editor Version 5.00
 "MUIVerb"="SHA1"
 
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA1\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Get-FileHash -LiteralPath $args[0] -Algorithm SHA1 | Format-List\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Get-FileHash -LiteralPath $args[0] -Algorithm SHA1 | Format-List\" \"%1\""
 
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\group-Copy_to_clipboard]
 "MUIVerb"="Copy to clipboard"
@@ -28,61 +28,61 @@ Windows Registry Editor Version 5.00
 "MUIVerb"="SHA1"
 
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\group-Copy_to_clipboard\shell\SHA1Copy\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"(Get-FileHash -LiteralPath $args[0] -Algorithm SHA1).Hash | Set-Clipboard -PassThru\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"(Get-FileHash -LiteralPath $args[0] -Algorithm SHA1).Hash | Set-Clipboard -PassThru\" \"%1\""
 
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA256]
 "MUIVerb"="SHA256"
 
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA256\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Get-FileHash -LiteralPath $args[0] -Algorithm SHA256 | Format-List\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Get-FileHash -LiteralPath $args[0] -Algorithm SHA256 | Format-List\" \"%1\""
 
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\group-Copy_to_clipboard\shell\SHA256Copy]
 "MUIVerb"="SHA256"
 
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\group-Copy_to_clipboard\shell\SHA256Copy\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"(Get-FileHash -LiteralPath $args[0] -Algorithm SHA256).Hash | Set-Clipboard -PassThru\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"(Get-FileHash -LiteralPath $args[0] -Algorithm SHA256).Hash | Set-Clipboard -PassThru\" \"%1\""
 
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA384]
 "MUIVerb"="SHA384"
 
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA384\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Get-FileHash -LiteralPath $args[0] -Algorithm SHA384 | Format-List\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Get-FileHash -LiteralPath $args[0] -Algorithm SHA384 | Format-List\" \"%1\""
 
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA512]
 "MUIVerb"="SHA512"
 
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\SHA512\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Get-FileHash -LiteralPath $args[0] -Algorithm SHA512 | Format-List\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Get-FileHash -LiteralPath $args[0] -Algorithm SHA512 | Format-List\" \"%1\""
 
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\MD5]
 "MUIVerb"="MD5"
 
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\MD5\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Get-FileHash -LiteralPath $args[0] -Algorithm MD5 | Format-List\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Get-FileHash -LiteralPath $args[0] -Algorithm MD5 | Format-List\" \"%1\""
 
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\group-Copy_to_clipboard\shell\MD5Copy]
 "MUIVerb"="MD5"
 
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\group-Copy_to_clipboard\shell\MD5Copy\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"(Get-FileHash -LiteralPath $args[0] -Algorithm MD5).Hash | Set-Clipboard -PassThru\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"(Get-FileHash -LiteralPath $args[0] -Algorithm MD5).Hash | Set-Clipboard -PassThru\" \"%1\""
 
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\All]
 "MUIVerb"="Calculate all hashes"
 
 [HKEY_CLASSES_ROOT\*\shell\hash\shell\All\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"& { param($path) 'MD5','SHA1','SHA256','SHA384','SHA512' | ForEach-Object { Get-FileHash -LiteralPath $path -Algorithm $_ } } $args[0] | Format-List\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"& { param($path) 'MD5','SHA1','SHA256','SHA384','SHA512' | ForEach-Object { Get-FileHash -LiteralPath $path -Algorithm $_ } } $args[0] | Format-List\" \"%1\""
 
 [HKEY_CLASSES_ROOT\Directory\shell\pwsh]
 "MUIVerb"="dfirws - pwsh in selected folder"
 
 [HKEY_CLASSES_ROOT\Directory\shell\pwsh\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory \"%1\""
 
 [HKEY_CLASSES_ROOT\Directory\Background\shell\pwsh]
 "MUIVerb"="dfirws - pwsh here"
 
 [HKEY_CLASSES_ROOT\Directory\Background\shell\pwsh\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory \"%V\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory \"%V\""
 
 [HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Hashes_and_duplicates]
 "MUIVerb"="dfirws - Folder: Hashes and duplicates"
@@ -93,7 +93,7 @@ Windows Registry Editor Version 5.00
 "MUIVerb"="SHA256 all files (CSV to readwrite)"
 
 [HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Hashes_and_duplicates\shell\sha256\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 sha256 \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 sha256 \"%1\""
 
 [HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Inventory]
 "MUIVerb"="dfirws - Folder: Inventory"
@@ -104,37 +104,37 @@ Windows Registry Editor Version 5.00
 "MUIVerb"="Triage folder (reports to readwrite)"
 
 [HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Inventory\shell\triage\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 triage \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 triage \"%1\""
 
 [HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Inventory\shell\inventory]
 "MUIVerb"="Recursive file inventory (CSV to readwrite)"
 
 [HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Inventory\shell\inventory\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 inventory \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 inventory \"%1\""
 
 [HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Hashes_and_duplicates\shell\duplicates]
 "MUIVerb"="Duplicate files by SHA256 (CSV to readwrite)"
 
 [HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Hashes_and_duplicates\shell\duplicates\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 duplicates \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 duplicates \"%1\""
 
 [HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Inventory\shell\extensions]
 "MUIVerb"="File extension counts and sizes (CSV to readwrite)"
 
 [HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Inventory\shell\extensions\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 extensions \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 extensions \"%1\""
 
 [HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Inventory\shell\empty]
 "MUIVerb"="Empty files and directories (CSV to readwrite)"
 
 [HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Inventory\shell\empty\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 empty \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 empty \"%1\""
 
 [HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Inventory\shell\tree]
 "MUIVerb"="Directory tree (text to readwrite)"
 
 [HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_Inventory\shell\tree\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 tree \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -File C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-FolderReport.ps1 tree \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Windows_metadata]
 "MUIVerb"="dfirws - all files: Windows metadata"
@@ -145,31 +145,31 @@ Windows Registry Editor Version 5.00
 "MUIVerb"="Timestamps (local and UTC)"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Windows_metadata\shell\Times\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Times $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Times $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Windows_metadata\shell\Streams]
 "MUIVerb"="Alternate data streams"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Windows_metadata\shell\Streams\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Streams $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Streams $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Windows_metadata\shell\Zone]
 "MUIVerb"="Mark of the Web"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Windows_metadata\shell\Zone\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Zone $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Zone $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Windows_metadata\shell\Permissions]
 "MUIVerb"="Owner and permissions"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Windows_metadata\shell\Permissions\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Permissions $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Permissions $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Windows_metadata\shell\Signature]
 "MUIVerb"="Authenticode signature"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Windows_metadata\shell\Signature\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Signature $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Signature $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_View]
 "MUIVerb"="dfirws - all files: View"
@@ -180,13 +180,13 @@ Windows Registry Editor Version 5.00
 "MUIVerb"="Hex preview (first 256 bytes)"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_View\shell\Hex\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Hex $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Hex $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_View\shell\Base64]
 "MUIVerb"="Base64 (up to 1 MiB)"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_View\shell\Base64\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Base64 $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 Base64 $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Copy]
 "MUIVerb"="dfirws - all files: Copy"
@@ -197,13 +197,13 @@ Windows Registry Editor Version 5.00
 "MUIVerb"="Filename"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Copy\shell\CopyName\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Set-Clipboard -Value ([IO.Path]::GetFileName($args[0])) -PassThru\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Set-Clipboard -Value ([IO.Path]::GetFileName($args[0])) -PassThru\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Copy\shell\CopyPath]
 "MUIVerb"="Full path"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_all_Copy\shell\CopyPath\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Set-Clipboard -Value $args[0] -PassThru\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"Set-Clipboard -Value $args[0] -PassThru\" \"%1\""
 
 [HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_File_types_and_metadata]
 "MUIVerb"="dfirws - Folder: File types and metadata"
@@ -214,7 +214,7 @@ Windows Registry Editor Version 5.00
 "MUIVerb"="Alternate streams (recursive CSV)"
 
 [HKEY_CLASSES_ROOT\Directory\shell\dfirws_folder_File_types_and_metadata\shell\StreamReport\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 StreamReport $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Show-FileInspection.ps1 StreamReport $args[0]\" \"%1\""
 
 ;
 ; Indicators (IPs, domains, URLs, email addresses, hashes) in text files.
@@ -234,13 +234,13 @@ Windows Registry Editor Version 5.00
 "MUIVerb"="Extract IPs, domains, URLs and hashes (CSV to readwrite)"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.csv\shell\dfirws\shell\group-Indicators\shell\Extract\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.csv\shell\dfirws\shell\group-Indicators\shell\Enrich]
 "MUIVerb"="Extract and enrich offline (GeoIP, IP lists, IOC sets)"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.csv\shell\dfirws\shell\group-Indicators\shell\Enrich\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.log\shell\dfirws]
 "MUIVerb"="dfirws - LOG"
@@ -255,13 +255,13 @@ Windows Registry Editor Version 5.00
 "MUIVerb"="Extract IPs, domains, URLs and hashes (CSV to readwrite)"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.log\shell\dfirws\shell\group-Indicators\shell\Extract\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.log\shell\dfirws\shell\group-Indicators\shell\Enrich]
 "MUIVerb"="Extract and enrich offline (GeoIP, IP lists, IOC sets)"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.log\shell\dfirws\shell\group-Indicators\shell\Enrich\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.txt\shell\dfirws]
 "MUIVerb"="dfirws - TXT"
@@ -276,13 +276,13 @@ Windows Registry Editor Version 5.00
 "MUIVerb"="Extract IPs, domains, URLs and hashes (CSV to readwrite)"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.txt\shell\dfirws\shell\group-Indicators\shell\Extract\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.txt\shell\dfirws\shell\group-Indicators\shell\Enrich]
 "MUIVerb"="Extract and enrich offline (GeoIP, IP lists, IOC sets)"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.txt\shell\dfirws\shell\group-Indicators\shell\Enrich\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
 
 ;
 ; Investigate: recognize a file or folder and suggest tools. Does not run, open or
@@ -294,14 +294,14 @@ Windows Registry Editor Version 5.00
 "Position"="Top"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\*\shell\dfirws_investigate\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Invoke-Investigation.ps1 $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Invoke-Investigation.ps1 $args[0]\" \"%1\""
 
 [HKEY_CLASSES_ROOT\Directory\shell\dfirws_investigate]
 "MUIVerb"="dfirws - Investigate"
 "Position"="Top"
 
 [HKEY_CLASSES_ROOT\Directory\shell\dfirws_investigate\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Invoke-Investigation.ps1 $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Invoke-Investigation.ps1 $args[0]\" \"%1\""
 
 ;
 ; Indicators in scripts, web pages and registry exports (text files)
@@ -320,13 +320,13 @@ Windows Registry Editor Version 5.00
 "MUIVerb"="Extract IPs, domains, URLs and hashes (CSV to readwrite)"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.bat\shell\dfirws\shell\group-Indicators\shell\Extract\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.bat\shell\dfirws\shell\group-Indicators\shell\Enrich]
 "MUIVerb"="Extract and enrich offline (GeoIP, IP lists, IOC sets)"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.bat\shell\dfirws\shell\group-Indicators\shell\Enrich\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.hta\shell\dfirws]
 "MUIVerb"="dfirws - HTA"
@@ -341,13 +341,13 @@ Windows Registry Editor Version 5.00
 "MUIVerb"="Extract IPs, domains, URLs and hashes (CSV to readwrite)"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.hta\shell\dfirws\shell\group-Indicators\shell\Extract\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.hta\shell\dfirws\shell\group-Indicators\shell\Enrich]
 "MUIVerb"="Extract and enrich offline (GeoIP, IP lists, IOC sets)"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.hta\shell\dfirws\shell\group-Indicators\shell\Enrich\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.html\shell\dfirws]
 "MUIVerb"="dfirws - HTML"
@@ -362,13 +362,13 @@ Windows Registry Editor Version 5.00
 "MUIVerb"="Extract IPs, domains, URLs and hashes (CSV to readwrite)"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.html\shell\dfirws\shell\group-Indicators\shell\Extract\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.html\shell\dfirws\shell\group-Indicators\shell\Enrich]
 "MUIVerb"="Extract and enrich offline (GeoIP, IP lists, IOC sets)"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.html\shell\dfirws\shell\group-Indicators\shell\Enrich\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.ps1\shell\dfirws]
 "MUIVerb"="dfirws - PS1"
@@ -383,13 +383,13 @@ Windows Registry Editor Version 5.00
 "MUIVerb"="Extract IPs, domains, URLs and hashes (CSV to readwrite)"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.ps1\shell\dfirws\shell\group-Indicators\shell\Extract\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.ps1\shell\dfirws\shell\group-Indicators\shell\Enrich]
 "MUIVerb"="Extract and enrich offline (GeoIP, IP lists, IOC sets)"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.ps1\shell\dfirws\shell\group-Indicators\shell\Enrich\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.reg\shell\dfirws]
 "MUIVerb"="dfirws - REG"
@@ -404,13 +404,13 @@ Windows Registry Editor Version 5.00
 "MUIVerb"="Extract IPs, domains, URLs and hashes (CSV to readwrite)"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.reg\shell\dfirws\shell\group-Indicators\shell\Extract\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.reg\shell\dfirws\shell\group-Indicators\shell\Enrich]
 "MUIVerb"="Extract and enrich offline (GeoIP, IP lists, IOC sets)"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.reg\shell\dfirws\shell\group-Indicators\shell\Enrich\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.vbs\shell\dfirws]
 "MUIVerb"="dfirws - VBS"
@@ -425,13 +425,13 @@ Windows Registry Editor Version 5.00
 "MUIVerb"="Extract IPs, domains, URLs and hashes (CSV to readwrite)"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.vbs\shell\dfirws\shell\group-Indicators\shell\Extract\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.vbs\shell\dfirws\shell\group-Indicators\shell\Enrich]
 "MUIVerb"="Extract and enrich offline (GeoIP, IP lists, IOC sets)"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.vbs\shell\dfirws\shell\group-Indicators\shell\Enrich\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
 
 ;
 ; Property lists (macOS and iOS)
@@ -446,4 +446,4 @@ Windows Registry Editor Version 5.00
 "MUIVerb"="Display as JSON"
 
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.plist\shell\dfirws\shell\Plist\command]
-@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\venv\\default\\Scripts\\python.exe C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\plist2json.py $args[0]\" \"%1\""
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\venv\\default\\Scripts\\python.exe C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\plist2json.py $args[0]\" \"%1\""

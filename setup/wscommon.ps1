@@ -900,7 +900,7 @@ function Install-ForensicTimeliner {
         $TERMINAL_INSTALL_DIR = ((Get-ChildItem "$env:ProgramFiles\Windows Terminal").Name | Select-String "terminal" | Select-Object -Last 1)
         $TERMINAL_INSTALL_LOCATION = "$env:ProgramFiles\Windows Terminal\$TERMINAL_INSTALL_DIR"
         $CLI_TOOL = "${TERMINAL_INSTALL_LOCATION}\wt.exe"
-        $CLI_TOOL_ARGS = "-w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit"
+        $CLI_TOOL_ARGS = "-w 0 new-tab --reloadEnvironment C:\Program Files\PowerShell\7\pwsh.exe -NoExit"
 
         & $SEVENZIP x -aoa "${SETUP_PATH}\ForensicTimeliner.zip" -o"${env:ProgramFiles}\ForensicTimeliner" | Out-Null
         Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\IR\Forensic Timeliner (runs dfirws-install -ForensicTimeliner).lnk"
