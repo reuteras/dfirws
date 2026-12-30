@@ -2,6 +2,6 @@
 
 | Tool | Source | Description | Tags | File Extensions | Profiles |
 | --- | --- | --- | --- | --- | --- |
-| [PowerDecode](powerdecode.md) | Git | PowerDecode is a PowerShell-based tool that allows to deobfuscate PowerShell scripts obfuscated across multiple layers. The tool performs code dynamic analysis, extracting malware hosting URLs and checking http response.It can also detect if the malware attempts to inject shellcode into memory. | powershell, deobfuscation, malware-analysis |  |  |
+| [PowerDecode](powerdecode.md) | Git | PowerDecode is a PowerShell-based tool that allows to deobfuscate PowerShell scripts obfuscated across multiple layers. The tool performs code dynamic analysis, extracting malware hosting URLs and checking http response.It can also detect if the malware attempts to inject shellcode into memory. | powershell, deobfuscation, malware-analysis | `.ps1` |  |
 | [PowerShell](powershell.md) | GitHub Release | PowerShell is a task automation and configuration management framework from Microsoft. | scripting, shell, automation | `.ps1`, `.psm1`, `.psd1` |  |
-| [deobshell](deobshell.md) | Git | Powershell script deobfuscation using AST in Python. | powershell, deobfuscation, malware-analysis |  |  |
+| [deobshell](deobshell.md) | Git | Powershell script deobfuscation using AST in Python. | powershell, deobfuscation, malware-analysis | `.ps1` |  |

@@ -16,6 +16,8 @@
 
 **Tags:** sigma, detection, sqlite, library
 
+**Python:** 3.11
+
 pySigma backend that converts Sigma rules to SQLite queries.
 
 ## Tips

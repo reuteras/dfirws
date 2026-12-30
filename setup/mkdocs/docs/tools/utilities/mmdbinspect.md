@@ -23,3 +23,6 @@ Looks up IPs in the MaxMind databases from the enrichment data set and prints JS
 
 ## Usage
 mmdbinspect -db C:\enrichment\maxmind\GeoLite2-City.mmdb 8.8.8.8
+
+## Sample Commands
+- `mmdbinspect -db C:\enrichment\maxmind\GeoLite2-City.mmdb 8.8.8.8`

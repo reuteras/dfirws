@@ -19,13 +19,10 @@
 Volatility Workbench is a GUI for the Volatility memory analysis framework.
 
 ## Tips
-Volatility Workbench 2.1 is installed in .\mount\Tools\VolatilityWorkbench2.
+Volatility Workbench 2.1 is installed in C:\Tools\VolatilityWorkbench2.
 
 ## Usage
 Use Volatility Workbench to manage memory images and run Volatility plugins.
 
 ## Sample Commands
 - `VolatilityWorkbench.exe`
-
-## Sample Files
-- N/A

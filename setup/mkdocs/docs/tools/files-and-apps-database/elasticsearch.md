@@ -14,6 +14,8 @@
 
 **Tags:** database, log-analysis, search, siem, library
 
+**Python:** 3.11
+
 Official Python client for Elasticsearch.
 
 ## Tips

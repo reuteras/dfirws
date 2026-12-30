@@ -16,6 +16,8 @@
 
 **Tags:** android, packer-detection, malware-analysis
 
+**Python:** 3.11
+
 APKiD identifies the compiler, packer, protector and obfuscator used to build an Android APK or DEX file - PEiD for Android.
 
 ## Tips
@@ -28,3 +30,9 @@ apkid sample.apk
 - `apkid sample.apk`
 - `apkid -j sample.apk`
 - `apkid -r C:\Users\WDAGUtilityAccount\Desktop\readwrite\apks`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| APKiD (identify application) | `.apk`, `.dex` |

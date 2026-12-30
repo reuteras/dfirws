@@ -23,3 +23,9 @@ Exeinfo PE identifies packers, compilers, protectors and .NET obfuscators and su
 
 ## Usage
 GUI: start Exeinfo PE from the desktop shortcut and open an executable.
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Binary analysis → ExeinfoPE | all files |

@@ -24,5 +24,8 @@ Extracts files, images, credentials, sessions and host details from PCAPs passiv
 ## Usage
 GUI: start from the desktop shortcut and open a PCAP file.
 
-## Sample Files
-- N/A
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| NetworkMiner | `.pcap` |

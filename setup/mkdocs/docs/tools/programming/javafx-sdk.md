@@ -19,13 +19,7 @@
 JavaFX SDK provides UI libraries for Java applications.
 
 ## Tips
-JavaFX SDK is installed in .\mount\Tools\javafx-sdk.
+JavaFX SDK is installed in C:\Tools\javafx-sdk.
 
 ## Usage
 Use JavaFX SDK with Java development.
-
-## Sample Commands
-- `N/A`
-
-## Sample Files
-- N/A

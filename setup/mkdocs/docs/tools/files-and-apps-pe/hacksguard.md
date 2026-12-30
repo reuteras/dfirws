@@ -27,3 +27,9 @@ hacksguard sample.exe
 ## Sample Commands
 - `hacksguard sample.exe`
 - `hacksguard --json report.json sample.exe`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Open in → hacksguard (overview in terminal) | `.exe`, `.dll`, `.sys`, `.elf`, `.so`, `.dylib` |

@@ -14,6 +14,8 @@
 
 **Tags:** reverse-engineering, library
 
+**Python:** 3.11
+
 Python bindings for the Keystone assembler engine, which assembles code for x86, ARM, MIPS and other architectures.
 
 ## Tips

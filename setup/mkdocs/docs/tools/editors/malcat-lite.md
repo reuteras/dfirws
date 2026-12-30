@@ -27,5 +27,8 @@ Malcat is a malware analysis and reverse engineering tool that provides various 
 ## Sample Commands
 - `malcat.exe sample.exe`
 
-## Sample Files
-- N/A
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Open in → Malcat | `.exe`, `.dll`, `.elf`, `.bin`, `.sys` |

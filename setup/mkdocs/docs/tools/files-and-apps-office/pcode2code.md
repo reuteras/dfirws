@@ -16,6 +16,8 @@
 
 **Tags:** office, vba, decompiler
 
+**Python:** 3.11
+
 A vba p-code decompiler based on pcodedmp
 
 ## Tips
@@ -23,3 +25,13 @@ Decompiles VBA p-code, recovering macros whose source was stomped (VBA stomping)
 
 ## Usage
 pcode2code <file.doc>
+
+## Sample Commands
+- `pcode2code document.doc`
+- `pcode2code document.doc -o macro.vba`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| pcode2code (inspect VBA p-code) | `.doc`, `.xls`, `.ppt` |

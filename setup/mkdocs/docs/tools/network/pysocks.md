@@ -14,6 +14,8 @@
 
 **Tags:** network, library
 
+**Python:** 3.11
+
 Python SOCKS proxy client library, used as a library by other tools.
 
 ## Tips

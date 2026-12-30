@@ -23,3 +23,7 @@ Parses Linux auth, secure, syslog, journal and other logs into CSV and shows a m
 
 ## Usage
 .\MasterParser.ps1 -o Menu (run from C:\git\MasterParser)
+
+## Sample Commands
+- `cd C:\git\MasterParser; .\MasterParser.ps1 -o Menu`
+- `cd C:\git\MasterParser; .\MasterParser.ps1 -o Start`

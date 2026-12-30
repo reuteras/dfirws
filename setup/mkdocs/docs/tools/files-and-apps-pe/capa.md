@@ -23,3 +23,14 @@ Identifies capabilities mapped to ATT&CK and MBC in PE, ELF, .NET, shellcode and
 
 ## Usage
 capa.exe <file>
+
+## Sample Commands
+- `capa.exe sample.exe`
+- `capa.exe -v sample.exe`
+- `capa.exe -j sample.exe > capa.json`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Binary analysis → capa | all files |

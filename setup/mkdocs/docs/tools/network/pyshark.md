@@ -16,6 +16,8 @@
 
 **Tags:** network-analysis, pcap, protocol-analysis, library
 
+**Python:** 3.11
+
 Python wrapper for tshark that parses packets with the Wireshark dissectors. It needs Wireshark, installed with dfirws-install.ps1 -Wireshark.
 
 ## Tips

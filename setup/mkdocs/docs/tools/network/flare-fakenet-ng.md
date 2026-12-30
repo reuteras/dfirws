@@ -23,3 +23,7 @@ Simulates DNS, HTTP, SMTP and other services so malware detonated in the sandbox
 
 ## Usage
 fakenet.exe
+
+## Sample Commands
+- `fakenet.exe`
+- `fakenet.exe -l fakenet.log`

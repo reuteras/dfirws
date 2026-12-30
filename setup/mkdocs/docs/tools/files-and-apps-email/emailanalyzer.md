@@ -23,3 +23,12 @@ Extracts headers, links, attachments and hashes from EML files and can write an 
 
 ## Usage
 python C:\git\EmailAnalyzer\email-analyzer.py -f <file.eml> -H -d -l -a
+
+## Sample Commands
+- `python C:\git\EmailAnalyzer\email-analyzer.py -f mail.eml -H -d -l -a`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| EmailAnalyzer (headers, links and attachments) | `.eml` |

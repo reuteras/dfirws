@@ -11,14 +11,14 @@
 | [Ghidra GhidrAssistMCP](ghidra-ghidrassistmcp.md) | GitHub Release | Ghidra extension implementing MCP server for AI-assisted reverse engineering. Enable in Ghidra via File > Configure > Configure Plugins. Server runs on localhost:8080 by default. | reverse-engineering, mcp, ai, plugins | `.exe`, `.dll`, `.elf`, `.bin`, `.so` |  |
 | [Ghidra GolangAnalyzerExtension](ghidra-golanganalyzerextension.md) | GitHub Release | GoLang extension for Ghidra. | reverse-engineering, golang | `.exe`, `.elf` |  |
 | [IDR](idr.md) | Git | Interactive Delphi Reconstructor | reverse-engineering, decompiler |  |  |
-| [ILSpy](ilspy.md) | GitHub Release | ILSpy is a .NET assembly browser and decompiler. | dotnet, decompiler, reverse-engineering | `.exe`, `.dll` |  |
+| [ILSpy](ilspy.md) | GitHub Release | ILSpy is a .NET assembly browser and decompiler. | dotnet, decompiler, reverse-engineering | `.exe`, `.dll`, `.scr`, `.com` |  |
 | [Iaito](iaito.md) | GitHub Release | iaito is the official graphical interface for radare2, a libre reverse engineering framework. | reverse-engineering, disassembler, gui | `.exe`, `.dll`, `.elf`, `.bin`, `.so` |  |
 | [NetExt](netext.md) | GitHub Release | WinDbg extension for data mining managed heap. It also includes commands to list http request, wcf services, WIF tokens among others | debugging, memory-forensics, dotnet, plugins | `.dmp` |  |
 | [Radare2](radare2.md) | GitHub Release | UNIX-like reverse engineering framework and command-line toolset | reverse-engineering, disassembler, debugging | `.exe`, `.dll`, `.elf`, `.bin`, `.so`, `.mach-o` |  |
-| [WinDbg](windbg.md) | Winget | WinDbg is a powerful debugger from Microsoft that can be used for analyzing crash dumps, debugging applications, and performing memory forensics. It is commonly used in incident response and malware analysis to investigate system crashes and analyze the behavior of malicious software. | debugging, memory-forensics, windows | `.dmp`, `.exe`, `.dll`, `.sys` |  |
+| [WinDbg](windbg.md) | Winget | WinDbg is a powerful debugger from Microsoft that can be used for analyzing crash dumps, debugging applications, and performing memory forensics. It is commonly used in incident response and malware analysis to investigate system crashes and analyze the behavior of malicious software. | debugging, memory-forensics, windows | `.dmp`, `.mdmp`, `.hdmp`, `.exe`, `.dll`, `.sys` |  |
 | [cutter-jupyter](cutter-jupyter.md) | Git | Jupyter Plugin for Cutter. | reverse-engineering, plugins |  |  |
 | [cutterref](cutterref.md) | Git | Cutter Instruction Reference Plugin | reverse-engineering, documentation, plugins |  |  |
-| [dnSpy](dnspy.md) | GitHub Release | dnSpy is a .NET debugger and decompiler. It can be used to analyze and debug .NET applications, including malware. | dotnet, debugging, reverse-engineering | `.exe`, `.dll` |  |
+| [dnSpy](dnspy.md) | GitHub Release | dnSpy is a .NET debugger and decompiler. It can be used to analyze and debug .NET applications, including malware. | dotnet, debugging, reverse-engineering | `.exe`, `.dll`, `.scr`, `.com` |  |
 | [frida-tools](frida-tools.md) | Python | Frida CLI tools. | reverse-engineering, dynamic-analysis | `.exe`, `.apk`, `.ipa` |  |
 | [ghidrecomp](ghidrecomp.md) | Python | Python Command-Line Ghidra Decomplier. | reverse-engineering, decompiler | `.exe`, `.dll`, `.elf` |  |
 | [ghidriff](ghidriff.md) | Python | Ghidra Binary Diffing Engine. | reverse-engineering, binary-diffing | `.exe`, `.dll`, `.elf` |  |

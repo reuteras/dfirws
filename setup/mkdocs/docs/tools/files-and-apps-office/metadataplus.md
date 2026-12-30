@@ -22,4 +22,7 @@ A tool to use novel locations to extract metadata from Office documents.
 Extracts metadata from Office documents from places normal tools miss (embedded objects, revisions, template references). Compare with exiftool output.
 
 ## Usage
-MetadataPlus.exe -f <document>
+MetadataPlus.exe -i=<folder with documents>
+
+## Sample Commands
+- `MetadataPlus.exe -i=C:\case\documents`

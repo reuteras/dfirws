@@ -16,6 +16,8 @@
 
 **Tags:** python, json
 
+**Python:** 3.13
+
 Flatten JSON objects
 
 ## Tips

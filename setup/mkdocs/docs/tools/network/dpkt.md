@@ -16,6 +16,8 @@
 
 **Tags:** network-analysis, pcap, protocol-analysis, library
 
+**Python:** 3.11
+
 Fast and simple Python library for creating and parsing network packets and pcap files.
 
 ## Tips

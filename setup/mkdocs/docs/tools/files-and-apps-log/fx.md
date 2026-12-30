@@ -23,3 +23,13 @@ Interactive JSON viewer: use the arrow keys to expand, / to search and JavaScrip
 
 ## Usage
 fx file.json
+
+## Sample Commands
+- `fx file.json`
+- `fx file.json .field`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| fx (interactive JSON viewer) | `.json` |

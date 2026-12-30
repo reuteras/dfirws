@@ -16,6 +16,8 @@
 
 **Tags:** json, data-processing, library
 
+**Python:** 3.11
+
 Fast Python JSON library, used as a library by other tools.
 
 ## Tips

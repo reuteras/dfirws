@@ -16,6 +16,8 @@
 
 **Tags:** text-editor, code-editor, powershell
 
+**Install in the sandbox:** `dfirws-install.ps1 -VSCode`
+
 Visual Studio Code is a source-code editor.
 
 ## Tips
@@ -27,6 +29,3 @@ Visual Studio Code is a source-code editor made by Microsoft for Windows, Linux 
 ## Sample Commands
 - `code .`
 - `code --install-extension ms-vscode.cpptools`
-
-## Sample Files
-- N/A

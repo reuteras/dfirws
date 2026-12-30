@@ -16,6 +16,8 @@
 
 **Tags:** linux, log-analysis, monitoring
 
+**Install in the sandbox:** `dfirws-install.ps1 -Stratoshark`
+
 Stratoshark is a sibling of Wireshark from the Wireshark Foundation for system call and log analysis. It reads system call captures made with sysdig or Falco and logs such as AWS CloudTrail, and shows them with the Wireshark interface and display filters.
 
 ## Tips
@@ -23,3 +25,9 @@ Install on demand. Open .scap captures from sysdig or Falco on Linux hosts and f
 
 ## Usage
 dfirws-install.ps1 -Stratoshark
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Stratoshark (after `dfirws-install.ps1 -Stratoshark`) | `.scap` |

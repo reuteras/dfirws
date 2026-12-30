@@ -16,6 +16,8 @@
 
 **Tags:** forensics, incident-response, data-extraction
 
+**Python:** 3.11
+
 Dissect is Fox-IT's digital forensics and incident response framework for accessing and analysing artifacts from many disk, file system and file formats.
 
 ## Tips
@@ -23,3 +25,9 @@ The Dissect framework: target-query runs plugins against images (E01, VMDK, VHDX
 
 ## Usage
 target-query -f users <image>
+
+## Sample Commands
+- `target-info image.E01`
+- `target-fs image.E01 ls /`
+- `target-dump -f mft image.E01 -o output`
+- `rdump records.rec --csv`

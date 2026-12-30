@@ -16,6 +16,8 @@
 
 **Tags:** reverse-engineering, scripting, library
 
+**Python:** 3.11
+
 rzpipe scripts the rizin reverse engineering framework from Python.
 
 ## Tips

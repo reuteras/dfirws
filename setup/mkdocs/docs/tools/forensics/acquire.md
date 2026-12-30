@@ -16,6 +16,8 @@
 
 **Tags:** forensics, incident-response, acquisition, disk-forensics
 
+**Python:** 3.11
+
 acquire from Fox-IT collects forensic artifacts from disk images or a live system into a lightweight container for later analysis with dissect.
 
 ## Tips
@@ -23,3 +25,7 @@ Dissect's collector: 'acquire -p full' collects artifacts from a live host or 'a
 
 ## Usage
 acquire --help
+
+## Sample Commands
+- `acquire --help`
+- `acquire E:\image.E01 -p full -o C:\Users\WDAGUtilityAccount\Desktop\readwrite`

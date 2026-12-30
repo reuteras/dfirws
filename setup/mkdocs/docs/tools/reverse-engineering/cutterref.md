@@ -14,6 +14,8 @@
 
 **Tags:** reverse-engineering, documentation, plugins
 
+**Needs:** Cutter
+
 Cutter Instruction Reference Plugin
 
 ## Tips

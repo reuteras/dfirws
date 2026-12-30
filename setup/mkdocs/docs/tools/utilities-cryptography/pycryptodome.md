@@ -14,6 +14,8 @@
 
 **Tags:** encryption, cryptography, library
 
+**Python:** 3.11
+
 Self-contained Python cryptography library with ciphers, hashes and public key algorithms, often used to decrypt malware configurations.
 
 ## Tips

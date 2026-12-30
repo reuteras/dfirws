@@ -16,6 +16,8 @@
 
 **Tags:** network-analysis, pcap
 
+**Install in the sandbox:** `dfirws-install.ps1 -Zui`
+
 Zui is a tool for analyzing network traffic. It can read pcap and zng files and provides a powerful query language for analyzing the data.
 
 ## Tips

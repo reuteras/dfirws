@@ -19,7 +19,7 @@
 DensityScout calculates file entropy and density.
 
 ## Tips
-DensityScout is installed in .\mount\Tools\bin.
+DensityScout is installed in C:\Tools\bin.
 
 ## Usage
 Use DensityScout to compute entropy-like metrics on files.
@@ -27,5 +27,8 @@ Use DensityScout to compute entropy-like metrics on files.
 ## Sample Commands
 - `densityscout -h`
 
-## Sample Files
-- N/A
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Scan → DensityScout (recursive density report) | folders |

@@ -16,6 +16,8 @@
 
 **Tags:** office, data-extraction, library
 
+**Python:** 3.11
+
 Python library for creating, reading and updating Word .docx files.
 
 ## Tips

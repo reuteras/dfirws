@@ -16,6 +16,8 @@
 
 **Tags:** registry, windows, forensics, library
 
+**Python:** 3.11
+
 python-registry gives read access to Windows registry hive files from Python.
 
 ## Tips

@@ -23,3 +23,14 @@ Use yr compile to validate rules and save a compiled ruleset. Use yr scan for ma
 
 ## Usage
 yr scan rules.yar <file or dir>
+
+## Sample Commands
+- `yr.exe scan rules.yar sample.exe`
+- `yr.exe scan -r rules.yar C:\case`
+- `yr.exe check rules.yar`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| YARA-X (validate and compile) | `.yar`, `.yara` |

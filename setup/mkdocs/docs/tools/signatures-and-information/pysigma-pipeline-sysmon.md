@@ -16,6 +16,8 @@
 
 **Tags:** sigma, detection, event-log, windows, library
 
+**Python:** 3.11
+
 pySigma processing pipeline that maps generic Sigma rules to Sysmon event IDs and fields.
 
 ## Tips

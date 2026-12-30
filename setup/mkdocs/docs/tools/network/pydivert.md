@@ -16,6 +16,8 @@
 
 **Tags:** network, pcap, library
 
+**Python:** 3.11
+
 Python bindings for WinDivert for capturing, filtering, modifying and injecting network packets on Windows.
 
 ## Tips

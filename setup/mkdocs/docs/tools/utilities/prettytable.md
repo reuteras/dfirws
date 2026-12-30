@@ -14,6 +14,8 @@
 
 **Tags:** data-processing, library
 
+**Python:** 3.11
+
 Python library for printing data as ASCII tables.
 
 ## Tips

@@ -20,4 +20,7 @@ dotnetfile is a Common Language Runtime (CLR) header parser library for Windows 
 Dumps CLR header metadata, streams and metadata tables from .NET assemblies without loading them. Use it to compare against dnSpy or ILSpy when a file refuses to decompile.
 
 ## Usage
-python C:\git\dotnetfile\dotnetfile_dump.py <assembly.exe>
+python C:\git\dotnetfile\tools\dotnetfile_dump.py -f <assembly.exe>
+
+## Sample Commands
+- `python C:\git\dotnetfile\tools\dotnetfile_dump.py -f sample.exe`

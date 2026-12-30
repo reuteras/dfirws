@@ -12,7 +12,7 @@
 
 **Profiles:** Full, Basic
 
-**File Extensions:** `.exe`, `.dll`, `.bin`
+**File Extensions:** `.exe`, `.dll`, `.bin`, `.scr`, `.ocx`, `.cpl`, `.com`
 
 **Tags:** malware-analysis, string-extraction, deobfuscation
 
@@ -23,3 +23,14 @@ Extracts static, stack, tight and decoded strings from malware. Use --only decod
 
 ## Usage
 floss.exe <file>
+
+## Sample Commands
+- `floss.exe sample.exe`
+- `floss.exe --no static -- sample.exe`
+- `floss.exe -j sample.exe > floss.json`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Extract → FLOSS (strings, saved to readwrite) | `.exe`, `.scr`, `.ocx`, `.cpl`, `.com`, `.dll` |

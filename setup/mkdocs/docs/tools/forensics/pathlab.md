@@ -14,6 +14,8 @@
 
 **Tags:** forensics, filesystem, library
 
+**Python:** 3.11
+
 pathlab provides an object-oriented path interface to archives, disk images and other file systems. It is a dependency of dissect.
 
 ## Tips

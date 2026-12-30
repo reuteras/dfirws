@@ -26,3 +26,9 @@ Zircolite.exe --events <evtx folder> --ruleset C:\Tools\zircolite\rules\rules_wi
 
 ## Sample Commands
 - `Zircolite.exe --events C:\git\EVTX-ATTACK-SAMPLES --ruleset C:\Tools\zircolite\rules\rules_windows_generic.json -o Desktop\readwrite\detected_events.json`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Zircolite (SIGMA detection) | `.evtx` |

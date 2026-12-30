@@ -23,3 +23,6 @@ Reference material from JPCERT describing the event log, registry and file syste
 
 ## Usage
 ToolAnalysisResultSheet.ps1
+
+## Sample Commands
+- `ToolAnalysisResultSheet.ps1`

@@ -16,6 +16,8 @@
 
 **Tags:** web, parsing, data-extraction, library
 
+**Python:** 3.11
+
 Beautiful Soup parses HTML and XML documents and makes it easy to extract data from them.
 
 ## Tips

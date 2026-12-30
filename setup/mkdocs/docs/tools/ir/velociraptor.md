@@ -23,3 +23,8 @@ Excluded from the Basic profile. Use 'velociraptor.exe gui' for a local instance
 
 ## Usage
 velociraptor.exe gui
+
+## Sample Commands
+- `velociraptor.exe gui`
+- `velociraptor.exe artifacts list`
+- `velociraptor.exe artifacts collect Windows.System.Pslist`

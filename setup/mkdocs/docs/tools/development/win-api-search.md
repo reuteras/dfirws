@@ -17,13 +17,10 @@
 Win API Search is a tool for searching Windows API functions.
 
 ## Tips
-Win API Search is installed in .\mount\Tools\WinApiSearch.
+Win API Search is installed in C:\Tools\WinApiSearch.
 
 ## Usage
 Win API Search allows you to search for Windows API functions and view their documentation.
 
 ## Sample Commands
 - `WinApiSearch.exe`
-
-## Sample Files
-- N/A

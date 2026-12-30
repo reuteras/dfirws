@@ -27,6 +27,3 @@ java -jar tool.jar
 ## Sample Commands
 - `java -version`
 - `javac MyProgram.java`
-
-## Sample Files
-- N/A

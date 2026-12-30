@@ -12,7 +12,11 @@
 
 **Profiles:** Full, Basic
 
+**File Extensions:** `.csv`, `.lnk`, `.pf`, `.evtx`, `.automaticdestinations-ms`, `.customdestinations-ms`
+
 **Tags:** forensics, windows, registry, event-log, artifact-extraction
+
+**Needs:** dotnet10
 
 Zimmerman Tools is a collection of Windows forensics tools developed by Eric Zimmerman.
 
@@ -40,5 +44,13 @@ Zimmerman Tools is a collection of command-line and GUI tools for Windows forens
 - `VSCMount.exe -h`
 - `WxTCmd.exe -h`
 
-## Sample Files
-- N/A
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Timeline Explorer | `.csv` |
+| LECmd (CSV to readwrite) | `.lnk` |
+| PECmd (CSV to readwrite) | `.pf` |
+| EvtxECmd (CSV to readwrite) | `.evtx` |
+| EvtxECmd (Open in Timeline Explorer) | `.evtx` |
+| JLECmd (CSV to readwrite) | `.automaticdestinations-ms`, `.customdestinations-ms` |

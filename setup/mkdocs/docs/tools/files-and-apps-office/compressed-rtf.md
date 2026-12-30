@@ -16,6 +16,8 @@
 
 **Tags:** office, rtf, data-extraction, library
 
+**Python:** 3.11
+
 Python library for compressing and decompressing Compressed RTF (LZFu), the format used for RTF message bodies in Outlook MSG and PST files.
 
 ## Tips

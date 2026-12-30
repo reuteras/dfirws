@@ -16,6 +16,8 @@
 
 **Tags:** yara, malware-analysis, detection, library
 
+**Python:** 3.11
+
 Python interface for YARA, for compiling rules and scanning files and memory from scripts.
 
 ## Tips

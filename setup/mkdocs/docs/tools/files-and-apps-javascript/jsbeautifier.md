@@ -16,6 +16,8 @@
 
 **Tags:** javascript, deobfuscation
 
+**Python:** 3.13
+
 JavaScript unobfuscator and beautifier.
 
 ## Tips
@@ -23,3 +25,13 @@ Formats minified or obfuscated JavaScript for reading. Combine with synchrony (d
 
 ## Usage
 js-beautify obfuscated.js > pretty.js
+
+## Sample Commands
+- `js-beautify obfuscated.js > pretty.js`
+- `js-beautify -o pretty.js obfuscated.js`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| js-beautify | `.js` |

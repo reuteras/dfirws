@@ -23,3 +23,12 @@ Converts Windows network traces captured with 'netsh trace' or pktmon to PCAPNG 
 
 ## Usage
 etl2pcapng trace.etl trace.pcapng
+
+## Sample Commands
+- `etl2pcapng trace.etl trace.pcapng`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| etl2pcapng (PCAPNG to readwrite) | `.etl` |

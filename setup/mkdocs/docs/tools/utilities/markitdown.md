@@ -16,6 +16,8 @@
 
 **Tags:** conversion, markdown, data-extraction, office
 
+**Python:** 3.11
+
 Utility tool for converting various files to Markdown.
 
 ## Tips
@@ -23,3 +25,12 @@ Converts PDF, Office, HTML, images and audio to Markdown for reading and for fee
 
 ## Usage
 markitdown <file> -o out.md
+
+## Sample Commands
+- `markitdown report.docx -o report.md`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| MarkItDown (Markdown to readwrite) | `.docx`, `.xlsx`, `.pptx`, `.pdf` |

@@ -16,6 +16,8 @@
 
 **Tags:** database, gui
 
+**Install in the sandbox:** `dfirws-install.ps1 -Dbeaver`
+
 DBeaver is a database management tool.
 
 ## Tips

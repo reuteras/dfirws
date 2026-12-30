@@ -23,3 +23,13 @@ Fast EVTX to XML or JSON converter. Use -o jsonl with --no-indent for bulk proce
 
 ## Usage
 evtx_dump.exe -o jsonl <file.evtx> > out.jsonl
+
+## Sample Commands
+- `evtx_dump.exe -o jsonl System.evtx > System.jsonl`
+- `evtx_dump.exe System.evtx`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| evtx_dump (JSONL to readwrite) | `.evtx` |

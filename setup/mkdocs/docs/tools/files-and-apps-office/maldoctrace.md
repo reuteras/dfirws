@@ -12,7 +12,7 @@
 
 **Profiles:** Full, Basic
 
-**File Extensions:** `.doc`, `.docm`, `.docx`, `.xls`, `.xlsm`, `.xlsb`, `.xlsx`, `.ppt`, `.pptm`, `.pptx`, `.rtf`, `.one`, `.eml`, `.msg`, `.dot`, `.dotm`, `.dotx`, `.xlt`, `.xltm`, `.xltx`, `.pot`, `.potm`, `.potx`
+**File Extensions:** `.doc`, `.docm`, `.docx`, `.xls`, `.xlsm`, `.xlsb`, `.xlsx`, `.ppt`, `.pptm`, `.pptx`, `.rtf`, `.one`, `.eml`, `.msg`, `.dot`, `.dotm`, `.dotx`, `.xlt`, `.xltm`, `.xltx`, `.pot`, `.potm`, `.potx`, `.ppsx`, `.ppsm`, `.pps`
 
 **Tags:** office, vba, malware-analysis, emulation, static-analysis, ioc
 
@@ -26,3 +26,9 @@ maldocTrace analyze <file> [--format json|text|jsonl] [--password PW] [--dump-pa
 
 ## Sample Commands
 - `maldocTrace analyze C:\git\dfirws-sample-files\DOCM\IcedID\2c60ce4900f8a5f108c58fc05a7705c27a62eed29e1fc230df86d652ef0b45ac.zip --password dfirwsTesting`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| maldocTrace (analyze) | `.doc`, `.docm`, `.docx`, `.dot`, `.dotm`, `.dotx`, `.xls`, `.xlsb`, `.xlsm`, `.xlsx`, `.xlt`, `.xltm`, `.xltx`, `.ppt`, `.pptm`, `.pptx`, `.pot`, `.potm`, `.potx`, `.ppsx`, `.ppsm`, `.pps`, `.rtf`, `.one`, `.eml`, `.msg` |

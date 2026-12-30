@@ -16,6 +16,8 @@
 
 **Tags:** markdown, documentation
 
+**Install in the sandbox:** `dfirws-install.ps1 -Obsidian`
+
 Obsidian is a powerful knowledge management and note-taking application that allows you to create and link notes in a graph-based structure.
 
 ## Tips

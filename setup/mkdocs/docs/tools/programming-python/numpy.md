@@ -14,6 +14,8 @@
 
 **Tags:** data-processing, library
 
+**Python:** 3.11
+
 Fundamental package for array computing in Python.
 
 ## Tips

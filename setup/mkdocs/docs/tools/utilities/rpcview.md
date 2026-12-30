@@ -14,6 +14,8 @@
 
 **Tags:** network, windows
 
+**Needs:** Microsoft Visual C++ 2019 Redistributable
+
 RpcView is a tool to view RPC endpoints.
 
 ## Tips

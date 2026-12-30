@@ -19,13 +19,7 @@
 MEX is an extension for WinDbg.
 
 ## Tips
-MEX is installed in .\mount\Tools\mex.
+MEX is installed in C:\Tools\mex.
 
 ## Usage
 Use MEX with WinDbg.
-
-## Sample Commands
-- `N/A`
-
-## Sample Files
-- N/A

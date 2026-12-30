@@ -23,3 +23,13 @@ Shows which packages make up a Go binary. Use --web for an interactive treemap t
 
 ## Usage
 gsa <go binary>
+
+## Sample Commands
+- `gsa.exe sample.exe`
+- `gsa.exe -f json -o sizes.json sample.exe`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Code and behavior → go-size-analyzer (packages) | `.exe`, `.dll` |

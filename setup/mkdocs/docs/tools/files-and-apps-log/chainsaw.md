@@ -23,3 +23,14 @@ Fast Sigma based hunting in EVTX plus search and dump commands for other artifac
 
 ## Usage
 chainsaw hunt <evtx dir> -s <sigma rules dir> --mapping <mapping.yml>
+
+## Sample Commands
+- `chainsaw.exe hunt evtx -s C:\git\sigma\rules\windows --mapping C:\Tools\chainsaw\mappings\sigma-event-logs-all.yml`
+- `chainsaw.exe search -t "Event.System.EventID: =4624" evtx`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Event logs → Chainsaw (recursive Sigma hunt to CSV) | folders |
+| chainsaw hunt (Sigma, CSV to readwrite) | `.evtx` |

@@ -14,6 +14,8 @@
 
 **Tags:** password-cracking, hashing
 
+**Install in the sandbox:** `dfirws-install.ps1 -Hashcat`
+
 hashcat is a password recovery tool.
 
 ## Tips
@@ -26,6 +28,3 @@ hashcat supports GPU- and CPU-accelerated password recovery. For CPU: cd "${env:
 - `hashcat --help`
 - `hashcat -I`
 - `hashcat -b -D 1`
-
-## Sample Files
-- N/A

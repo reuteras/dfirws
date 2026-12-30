@@ -16,6 +16,8 @@
 
 **Tags:** mcp, ai, log-analysis
 
+**Needs:** online
+
 MCP server to connect to elastic 8.X
 
 ## Tips

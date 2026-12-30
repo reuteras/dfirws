@@ -16,6 +16,8 @@
 
 **Tags:** text-editor, code-editor, terminal
 
+**Install in the sandbox:** `dfirws-install.ps1 -Neovim`
+
 Neovim is a terminal-based text editor that can be used for editing scripts, notes, and other text files. It is a fork of Vim with additional features and improvements.
 
 ## Tips

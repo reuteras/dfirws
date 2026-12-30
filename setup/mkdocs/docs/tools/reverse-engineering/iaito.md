@@ -23,3 +23,9 @@ Official radare2 GUI with graph views and the decompiler. Use it when you prefer
 
 ## Usage
 GUI: start from the desktop shortcut and open a binary.
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Open in → Iaito | `.exe`, `.dll`, `.elf`, `.bin`, `.so` |

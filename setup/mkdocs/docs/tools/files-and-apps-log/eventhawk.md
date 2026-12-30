@@ -10,11 +10,13 @@
 
 **Source:** Python
 
-**Profiles:** Full, Basic
+**Profiles:** Full (not included in Basic profile)
 
 **File Extensions:** `.evtx`
 
 **Tags:** event-log, log-analysis, threat-hunting, mitre-attack, ioc
+
+**Python:** 3.11
 
 EventHawk parses Windows EVTX logs at speed, maps events to MITRE ATT&CK techniques, extracts IOCs and exports to JSON, CSV, XML, HTML, PDF, STIX 2.1, OpenIOC and YARA. Analysis profiles focus on themes such as logon activity, and the Sentinel module builds a baseline from known-good logs and flags anomalies with Sigma rules. Includes a Qt GUI.
 

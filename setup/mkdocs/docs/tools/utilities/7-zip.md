@@ -12,7 +12,7 @@
 
 **Profiles:** Full, Basic
 
-**File Extensions:** `.7z`, `.zip`, `.rar`, `.tar`, `.gz`, `.xz`, `.bz2`, `.cab`, `.iso`
+**File Extensions:** `.7z`, `.zip`, `.rar`, `.tar`, `.gz`, `.xz`, `.bz2`, `.cab`, `.iso`, `.tgz`
 
 **Tags:** compression, decompression, cli
 
@@ -29,5 +29,9 @@
 - `7z a archive.7z C:\FilesToCompress`
 - `7z x -pinfected password_protected.7z -oC:\ExtractedFiles`
 
-## Sample Files
-- N/A
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| 7-Zip (list contents) | `.7z`, `.zip`, `.rar`, `.tar`, `.gz`, `.xz`, `.bz2`, `.cab`, `.iso`, `.tgz` |
+| 7-Zip (test integrity) | `.7z`, `.zip`, `.rar`, `.tar`, `.gz`, `.xz`, `.bz2`, `.cab`, `.iso` |

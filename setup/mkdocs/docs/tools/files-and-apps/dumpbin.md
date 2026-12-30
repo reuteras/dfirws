@@ -23,3 +23,15 @@ Microsoft's PE dumper from the MSVC tools: /dependents and /imports for DLL impo
 
 ## Usage
 dumpbin.exe /headers /imports <file.exe>
+
+## Sample Commands
+- `dumpbin.exe /headers sample.exe`
+- `dumpbin.exe /imports sample.exe`
+- `dumpbin.exe /exports sample.dll`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Details → dumpbin (headers) | `.exe`, `.dll`, `.obj`, `.lib` |
+| Details → dumpbin (imports and exports) | `.exe`, `.dll`, `.obj`, `.lib` |

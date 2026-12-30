@@ -24,5 +24,5 @@ Transparent TLS proxy that writes decrypted traffic as PCAP for Wireshark and Ne
 ## Usage
 PolarProxy.exe -p 10443,80,443 -w C:\Users\WDAGUtilityAccount\Desktop\readwrite\decrypted.pcap
 
-## Sample Files
-- N/A
+## Sample Commands
+- `C:\Tools\PolarProxy\PolarProxy.exe -p 10443,80,443 -w decrypted.pcap`

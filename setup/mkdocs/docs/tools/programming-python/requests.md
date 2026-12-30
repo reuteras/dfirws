@@ -14,6 +14,8 @@
 
 **Tags:** network, http, library
 
+**Python:** 3.11
+
 Python HTTP client library, used as a library by many tools.
 
 ## Tips

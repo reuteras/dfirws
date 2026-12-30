@@ -19,7 +19,7 @@
 ExifTool is a platform-independent Perl library plus a command-line application for reading, writing and editing meta information in a wide variety of files.
 
 ## Tips
-ExifTool is installed in .\mount\Tools\exiftool.
+ExifTool is installed in C:\Tools\exiftool.
 
 ## Usage
 exiftool <file>
@@ -27,5 +27,11 @@ exiftool <file>
 ## Sample Commands
 - `exiftool image.jpg`
 
-## Sample Files
-- N/A
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| File types and metadata → Possible extension mismatches (CSV to readwrite) | folders |
+| File types and metadata → File types by content (CSV to readwrite) | folders |
+| File types and metadata → ExifTool (recursive metadata to CSV) | folders |
+| Identify → ExifTool (show metadata) | all files |

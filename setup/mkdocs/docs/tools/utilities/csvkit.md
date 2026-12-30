@@ -16,6 +16,8 @@
 
 **Tags:** csv, data-processing, cli
 
+**Python:** 3.11
+
 A suite of command-line tools for working with CSV, the king of tabular file formats.
 
 ## Tips
@@ -23,3 +25,16 @@ csvcut, csvgrep, csvsort, csvstat, csvsql (SQL on CSV), in2csv (Excel and JSON t
 
 ## Usage
 csvcut -c 1,3 file.csv | csvlook
+
+## Sample Commands
+- `csvcut -n file.csv`
+- `csvcut -c 1,3 file.csv | csvlook`
+- `csvgrep -c 1 -m text file.csv`
+- `csvstat file.csv`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| csvcut (list columns) | `.csv` |
+| csvstat (column statistics) | `.csv` |

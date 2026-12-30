@@ -31,6 +31,7 @@ This changelog is for changes affecting the usage of the **dfirws** sandbox. Mos
 - Every command line tool has example commands in **findtool** and the environment report, and wrong instructions for several tools are corrected, such as mkyara, MetadataPlus and CaRT.
 - `recbin` starts again. It lacked a library.
 - `bazaar`, `yaraify` and `shodan` lacked Python packages and did not start. They are now installed with them.
+- The [tool pages](https://reuteras.github.io/dfirws/tools/) are updated and show the right-click actions, the install command and what each tool needs.
 
 ## 2026-12-29
 

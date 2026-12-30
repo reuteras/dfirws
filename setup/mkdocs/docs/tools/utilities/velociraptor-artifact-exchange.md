@@ -21,6 +21,3 @@ Community VQL artifacts that extend Velociraptor. Review the VQL before running 
 
 ## Usage
 Import the artifact zip into Velociraptor (Server Artifacts -> Upload).
-
-## Sample Files
-- N/A

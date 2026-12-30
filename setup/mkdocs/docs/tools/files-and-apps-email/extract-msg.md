@@ -16,6 +16,8 @@
 
 **Tags:** email, data-extraction
 
+**Python:** 3.11
+
 Extracts emails and attachments saved in Microsoft Outlook's .msg files
 
 ## Tips
@@ -23,3 +25,14 @@ Extracts body, headers and attachments from Outlook MSG files into a folder. Use
 
 ## Usage
 extract_msg <file.msg>
+
+## Sample Commands
+- `extract_msg mail.msg`
+- `extract_msg --json mail.msg`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| extract_msg.exe (to readwrite) | `.msg` |
+| extract_msg.exe --dump-stdout | `.msg` |

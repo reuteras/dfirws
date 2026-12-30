@@ -16,6 +16,8 @@
 
 **Tags:** pdf, malware-analysis, javascript
 
+**Python:** 3.11
+
 A Python 3 tool to explore, analyse, and disassemble PDF files
 
 ## Tips
@@ -23,3 +25,14 @@ Interactive PDF analysis of objects, streams, JavaScript and suspicious elements
 
 ## Usage
 peepdf -i <file.pdf>
+
+## Sample Commands
+- `peepdf document.pdf`
+- `peepdf -i document.pdf`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| peepdf | `.pdf` |
+| peepdf -i | `.pdf` |

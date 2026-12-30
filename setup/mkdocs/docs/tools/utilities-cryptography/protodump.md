@@ -6,11 +6,15 @@
 
 **Vendor:** arkadiyt
 
-**License:** Unknown
+**License:** [No license stated](https://github.com/arkadiyt/protodump)
 
 **Source:** Go
 
 **Profiles:** Full, Basic
+
+**Tags:** reverse-engineering, data-extraction, cli
+
+**Needs:** golang
 
 Protodump is a tool to extract protobuf messages from binary files without having the .proto schema files.
 
@@ -22,7 +26,4 @@ Protodump is a command-line tool that extracts protobuf messages from binary fil
 
 ## Sample Commands
 - `protodump --help`
-- `protodump -f input_file.bin`
-
-## Sample Files
-- N/A
+- `protodump -file input_file.bin -output protos`

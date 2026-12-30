@@ -16,6 +16,8 @@
 
 **Tags:** documentation, markdown
 
+**Python:** 3.11
+
 Project documentation with Markdown.
 
 ## Tips

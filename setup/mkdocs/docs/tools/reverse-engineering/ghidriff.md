@@ -16,6 +16,8 @@
 
 **Tags:** reverse-engineering, binary-diffing
 
+**Python:** 3.11
+
 Ghidra Binary Diffing Engine.
 
 ## Tips

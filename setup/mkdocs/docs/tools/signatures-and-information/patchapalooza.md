@@ -21,3 +21,7 @@ Analyses Microsoft security updates by month or CVE. Works offline against the d
 
 ## Usage
 python C:\git\PatchaPalooza\PatchaPalooza.py --help
+
+## Sample Commands
+- `cd C:\git\PatchaPalooza; python PatchaPalooza.py --month Nov --year 2026`
+- `cd C:\git\PatchaPalooza; python PatchaPalooza.py --detail CVE-2026-0001`

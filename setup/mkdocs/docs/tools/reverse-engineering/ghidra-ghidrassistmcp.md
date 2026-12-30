@@ -16,6 +16,8 @@
 
 **Tags:** reverse-engineering, mcp, ai, plugins
 
+**Needs:** Ghidra
+
 Ghidra extension implementing MCP server for AI-assisted reverse engineering. Enable in Ghidra via File > Configure > Configure Plugins. Server runs on localhost:8080 by default.
 
 ## Tips

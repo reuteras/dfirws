@@ -24,6 +24,3 @@ Use Windows Terminal for shell access.
 
 ## Sample Commands
 - `wt.exe`
-
-## Sample Files
-- N/A

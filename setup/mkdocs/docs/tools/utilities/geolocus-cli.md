@@ -16,16 +16,15 @@
 
 **Tags:** geolocation, osint
 
+**Needs:** enrichment
+
 geolocus-cli is a geolocation lookup tool.
 
 ## Tips
-geolocus-cli is installed in .\mount\Tools\bin.
+geolocus-cli is installed in C:\Tools\bin.
 
 ## Usage
 Use geolocus-cli for IP geolocation lookups.
 
 ## Sample Commands
 - `geolocus-cli.exe -h`
-
-## Sample Files
-- N/A

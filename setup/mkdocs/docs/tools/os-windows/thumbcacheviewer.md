@@ -23,3 +23,9 @@ Extracts thumbnails from Windows thumbcache databases, which can show images tha
 
 ## Usage
 GUI: start from the desktop shortcut and open thumbcache_*.db files.
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Thumbcache Viewer | `.db` |

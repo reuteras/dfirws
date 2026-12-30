@@ -26,6 +26,3 @@ Use it to explore capa output.
 
 ## Sample Commands
 - `index.html`
-
-## Sample Files
-- N/A

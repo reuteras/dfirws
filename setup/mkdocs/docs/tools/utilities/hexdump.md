@@ -16,6 +16,8 @@
 
 **Tags:** hex-editor, binary-analysis, library
 
+**Python:** 3.11
+
 Python library and command line tool for dumping binary data as hex and restoring it.
 
 ## Tips

@@ -23,3 +23,13 @@ Turns JSON into greppable assignments. Pipe the matching lines back through 'gro
 
 ## Usage
 gron file.json | rg <term>
+
+## Sample Commands
+- `gron file.json | rg name`
+- `gron file.json | rg name | gron --ungron`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| gron (flatten JSON) | `.json` |

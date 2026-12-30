@@ -16,6 +16,8 @@
 
 **Tags:** pdf, data-extraction, library
 
+**Python:** 3.11
+
 Pure Python library for reading, splitting, merging and transforming PDF files.
 
 ## Tips

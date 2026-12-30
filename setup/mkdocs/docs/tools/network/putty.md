@@ -14,6 +14,10 @@
 
 **Tags:** network, terminal
 
+**Needs:** online
+
+**Install in the sandbox:** `dfirws-install.ps1 -PuTTY`
+
 PuTTY is a free and open-source terminal emulator and SSH client for Windows. It is used to connect to remote systems via SSH, Telnet, and other protocols.
 
 ## Tips

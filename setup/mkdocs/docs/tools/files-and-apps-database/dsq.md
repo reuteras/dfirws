@@ -23,3 +23,12 @@ Run SQL directly against CSV, JSON, Excel and Parquet files without a database. 
 
 ## Usage
 dsq file.csv 'SELECT * FROM {} LIMIT 10'
+
+## Sample Commands
+- `dsq file.csv "SELECT * FROM {} LIMIT 10"`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| dsq (preview first 20 rows) | `.json`, `.csv`, `.tsv`, `.parquet` |

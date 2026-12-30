@@ -14,6 +14,8 @@
 
 **Tags:** visualization, library
 
+**Python:** 3.11
+
 Python plotting library, used by notebooks and other tools in dfirws.
 
 ## Tips

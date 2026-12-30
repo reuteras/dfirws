@@ -16,6 +16,8 @@
 
 **Tags:** steganography, library
 
+**Python:** 3.13
+
 Pure Python library for reading and writing PNG images.
 
 ## Tips

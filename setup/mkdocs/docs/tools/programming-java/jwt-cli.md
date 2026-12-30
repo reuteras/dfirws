@@ -21,3 +21,7 @@ Decode and verify JSON Web Tokens found in logs or captures. Use --json for mach
 
 ## Usage
 jwt decode <token>
+
+## Sample Commands
+- `jwt decode <token>`
+- `jwt decode --json <token>`

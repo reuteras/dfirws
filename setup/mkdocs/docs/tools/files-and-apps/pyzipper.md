@@ -16,6 +16,8 @@
 
 **Tags:** compression, encryption, library
 
+**Python:** 3.11
+
 Drop-in replacement for the Python zipfile module with support for AES encrypted zip files.
 
 ## Tips

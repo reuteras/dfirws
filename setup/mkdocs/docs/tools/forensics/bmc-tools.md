@@ -14,6 +14,8 @@
 
 **Tags:** forensics, network, windows
 
+**Python:** 3.11
+
 RDP Bitmap Cache parser
 
 ## Tips
@@ -21,3 +23,6 @@ Parse RDP bitmap cache files from Users\<user>\AppData\Local\Microsoft\Terminal 
 
 ## Usage
 bmc-tools.py -s <bcache or cache file or folder> -d <output dir> -b
+
+## Sample Commands
+- `bmc-tools.py -s Cache0000.bin -d output -b`

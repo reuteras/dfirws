@@ -12,7 +12,7 @@
 
 **Profiles:** Full, Basic
 
-**File Extensions:** `.exe`, `.dll`
+**File Extensions:** `.exe`, `.dll`, `.scr`, `.com`
 
 **Tags:** dotnet, debugging, reverse-engineering
 
@@ -23,3 +23,9 @@ Decompile, edit and debug .NET assemblies. Use the 32 bit build for x86 assembli
 
 ## Usage
 GUI: start dnSpy (32 or 64 bit) and open a .NET assembly.
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Code and behavior → dnSpy (.NET) | `.exe`, `.dll`, `.scr`, `.com` |

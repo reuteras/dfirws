@@ -16,6 +16,8 @@
 
 **Tags:** pe-analysis, reverse-engineering, library
 
+**Python:** 3.11
+
 pefile parses and edits Portable Executable (PE) files from Python and is used by many malware analysis tools.
 
 ## Tips

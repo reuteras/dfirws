@@ -23,3 +23,7 @@ Collects and parses Windows and macOS artifacts (MFT, registry, event logs, pref
 
 ## Usage
 artemis.exe -t <collection.toml> or artemis.exe -j <script.js>
+
+## Sample Commands
+- `artemis.exe -t collection.toml`
+- `artemis.exe -j script.js`

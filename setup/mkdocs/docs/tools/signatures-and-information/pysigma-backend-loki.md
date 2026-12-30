@@ -16,6 +16,8 @@
 
 **Tags:** sigma, detection, library
 
+**Python:** 3.11
+
 pySigma backend that converts Sigma rules to Grafana Loki LogQL queries.
 
 ## Tips

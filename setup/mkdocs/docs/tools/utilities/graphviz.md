@@ -27,5 +27,8 @@ Use dot to render graphs from DOT files.
 ## Sample Commands
 - `dot -?`
 
-## Sample Files
-- N/A
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Graphviz (render PNG to readwrite) | `.dot`, `.gv` |

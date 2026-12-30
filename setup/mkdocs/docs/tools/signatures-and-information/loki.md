@@ -16,6 +16,8 @@
 
 **Tags:** malware-analysis, ioc-scanner, yara, detection
 
+**Install in the sandbox:** `dfirws-install.ps1 -Loki`
+
 Loki-RS is a high-performance, multi-threaded YARA and IOC scanner, the Rust successor of Loki.
 
 ## Tips

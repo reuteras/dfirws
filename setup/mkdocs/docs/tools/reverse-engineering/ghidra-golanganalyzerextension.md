@@ -16,6 +16,8 @@
 
 **Tags:** reverse-engineering, golang
 
+**Needs:** Ghidra
+
 GoLang extension for Ghidra.
 
 ## Tips

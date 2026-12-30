@@ -1,0 +1,10 @@
+# Enrichment / Knowledge Base
+
+| Tool | Source | Description | Tags | File Extensions | Profiles |
+| --- | --- | --- | --- | --- | --- |
+| [Artifacts KB](artifacts-kb.md) | Enrichment | Knowledge base that describes the artifacts in the ForensicArtifacts definitions, one Markdown page per artifact with location, format and references. | documentation, forensics | `.md` |  |
+| [ForensicArtifacts](forensicartifacts.md) | Enrichment | Machine-readable YAML definitions of forensic artifacts: file paths, registry keys and values, WMI queries and supported operating systems, with reference URLs. Used by plaso, GRR and dfVFS. | documentation, forensics, artifact-extraction | `.yaml` |  |
+| [Forensics Wiki](forensics-wiki.md) | Enrichment | Source of the Forensics Wiki: pages on artifacts, file formats, file systems and tools as Markdown. | documentation, forensics | `.md` |  |
+| [Windows Forensic Artifacts](windows-forensic-artifacts.md) | Enrichment | One Markdown page per Windows artifact with analysis value, operating system availability, location, interpretation, examples and caveats. Grouped by account, browser, execution, file activity, network, persistence and user activity. | documentation, forensics, windows | `.md` |  |
+| [dfirws Artifact Knowledge Base](dfirws-artifact-knowledge-base.md) | Enrichment | Offline notes on forensic artifacts that larger collections do not cover yet, such as the Windows 11 AIDD DLL inventory (ProcessLoadedDllList.db). Each artifact is a YAML file with ForensicArtifacts compatible sources plus paths, format, interpretation, caveats, collection steps, example queries and references. | documentation, forensics, windows | `.yaml` |  |
+| [dtformats](dtformats.md) | Enrichment | File format specifications for many Windows, macOS and application artifacts (for example Prefetch, jump lists, Windows Search and job files), with the Python parsers from the project. | documentation, forensics, parsing | `.asciidoc`, `.md` |  |

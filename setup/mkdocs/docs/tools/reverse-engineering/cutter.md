@@ -23,3 +23,13 @@ Rizin based GUI with decompiler, graph view and plugin support (radare2-deep-gra
 
 ## Usage
 GUI: start from the desktop shortcut and open a binary.
+
+## Sample Commands
+- `cutter.exe sample.exe`
+- `rizin -A sample.exe`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Binary analysis → Cutter | all files |

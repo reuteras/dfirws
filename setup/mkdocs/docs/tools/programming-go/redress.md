@@ -23,3 +23,14 @@ Recovers package, type and source file information from stripped Go binaries. Us
 
 ## Usage
 Redress.exe info <go binary>
+
+## Sample Commands
+- `Redress.exe info sample.exe`
+- `Redress.exe packages --std sample.exe`
+- `Redress.exe source sample.exe`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Code and behavior → redress (summary) | `.exe`, `.elf` |

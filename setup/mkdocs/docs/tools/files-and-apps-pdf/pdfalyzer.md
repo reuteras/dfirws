@@ -16,6 +16,8 @@
 
 **Tags:** pdf, malware-analysis, visualization
 
+**Python:** 3.11
+
 Analyze PDFs with colors (and YARA). Visualize a PDF's inner tree-like data structure, check it against a library of YARA rules, force decodes of suspicious font binaries, and more.
 
 ## Tips
@@ -23,3 +25,13 @@ Visualises the PDF object tree, runs YARA rules and decodes suspicious streams a
 
 ## Usage
 pdfalyze <file.pdf>
+
+## Sample Commands
+- `pdfalyze document.pdf`
+- `pdfalyze --docinfo --tree document.pdf`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| pdfalyze | `.pdf` |

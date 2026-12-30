@@ -14,6 +14,8 @@
 
 **Tags:** ai, python, automation
 
+**Needs:** nodejs
+
 Agent skill that lets an AI agent such as opencode-ai run code inside a live marimo notebook session.
 
 ## Tips

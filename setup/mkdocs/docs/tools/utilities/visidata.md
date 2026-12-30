@@ -16,6 +16,8 @@
 
 **Tags:** data-processing, tui, csv
 
+**Python:** 3.11
+
 VisiData is a terminal interface for exploring and arranging tabular data such as CSV, JSON, SQLite and Excel files.
 
 ## Tips
@@ -23,3 +25,13 @@ Terminal spreadsheet for CSV, JSON, SQLite, Excel and more. Press F for frequenc
 
 ## Usage
 vd file.csv
+
+## Sample Commands
+- `vd file.csv`
+- `vd -f jsonl events.log`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| View → VisiData (tabular viewer) | all files |

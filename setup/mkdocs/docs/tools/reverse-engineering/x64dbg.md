@@ -16,6 +16,8 @@
 
 **Tags:** reverse-engineering, debugging, dynamic-analysis
 
+**Install in the sandbox:** `dfirws-install.ps1 -X64Dbg`
+
 An open-source user mode debugger for Windows. Optimized for reverse engineering and malware analysis.
 
 ## Tips

@@ -14,6 +14,10 @@
 
 **Tags:** web, security-testing, network
 
+**Needs:** corretto25, online
+
+**Install in the sandbox:** `dfirws-install.ps1 -ZAProxy`
+
 The Zed Attack Proxy (ZAP) by Checkmarx is the world’s most widely used web app scanner. Free and open source. A community based GitHub Top 1000 project that anyone can contribute to.
 
 ## Tips

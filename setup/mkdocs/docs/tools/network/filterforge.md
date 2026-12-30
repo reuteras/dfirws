@@ -16,6 +16,8 @@
 
 **Tags:** network-analysis, network, pcap
 
+**Python:** 3.13
+
 filterforge from Cloudflare solves BPF filters with the z3 SMT solver and crafts packets that match (or do not match) a given filter expression.
 
 ## Tips

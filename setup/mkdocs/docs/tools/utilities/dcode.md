@@ -14,6 +14,8 @@
 
 **Tags:** metadata, forensics, decoding
 
+**Install in the sandbox:** `dfirws-install.ps1 -DCode`
+
 DCode is a date/time conversion and analysis tool.
 
 ## Tips
@@ -24,6 +26,3 @@ DCode helps convert and analyze timestamps across formats and timezones.
 
 ## Sample Commands
 - `DCode.exe`
-
-## Sample Files
-- N/A

@@ -14,6 +14,8 @@
 
 **Tags:** binary-diffing, gui
 
+**Install in the sandbox:** `dfirws-install.ps1 -WinMerge`
+
 WinMerge is a visual file and directory comparison tool that helps you compare files and directories. It is useful for identifying differences between files, merging changes, and synchronizing directories.
 
 ## Tips

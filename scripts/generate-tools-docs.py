@@ -18,13 +18,12 @@ def get_slug(value: str | None) -> str:
 
 
 def get_string_list(value) -> list[str]:
-    if value is None:
+    """Return the values as a list without empty strings and "N/A"."""
+    if isinstance(value, str):
+        value = [value]
+    if not isinstance(value, list):
         return []
-    if isinstance(value, list):
-        return value
-    if isinstance(value, str) and value:
-        return [value]
-    return []
+    return [v for v in value if v and str(v).strip().upper() != "N/A"]
 
 
 SOURCE_TYPE_LABELS = {
@@ -81,6 +80,46 @@ def get_tool_summary(tool: dict) -> str:
     if isinstance(usage, str) and usage:
         return usage
     return ""
+
+
+def get_code_span(value: str) -> str:
+    """Return the text as a Markdown code span, also when it has backticks."""
+    if "`" in value:
+        return f"`` {value} ``"
+    return f"`{value}`"
+
+
+def get_menu_target(extension: str) -> str:
+    if extension == "*":
+        return "all files"
+    if extension == "directory":
+        return "folders"
+    return f"`{extension}`"
+
+
+def get_right_click_lines(tool: dict) -> list[str]:
+    """Return a table with one row for each right-click action of the tool."""
+    actions: dict[tuple[str, str, str], list[str]] = {}
+    for menu in tool.get("ContextMenu") or []:
+        key = (
+            menu.get("Group") or "",
+            menu.get("Name") or "",
+            menu.get("RequiresInstall") or "",
+        )
+        target = get_menu_target(menu.get("Extension") or "")
+        targets = actions.setdefault(key, [])
+        if target not in targets:
+            targets.append(target)
+    if not actions:
+        return []
+    lines = ["## Right-click Actions", "", "| Action | File types |", "| --- | --- |"]
+    for (group, name, install), targets in actions.items():
+        label = f"{group} → {name}" if group else name
+        if install:
+            label += f" (after `dfirws-install.ps1 -{install}`)"
+        lines.append(f"| {label.replace('|', chr(92) + '|')} | {', '.join(targets)} |")
+    lines.append("")
+    return lines
 
 
 def get_tool_page_slug(name: str, used: dict[str, int]) -> str:
@@ -180,6 +219,21 @@ def write_tool_page(docs_root: Path, tool: dict, category_path: str, slug: str) 
         lines.append(f"**Tags:** {', '.join(tags)}")
         lines.append("")
 
+    dependencies = get_string_list(tool.get("Dependencies"))
+    if dependencies:
+        lines.append(f"**Needs:** {', '.join(dependencies)}")
+        lines.append("")
+
+    python_version = tool.get("PythonVersion")
+    if python_version:
+        lines.append(f"**Python:** {python_version}")
+        lines.append("")
+
+    install = tool.get("InstallVerifyCommand")
+    if install:
+        lines.append(f"**Install in the sandbox:** {get_code_span(install)}")
+        lines.append("")
+
     summary = get_tool_summary(tool)
     if summary:
         lines.append(summary)
@@ -203,8 +257,10 @@ def write_tool_page(docs_root: Path, tool: dict, category_path: str, slug: str) 
     if sample_commands:
         lines.append("## Sample Commands")
         for command in sample_commands:
-            lines.append(f"- `{command}`")
+            lines.append(f"- {get_code_span(command)}")
         lines.append("")
+
+    lines.extend(get_right_click_lines(tool))
 
     sample_files = get_string_list(tool.get("SampleFiles"))
     if sample_files:

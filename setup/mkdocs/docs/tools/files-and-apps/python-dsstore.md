@@ -23,3 +23,12 @@ Lists the file names recorded in macOS .DS_Store files, which often reveal direc
 
 ## Usage
 python C:\git\Python-dsstore\main.py <.DS_Store file>
+
+## Sample Commands
+- `python C:\git\Python-dsstore\main.py .DS_Store`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| DS Store (list recorded names) | `.DS_Store` |

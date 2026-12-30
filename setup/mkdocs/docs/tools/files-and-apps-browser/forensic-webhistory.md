@@ -28,3 +28,9 @@ forensic-webhistory scan -d <triage folder> -o <output folder>
 - `forensic-webhistory scan -d C:\Users\WDAGUtilityAccount\Desktop\readwrite\triage -o C:\Users\WDAGUtilityAccount\Desktop\readwrite\webhistory`
 - `forensic-webhistory extract -i History -o history.csv --browser chrome`
 - `forensic-webhistory carve -i History -o carved.csv`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Browser artifacts → Browser history (scan triage folder) | folders |

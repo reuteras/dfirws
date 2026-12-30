@@ -23,3 +23,15 @@ Unpacks UPX packed samples. If it fails the sample uses a modified UPX header; f
 
 ## Usage
 upx -d packed.exe -o unpacked.exe
+
+## Sample Commands
+- `upx -l packed.exe`
+- `upx -t packed.exe`
+- `upx -d packed.exe -o unpacked.exe`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Extract → upx (unpack to readwrite) | `.exe`, `.dll`, `.elf` |
+| Details → upx (list packing) | `.exe`, `.dll`, `.elf` |

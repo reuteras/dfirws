@@ -16,6 +16,8 @@
 
 **Tags:** compression, data-extraction, library
 
+**Python:** 3.11
+
 Pure Python library for creating and extracting Microsoft Cabinet (.cab) files.
 
 ## Tips

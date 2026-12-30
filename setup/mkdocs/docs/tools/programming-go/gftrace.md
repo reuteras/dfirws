@@ -23,3 +23,6 @@ Traces Windows API calls made by a Go binary at runtime. Run untrusted samples o
 
 ## Usage
 gftrace <go binary> [arguments]
+
+## Sample Commands
+- `gftrace sample.exe`

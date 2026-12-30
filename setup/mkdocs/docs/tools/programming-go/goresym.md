@@ -23,3 +23,12 @@ Recovers Go function names, types, file paths and build info from stripped binar
 
 ## Usage
 GoReSym.exe -t -d -p <go binary> > symbols.json
+
+## Sample Commands
+- `GoReSym.exe -t -d -p sample.exe > symbols.json`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Code and behavior → GoReSym (symbols to readwrite) | `.exe`, `.elf` |

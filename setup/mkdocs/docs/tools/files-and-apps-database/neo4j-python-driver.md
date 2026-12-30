@@ -14,6 +14,8 @@
 
 **Tags:** database, graph, library
 
+**Python:** 3.11
+
 Official Python driver for the Neo4j graph database.
 
 ## Tips

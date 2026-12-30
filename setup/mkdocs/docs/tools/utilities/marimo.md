@@ -14,6 +14,8 @@
 
 **Tags:** python, data-processing, visualization
 
+**Python:** 3.13
+
 Reactive Python notebook stored as plain .py files.
 
 ## Tips

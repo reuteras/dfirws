@@ -16,6 +16,10 @@
 
 **Tags:** markdown, viewer
 
+**Needs:** online
+
+**Python:** 3.11
+
 Render local readme files before sending off to GitHub.
 
 ## Tips

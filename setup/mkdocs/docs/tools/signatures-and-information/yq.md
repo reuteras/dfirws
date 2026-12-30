@@ -23,3 +23,13 @@ jq style processing for YAML, JSON, XML, CSV and TOML. Use -o json to convert YA
 
 ## Usage
 yq '.key' file.yaml
+
+## Sample Commands
+- `yq.exe ".key" file.yaml`
+- `yq.exe -o json file.yaml`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| yq (display as JSON) | `.yaml`, `.yml`, `.xml`, `.toml` |

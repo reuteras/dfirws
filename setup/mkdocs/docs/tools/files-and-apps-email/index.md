@@ -9,3 +9,4 @@
 | [PST Walker](pst-walker.md) | HTTP | PST Walker is a tool for analyzing PST files. The Lite and trial licenses may not be used for commercial purposes. | email, forensics | `.pst` |  |
 | [extract-msg](extract-msg.md) | Python | Extracts emails and attachments saved in Microsoft Outlook's .msg files | email, data-extraction | `.msg` |  |
 | [mboxviewer](mboxviewer.md) | GitHub Release | A small but powerful app for viewing MBOX files. | email, forensics | `.mbox`, `.eml` |  |
+| [pstprobe](pstprobe.md) | HTTP | Read-only Outlook PST and OST inspection using the same pstprobe source bundled in DLEAPP v2026.5.1. | email, forensics, data-extraction | `.pst`, `.ost` |  |

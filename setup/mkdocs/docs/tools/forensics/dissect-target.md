@@ -16,6 +16,8 @@
 
 **Tags:** forensics, incident-response, artifact-extraction
 
+**Python:** 3.11
+
 dissect.target ties the Dissect modules together and provides the target-query, target-shell and other command line tools for disk images and file collections.
 
 ## Tips
@@ -23,3 +25,15 @@ Interactive shell over a disk image or collection, and target-query -l lists the
 
 ## Usage
 target-shell <image>
+
+## Sample Commands
+- `target-query -f hostname,version,users image.E01`
+- `target-query -f evtx image.E01 --json`
+- `target-shell image.E01`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Disk and filesystem → Dissect (open collected filesystem) | folders |
+| Dissect (open target shell) | `.dd`, `.raw`, `.tar`, `.vmdk`, `.E01` |

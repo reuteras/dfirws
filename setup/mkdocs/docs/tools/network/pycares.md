@@ -14,6 +14,8 @@
 
 **Tags:** network, dns, library
 
+**Python:** 3.11
+
 Python interface for the c-ares asynchronous DNS library, used as a library by other tools.
 
 ## Tips

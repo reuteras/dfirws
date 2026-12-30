@@ -16,6 +16,8 @@
 
 **Tags:** email, forensics, data-extraction, library
 
+**Python:** 3.11
+
 Aspose.Email for Python reads and converts Outlook PST, MSG, EML and MHT files. It is used by pst-extract.py in dfirws and runs in evaluation mode without a license.
 
 ## Tips
@@ -23,3 +25,9 @@ Library for reading and converting PST, OST, MSG and EML mail files from Python.
 
 ## Usage
 import aspose.email
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| pst-extract.py (to readwrite) | `.pst` |

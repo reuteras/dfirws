@@ -14,6 +14,8 @@
 
 **Tags:** network, cli
 
+**Needs:** online
+
 Tailscale is a modern VPN solution that allows you to create secure, private networks between your devices. It is designed to be easy to use and can be used for remote access, secure file sharing, and connecting devices across different networks.
 
 ## Tips
@@ -21,3 +23,7 @@ Joins the sandbox to a tailnet for transferring evidence securely between machin
 
 ## Usage
 Install on demand and run 'tailscale up' in the network sandbox.
+
+## Sample Commands
+- `tailscale up`
+- `tailscale status`

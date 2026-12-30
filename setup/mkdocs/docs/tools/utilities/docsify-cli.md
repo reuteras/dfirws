@@ -16,6 +16,8 @@
 
 **Tags:** documentation, markdown
 
+**Needs:** nodejs
+
 A magical documentation generator.
 
 ## Tips

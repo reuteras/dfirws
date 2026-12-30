@@ -16,6 +16,8 @@
 
 **Tags:** ioc, data-extraction, enrichment, parsing, forensics
 
+**Python:** 3.11
+
 MSI Dump - a tool that analyzes malicious MSI installation packages, extracts files, streams, binary data and incorporates YARA scanner.
 
 ## Tips
@@ -23,3 +25,13 @@ Lists tables, custom actions and embedded binaries of an MSI and flags suspiciou
 
 ## Usage
 msidump.py <file.msi> -e <extract dir>
+
+## Sample Commands
+- `msidump.py sample.msi`
+- `msidump.py sample.msi -x all -O output`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| msidump.py | `.msi` |

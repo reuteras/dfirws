@@ -23,3 +23,12 @@ Modern Java bytecode editor and decompiler. Open a JAR or class file and switch 
 
 ## Usage
 recaf.bat
+
+## Sample Commands
+- `recaf.bat`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Recaf (open bytecode) | `.class`, `.jar` |

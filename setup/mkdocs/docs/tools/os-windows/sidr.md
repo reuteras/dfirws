@@ -23,3 +23,13 @@ Reports on the Windows Search index (files, emails, activity history) from Windo
 
 ## Usage
 sidr <folder containing Windows.edb or Windows.db> -o <output dir>
+
+## Sample Commands
+- `sidr C:\case\search -f csv -o output`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Windows artifacts → sidr (Windows Search index) | folders |
+| sidr (Windows Search index) | `.edb` |

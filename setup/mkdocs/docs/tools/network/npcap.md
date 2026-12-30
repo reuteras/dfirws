@@ -26,6 +26,3 @@ Install Npcap to enable packet capture tools.
 
 ## Sample Commands
 - `npcap.exe`
-
-## Sample Files
-- N/A

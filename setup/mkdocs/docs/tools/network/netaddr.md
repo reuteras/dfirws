@@ -14,6 +14,8 @@
 
 **Tags:** network, library
 
+**Python:** 3.13
+
 A network address manipulation library for Python.
 
 ## Tips
