@@ -43,7 +43,7 @@ BeforeAll {
         return ($RegLines | Where-Object { $_ -like "$Prefix*" } | Select-Object -First 1)
     }
 
-    $script:terminalCommand = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 C:\Program Files\PowerShell\7\pwsh.exe -NoExit -Command tool.exe '%1'"
+    $script:terminalCommand = "`"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe`" -w 0 new-tab --reloadEnvironment C:\Program Files\PowerShell\7\pwsh.exe -NoExit -Command tool.exe '%1'"
 }
 
 Describe "New-CreateToolFiles context menu generation" {
@@ -89,7 +89,7 @@ Describe "New-CreateToolFiles context menu generation" {
         )
         $reg = Get-GeneratedContextMenuReg -Root $root -ToolDefinitions $defs
 
-        Get-RegValueLine -RegLines $reg -Prefix '@="' | Should -Be '@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command tool.exe ''%1''"'
+        Get-RegValueLine -RegLines $reg -Prefix '@="' | Should -Be '@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment C:\\Program Files\\PowerShell\\7\\pwsh.exe -NoExit -Command tool.exe ''%1''"'
     }
 
     It "emits an Icon value when provided" {
@@ -263,6 +263,18 @@ Describe "Explorer command handling" {
         $inner = ($command -split '"')[-4]
         $path = "C:\Evidence\O'Brien [1] & sample.txt"
         (& pwsh -NoProfile -CommandWithArgs $inner $path) | Should -BeExactly $path
+    }
+
+    It "opens terminal tabs with the PATH from the registry instead of the one Explorer has" {
+        $command = New-ExplorerCommand 'tool $args[0]'
+        $command | Should -Match 'wt\.exe" -w 0 new-tab --reloadEnvironment "C:'
+        $old = $command.Replace('new-tab --reloadEnvironment ', '')
+        foreach ($text in $command, $old) {
+            $tool = @{ Name = 'tool'; ContextMenu = @(@{ Extension = '.txt'; Name = 'tool'; Command = $text }) }
+            (Get-ContextMenuEntry -ToolDefinitions $tool -Source 'test')[0].Command | Should -BeExactly $command
+        }
+        Get-Content (Join-Path $PSScriptRoot '../setup/reg/right-click.reg') |
+            Where-Object { $_ -match 'wt\.exe' -and $_ -notmatch '-w 0 new-tab --reloadEnvironment ' } | Should -BeNullOrEmpty
     }
 
     It "rejects Terminal separators and interpolated Explorer placeholders" {

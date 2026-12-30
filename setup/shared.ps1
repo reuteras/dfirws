@@ -1,10 +1,15 @@
+# Windows Terminal gives a command started with wt.exe the environment of the caller. For the
+# menus that is Explorer, which started before the sandbox PATH was set. --reloadEnvironment
+# reads it from the registry, like a new terminal window does.
+$TERMINAL_TAB_ARGS = '-w 0 new-tab --reloadEnvironment'
+
 # Keep the selected path out of PowerShell source, including for names with apostrophes.
 function New-ExplorerCommand {
     param([Parameter(Mandatory)][string]$Command)
     if ($Command.Contains('%1') -or -not $Command.Contains('$args[0]') -or $Command -match '[";\r\n]') {
         throw "Expected a single Terminal command with a literal path argument"
     }
-    return '"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe" -w 0 "C:\Program Files\PowerShell\7\pwsh.exe" -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -CommandWithArgs "' + $Command + '" "%1"'
+    return '"C:\Program Files\Windows Terminal\TERMINAL_INSTALL_DIR\wt.exe" ' + $TERMINAL_TAB_ARGS + ' "C:\Program Files\PowerShell\7\pwsh.exe" -NoExit -WorkingDirectory C:\Users\WDAGUtilityAccount\Desktop\readwrite -CommandWithArgs "' + $Command + '" "%1"'
 }
 
 function ConvertTo-RegEscaped {
@@ -162,7 +167,8 @@ function Get-ContextMenuEntry {
                 Write-SynchronizedLog "Warning: Invalid context menu group '$menuGroup' for '$menuName', skipping."
                 continue
             }
-            $menuCommand = "$($menu.Command)"
+            # Metadata from a build sandbox that was skipped can hold the older command.
+            $menuCommand = "$($menu.Command)" -replace '(\\wt\.exe" )-w 0 (?!new-tab )', "`$1$TERMINAL_TAB_ARGS "
             $menuIcon = "$($menu.Icon)"
             $menuRequiresInstall = ("$($menu.RequiresInstall)").ToLower()
             if ($menuRequiresInstall -ne "" -and $menuRequiresInstall -notmatch "^[a-z0-9]+$") {

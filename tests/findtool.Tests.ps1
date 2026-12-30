@@ -134,6 +134,8 @@ Describe "Find-DfirwsTool" {
     It "Filters on extension with or without the dot" {
         (Find-DfirwsTool -Tools $script:tools -Extension "evtx")[0].Name | Should -Be "hayabusa"
         (Find-DfirwsTool -Tools $script:tools -Extension ".PCAPNG")[0].Name | Should -Be "Wireshark"
+        (Find-DfirwsTool -Tools $script:tools -Extension "*.pcapng")[0].Name | Should -Be "Wireshark"
+        (Find-DfirwsTool -Tools $script:tools -Keyword "*.pcapng")[0].Name | Should -Be "Wireshark"
     }
 
     It "Returns an empty result when nothing matches" {
@@ -201,6 +203,17 @@ Describe 'findtool evidence path' {
         $lines | Should -Contain '  Action: hayabusa (included in profile)'
         $legacy = & $scriptPath -Path $script:fixtureDir -Extension evtx
         ($legacy -join ' ') | Should -Match 'hayabusa'
+    }
+
+    It 'lists the actions for an extension, also when it is the search word' {
+        $scriptPath = Join-Path $PSScriptRoot '../setup/utils/findtool.ps1'
+        foreach ($word in 'evtx', '.evtx', '*.evtx') {
+            & $scriptPath $word -ToolsJsonPath $script:fixtureDir | Should -Contain '  Action: hayabusa (included in profile)'
+        }
+        $result = & $scriptPath -Extension '*.evtx' -ToolsJsonPath $script:fixtureDir -Json | ConvertFrom-Json
+        ($result.Tools | Where-Object Name -eq 'hayabusa').Actions[0].Extension | Should -Be '.evtx'
+        & $scriptPath -Extension plist -ToolsJsonPath $script:fixtureDir | Should -Contain '  Action: Display as JSON (included in profile)'
+        (& $scriptPath timeline -ToolsJsonPath $script:fixtureDir) -match 'Action:' | Should -BeNullOrEmpty
     }
 
     It 'uses the content of a renamed file' {
