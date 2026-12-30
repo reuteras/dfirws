@@ -205,7 +205,9 @@ startup. The matching `Install-<Name>` function in `wscommon.ps1` calls
 `Import-OnDemandContextMenu -Name <Name>` after a successful install, so the
 menu appears only once the tool exists (and only when the right-click menus
 are enabled, recorded by `start_sandbox.ps1` in
-`C:\Program Files\dfirws\rightclick-enabled.txt`). Build sandboxes copy these
+`C:\Program Files\dfirws\rightclick-enabled.txt`). For extensions without any
+other dfirws menu, `Add-InstallContextMenu` adds "Install <name>: <actions>"
+entries at startup, and the import replaces them. Build sandboxes copy these
 files back together with `right_click_<source>.reg`.
 
 ## Build Sandbox Architecture

@@ -12,6 +12,7 @@ This changelog is for changes affecting the usage of the **dfirws** sandbox. Mos
   - **decode-vbe.py** shows the source of encoded scripts (`.vbe` and `.jse`) and saves it as a text file in `readwrite`.
   - The Office tools for the slide shows `.ppsx`, `.ppsm` and `.pps`.
   - **sidr** for the Windows Search index (`.edb`), **7-Zip** for `.tgz` and **minidump** for `.mdmp` and `.hdmp`.
+- File types that only have tools installed on demand, such as `.vhdx`, `.qcow2`, `.mem` and `.kml`, have an **Install** entry in the right-click menu. It installs the tool, and the entry is then replaced by the actions of the tool.
 
 ## 2026-12-29
 

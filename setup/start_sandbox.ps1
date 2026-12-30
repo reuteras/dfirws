@@ -251,6 +251,7 @@ if ("${WSDFIR_RIGHTCLICK}" -eq "Yes") {
 	if ($generatedContextMenuFiles.Count -gt 0) {
 		Write-DateLog "Generated context menus imported" | Write-SetupLog
 	}
+	Add-InstallContextMenu -TerminalInstallDir "${TERMINAL_INSTALL_DIR}"
 	# Tells Import-OnDemandContextMenu (dfirws-install.ps1) to add the menus of
 	# tools installed on demand (ondemand_right_click_*.reg).
 	New-Item -ItemType Directory -Force -Path "${env:ProgramFiles}\dfirws" | Out-Null
