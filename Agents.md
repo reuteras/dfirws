@@ -184,9 +184,10 @@ Context menu fragments group verbs under
 `start_sandbox.ps1` when `WSDFIR_RIGHTCLICK` is `Yes`.
 
 Explorer shows at most 16 entries (verbs and groups together) in one registry
-cascade menu and silently drops the rest. Folder (`directory`) and all-files
-(`*`) verbs therefore get one top-level menu per `Group`
-(`Directory\shell\dfirws_folder_<Group>`, `*\shell\dfirws_all_<Group>`), and
+cascade menu and silently drops the rest. Folder (`directory`), all-files
+(`*`), `.exe` and `.dll` verbs therefore get one top-level menu per `Group`
+(`Directory\shell\dfirws_folder_<Group>`, `*\shell\dfirws_all_<Group>`,
+`.exe\shell\dfirws_<Group>`), and
 host verification (`Test-ContextMenuSize` in `scripts/lib/Verification.ps1`)
 fails when any merged menu, on-demand menus included, has more than 16 entries.
 

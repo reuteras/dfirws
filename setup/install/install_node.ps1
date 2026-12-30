@@ -101,7 +101,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = "dfirws-install.ps1 -Node"
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\node\box-js.cmd"
+            Expect = "text"
+        }
+    )
     FileExtensions = @(".js")
     ContextMenu = @(
         @{
@@ -114,7 +120,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "A tool for studying JavaScript malware."
     Tips = "Emulates JScript and WScript malware and logs dropped files, URLs, shell commands and ActiveX use. Use --loglevel debug when a sample exits early, --no-kill to continue past errors and --timeout to give long sleeps a chance."
     Usage = "box-js <sample.js> --prepended-code default --output-dir <dir>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "box-js sample.js --output-dir output"
+        "box-js sample.js --prepended-code default --output-dir output"
+    )
     SampleFiles = @()
     Dependencies = @("nodejs")
     Homepage = "https://github.com/CapacitorSet/box-js#readme"
@@ -137,7 +146,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\node\synchrony.cmd"
+            Expect = "text"
+        }
+    )
     FileExtensions = @(".js")
     ContextMenu = @(
         @{
@@ -150,7 +165,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "javascript-obfuscator cleaner & deobfuscator"
     Tips = "Cleans output from javascript-obfuscator (string arrays, control flow flattening, dead code). Run js-beautify on the result for readability, then box-js to observe behaviour."
     Usage = "synchrony deobfuscate <file.js> -o <output.js>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "synchrony deobfuscate sample.js -o clean.js"
+    )
     SampleFiles = @()
     Dependencies = @("nodejs")
     Homepage = "https://github.com/relative/synchrony#readme"
@@ -195,14 +212,22 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\node\node_modules\jsdom\package.json"
+            Expect = "text"
+        }
+    )
     FileExtensions = @(".html", ".htm", ".js")
     ContextMenuSkipReason = "Library used from scripts or other applications."
     Tags = @("javascript", "parsing")
     Notes = "jsdom is a pure-JavaScript implementation of many web standards, notably the WHATWG DOM and HTML Standards, for use with Node.js. In general, the goal of the project is to emulate enough of a subset of a web browser to be useful for testing and scraping real-world web applications."
     Tips = "Use jsdom in Node scripts to emulate a browser DOM when stepping through malicious JavaScript that expects document and window objects. box-js is the packaged alternative for WScript samples."
     Usage = "node -e `"const {JSDOM} = require('jsdom'); const dom = new JSDOM('<p>hi</p>'); console.log(dom.window.document.body.textContent)`""
-    SampleCommands = @()
+    SampleCommands = @(
+        "cd C:\Tools\node; node -e `"const {JSDOM} = require('jsdom'); console.log(new JSDOM('<p>hi</p>').window.document.body.textContent)`""
+    )
     SampleFiles = @()
     Dependencies = @("nodejs")
     Homepage = "https://github.com/jsdom/jsdom#readme"
@@ -225,13 +250,22 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "lumen.ps1"
+            Expect = "text"
+        }
+    )
     FileExtensions = @(".evtx")
+    ContextMenuSkipReason = "A web application where the files are opened in the browser."
     Tags = @("log-analysis", "event-log", "forensics", "visualization")
     Notes = "Your Browser-based EVTX Companion."
     Tips = "Browser based EVTX viewer for quick visual review and filtering of a few logs. Use hayabusa, chainsaw or EventHawk for bulk analysis. Excluded from the Basic profile."
     Usage = "Start from the desktop shortcut (lumen.ps1) and open EVTX files in the browser."
-    SampleCommands = @()
+    SampleCommands = @(
+        "lumen.ps1"
+    )
     SampleFiles = @()
     Dependencies = @("nodejs")
     Homepage = "https://github.com/Koifman/LUMEN"
@@ -246,8 +280,23 @@ $TOOL_DEFINITIONS += @{
     Category = "Utilities"
     Shortcuts = @()
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\node\marp.cmd"
+            Expect = "text"
+        }
+    )
     FileExtensions = @(".md", ".markdown")
+    ContextMenu = @(
+        foreach ($extension in @(".md", ".markdown")) {
+            @{
+                Extension = $extension
+                Name      = "Marp (slides as HTML to readwrite)"
+                Command   = (New-ExplorerCommand 'C:\Tools\node\marp.cmd $args[0] -o slides-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).html')
+            }
+        }
+    )
     Tags = @("markdown", "office", "documentation")
     Notes = "A CLI interface for Marp and Marpit based converters. Markdown presentations."
     Tips = "Converts Markdown to slide decks (HTML, PDF, PPTX) for presenting findings. Use --html to allow inline HTML and --theme for custom styling."

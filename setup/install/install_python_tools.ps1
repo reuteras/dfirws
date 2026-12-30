@@ -153,6 +153,8 @@ Write-DateLog "Install Python packages in sandbox." >> "C:\log\python.txt"
 Install-UvTool -Package "git+https://github.com/msuhanov/dfir_ntfs.git" -Name "dfir_ntfs" -PythonVersion $PYTHON_UPGRADED
 Install-UvTool -Package "regipy[rust]>=4.0.0" -With "click, libfwsi-python, mcp, python-evtx, tabulate, zipp" -Name "regipy"
 Install-UvTool -Package "peepdf-3" -With "pyreadline3, stpyv8"
+# shodan imports pkg_resources, which setuptools 81 and later may not have.
+Install-UvTool -Package "shodan" -With "setuptools<81"
 Install-UvTool -Package "visidata" -With "openpyxl, xlrd"
 Install-UvTool -Package "zensical"
 # marimo runs notebooks in its own tool venv (no kernel like Jupyter), so list the DFIR libraries notebooks should import.
@@ -178,7 +180,7 @@ foreach ($package in `
     "LnkParse3", `
     "magika", `
     "maldump", `
-    "malwarebazaar", `
+    "malwarebazaar[cli]", `
     "markitdown[all]", `
     "mkyara", `
     "msoffcrypto-tool", `
@@ -190,7 +192,6 @@ foreach ($package in `
     "pdfalyzer", `
     "protodeep", `
     "pynvim", `
-    "shodan", `
     "stego-lsb", `
     "sqlit-tui[all]", `
     "unpy2exe", `
@@ -561,6 +562,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".evtx")
+    ContextMenuSkipReason = "Needs a choice of profile or filter."
     Tags = @("event-log", "log-analysis", "threat-hunting", "mitre-attack", "ioc")
     Notes = "EventHawk parses Windows EVTX logs at speed, maps events to MITRE ATT&CK techniques, extracts IOCs and exports to JSON, CSV, XML, HTML, PDF, STIX 2.1, OpenIOC and YARA. Analysis profiles focus on themes such as logon activity, and the Sentinel module builds a baseline from known-good logs and flags anomalies with Sigma rules. Includes a Qt GUI."
     Tips = "Run it through eventhawk.ps1 so the dedicated virtual environment is used. Start with 'eventhawk.ps1 profiles' to list the built-in analysis profiles, then 'parse' a folder of EVTX files with --profile and --output. Use --juggernaut for very large collections (DuckDB backed). Hayabusa integration is optional and picks up the hayabusa binary already in dfirws."
@@ -647,13 +649,31 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "speakeasy.exe"
+            Expect = "PE32"
+        }
+    )
     FileExtensions = @(".exe", ".dll", ".sys", ".bin")
+    ContextMenu = @(
+        foreach ($extension in @(".exe", ".dll", ".sys")) {
+            @{
+                Extension = $extension
+                Group     = "Code and behavior"
+                Name      = "speakeasy (emulate, report to readwrite)"
+                Command   = (New-ExplorerCommand 'C:\venv\bin\speakeasy.exe -t $args[0] -o speakeasy-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).json')
+            }
+        }
+    )
     Tags = @("malware-analysis", "emulation", "reverse-engineering", "windows")
     Notes = "Windows malware emulation framework that executes binaries, drivers, and shellcode in a modeled Windows runtime without a full VM. Produces structured JSON reports."
     Tips = "Docs are available in C:\git\speakeasy\docs, and the source code is in C:\git\speakeasy."
     Usage = "speakeasy -t sample.exe -o report.json"
-    SampleCommands = @()
+    SampleCommands = @(
+        "speakeasy -t sample.exe -o report.json"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/mandiant/speakeasy"
@@ -688,7 +708,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "Point it at a KAPE dump, a Velociraptor collection, or a mounted disk image and get offline Windows persistence detection in seconds. No live system access, no admin privileges, no PowerShell. Runs on Windows, Linux, and macOS because investigators don't always get to pick their workstation."
     Tips = "Point it at a KAPE or Velociraptor collection or a mounted image and review the persistence techniques it reports (run keys, services, scheduled tasks, WMI subscriptions and more). Output can be written as CSV or JSON for the timeline."
     Usage = "pyrsistencesniper -h"
-    SampleCommands = @()
+    SampleCommands = @(
+        "pyrsistencesniper --list-checks"
+        "pyrsistencesniper E:\ --format csv --output persistence.csv"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -711,13 +734,31 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\venv\white-phoenix\Scripts\python.exe"
+            Expect = "PE32"
+        }
+    )
     FileExtensions = @(".encrypted", ".locked", ".enc")
+    ContextMenu = @(
+        # White-Phoenix empties the folder temp in the current folder, so start it in a new one.
+        foreach ($extension in @(".encrypted", ".locked", ".enc")) {
+            @{
+                Extension = $extension
+                Name      = "White-Phoenix (recover content to readwrite)"
+                Command   = (New-ExplorerCommand 'Set-Location (New-Item -ItemType Directory -Path white-phoenix-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop) && C:\venv\white-phoenix\Scripts\python.exe C:\git\White-Phoenix\White-Phoenix.py -f $args[0] -o .')
+            }
+        }
+    )
     Tags = @("ransomware", "encryption", "decryption", "forensics", "data-recovery")
     Notes = "White-Phoenix is a tool that recovers content from files encrypted by Ransomware using intermittent encryption. It is designed to help incident responders and forensic analysts to retrieve data from encrypted files when the decryption key is not available."
-    Tips = "Works on files hit by intermittent encryption (BlackCat, Play, Qilin and similar). Supports PDF, Office and zip based formats; recovery is partial so triage the most valuable files first. Excluded from the Basic profile."
+    Tips = "Works on files hit by intermittent encryption (BlackCat, Play, Qilin and similar). It deletes everything in a folder named temp in the current folder, so start it in an empty one. Supports PDF, Office and zip based formats; recovery is partial so triage the most valuable files first. Excluded from the Basic profile."
     Usage = "venv.ps1 -whitephoenix ; White-Phoenix.py -f <encrypted file> -o <output dir>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "venv.ps1 -whitephoenix; White-Phoenix.py -f document.docx.encrypted -o output"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -759,7 +800,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "MSI Dump - a tool that analyzes malicious MSI installation packages, extracts files, streams, binary data and incorporates YARA scanner."
     Tips = "Lists tables, custom actions and embedded binaries of an MSI and flags suspicious ones; -y runs YARA on the extracted streams. lessmsi is the GUI alternative for benign packages."
     Usage = "msidump.py <file.msi> -e <extract dir>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "msidump.py sample.msi"
+        "msidump.py sample.msi -x all -O output"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -863,7 +907,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "An NTFS/FAT parser for digital forensics & incident response."
     Tips = "Parses NTFS (MFT, USN journal, LogFile) and FAT structures including deleted entries and can decrypt BitLocker volumes with a key. fat_parser.py handles FAT12/16/32 images."
     Usage = "ntfs_parser.py --mft <MFT file> out.csv"
-    SampleCommands = @()
+    SampleCommands = @(
+        "ntfs_parser.py --mft MFT mft.csv"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_UPGRADED
@@ -899,7 +945,11 @@ $TOOL_DEFINITIONS += @{
     Notes = "The Binary Refinery is a collection of Python scripts that implement transformations of binary data such as compression and encryption. We will often refer to it simply by refinery, which is also the name of the corresponding package."
     Tips = "A pipeline of small units (binref -h lists them): carve, xor, aes, zl, pemeta, vstack, xtzip and hundreds more. Every unit has --help; chain them with pipes like CyberChef on the command line. Excluded from the Basic profile."
     Usage = "emit sample.bin | xor 0x41 | dump out.bin"
-    SampleCommands = @()
+    SampleCommands = @(
+        "emit sample.bin | xor 0x41 | dump out.bin"
+        "emit sample.bin | xtp url"
+        "binref -h"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -950,7 +1000,12 @@ $TOOL_DEFINITIONS += @{
     Notes = "Regipy is a python library for parsing offline registry hives."
     Tips = "Parses offline registry hives. regipy-plugins-run executes all plugins (run keys, services, user assist, shellbags and more), regipy-dump exports a hive, regipy-diff compares two hives, and --transaction-logs applies dirty LOG files first."
     Usage = "regipy-plugins-run <hive> -o out.json"
-    SampleCommands = @()
+    SampleCommands = @(
+        "regipy-parse-header SYSTEM"
+        "regipy-plugins-run SYSTEM -o system.json"
+        "regipy-dump SYSTEM -o system.jsonl"
+        "regipy-diff NTUSER-1.DAT NTUSER-2.DAT -o diff.csv"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -997,7 +1052,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "A Python 3 tool to explore, analyse, and disassemble PDF files"
     Tips = "Interactive PDF analysis of objects, streams, JavaScript and suspicious elements. Use -f to force parsing of broken files and -x for XML output; pdfalyzer and pdf-parser.py are the alternatives."
     Usage = "peepdf -i <file.pdf>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "peepdf document.pdf"
+        "peepdf -i document.pdf"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -1098,11 +1156,23 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe")
+    ContextMenu = @(
+        foreach ($extension in @(".exe")) {
+            @{
+                Extension = $extension
+                Group     = "Extract"
+                Name      = "autoit-ripper (AutoIt script to readwrite)"
+                Command   = (New-ExplorerCommand 'C:\venv\bin\autoit-ripper.exe $args[0] (New-Item -ItemType Directory -Path autoit-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop).FullName')
+            }
+        }
+    )
     Tags = @("malware-analysis", "scripting", "deobfuscation")
     Notes = "Extract AutoIt scripts embedded in PE binaries."
     Tips = "Extracts the AutoIt script and bundled resources from compiled AutoIt executables. The script is written as a .au3 text file which can then be read or deobfuscated."
     Usage = "autoit-ripper <compiled.exe> <output dir>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "autoit-ripper sample.exe output"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_UPGRADED
@@ -1125,11 +1195,31 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".cart")
+    ContextMenu = @(
+        foreach ($extension in @(".cart")) {
+            @{
+                Extension = $extension
+                Name      = "CaRT (unpack to readwrite)"
+                Command   = (New-ExplorerCommand 'C:\venv\bin\cart.exe $args[0] -o uncart-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).bin')
+            }
+        }
+        foreach ($extension in @(".cart")) {
+            @{
+                Extension = $extension
+                Name      = "CaRT (show metadata)"
+                Command   = (New-ExplorerCommand 'C:\venv\bin\cart.exe -s $args[0]')
+            }
+        }
+    )
     Tags = @("malware-analysis", "cli")
     Notes = "Compressed and RC4 Transport (CaRT) Neutering format. This is a file format that is used to neuter malware files for distribution in the malware analyst community."
     Tips = "Neuters malware for safe transport by RC4 encrypting and compressing it with metadata. Decode with -d before analysis; -s shows the metadata header."
-    Usage = "cart <file> (creates file.cart) or cart -d file.cart"
-    SampleCommands = @()
+    Usage = "cart <file> (creates file.cart, or unpacks a .cart file)"
+    SampleCommands = @(
+        "cart sample.exe"
+        "cart sample.exe.cart -o sample.exe"
+        "cart -s sample.exe.cart"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_UPGRADED
@@ -1160,11 +1250,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".bin", ".txt", ".hex")
+    ContextMenuSkipReason = "Needs a choice of operations."
     Tags = @("data-processing", "encoding", "decoding", "deobfuscation", "hashing")
     Notes = "Chepy is a python library with a handy cli that is aimed to mirror some of the capabilities of CyberChef. A reasonable amount of effort was put behind Chepy to make it compatible to the various functionalities that CyberChef offers, all in a pure Pythonic manner."
     Tips = "CyberChef operations from the command line and Python. Start 'chepy' without arguments for the interactive shell with tab completion; useful for scripting decode chains on many files."
-    Usage = "chepy 'aGVsbG8=' base64_decode o"
-    SampleCommands = @()
+    Usage = "chepy <file or text> (opens an interactive prompt)"
+    SampleCommands = @(
+        "chepy sample.txt"
+        "chepy `"aGVsbG8=`""
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -1216,7 +1310,12 @@ $TOOL_DEFINITIONS += @{
     Notes = "A suite of command-line tools for working with CSV, the king of tabular file formats."
     Tips = "csvcut, csvgrep, csvsort, csvstat, csvsql (SQL on CSV), in2csv (Excel and JSON to CSV) and csvjson. Use -e for encoding problems and -t for tab separated input."
     Usage = "csvcut -c 1,3 file.csv | csvlook"
-    SampleCommands = @()
+    SampleCommands = @(
+        "csvcut -n file.csv"
+        "csvcut -c 1,3 file.csv | csvlook"
+        "csvgrep -c 1 -m text file.csv"
+        "csvstat file.csv"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -1318,7 +1417,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "Extracts emails and attachments saved in Microsoft Outlook's .msg files"
     Tips = "Extracts body, headers and attachments from Outlook MSG files into a folder. Use --json for machine readable output, --raw to keep original encodings and --out-name to set the folder."
     Usage = "extract_msg <file.msg>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "extract_msg mail.msg"
+        "extract_msg --json mail.msg"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -1379,6 +1481,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".json")
+    ContextMenuSkipReason = "Reads from standard input and is mostly used as a library."
     Tags = @("python", "json")
     Notes = "Flatten JSON objects"
     Tips = "Flattens nested JSON to a single level so it can be loaded into CSV tools or spreadsheets; also usable as a Python library."
@@ -1411,6 +1514,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".apk", ".ipa")
+    ContextMenuSkipReason = "Starts or attaches to a running program."
     Tags = @("reverse-engineering", "dynamic-analysis")
     Notes = "Frida CLI tools."
     Tips = "Dynamic instrumentation: frida-trace traces API calls, frida -p <pid> -l script.js injects a script and frida-ps lists processes. Only instrument samples inside the sandbox."
@@ -1438,6 +1542,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".elf")
+    ContextMenuSkipReason = "Takes several minutes and needs options for symbols and output."
     Tags = @("reverse-engineering", "decompiler")
     Notes = "Python Command-Line Ghidra Decomplier."
     Tips = "Headless decompilation of every function with Ghidra into text files; requires Ghidra and Java. Use --filter to limit functions and -o for the output directory."
@@ -1493,6 +1598,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".md")
+    ContextMenuSkipReason = "Uses the GitHub API, which needs the network sandbox."
     Tags = @("markdown", "viewer")
     Notes = "Render local readme files before sending off to GitHub."
     Tips = "Renders Markdown as GitHub would in a local browser. It uses the GitHub API, so run it in the network sandbox; for offline preview use Obsidian or VS Code."
@@ -1541,7 +1647,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "Hachoir is a Python library to view and edit a binary stream field by field. In other words, Hachoir allows you to `"browse`" any binary stream just like you browse directories and files."
     Tips = "hachoir-metadata extracts metadata from many formats, hachoir-urwid browses a file field by field, hachoir-subfile carves embedded files and hachoir-strip removes metadata."
     Usage = "hachoir-metadata <file>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "hachoir-metadata photo.jpg"
+        "hachoir-metadata --raw video.mp4"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_UPGRADED
@@ -1577,7 +1686,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "Jupyter in the terminal."
     Tips = "Jupyter notebooks in the terminal. Open or create .ipynb files and run cells without a browser. Excluded from the Basic profile."
     Usage = "jpterm"
-    SampleCommands = @()
+    SampleCommands = @(
+        "jpterm"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -1619,7 +1730,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "JavaScript unobfuscator and beautifier."
     Tips = "Formats minified or obfuscated JavaScript for reading. Combine with synchrony (deobfuscator) and box-js for behaviour analysis."
     Usage = "js-beautify obfuscated.js > pretty.js"
-    SampleCommands = @()
+    SampleCommands = @(
+        "js-beautify obfuscated.js > pretty.js"
+        "js-beautify -o pretty.js obfuscated.js"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_UPGRADED
@@ -1650,6 +1764,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".ipynb")
+    ContextMenu = @(
+        foreach ($extension in @(".ipynb")) {
+            @{
+                Extension = $extension
+                Name      = "JupyterLab (open notebook)"
+                Command   = (New-ExplorerCommand 'C:\venv\bin\jupyter-lab.exe $args[0]')
+            }
+        }
+    )
     Tags = @("python", "data-processing")
     Notes = "JupyterLab computational environment"
     Tips = "Start from the desktop shortcut. Notebooks from jupyter-collection and the dfirws setup are available, and the default venv kernel has the installed DFIR libraries (dissect, pefile, yara, msticpy)."
@@ -1685,11 +1808,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".db", ".sqlite")
+    ContextMenuSkipReason = "Opens the database for writing. The SQLite menu entries are read-only."
     Tags = @("database", "sqlite", "cli")
     Notes = "CLI for SQLite Databases with auto-completion and syntax highlighting."
     Tips = "SQLite shell with auto completion and syntax highlighting. Use .tables to list tables and .schema <table> to describe one."
     Usage = "litecli <database.sqlite>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "litecli database.sqlite"
+        "litecli database.sqlite -e `".tables`""
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_UPGRADED
@@ -1766,7 +1893,11 @@ $TOOL_DEFINITIONS += @{
     Notes = "A tool to determine the content type of a file with deep learning."
     Tips = "Deep learning file type identification that works on renamed or partial files. Use -r for recursive scanning and --json for output; compare with file-magic.py for edge cases."
     Usage = "magika <file or dir>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "magika sample.bin"
+        "magika -r folder"
+        "magika --json sample.bin"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -1801,7 +1932,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "Maldump makes it easy to extract quarantined files of multiple AVs from a live system or a mounted disk image."
     Tips = "Extracts quarantined files from Windows Defender, Avast, AVG, Kaspersky, ESET, Malwarebytes and more. Use -l to list entries and -q to extract them to a folder."
     Usage = "maldump.exe <root of mounted image or drive>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "maldump.exe -l E:\"
+        "maldump.exe -q E:\"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -1841,7 +1975,11 @@ $TOOL_DEFINITIONS += @{
     Notes = "CLI wrapper for malware bazaar API (bazaar.abuse.ch) and YARAify API (yaraify.abuse.ch)"
     Tips = "Query and download samples from MalwareBazaar and scan with YARAify. Needs an abuse.ch auth key and the network sandbox; downloads are password protected zips (infected)."
     Usage = "bazaar -h ; yaraify -h"
-    SampleCommands = @()
+    SampleCommands = @(
+        "bazaar --help"
+        "bazaar query hash <sha256>"
+        "yaraify --help"
+    )
     SampleFiles = @()
     Dependencies = @("online")
     PythonVersion = $PYTHON_DEFAULT
@@ -1864,7 +2002,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "markitdown.exe"
+            Expect = "PE32"
+        }
+    )
     FileExtensions = @(".docx", ".xlsx", ".pptx", ".pdf", ".html")
     ContextMenu = @(
         foreach ($extension in @(".docx", ".xlsx", ".pptx", ".pdf")) {
@@ -1879,7 +2023,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "Utility tool for converting various files to Markdown."
     Tips = "Converts PDF, Office, HTML, images and audio to Markdown for reading and for feeding LLMs. Use it to turn documents into notes for Obsidian."
     Usage = "markitdown <file> -o out.md"
-    SampleCommands = @()
+    SampleCommands = @(
+        "markitdown report.docx -o report.md"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -1981,11 +2127,14 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".bin")
+    ContextMenuSkipReason = "Needs the offset and size of the code."
     Tags = @("yara", "detection-rules", "malware-analysis")
     Notes = "mkYARA generates YARA rules from a region of binary code by masking operands, so the rule matches the same function in related samples."
     Tips = "Generates YARA rules from a code region by masking operands. Use it to write a signature for a unique function in a sample."
-    Usage = "mkyara -i <file> -s <start offset> -e <end offset>"
-    SampleCommands = @()
+    Usage = "mkyara -i x86 -a <x86|x64> -f <file> -o <start offset> -s <size>"
+    SampleCommands = @(
+        "mkyara -i x86 -a x64 -f sample.exe -o 0x1000 -s 128"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -2029,7 +2178,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "Python tool and library for decrypting and encrypting MS Office files using a password or other keys"
     Tips = "Decrypts password protected Office files (including the default VelvetSweatshop password) so olevba and oledump can analyse them. Use -t to test whether a file is encrypted."
     Usage = "msoffcrypto-tool -p <password> encrypted.docx decrypted.docx"
-    SampleCommands = @()
+    SampleCommands = @(
+        "msoffcrypto-tool --test document.docx"
+        "msoffcrypto-tool -p password encrypted.docx decrypted.docx"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -2052,6 +2204,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".bin")
+    ContextMenuSkipReason = "Needs the name of a parser."
     Tags = @("malware-analysis", "data-extraction")
     Notes = "A framework for malware configuration parsers."
     Tips = "Framework for malware configuration parsers; 'mwcp list' shows the available parsers. Write your own parser for a family and run it on samples to extract C2 addresses and keys."
@@ -2091,7 +2244,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "The Modern Hash Identification System."
     Tips = "Identifies hash types and suggests hashcat and John modes. Use -f for a file of hashes."
     Usage = "nth -t '<hash>'"
-    SampleCommands = @()
+    SampleCommands = @(
+        "nth -t 5f4dcc3b5aa765d61d8327deb882cf99"
+        "nth -f hashes.txt"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_UPGRADED
@@ -2249,7 +2405,13 @@ $TOOL_DEFINITIONS += @{
     Notes = "Python tools to analyze security characteristics of MS Office and OLE files (also called Structured Storage, Compound File Binary Format or Compound Document File Format), for Malware Analysis and Incident Response #DFIR."
     Tips = "oleid triages, olevba extracts and deobfuscates VBA (--deobf for obfuscated macros), mraptor flags auto exec macros, msodde finds DDE links, rtfobj extracts objects from RTF and oleobj extracts embedded objects."
     Usage = "olevba <file> ; oleid <file> ; mraptor <file>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "oleid document.doc"
+        "olevba document.docm"
+        "olevba --deobf --reveal document.docm"
+        "mraptor document.docm"
+        "rtfobj document.rtf"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -2293,7 +2455,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "A vba p-code decompiler based on pcodedmp"
     Tips = "Decompiles VBA p-code, recovering macros whose source was stomped (VBA stomping). Compare with olevba output to detect stomping."
     Usage = "pcode2code <file.doc>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "pcode2code document.doc"
+        "pcode2code document.doc -o macro.vba"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -2316,7 +2481,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "pdfalyze.exe"
+            Expect = "PE32"
+        }
+    )
     FileExtensions = @(".pdf")
     ContextMenu = @(
         @{
@@ -2329,7 +2500,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "Analyze PDFs with colors (and YARA). Visualize a PDF's inner tree-like data structure, check it against a library of YARA rules, force decodes of suspicious font binaries, and more."
     Tips = "Visualises the PDF object tree, runs YARA rules and decodes suspicious streams and fonts. Use --streams to dump stream contents and --extract-binary for embedded data."
     Usage = "pdfalyze <file.pdf>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "pdfalyze document.pdf"
+        "pdfalyze --docinfo --tree document.pdf"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -2352,6 +2526,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".bin")
+    ContextMenuSkipReason = "Protobuf data has no file extension of its own."
     Tags = @("parsing", "reverse-engineering")
     Notes = "A tool to help reversing protobuf."
     Tips = "Decodes protobuf data without the schema, guessing field types. Useful for app databases and C2 traffic that use protobuf."
@@ -2419,7 +2594,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "Netcat on steroids with Firewall, IDS/IPS evasion, bind and reverse shell and port forwarding magic - and its fully scriptable with Python (PSE)."
     Tips = "Netcat replacement with port forwarding, bind and reverse shells and Python scripting. Use it in the network sandbox to catch callbacks from a detonated sample."
     Usage = "pwncat.py -l 4444"
-    SampleCommands = @()
+    SampleCommands = @(
+        "pwncat.py -l 4444"
+        "pwncat.py 192.0.2.10 80"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_UPGRADED
@@ -2584,7 +2762,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "rexi is an interactive regular expression tester for the terminal that highlights matches live while you edit the pattern."
     Tips = "Interactive regular expression tester in the terminal. Paste sample text and edit the pattern live before using it in rg or a script."
     Usage = "rexi"
-    SampleCommands = @()
+    SampleCommands = @(
+        "rexi -i sample.txt"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_UPGRADED
@@ -2615,11 +2795,14 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".pcap", ".pcapng")
+    ContextMenuSkipReason = "An interactive shell where the capture is read with Python code."
     Tags = @("network-analysis", "pcap", "security-testing")
     Notes = "Scapy is an interactive packet manipulation tool and library for reading, dissecting, crafting and writing network packets and pcap files."
     Tips = "Craft, send and dissect packets in Python. rdpcap('file.pcap') loads a capture for analysis; sniffing and sending need the network sandbox and administrator rights."
     Usage = "scapy"
-    SampleCommands = @()
+    SampleCommands = @(
+        "scapy"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_UPGRADED
@@ -2654,7 +2837,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "Python library and command line client for the Shodan search engine for Internet-connected devices. It needs an API key and the network sandbox."
     Tips = "Needs an API key and the network sandbox. shodan host, search and download for IP and service lookups."
     Usage = "shodan init <api key> ; shodan host 8.8.8.8"
-    SampleCommands = @()
+    SampleCommands = @(
+        "shodan init <api key>"
+        "shodan host 8.8.8.8"
+    )
     SampleFiles = @()
     Dependencies = @("online")
     PythonVersion = $PYTHON_DEFAULT
@@ -2677,13 +2863,23 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "stegolsb.exe"
+            Expect = "PE32"
+        }
+    )
     FileExtensions = @(".png", ".bmp", ".wav")
+    ContextMenuSkipReason = "Needs the number of bits and the size of the hidden data."
     Tags = @("steganography", "audio")
     Notes = "stego-lsb hides and extracts data in the least significant bits of BMP and PNG images, WAV files and byte sequences, and can extract LSB data for steganalysis."
     Tips = "Hides and recovers data in the least significant bits of PNG and WAV files. Try -n 1 to 4 bits when recovering unknown payloads."
     Usage = "stegolsb steglsb -r -i stego.png -o out.bin -n 1"
-    SampleCommands = @()
+    SampleCommands = @(
+        "stegolsb steglsb -r -i stego.png -o out.bin -n 1"
+        "stegolsb wavsteg -r -i stego.wav -o out.txt -n 1 -b 1000"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -2706,13 +2902,22 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "sqlit.exe"
+            Expect = "PE32"
+        }
+    )
     FileExtensions = @(".db", ".sqlite", ".sqlite3")
+    ContextMenuSkipReason = "Opens the database for writing. The SQLite menu entries are read-only."
     Tags = @("database", "sqlite", "tui")
     Notes = "sqlit is a terminal user interface for browsing and querying SQLite and other SQL databases."
     Tips = "Terminal UI for browsing SQLite tables and running queries. A lightweight alternative to DB Browser for SQLite."
-    Usage = "sqlit <database.sqlite>"
-    SampleCommands = @()
+    Usage = "sqlit sqlite:///<path to database>"
+    SampleCommands = @(
+        "sqlit sqlite:///C:/case/database.sqlite"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -2747,7 +2952,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "time-decode decodes and encodes timestamps in many formats found in forensic artifacts, such as FILETIME, Unix epoch, Mac absolute time and Chrome time."
     Tips = "Converts timestamps between formats (Unix, Windows FILETIME, WebKit, Cocoa, OLE, GPS and dozens more). --guess tries every format on a raw value."
     Usage = "time-decode --guess <value>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "time-decode --guess 133801632000000000"
+        "time-decode --guess 1735689600"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_UPGRADED
@@ -2791,7 +2999,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "Toolong is a terminal viewer, tailer and analyzer for log files, including large and JSON lines logs."
     Tips = "Terminal log viewer with tailing, merging of multiple files and JSON pretty printing. Opens large logs that editors choke on."
     Usage = "tl <logfile>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "tl access.log"
+        "tl --merge access.log error.log"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_UPGRADED
@@ -2814,11 +3025,23 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe")
+    ContextMenu = @(
+        foreach ($extension in @(".exe")) {
+            @{
+                Extension = $extension
+                Group     = "Extract"
+                Name      = "unpy2exe (Python files to readwrite)"
+                Command   = (New-ExplorerCommand 'C:\venv\uv\unpy2exe\Scripts\python.exe -P C:\venv\bin\unpy2exe.py -o (New-Item -ItemType Directory -Path unpy2exe-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop).FullName $args[0]')
+            }
+        }
+    )
     Tags = @("reverse-engineering", "python", "decompiler")
     Notes = "unpy2exe extracts the compiled Python files (.pyc) from executables built with py2exe."
     Tips = "Extracts the compiled Python code from py2exe executables. For PyInstaller use pyinstxtractor-ng, then decompile the .pyc files with pycdc."
-    Usage = "unpy2exe.py <py2exe executable>"
-    SampleCommands = @()
+    Usage = "C:\venv\uv\unpy2exe\Scripts\python.exe -P C:\venv\bin\unpy2exe.py -o <output folder> <file.exe>"
+    SampleCommands = @(
+        "C:\venv\uv\unpy2exe\Scripts\python.exe -P C:\venv\bin\unpy2exe.py -o output sample.exe"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -2861,7 +3084,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "VisiData is a terminal interface for exploring and arranging tabular data such as CSV, JSON, SQLite and Excel files."
     Tips = "Terminal spreadsheet for CSV, JSON, SQLite, Excel and more. Press F for frequency tables, Shift+F to plot and Ctrl+S to save; excellent for large timelines."
     Usage = "vd file.csv"
-    SampleCommands = @()
+    SampleCommands = @(
+        "vd file.csv"
+        "vd -f jsonl events.log"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -2933,7 +3159,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "XLMMacroDeobfuscator emulates and deobfuscates malicious Excel 4.0 (XLM) macros in XLS, XLSM and XLSB files."
     Tips = "Emulates Excel 4.0 (XLM) macros to reveal the hidden commands. --no-ms-excel forces the internal emulator and -x extracts the macros only."
     Usage = "xlmdeobfuscator -f <file.xls>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "xlmdeobfuscator -f document.xls"
+        "xlmdeobfuscator -f document.xls --export-json macros.json"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -2998,11 +3227,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".tar")
+    ContextMenuSkipReason = "Creates collections. Use the Dissect menu entries to open one."
     Tags = @("forensics", "incident-response", "acquisition", "disk-forensics")
     Notes = "acquire from Fox-IT collects forensic artifacts from disk images or a live system into a lightweight container for later analysis with dissect."
     Tips = "Dissect's collector: 'acquire -p full' collects artifacts from a live host or 'acquire <image>' from an image into a tar file. acquire-decrypt opens encrypted collections."
     Usage = "acquire --help"
-    SampleCommands = @()
+    SampleCommands = @(
+        "acquire --help"
+        "acquire E:\image.E01 -p full -o C:\Users\WDAGUtilityAccount\Desktop\readwrite"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -3067,7 +3300,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "pst-extract.py"
+            Expect = "text"
+        }
+    )
     FileExtensions = @(".msg", ".eml", ".pst", ".ost", ".mbox")
     ContextMenu = @(
         @{
@@ -3307,7 +3546,12 @@ $TOOL_DEFINITIONS += @{
     Notes = "Dissect is Fox-IT's digital forensics and incident response framework for accessing and analysing artifacts from many disk, file system and file formats."
     Tips = "The Dissect framework: target-query runs plugins against images (E01, VMDK, VHDX, tar, acquire collections) without mounting, target-shell browses the file system and target-dump exports records. Pipe records into rdump for CSV or JSON."
     Usage = "target-query -f users <image>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "target-info image.E01"
+        "target-fs image.E01 ls /"
+        "target-dump -f mft image.E01 -o output"
+        "rdump records.rec --csv"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -3364,7 +3608,11 @@ $TOOL_DEFINITIONS += @{
     Notes = "dissect.target ties the Dissect modules together and provides the target-query, target-shell and other command line tools for disk images and file collections."
     Tips = "Interactive shell over a disk image or collection, and target-query -l lists the plugins (evtx, registry, prefetch, mft, browser history and more). Records pipe into rdump."
     Usage = "target-shell <image>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "target-query -f hostname,version,users image.E01"
+        "target-query -f evtx image.E01 --json"
+        "target-shell image.E01"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -4275,7 +4523,11 @@ $TOOL_DEFINITIONS += @{
     Notes = "sigma-cli converts Sigma detection rules to queries for SIEMs and other backends and checks rules for errors. It uses pySigma and the installed backends."
     Tips = "Converts Sigma rules using the installed backends (elasticsearch, loki, splunk, sqlite) and pipelines (sysmon, windows). 'sigma list targets' shows what is available and 'sigma check' validates rules."
     Usage = "sigma convert -t <target> -p <pipeline> <rules dir>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "sigma list targets"
+        "sigma check rule.yml"
+        "sigma convert -t splunk -p sysmon rule.yml"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -4620,7 +4872,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "unfurl expands URLs into a graph of their components and decodes the data in them, such as timestamps, IDs and encoded parameters."
     Tips = "Breaks URLs into their parts and decodes embedded timestamps, IDs and tracking data (Google, Twitter, Discord, Snowflake IDs). Start the web UI with unfurl_app for a graph view. Runs in its own venv (venv.ps1 -unfurl)."
     Usage = "unfurl '<url>'"
-    SampleCommands = @()
+    SampleCommands = @(
+        "unfurl.exe `"https://www.google.com/search?q=test&ei=yTLGXeyKN_2y0PEP2smVuAg`""
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT
@@ -4659,11 +4913,13 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @()
-    Tags = @("network", "cli")
+    Tags = @("network", "library")
     Notes = "Python client for the macaddress.io API that looks up the vendor of a MAC address. It needs an API key and the network sandbox."
     Tips = "Looks up the vendor of a MAC address with the macaddress.io API. Needs an API key and the network sandbox. For offline lookups use the Wireshark manuf file in the enrichment folder."
-    Usage = "maclookup <mac address>"
-    SampleCommands = @()
+    Usage = "Used from Python: from maclookup import ApiClient"
+    SampleCommands = @(
+        "python -c `"from maclookup import ApiClient; print(ApiClient('<api key>').get_vendor('00:50:56:C0:00:08'))`""
+    )
     SampleFiles = @()
     Dependencies = @("online")
     PythonVersion = $PYTHON_DEFAULT
@@ -4788,7 +5044,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "SQLiteWalker finds all SQLite databases in a folder or an archive and reports their tables, row counts, WAL and SHM files."
     Tips = "A quick way to find interesting databases in a phone extraction or a collected user profile. Choose an output folder in Desktop\readwrite. The command line options -i, -o and -t do not work in version 1.0.0, so use the graphical interface."
     Usage = "GUI: run SQLiteWalker.py without options, choose the input and output folders and select Run Scan."
-    SampleCommands = @()
+    SampleCommands = @(
+        "SQLiteWalker.py"
+    )
     SampleFiles = @()
     Dependencies = @()
     PythonVersion = $PYTHON_DEFAULT

@@ -129,6 +129,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".ps1", ".py", ".js", ".ts", ".json", ".xml", ".yaml", ".md")
+    ContextMenuSkipReason = "The selected editor is already registered for all files by start_sandbox.ps1."
     Tags = @("text-editor", "code-editor", "powershell")
     Notes = "Visual Studio Code is a source-code editor."
     Tips = "After installation, you can add more extensions via Visual Studio Code Marketplace."
@@ -1076,7 +1077,7 @@ $TOOL_DEFINITIONS += @{
         foreach ($extension in @(".exe", ".dll", ".scr", ".ocx", ".cpl", ".com")) {
             @{
                 Extension = $extension
-                Group     = "Signatures and resources"
+                Group     = "Details"
                 Name      = "Sigcheck (version and signature)"
                 Command   = (New-ExplorerCommand 'C:\Tools\sysinternals\sigcheck64.exe -accepteula -nobanner -r -a $args[0]')
             }
@@ -1287,6 +1288,16 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".sys")
+    ContextMenu = @(
+        foreach ($extension in @(".exe", ".dll", ".sys")) {
+            @{
+                Extension = $extension
+                Group     = "Open in"
+                Name      = "pestudio"
+                Command   = '"C:\Tools\pestudio\pestudio.exe" "%1"'
+            }
+        }
+    )
     Tags = @("pe-analysis", "malware-analysis", "static-analysis")
     Notes = "pestudio is a tool for analyzing PE files. The free basic edition is for malware analysis in a private context only."
     Tips = "After installation, you can use pestudio to analyze PE files."
@@ -1442,6 +1453,16 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".elf", ".bin", ".sys")
+    ContextMenu = @(
+        foreach ($extension in @(".exe", ".dll", ".elf", ".bin", ".sys")) {
+            @{
+                Extension = $extension
+                Group     = "Open in"
+                Name      = "Malcat"
+                Command   = '"C:\Tools\malcat\bin\malcat.exe" "%1"'
+            }
+        }
+    )
     Tags = @("pe-analysis", "malware-analysis", "hex-editor", "disassembler")
     Notes = "Malcat is a malware analysis and reverse engineering tool. The free Lite edition may not be used in a commercial or professional context."
     Tips = "Beside these limitations (missing features), please not that the lite edition cannot be used in a professional environment."
@@ -1528,6 +1549,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".doc", ".xls", ".ppt", ".msg")
+    ContextMenuSkipReason = "Has no documented way to open a file from the command line."
     Tags = @("office", "ole", "data-extraction")
     Notes = "Full-featured MS OLE Structured Storage based file management tool."
     Tips = "SSView is installed in ${TOOLS}\ssview."
@@ -1892,6 +1914,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".eml", ".msg")
+    ContextMenu = @(
+        foreach ($extension in @(".eml", ".msg")) {
+            @{
+                Extension = $extension
+                Name      = "Mail Viewer"
+                Command   = '"C:\Tools\MailView\MailView.exe" "%1"'
+            }
+        }
+    )
     Tags = @("email", "forensics")
     Notes = "Mail Viewer is a tool for viewing email files and mailboxes. Free for private, educational and non-commercial use."
     Tips = "Mail Viewer is installed in ${TOOLS}\MailView."
@@ -1942,6 +1973,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".dmp", ".raw", ".vmem", ".img")
+    ContextMenuSkipReason = "The memory image and the platform are chosen in the program."
     Tags = @("memory-forensics", "gui")
     Notes = "Volatility Workbench is a GUI for the Volatility memory analysis framework."
     Tips = "Volatility Workbench 3 is installed in ${TOOLS}\VolatilityWorkbench."
@@ -1989,6 +2021,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".dmp", ".raw", ".vmem", ".img")
+    ContextMenuSkipReason = "The memory image and the profile are chosen in the program."
     Tags = @("memory-forensics", "gui")
     Notes = "Volatility Workbench is a GUI for the Volatility memory analysis framework."
     Tips = "Volatility Workbench 2.1 is installed in ${TOOLS}\VolatilityWorkbench2."
@@ -2258,6 +2291,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".elf", ".bin", ".so", ".dylib")
+    ContextMenuSkipReason = "The installer registers its own file associations."
     Tags = @("reverse-engineering", "disassembler", "decompiler")
     Notes = "Binary Ninja is a reverse engineering platform. The free edition is licensed for non-commercial purposes only."
     Tips = "After installation, the shortcut is replaced with the installed application."
@@ -2549,6 +2583,11 @@ if ($status) {
     }
     Copy-Item ".\downloads\recbin.exe" "${TOOLS}\bin\recbin.exe"
 }
+# recbin.exe needs this library
+$status = Get-FileFromUri -uri "https://github.com/keydet89/Tools/raw/refs/heads/master/exe/p2x5124.dll" -FilePath ".\downloads\p2x5124.dll" -check "PE32"
+if ($status) {
+    Copy-Item ".\downloads\p2x5124.dll" "${TOOLS}\bin\p2x5124.dll" -Force
+}
 
 $TOOL_DEFINITIONS += @{
     Name = "recbin"
@@ -2574,12 +2613,14 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".bin")
+    ContextMenuSkipReason = 'INFO2 and $I files have no file extension of their own.'
     Tags = @("binary-analysis", "carving")
     Notes = "recbin parses Windows Recycle Bin files."
     Tips = "recbin is installed in ${TOOLS}\bin."
     Usage = "Use recbin to parse `$I` and INFO2 files."
     SampleCommands = @(
-        "recbin.exe -h"
+        "recbin.exe -f INFO2"
+        "recbin.exe -c -f `$IABC123.txt"
     )
     SampleFiles = @(
         "N/A"
@@ -2621,6 +2662,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll")
+    ContextMenuSkipReason = "A web page where the JSON result from capa is opened in the browser."
     Tags = @("malware-analysis", "visualization")
     Notes = "capa Explorer Web is a web UI for exploring capa results."
     Tips = "Open the HTML file in a browser."
@@ -2666,6 +2708,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".odt", ".ods", ".odp")
+    ContextMenuSkipReason = "The installer registers its own file associations."
     Tags = @("office", "viewer")
     Notes = "LibreOffice is a free and open-source office suite."
     Tips = "After installation, the shortcut is replaced with the installed application."
@@ -2998,7 +3041,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "PolarProxy is a transparent TLS and SSL inspection proxy created for incident responders, malware analysts and security researchers."
     Tips = "Transparent TLS proxy that writes decrypted traffic as PCAP for Wireshark and NetworkMiner. Install its root CA in the client you are inspecting and use the network enabled sandbox when the client needs internet."
     Usage = "PolarProxy.exe -p 10443,80,443 -w C:\Users\WDAGUtilityAccount\Desktop\readwrite\decrypted.pcap"
-    SampleCommands = @()
+    SampleCommands = @(
+        "C:\Tools\PolarProxy\PolarProxy.exe -p 10443,80,443 -w decrypted.pcap"
+    )
     SampleFiles = @(
         "N/A"
     )
@@ -3165,6 +3210,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".csv", ".log")
+    ContextMenuSkipReason = "Needs both a Process Monitor CSV file and a packet capture."
     Tags = @("malware-analysis", "visualization", "dynamic-analysis")
     Notes = "ProcDOT is a visual malware analysis tool for process, file, and network activity."
     Tips = "ProcDOT is installed in ${TOOLS}\procdot."
@@ -3611,7 +3657,7 @@ $TOOL_DEFINITIONS += @{
         foreach ($extension in @(".exe", ".dll", ".scr", ".ocx", ".cpl", ".com")) {
             @{
                 Extension = $extension
-                Group     = "Signatures and resources"
+                Group     = "Details"
                 Name      = "Resource Hacker (view resources)"
                 Command   = '"C:\Tools\ResourceHacker\ResourceHacker.exe" "%1"'
             }
@@ -3757,6 +3803,7 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".json", ".log")
+    ContextMenuSkipReason = "A server that receives the files from an agent."
     Tags = @("siem", "log-analysis", "search", "visualization")
     Notes = "Downloads Elasticsearch, Kibana, Logstash, Elastic Agent, and Beats."
     Tips = "Packages are downloaded to ${SETUP_PATH}."

@@ -476,7 +476,13 @@ $TOOL_DEFINITIONS += @{
     Category = "Enrichment\YARA"
     Shortcuts = @()
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\enrichment\yara\packages\core\yara-rules-core.yar"
+            Expect = "text"
+        }
+    )
     FileExtensions = @(".yar", ".zip")
     ContextMenu = @(
         if ((Test-ToolIncluded -ToolName "YARA") -and (Test-Path -LiteralPath ".\enrichment\yara\packages\core\yara-rules-core.yar")) {
@@ -516,7 +522,13 @@ $TOOL_DEFINITIONS += @{
     Category = "Enrichment\YARA"
     Shortcuts = @()
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\enrichment\yara\packages\extended\yara-rules-extended.yar"
+            Expect = "text"
+        }
+    )
     FileExtensions = @(".yar", ".zip")
     ContextMenu = @(
         if ((Test-ToolIncluded -ToolName "YARA") -and (Test-Path -LiteralPath ".\enrichment\yara\packages\extended\yara-rules-extended.yar")) {

@@ -475,11 +475,10 @@ Tool entries follow the selected profile. Groups appear when at least one action
 | Menu | Actions |
 | --- | --- |
 | **dfirws - all files: …** | One menu each for Identify, View, Binary analysis, Strings and hashes, Scan, Windows metadata and Copy |
-| **dfirws - PE (EXE)** | Headers and imports, Signatures and resources, Managed code, Extract |
-| **dfirws - PE (DLL)** | Headers and imports, Signatures and resources, Managed code, FLOSS |
+| **dfirws - PE (EXE): …** and **dfirws - PE (DLL): …** | One menu each for Details, Code and behavior, Extract and Open in |
 | **dfirws - Folder: …** | One menu each for Inventory, Hashes and duplicates, File types and metadata, Event logs, Scan, Disk and filesystem, Browser artifacts, Windows artifacts and Mobile forensics |
 
-Explorer shows at most 16 entries in one of these menus, so the all-files and folder actions have one top-level menu per group instead of a single menu with submenus. To inspect a renamed executable, use **dfirws - all files: Binary analysis**. To copy a digest, use **Hash → Copy to clipboard**. **dfirws - Hash** calculates individual hashes or all five at once. **dfirws - Folder: Inventory** and **dfirws - Folder: Hashes and duplicates** export a recursive inventory, SHA256 manifest or duplicate groups to timestamped CSV files in `Desktop\readwrite`. Reports include byte counts and UTC modification times. Files with matching SHA256 values appear together in duplicate reports.
+Explorer shows at most 16 entries in one of these menus, so the all-files, folder, `.exe` and `.dll` actions have one top-level menu per group instead of a single menu with submenus. To inspect a renamed executable, use **dfirws - all files: Binary analysis**. To copy a digest, use **Hash → Copy to clipboard**. **dfirws - Hash** calculates individual hashes or all five at once. **dfirws - Folder: Inventory** and **dfirws - Folder: Hashes and duplicates** export a recursive inventory, SHA256 manifest or duplicate groups to timestamped CSV files in `Desktop\readwrite`. Reports include byte counts and UTC modification times. Files with matching SHA256 values appear together in duplicate reports.
 
 For a combined report, use **dfirws - Folder: Inventory → Triage folder**. It hashes each file once and saves `inventory.csv`, `sha256.csv`, `duplicates.csv`, and `run.json` together in a timestamped `folder-triage-*` directory under `Desktop\readwrite`. The console prints the output path. The manifest records the input folder, UTC start time, file and duplicate counts, and report names.
 

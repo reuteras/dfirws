@@ -274,7 +274,8 @@ function Add-InstallContextMenu {
     $installer = "${HOME}\Documents\tools\utils\dfirws-install.ps1"
     $files = @(Get-ChildItem -Path "${SETUP_PATH}\dfirws" -Filter "ondemand_right_click_*.reg" -File -ErrorAction SilentlyContinue)
     $entries = @(Get-InstallMenuEntry -Path $files.FullName -Switches @((Get-Command $installer).Parameters.Keys) |
-        Where-Object { !(Test-Path -LiteralPath "$Root\$($_.Extension)\shell\dfirws") })
+        Where-Object { !(Get-ChildItem -LiteralPath "$Root\$($_.Extension)\shell" -ErrorAction SilentlyContinue |
+                Where-Object { $_.PSChildName -like 'dfirws*' }) })
     foreach ($entry in $entries) {
         $menu = "$Root\$($entry.Extension)\shell\dfirws"
         $verb = "$menu\shell\install_$($entry.Switch.ToLower())"
