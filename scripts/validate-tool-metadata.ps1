@@ -175,7 +175,7 @@ function Test-MenuDefinition {
     } elseif ($declared -match '^\.[a-z0-9]') {
         $state = 'Review'
         $menuCoverage.Review++
-        Add-Gap MissingMenu $Definition.Name "$Location has file extensions but no ContextMenu (or ContextMenuSkipReason)"
+        Add-Gap -List MissingMenu -Name $Definition.Name -Message "$Location has file extensions but no ContextMenu (or ContextMenuSkipReason)"
     }
     foreach ($entry in $entries) {
         $fields = @{}
@@ -394,11 +394,11 @@ foreach ($dir in $scanDirs) {
                     Where-Object { $_.Value -and $_.Value -ne 'N/A' }
             })
             if (($started.Count -or $text.ContextMenu -match '@\{') -and $text.Verify -notmatch '@\{') {
-                Add-Gap MissingVerify $def.Name "${where} (${label}): can be started but has no Verify"
+                Add-Gap -List MissingVerify -Name $def.Name -Message "${where} (${label}): can be started but has no Verify"
             }
             if (('cli' -in $tags -or "$started" -match '\$\{CLI_TOOL_ARGS\}') -and 'library' -notin $tags -and
                 !$examples.Count) {
-                Add-Gap MissingSampleCommands $def.Name "${where} (${label}): command line tool without SampleCommands"
+                Add-Gap -List MissingSampleCommands -Name $def.Name -Message "${where} (${label}): command line tool without SampleCommands"
             }
 
             foreach ($key in $def.Keys.Keys) {
@@ -461,7 +461,7 @@ foreach ($group in ($toolSources | Group-Object File)) {
             $next = if ($i + 1 -lt $items.Count) { $items[$i + 1].Line } else { [int]::MaxValue }
             if ($lines | Where-Object { $_ -gt $item.Line -and $_ -lt $next }) { continue }
         }
-        Add-Gap WithoutDefinition $item.Id "$(Split-Path $item.File -Leaf):$($item.Line): '$($item.Id)' is downloaded but has no tool definition. Add one, or list it with a reason in scripts/tool-metadata-exceptions.psd1"
+        Add-Gap -List WithoutDefinition -Name $item.Id -Message "$(Split-Path $item.File -Leaf):$($item.Line): '$($item.Id)' is downloaded but has no tool definition. Add one, or list it with a reason in scripts/tool-metadata-exceptions.psd1"
     }
 }
 
