@@ -611,7 +611,7 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     LicenseUrl = "https://github.com/DidierStevens/DidierStevensSuite"
     Tags = @("malware-analysis", "office", "pdf", "pe-analysis", "deobfuscation")
-    FileExtensions = @(".one", ".pdf", ".eml", ".msi", ".doc", ".docm", ".docx", ".dot", ".dotm", ".dotx", ".xls", ".xlsm", ".xlsx", ".xlt", ".xltm", ".xltx", ".ppt", ".pptm", ".pptx", ".pot", ".potm", ".potx")
+    FileExtensions = @(".one", ".pdf", ".eml", ".msi", ".doc", ".docm", ".docx", ".dot", ".dotm", ".dotx", ".xls", ".xlsm", ".xlsx", ".xlt", ".xltm", ".xltx", ".ppt", ".pptm", ".pptx", ".pot", ".potm", ".potx", ".ppsx", ".ppsm", ".pps", ".vbe", ".jse")
     ContextMenu = @(
         @{
             Extension = "*"
@@ -657,8 +657,16 @@ $TOOL_DEFINITIONS += @{
             Name      = "emldump.py"
             Command   = (New-ExplorerCommand 'C:\Tools\bin\emldump.py $args[0]')
         }
+        # Shows and saves the script source. JScript.Encode uses the same encoding as VBScript.Encode.
+        foreach ($encodedExtension in @(".vbe", ".jse")) {
+            @{
+                Extension = $encodedExtension
+                Name      = "decode-vbe.py (decode script)"
+                Command   = (New-ExplorerCommand 'C:\Users\WDAGUtilityAccount\Documents\tools\utils\Show-DecodedScript.ps1 $args[0]')
+            }
+        }
         # oledump.py handles OLE files, OOXML (vbaProject.bin inside the zip) and MSI files.
-        foreach ($oleExtension in @(".msi", ".doc", ".docm", ".docx", ".dot", ".dotm", ".dotx", ".xls", ".xlsm", ".xlsx", ".xlt", ".xltm", ".xltx", ".ppt", ".pptm", ".pptx", ".pot", ".potm", ".potx")) {
+        foreach ($oleExtension in @(".msi", ".doc", ".docm", ".docx", ".dot", ".dotm", ".dotx", ".xls", ".xlsm", ".xlsx", ".xlt", ".xltm", ".xltx", ".ppt", ".pptm", ".pptx", ".pot", ".potm", ".potx", ".ppsx", ".ppsm", ".pps")) {
             @{
                 Extension = $oleExtension
                 Name      = "oledump.py"

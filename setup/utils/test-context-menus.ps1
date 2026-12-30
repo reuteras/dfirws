@@ -175,6 +175,7 @@ $BENIGN_SAMPLE_MAP = [ordered]@{
     ".db"                    = $SAMPLE_MAP[".db"]
     ".parquet"               = @("$SAMPLES\PARQUET\Sample\sample.parquet")
     ".ds_store"              = @("C:\git\cutterref\sources\.DS_Store")
+    ".edb"                   = @("$MUSEUM\WindowsSearchDB\Win10\APTSimulatorVM\Clean\Windows.edb")
     ".mft"                   = @("$MUSEUM\NTFSArtifacts\MFT\Unknown\NIST\DFR-16\`$MFT")
     ".bin"                   = @("$MUSEUM\NTFSArtifacts\J\Server2022\APTSimulatorVM\`$J")
     ".dat"                   = @("$MUSEUM\Amcache\Win2012R2\StolenSzechuan\Amcache.hve")
@@ -327,6 +328,16 @@ function Get-SampleFile {
         ".html" = '<html><a href="http://example.test/sample">sample</a></html>'
         ".ps1" = 'Write-Output "http://example.test/sample"'
         ".vbs" = 'WScript.Echo "http://example.test/sample"'
+        # The .vbs sample encoded as VBScript.Encode, and the same as JScript.Encode.
+        ".vbe" = '#@~^AAAAAA==	Um.bwDR21tK~J4YOw=z&nXl:as+cY+kO&/m:aVnJAAAAAA==^#~@'
+        ".jse" = '#@~^AAAAAA==	Um.bwDR21tKcJ4YOw=z&nXl:as+cY+kO&/m:aVnJbIAAAAAA==^#~@'
+        ".cmd" = "@echo http://example.test/sample"
+        ".htm" = '<html><a href="http://example.test/sample">sample</a></html>'
+        ".psd1" = '@{ HelpInfoURI = "http://example.test/sample" }'
+        ".psm1" = 'function Get-Sample { "http://example.test/sample" }'
+        ".py" = 'print("http://example.test/sample")'
+        ".sh" = 'echo http://example.test/sample'
+        ".wsf" = '<job><script language="VBScript">WScript.Echo "http://example.test/sample"</script></job>'
         ".reg" = "Windows Registry Editor Version 5.00`r`n`r`n[HKEY_CURRENT_USER\Software\Sample]`r`n`"Url`"=`"http://example.test/sample`""
         ".plist" = '<?xml version="1.0"?><!DOCTYPE plist><plist version="1.0"><dict><key>case</key><integer>1</integer></dict></plist>'
     }
@@ -368,6 +379,26 @@ public static extern bool MiniDumpWriteDump(IntPtr hProcess, uint processId, Mic
         $resolvedSamples[$Extension] = $result
         return $result
     }
+    # The same formats with another extension.
+    $renamedSamples = @{
+        ".scr" = ".exe"
+        ".com" = ".exe"
+        ".ocx" = ".dll"
+        ".cpl" = ".dll"
+        ".ppsx" = ".pptx"
+        ".ppsm" = ".pptm"
+        ".pps" = ".ppt"
+        ".mdmp" = ".dmp"
+        ".hdmp" = ".dmp"
+    }
+    if ($renamedSamples.ContainsKey($Extension)) {
+        $source = Get-SampleFile $renamedSamples[$Extension]
+        if (!$source) { return $null }
+        $file = Join-Path $OUT_DIR "Analyst's renamed sample$Extension"
+        Copy-Item -LiteralPath $source -Destination $file
+        $resolvedSamples[$Extension] = $file
+        return $file
+    }
     # Media formats that are not in the samples are converted from the harmless ones.
     $mediaSamples = @{
         ".m4a" = "$SAMPLES\AUDIO\Sample\tone.wav"
@@ -389,10 +420,15 @@ public static extern bool MiniDumpWriteDump(IntPtr hProcess, uint processId, Mic
         $resolvedSamples[$Extension] = $file
         return $file
     }
-    $archiveSamples = @(".zip", ".7z")
+    $archiveSamples = @(".zip", ".7z", ".tgz")
     if ($Extension -in $archiveSamples) {
         $file = Join-Path $OUT_DIR "archive$Extension"
-        & $SEVENZIP a $file (Get-SampleFile ".json") | Out-Null
+        $content = Get-SampleFile ".json"
+        if ($Extension -eq ".tgz") {
+            & "$env:SystemRoot\System32\tar.exe" -czf $file -C (Split-Path -Parent $content) (Split-Path -Leaf $content)
+        } else {
+            & $SEVENZIP a $file $content | Out-Null
+        }
         if ($LASTEXITCODE -ne 0) { return $null }
         $resolvedSamples[$Extension] = $file
         return $file

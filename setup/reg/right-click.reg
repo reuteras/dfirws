@@ -328,6 +328,153 @@ Windows Registry Editor Version 5.00
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.bat\shell\dfirws\shell\group-Indicators\shell\Enrich\command]
 @="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
 
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.cmd\shell\dfirws]
+"MUIVerb"="dfirws - CMD"
+"Position"="Top"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.cmd\shell\dfirws\shell\group-Indicators]
+"MUIVerb"="Indicators"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.cmd\shell\dfirws\shell\group-Indicators\shell\Extract]
+"MUIVerb"="Extract IPs, domains, URLs and hashes (CSV to readwrite)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.cmd\shell\dfirws\shell\group-Indicators\shell\Extract\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.cmd\shell\dfirws\shell\group-Indicators\shell\Enrich]
+"MUIVerb"="Extract and enrich offline (GeoIP, IP lists, IOC sets)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.cmd\shell\dfirws\shell\group-Indicators\shell\Enrich\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.htm\shell\dfirws]
+"MUIVerb"="dfirws - HTM"
+"Position"="Top"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.htm\shell\dfirws\shell\group-Indicators]
+"MUIVerb"="Indicators"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.htm\shell\dfirws\shell\group-Indicators\shell\Extract]
+"MUIVerb"="Extract IPs, domains, URLs and hashes (CSV to readwrite)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.htm\shell\dfirws\shell\group-Indicators\shell\Extract\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.htm\shell\dfirws\shell\group-Indicators\shell\Enrich]
+"MUIVerb"="Extract and enrich offline (GeoIP, IP lists, IOC sets)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.htm\shell\dfirws\shell\group-Indicators\shell\Enrich\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.psd1\shell\dfirws]
+"MUIVerb"="dfirws - PSD1"
+"Position"="Top"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.psd1\shell\dfirws\shell\group-Indicators]
+"MUIVerb"="Indicators"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.psd1\shell\dfirws\shell\group-Indicators\shell\Extract]
+"MUIVerb"="Extract IPs, domains, URLs and hashes (CSV to readwrite)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.psd1\shell\dfirws\shell\group-Indicators\shell\Extract\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.psd1\shell\dfirws\shell\group-Indicators\shell\Enrich]
+"MUIVerb"="Extract and enrich offline (GeoIP, IP lists, IOC sets)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.psd1\shell\dfirws\shell\group-Indicators\shell\Enrich\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.psm1\shell\dfirws]
+"MUIVerb"="dfirws - PSM1"
+"Position"="Top"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.psm1\shell\dfirws\shell\group-Indicators]
+"MUIVerb"="Indicators"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.psm1\shell\dfirws\shell\group-Indicators\shell\Extract]
+"MUIVerb"="Extract IPs, domains, URLs and hashes (CSV to readwrite)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.psm1\shell\dfirws\shell\group-Indicators\shell\Extract\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.psm1\shell\dfirws\shell\group-Indicators\shell\Enrich]
+"MUIVerb"="Extract and enrich offline (GeoIP, IP lists, IOC sets)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.psm1\shell\dfirws\shell\group-Indicators\shell\Enrich\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.py\shell\dfirws]
+"MUIVerb"="dfirws - PY"
+"Position"="Top"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.py\shell\dfirws\shell\group-Indicators]
+"MUIVerb"="Indicators"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.py\shell\dfirws\shell\group-Indicators\shell\Extract]
+"MUIVerb"="Extract IPs, domains, URLs and hashes (CSV to readwrite)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.py\shell\dfirws\shell\group-Indicators\shell\Extract\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.py\shell\dfirws\shell\group-Indicators\shell\Enrich]
+"MUIVerb"="Extract and enrich offline (GeoIP, IP lists, IOC sets)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.py\shell\dfirws\shell\group-Indicators\shell\Enrich\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.sh\shell\dfirws]
+"MUIVerb"="dfirws - SH"
+"Position"="Top"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.sh\shell\dfirws\shell\group-Indicators]
+"MUIVerb"="Indicators"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.sh\shell\dfirws\shell\group-Indicators\shell\Extract]
+"MUIVerb"="Extract IPs, domains, URLs and hashes (CSV to readwrite)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.sh\shell\dfirws\shell\group-Indicators\shell\Extract\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.sh\shell\dfirws\shell\group-Indicators\shell\Enrich]
+"MUIVerb"="Extract and enrich offline (GeoIP, IP lists, IOC sets)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.sh\shell\dfirws\shell\group-Indicators\shell\Enrich\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.wsf\shell\dfirws]
+"MUIVerb"="dfirws - WSF"
+"Position"="Top"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.wsf\shell\dfirws\shell\group-Indicators]
+"MUIVerb"="Indicators"
+"SubCommands"=""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.wsf\shell\dfirws\shell\group-Indicators\shell\Extract]
+"MUIVerb"="Extract IPs, domains, URLs and hashes (CSV to readwrite)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.wsf\shell\dfirws\shell\group-Indicators\shell\Extract\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 $args[0]\" \"%1\""
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.wsf\shell\dfirws\shell\group-Indicators\shell\Enrich]
+"MUIVerb"="Extract and enrich offline (GeoIP, IP lists, IOC sets)"
+
+[HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.wsf\shell\dfirws\shell\group-Indicators\shell\Enrich\command]
+@="\"C:\\Program Files\\Windows Terminal\\TERMINAL_INSTALL_DIR\\wt.exe\" -w 0 new-tab --reloadEnvironment \"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -NoExit -WorkingDirectory C:\\Users\\WDAGUtilityAccount\\Desktop\\readwrite -CommandWithArgs \"C:\\Users\\WDAGUtilityAccount\\Documents\\tools\\utils\\Export-IndicatorRun.ps1 -Enrich $args[0]\" \"%1\""
+
 [HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.hta\shell\dfirws]
 "MUIVerb"="dfirws - HTA"
 "Position"="Top"

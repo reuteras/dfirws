@@ -44,7 +44,7 @@ $TOOL_DEFINITIONS += @{
     )
     Dependencies = @()
     Tags = @("compression", "decompression", "cli")
-    FileExtensions = @(".7z", ".zip", ".rar", ".tar", ".gz", ".xz", ".bz2", ".cab", ".iso")
+    FileExtensions = @(".7z", ".zip", ".rar", ".tar", ".gz", ".xz", ".bz2", ".cab", ".iso", ".tgz")
     ContextMenu = @(
         foreach ($extension in @(".7z", ".zip", ".rar", ".tar", ".gz", ".xz", ".bz2", ".cab", ".iso")) {
             @{
@@ -57,6 +57,12 @@ $TOOL_DEFINITIONS += @{
                 Name      = "7-Zip (test integrity)"
                 Command   = (New-ExplorerCommand '& ''C:\Program Files\7-Zip\7z.exe'' t -spd $args[0]')
             }
+        }
+        # List the files in the tar archive, not the tar archive in the gzip file.
+        @{
+            Extension = ".tgz"
+            Name      = "7-Zip (list contents)"
+            Command   = (New-ExplorerCommand '& ''C:\Program Files\7-Zip\7z.exe'' x -so -spd $args[0] | & ''C:\Program Files\7-Zip\7z.exe'' l -si -ttar')
         }
     )
     PythonVersion = ""

@@ -1928,12 +1928,14 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".dmp")
+    FileExtensions = @(".dmp", ".mdmp", ".hdmp")
     ContextMenu = @(
-        @{
-            Extension = ".dmp"
-            Name      = "minidump (system, modules and threads)"
-            Command   = (New-ExplorerCommand 'C:\venv\bin\minidump.exe --sysinfo --modules --threads $args[0]')
+        foreach ($extension in @(".dmp", ".mdmp", ".hdmp")) {
+            @{
+                Extension = $extension
+                Name      = "minidump (system, modules and threads)"
+                Command   = (New-ExplorerCommand 'C:\venv\bin\minidump.exe --sysinfo --modules --threads $args[0]')
+            }
         }
     )
     Tags = @("memory-forensics", "windows")
@@ -2005,9 +2007,9 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".docm", ".xlsm", ".pptm")
+    FileExtensions = @(".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".docm", ".xlsm", ".pptm", ".ppsx", ".ppsm", ".pps")
     ContextMenu = @(
-        foreach ($extension in @(".doc", ".docx", ".docm", ".xls", ".xlsx", ".xlsm", ".ppt", ".pptx", ".pptm")) {
+        foreach ($extension in @(".doc", ".docx", ".docm", ".xls", ".xlsx", ".xlsm", ".ppt", ".pptx", ".pptm", ".ppsx", ".ppsm", ".pps")) {
             @{
                 Extension = $extension
                 Name      = "msoffcrypto (check encryption)"
@@ -2197,7 +2199,7 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".rtf", ".docm", ".dot", ".dotm", ".dotx", ".xlsm", ".xlt", ".xltm", ".xltx", ".pptm", ".pot", ".potm", ".potx", ".vbs")
+    FileExtensions = @(".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".rtf", ".docm", ".dot", ".dotm", ".dotx", ".xlsm", ".xlt", ".xltm", ".xltx", ".pptm", ".pot", ".potm", ".potx", ".ppsx", ".ppsm", ".pps", ".vbs")
     ContextMenu = @(
         # olevba also reads VBA and VBScript source.
         @{
@@ -2218,7 +2220,7 @@ $TOOL_DEFINITIONS += @{
         }
         # mraptor, oleid and olevba for all Office extensions (previously a
         # separate "dfirws office" menu built in start_sandbox.ps1).
-        foreach ($officeExtension in @(".doc", ".docm", ".docx", ".dot", ".dotm", ".dotx", ".xls", ".xlsm", ".xlsx", ".xlt", ".xltm", ".xltx", ".ppt", ".pptm", ".pptx", ".pot", ".potm", ".potx")) {
+        foreach ($officeExtension in @(".doc", ".docm", ".docx", ".dot", ".dotm", ".dotx", ".xls", ".xlsm", ".xlsx", ".xlt", ".xltm", ".xltx", ".ppt", ".pptm", ".pptx", ".pot", ".potm", ".potx", ".ppsx", ".ppsm", ".pps")) {
             foreach ($oleTool in @("mraptor", "oleid", "olevba")) {
                 @{
                     Extension = $officeExtension
