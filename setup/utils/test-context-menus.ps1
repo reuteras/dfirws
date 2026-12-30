@@ -1014,7 +1014,10 @@ foreach ($verb in ($verbs | Sort-Object Extension, Group, Name)) {
     }
     $plan = Get-CommandPlan -Command $verb.Command
     $pathOk = Test-ProgramPath -Program $plan.Program
-    $unexpected = $Automated -and (!$verb.Command -or !$expected.ContainsKey($verb.Command))
+    # "Install <name>" entries must be gone when everything is installed, and are never run.
+    $installEntry = $verb.Command -match '\\dfirws-install\.ps1 -\w+$'
+    $unexpected = $Automated -and (!$verb.Command -or !$expected.ContainsKey($verb.Command)) -and
+        !($installEntry -and $AllowMissingOnDemand)
     if ($unexpected) { $pathOk = $false }
     if ($verb.Command -match '^"([^"]+\\wt.exe)"') {
         $pathOk = $pathOk -and (Test-Path -LiteralPath $Matches[1])
@@ -1024,7 +1027,9 @@ foreach ($verb in ($verbs | Sort-Object Extension, Group, Name)) {
     $sample = ""
     $log = ""
 
-    if ($Run -and $pathOk -and $verb.Command -match 'Set-Clipboard') {
+    if ($installEntry -and $pathOk) {
+        $status = "SKIP (install entry)"
+    } elseif ($Run -and $pathOk -and $verb.Command -match 'Set-Clipboard') {
         $status = "SKIP (preserve clipboard)"
     } elseif ($CheckSamples -or ($Run -and $pathOk)) {
         $sample = Get-VerbSample -Name $verb.Name -Extension $verb.Extension
