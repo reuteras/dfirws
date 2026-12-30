@@ -230,7 +230,15 @@ if (Test-ToolIncluded -ToolName "QEMU") {
 $TOOL_DEFINITIONS += @{
     Name = "QEMU"
     Category = "Files and apps"
-    Shortcuts = @()
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\qemu (runs dfirws-install -Qemu).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command dfirws-install.ps1 -Qemu"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
     InstallVerifyCommand = "dfirws-install.ps1 -Qemu"
     Verify = @(
         @{
@@ -273,7 +281,15 @@ if (Test-ToolIncluded -ToolName "Ruby") {
 $TOOL_DEFINITIONS += @{
     Name = "Ruby"
     Category = "Programming\Ruby"
-    Shortcuts = @()
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Programming\Ruby\ruby (runs dfirws-install -Ruby).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command dfirws-install.ps1 -Ruby"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
     InstallVerifyCommand = "dfirws-install.ps1 -Ruby"
     Verify = @(
         @{
@@ -675,7 +691,15 @@ $status = Get-WinGet "Microsoft.WinDbg" "WinDbg*.msi" "windbg.msi" -check "Zip a
 $TOOL_DEFINITIONS += @{
     Name = "WinDbg"
     Category = "Reverse Engineering"
-    Shortcuts = @()
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Reverse Engineering\WinDbg (runs dfirws-install -WinDbg).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command dfirws-install.ps1 -WinDbg"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
     InstallVerifyCommand = "dfirws-install.ps1 -Windbg"
     Verify = @()
     FileExtensions = @(".dmp", ".mdmp", ".hdmp", ".exe", ".dll", ".sys")

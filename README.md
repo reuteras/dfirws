@@ -133,7 +133,7 @@ To only update the runtimes, build tools and installers in **basic.ps1**, such a
 .\downloadFiles.ps1 -Basic
 ```
 
-Every update rebuilds the right-click menu files in `downloads\dfirws` from the tool metadata (`tools_*.json`) at the end, including for build sandboxes that were skipped because their tools were unchanged. To only rebuild the menus, for example after changing the menu generator in `setup\shared.ps1`, run the following. It takes a few seconds and needs no network or sandbox.
+Every update rebuilds the right-click menu files in `downloads\dfirws` from the tool metadata (`tools_*.json`) at the end, including for build sandboxes that were skipped because their tools were unchanged. The shortcuts on the desktop and in the Start menu are also created then and saved in `shortcuts.zip`, which the sandbox unpacks at startup. To only rebuild the menus and shortcuts, for example after changing the generator in `setup\shared.ps1`, run the following. It takes a few seconds and needs no network or sandbox.
 
 ```PowerShell
 .\downloadFiles.ps1 -ContextMenus

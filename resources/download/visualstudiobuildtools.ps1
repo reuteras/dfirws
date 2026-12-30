@@ -19,7 +19,15 @@ $TOOL_DEFINITIONS += @{
     License = "Microsoft Software License Terms"
     LicenseUrl = "https://visualstudio.microsoft.com/license-terms/"
     Category = "Development"
-    Shortcuts = @()
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Development\Visual Studio Buildtools (runs dfirws-install -VisualStudioBuildTools).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command dfirws-install.ps1 -VisualStudioBuildTools"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @()

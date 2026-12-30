@@ -77,7 +77,8 @@ dfirws/
 │       ├── verify_*.ps1           # Auto-generated verification scripts
 │       ├── install_*.ps1          # Auto-generated install scripts
 │       ├── right_click_*.reg      # Auto-generated context menu fragments
-│       └── dfirws_folder_*.ps1    # Auto-generated shortcut scripts
+│       ├── dfirws_folder_*.ps1    # Auto-generated shortcut scripts (fallback)
+│       └── shortcuts.zip          # Desktop and Start menu shortcuts of all tools
 │
 ├── enrichment/                    # Threat intel data (read-only in sandbox)
 ├── local/                         # User config (mapped into sandbox)
@@ -169,7 +170,8 @@ This function processes TOOL_DEFINITIONS and generates:
 
 - `verify_<source>.ps1` - Verification commands for each tool
 - `install_<source>.ps1` - Installation commands
-- `dfirws_folder_<source>.ps1` - Desktop shortcut creation commands
+- `dfirws_folder_<source>.ps1` - Desktop shortcut creation commands, only used when
+  `shortcuts.zip` does not match the sandbox (see [Desktop shortcuts](#desktop-shortcuts))
 - `tools_<source>.json` - Full metadata export (used for wiki generation)
 - `right_click_<source>.reg` - Context menu registry fragments for tools with
   `ContextMenu` entries
@@ -209,6 +211,21 @@ are enabled, recorded by `start_sandbox.ps1` in
 other dfirws menu, `Add-InstallContextMenu` adds "Install <name>: <actions>"
 entries at startup, and the import replaces them. Build sandboxes copy these
 files back together with `right_click_<source>.reg`.
+
+### Desktop Shortcuts
+
+The `Shortcuts` field is the only source for the **dfirws** folder on the desktop and the
+Start menu folders. Never add tool shortcuts to `setup/utils/dfirws_folder.ps1`.
+`Update-ShortcutArchive` (in `setup/shared.ps1`) creates all shortcuts on the host at the end
+of every `downloadFiles.ps1` run, and with `-ContextMenus`, and saves them in
+`downloads\dfirws\shortcuts.zip`. `dfirws_folder.ps1` only unpacks it. If the user name or
+the Windows Terminal version differs from the ones in the archive, as in a VM, it runs the
+`dfirws_folder_<source>.ps1` scripts instead.
+
+Shortcuts can only use the variables in `$SHORTCUT_VARIABLES` and `${CLI_TOOL}`. A tool
+installed on demand has a shortcut named `<Tool> (runs dfirws-install -<Switch>)`, which
+`Install-<Switch>` removes with `Remove-InstallerShortcut`. `tests/shortcuts.Tests.ps1`
+checks that the names match.
 
 ## Build Sandbox Architecture
 
@@ -297,7 +314,7 @@ The analysis sandbox runs **offline**. It:
 3. Configures PATH (max 2048 chars on Windows)
 4. Copies plugins to user directories (Cutter plugins, etc.)
 5. Runs auto-generated install scripts from `downloads/dfirws/`
-6. Creates desktop shortcuts via `dfirws_folder_*.ps1`
+6. Unpacks the desktop and Start menu shortcuts from `downloads/dfirws/shortcuts.zip`
 7. Runs user customization scripts from `local/`
 
 ### Key Sandbox Paths

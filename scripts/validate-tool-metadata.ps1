@@ -288,6 +288,7 @@ if (-not (Test-Path $categoriesDoc)) {
     }
 }
 
+$shortcutNames = @{}
 foreach ($dir in $scanDirs) {
     foreach ($file in (Get-ChildItem -Path $dir -Filter "*.ps1" | Sort-Object Name)) {
         try {
@@ -325,6 +326,18 @@ foreach ($dir in $scanDirs) {
                     $lnkMatch = [regex]::Match($shortcutText, 'Lnk\s*=\s*"[^"]*?\\Desktop\\dfirws\\(.+?)\\[^\\"]+\.lnk"')
                     if ($lnkMatch.Success -and $lnkMatch.Groups[1].Value -ne $category) {
                         $errors.Add("${where} (${label}): Category '$category' differs from the shortcut folder '$($lnkMatch.Groups[1].Value)'")
+                    }
+                    # Shortcuts are only created from the definitions, so check that each
+                    # one starts something and that no other tool uses the same name.
+                    foreach ($block in [regex]::Matches($shortcutText, '(?s)@\{(.*?)\n\s*\}')) {
+                        $lnk = [regex]::Match($block.Value, 'Lnk\s*=\s*"([^"]+)"').Groups[1].Value
+                        if (!$lnk) { continue }
+                        if ($block.Value -match 'Target\s*=\s*"`\$\{CLI_TOOL\}"' -and $block.Value -notmatch 'Args\s*=\s*"[^"\r\n]*-command \S') {
+                            $errors.Add("${where} (${label}): shortcut '$($lnk.Split('\')[-1])' opens a terminal without a command")
+                        }
+                        if ($shortcutNames.ContainsKey($lnk)) {
+                            $errors.Add("${where} (${label}): shortcut '$($lnk.Split('\')[-1])' also defined at $($shortcutNames[$lnk])")
+                        } else { $shortcutNames[$lnk] = $where }
                     }
                 }
             }

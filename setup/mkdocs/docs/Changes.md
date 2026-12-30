@@ -16,6 +16,13 @@ This changelog is for changes affecting the usage of the **dfirws** sandbox. Mos
 - **findtool**, the environment report and the documentation now include CanaryTokenScanner, defender-dump, hash-id, Kanvas, mvt, notebook-navigator, parseusbs, PowerSiem, shellconv, sigs.py, smtpsmug and SQLiteWalker, which were installed but not listed. `mvt-ios`, `mvt-android`, CanaryTokenScanner and smtpsmug also have shortcuts.
 - New right-click entry **CanaryTokenScanner** for Office documents, `.pdf`, `.eml` and folders. It finds canary tokens and other addresses that a document contacts, without opening it.
 - Removed `dfirws-install.ps1 -ForensicTimeliner`, which did not work since the tool is no longer downloaded.
+- The shortcuts on the desktop and in the Start menu are created when you run `downloadFiles.ps1` and only unpacked when the sandbox starts, which makes the start lighter.
+- The shortcuts for ares, chepy, CyberChef, h2 database and name-that-hash start the tool instead of an empty terminal.
+- The folder `Utilities\Crypto` is now part of `Utilities\Cryptography`, `Forensics\Zimmerman` and `Incident Response`, which were empty, are gone, and some shortcuts have moved to the folder of their category.
+- New shortcuts to install API Monitor, QEMU, Ruby and WinDbg. The shortcuts to install hashcat, Oh-My-Posh, VeraCrypt and Visual Studio Build Tools disappear when the tool is installed.
+- **findtool** also knows evt2sigma, OpenSSL, pe2pic, Pygments and `dfirws-install.ps1`.
+- `protodump` and `nvim` are found in PATH again, and the shortcuts for `email-analyzer.py` and `dotnetfile_dump.py` work.
+- Removed shortcuts to programs that are not installed: LogParser, es4forensics and pydisasm.
 
 ## 2026-12-29
 

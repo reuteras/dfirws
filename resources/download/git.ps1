@@ -535,7 +535,15 @@ $TOOL_DEFINITIONS += @{
 $TOOL_DEFINITIONS += @{
     Name = "IDR"
     Category = "Reverse Engineering"
-    Shortcuts = @()
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Reverse Engineering\idr (Interactive Delphi Reconstructor).lnk"
+            Target   = "`${env:ProgramFiles}\idr\bin\Idr.exe"
+            Args     = ""
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @()
@@ -892,7 +900,7 @@ $TOOL_DEFINITIONS += @{
             Target   = "`${CLI_TOOL}"
             Args     = "`${CLI_TOOL_ARGS} -command .\email-analyzer.py -h"
             Icon     = ""
-            WorkDir  = "`${HOME}\Desktop"
+            WorkDir  = "`${GIT_PATH}\EmailAnalyzer"
         }
     )
     InstallVerifyCommand = ""
@@ -1013,7 +1021,7 @@ $TOOL_DEFINITIONS += @{
             Target   = "`${GIT_PATH}\ese-analyst\ese2csv.exe"
             Args     = ""
             Icon     = ""
-            WorkDir  = "`${DESKTOP}"
+            WorkDir  = "`${HOME}\Desktop"
         }
     )
     InstallVerifyCommand = ""
@@ -1183,7 +1191,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Programming\dotNET\dotnetfile_dump.py.lnk"
             Target   = "`${CLI_TOOL}"
-            Args     = "`${CLI_TOOL_ARGS} -command `${GIT_PATH}\dotnetfile\dotnetfile_dump.py -h"
+            Args     = "`${CLI_TOOL_ARGS} -command `${GIT_PATH}\dotnetfile\tools\dotnetfile_dump.py -h"
             Icon     = ""
             WorkDir  = "`${HOME}\Desktop"
         }
@@ -1194,7 +1202,7 @@ $TOOL_DEFINITIONS += @{
     Tags = @("pe-analysis", "dotnet")
     Notes = "dotnetfile is a Common Language Runtime (CLR) header parser library for Windows .NET files built in Python. The CLR header is present in every Windows .NET assembly beside the Portable Executable (PE) header. It stores a plethora of metadata information for the managed part of the file."
     Tips = "Dumps CLR header metadata, streams and metadata tables from .NET assemblies without loading them. Use it to compare against dnSpy or ILSpy when a file refuses to decompile."
-    Usage = "python C:\git\dotnetfile\dotnetfile_dump.py <assembly.exe>"
+    Usage = "python C:\git\dotnetfile\tools\dotnetfile_dump.py -f <assembly.exe>"
     SampleCommands = @()
     SampleFiles = @()
     Dependencies = @()
@@ -1338,7 +1346,15 @@ $TOOL_DEFINITIONS += @{
 $TOOL_DEFINITIONS += @{
     Name = "Shadow-Pulse"
     Category = "Signatures and information"
-    Shortcuts = @()
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Signatures and information\Shadow-pulse (csv with information about ransomware groups).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command EZViewer.exe `${GIT_PATH}\Shadow-pulse\Ransomlist.csv"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @()
@@ -1574,7 +1590,15 @@ $TOOL_DEFINITIONS += @{
 $TOOL_DEFINITIONS += @{
     Name = "PatchaPalooza"
     Category = "Signatures and information"
-    Shortcuts = @()
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Signatures and information\PatchaPalooza.py.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command .\PatchaPalooza.py -h"
+            Icon     = ""
+            WorkDir  = "`${GIT_PATH}\PatchaPalooza"
+        }
+    )
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @()

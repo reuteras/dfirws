@@ -69,7 +69,7 @@ $TOOL_DEFINITIONS += @{
     Usage = "Protodump is a command-line tool that extracts protobuf messages from binary files."
     SampleCommands = @(
         "protodump --help"
-        "protodump -f input_file.bin"
+        "protodump -file input_file.bin -output protos"
     )
     SampleFiles = @(
         "N/A"

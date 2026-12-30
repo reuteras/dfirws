@@ -78,7 +78,22 @@ $TOOL_DEFINITIONS += @{
     License = "GPL-2.0"
     LicenseUrl = "https://github.com/git-for-windows/build-extra/blob/main/LICENSE.txt"
     Category = "Utilities"
-    Shortcuts = @()
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Utilities\git.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command git --help"
+            Icon     = "`${env:ProgramFiles}\Git\cmd\git-gui.exe"
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Utilities\bash (Git-version).lnk"
+            Target   = "`${env:ProgramFiles}\Git\bin\bash.exe"
+            Args     = ""
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
     InstallVerifyCommand = "dfirws-install.ps1 -Git"
     Verify = @(
         @{
@@ -181,12 +196,19 @@ $TOOL_DEFINITIONS += @{
     Vendor = "Cisco-Talos"
     License = "GPL-2.0"
     LicenseUrl = "https://github.com/nodejs/node/blob/main/LICENSE"
-    Category = "Programming"
+    Category = "Programming\Node"
     Shortcuts = @(
         @{
-            Lnk      = "`${HOME}\Desktop\dfirws\Programming\NodeJS.lnk"
+            Lnk      = "`${HOME}\Desktop\dfirws\Programming\Node\Node (runs dfirws-install -Node).lnk"
             Target   = "`${CLI_TOOL}"
             Args     = "`${CLI_TOOL_ARGS} -command dfirws-install.ps1 -Node"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Programming\Node\node.lnk"
+            Target   = "`${TOOLS}\node\node.exe"
+            Args     = ""
             Icon     = ""
             WorkDir  = "`${HOME}\Desktop"
         }
@@ -305,6 +327,13 @@ $TOOL_DEFINITIONS += @{
             Lnk      = "`${HOME}\Desktop\dfirws\Programming\Python\Python 3.lnk"
             Target   = "`${CLI_TOOL}"
             Args     = "`${CLI_TOOL_ARGS} -command python"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Programming\Python\Python (default venv).lnk"
+            Target   = "C:\venv\default\Scripts\python.exe"
+            Args     = ""
             Icon     = ""
             WorkDir  = "`${HOME}\Desktop"
         }
@@ -524,6 +553,38 @@ $TOOL_DEFINITIONS += @{
     Dependencies = @()
     Tags = @("rust", "runtime")
     FileExtensions = @()
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "dfirws-install"
+    Category = "Utilities"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Utilities\dfirws-install.ps1 (list tools to install on demand).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command dfirws-install.ps1 -List"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @()
+    FileExtensions = @()
+    Tags = @("automation", "powershell", "cli")
+    Notes = "dfirws-install installs the tools that are not installed when the sandbox starts."
+    Tips = "Use -List to see all tools with a short description and which are installed. Everything is installed from local files, so it works offline."
+    Usage = "dfirws-install.ps1 -<Tool>"
+    SampleCommands = @(
+        "dfirws-install.ps1 -List",
+        "dfirws-install.ps1 -Wireshark"
+    )
+    SampleFiles = @()
+    Dependencies = @()
+    PythonVersion = ""
+    Homepage = "https://github.com/reuteras/dfirws"
+    Vendor = "reuteras"
+    License = "MIT"
+    LicenseUrl = "https://github.com/reuteras/dfirws/blob/main/LICENSE"
 }
 
 New-CreateToolFiles -ToolDefinitions $TOOL_DEFINITIONS -Source "basic"

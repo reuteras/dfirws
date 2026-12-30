@@ -44,7 +44,7 @@
 
 .EXAMPLE
     .\downloadFiles.ps1 -ContextMenus
-    Rebuild the right-click menu files in downloads\dfirws from the tool metadata (tools_*.json) without downloading anything or starting a sandbox. Every update also does this at the end.
+    Rebuild the right-click menu files and the desktop shortcuts in downloads\dfirws from the tool metadata (tools_*.json) without downloading anything or starting a sandbox. Every update also does this at the end.
 
 .EXAMPLE
     .\downloadFiles.ps1 -ClamScan
@@ -96,7 +96,7 @@ param(
     [Switch]$ClamScan,
     [Parameter(HelpMessage = "Run YARA scan of installed tools in sandbox.")]
     [Switch]$YaraScan,
-    [Parameter(HelpMessage = "Only rebuild the right-click menu files from the tool metadata in downloads\dfirws.")]
+    [Parameter(HelpMessage = "Only rebuild the right-click menu files and the desktop shortcuts from the tool metadata in downloads\dfirws.")]
     [Switch]$ContextMenus,
     [Parameter(HelpMessage = "Update ClamAV databases with Freshclam.")]
     [Switch]$Freshclam,
@@ -252,11 +252,22 @@ if ($activeProfileName -ne "" -and (Test-Path variable:DFIRWS_PROFILES) -and $DF
     $DFIRWS_EXCLUDE_GIT_REPOS = @()
 }
 
+# Shortcuts are built once here and only unpacked when a sandbox starts.
+function Update-DesktopShortcuts {
+    try {
+        $count = Update-ShortcutArchive -Directory ".\downloads\dfirws" -TerminalArchive ".\downloads\terminal.zip" -ExcludedTools $DFIRWS_EXCLUDE_TOOLS
+        Write-DateLog "Created $count shortcuts."
+    } catch {
+        Write-DateLog "WARNING: Could not create shortcuts.zip, so the shortcuts are created when the sandbox starts: $_"
+    }
+}
+
 # Menu files are built from tools_<source>.json, so they can be rebuilt without
 # downloads or sandboxes, for example after a change to the menu generator.
 if ($ContextMenus.IsPresent) {
     $rebuilt = @(Update-ContextMenuFiles -Directory ".\downloads\dfirws" -ExcludedTools $DFIRWS_EXCLUDE_TOOLS)
     Write-DateLog "Rebuilt the context menus of $($rebuilt.Count) sources: $($rebuilt -join ', ')."
+    Update-DesktopShortcuts
     if (@($PSBoundParameters.Keys | Where-Object { $_ -notin 'ContextMenus', 'DistributionProfile' }).Count -eq 0) {
         exit 0
     }
@@ -707,6 +718,7 @@ if (Test-Path ".\mount\Tools\Ghidra\") {
 # skipped because their tools are unchanged, so all menus use the current generator.
 $rebuilt = @(Update-ContextMenuFiles -Directory ".\downloads\dfirws" -ExcludedTools $DFIRWS_EXCLUDE_TOOLS)
 Write-DateLog "Rebuilt the context menus of $($rebuilt.Count) sources."
+Update-DesktopShortcuts
 
 # done.txt is used to display last update in sandbox with bginfo
 Write-Output "" > ".\downloads\done.txt"
