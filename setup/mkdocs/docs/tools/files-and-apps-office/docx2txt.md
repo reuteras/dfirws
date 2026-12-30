@@ -16,6 +16,8 @@
 
 **Tags:** office, data-extraction
 
+**Python:** 3.13
+
 A pure python-based utility to extract text and images from docx files.
 
 ## Tips

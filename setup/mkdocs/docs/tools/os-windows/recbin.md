@@ -19,13 +19,11 @@
 recbin parses Windows Recycle Bin files.
 
 ## Tips
-recbin is installed in .\mount\Tools\bin.
+recbin is installed in C:\Tools\bin.
 
 ## Usage
 Use recbin to parse $I and INFO2 files.
 
 ## Sample Commands
-- `recbin.exe -h`
-
-## Sample Files
-- N/A
+- `recbin.exe -f INFO2`
+- `recbin.exe -c -f $IABC123.txt`

@@ -298,7 +298,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "java"
+            Expect = "PE32"
+        }
+    )
     Notes = "Amazon Corretto is a no-cost, multiplatform, production-ready distribution of the Open Java Development Kit (OpenJDK)."
     Tips = "Corretto 25 is the default Java runtime used by Ghidra, jd-gui, Recaf, bytecode-viewer, MsgViewer and other Java tools. Run 'java -version' to confirm which runtime is active on PATH."
     Usage = "java -jar tool.jar"
@@ -421,7 +427,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "uv is a fast Python package installer and manager. It can be used to create and manage virtual environments, install packages, and run Python scripts. It is designed to be a faster and more efficient alternative to pip and virtualenv."
     Tips = "uv builds all Python tools in the Python sandbox and is available in the analysis sandbox for throwaway environments (uv venv, uv pip). The analysis sandbox is offline, so only packages already in the uv cache under C:\venv\cache can be installed."
     Usage = "uv pip install <package>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "uv --version"
+        "uv pip list"
+    )
     SampleFiles = @()
     Dependencies = @("python3")
     Homepage = "https://docs.astral.sh/uv/"

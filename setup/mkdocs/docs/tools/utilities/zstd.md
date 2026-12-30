@@ -23,3 +23,14 @@ Decompress Zstandard archives, used by some EDR exports and package formats. 'zs
 
 ## Usage
 zstd -d file.zst
+
+## Sample Commands
+- `zstd -d file.zst`
+- `zstd -l file.zst`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Zstandard (decompress to readwrite) | `.zst` |
+| Zstandard (test integrity) | `.zst` |

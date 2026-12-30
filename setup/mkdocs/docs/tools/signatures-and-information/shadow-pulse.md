@@ -21,3 +21,6 @@ Ransomware group analysis notes with TTPs, tooling and IOCs. Useful reference wh
 
 ## Usage
 Browse C:\git\Shadow-Pulse.
+
+## Sample Commands
+- `EZViewer.exe C:\git\Shadow-pulse\Ransomlist.csv`

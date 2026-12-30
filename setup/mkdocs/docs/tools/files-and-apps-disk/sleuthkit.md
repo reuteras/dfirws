@@ -23,3 +23,15 @@ Command line file system tools: mmls for partitions, fls for listing files, icat
 
 ## Usage
 mmls image.E01 ; fls -o <sector offset> -r image.E01
+
+## Sample Commands
+- `mmls.exe image.dd`
+- `fls.exe -o 2048 -r image.dd`
+- `icat.exe -o 2048 image.dd 0 > MFT`
+- `tsk_recover.exe -o 2048 -e image.dd output`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Sleuth Kit (partition layout) | `.dd`, `.raw`, `.E01`, `.img`, `.vmdk` |

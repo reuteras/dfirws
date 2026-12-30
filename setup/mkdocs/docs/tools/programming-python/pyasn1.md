@@ -14,6 +14,8 @@
 
 **Tags:** parsing, cryptography, library
 
+**Python:** 3.11
+
 Pure Python implementation of ASN.1 types and DER/BER/CER codecs, useful for parsing certificates and other ASN.1 data.
 
 ## Tips

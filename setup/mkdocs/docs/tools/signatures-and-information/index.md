@@ -8,6 +8,7 @@
 | [Shadow-Pulse](shadow-pulse.md) | Git | Information about ransomware groups (Ransomware Analysis Notes) | threat-intelligence, ioc |  |  |
 | [YARA](yara.md) | GitHub Release | YARA is a tool for identifying and classifying malware. | yara, malware-analysis, detection, detection-rules | `.yar`, `.yara`, `.exe`, `.dll`, `.bin` |  |
 | [chainsaw-rules](chainsaw-rules.md) | Git | A set of custom Chainsaw rules for event log threat hunting. | sigma, detection-rules |  |  |
+| [evt2sigma](evt2sigma.md) | Python | evt2sigma makes a first draft of a Sigma rule from a log entry. | sigma, detection-rules, event-log, cli |  | Full only |
 | [god-mode-rules](god-mode-rules.md) | Git | God Mode Detection Rules | yara, sigma, detection-rules |  |  |
 | [mkyara](mkyara.md) | Python | mkYARA generates YARA rules from a region of binary code by masking operands, so the rule matches the same function in related samples. | yara, detection-rules, malware-analysis | `.exe`, `.dll`, `.bin` |  |
 | [ppdeep](ppdeep.md) | Python | Pure Python implementation of ssdeep fuzzy hashing. | hashing, fuzzy-hashing, binary-diffing, library |  |  |

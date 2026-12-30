@@ -469,7 +469,9 @@ if (Test-ToolIncluded -ToolName "OpenVPN") {
         Notes = "OpenVPN is a widely used open-source VPN solution that allows you to create secure connections over the internet. It is designed to be flexible and secure, supporting various authentication methods and encryption protocols."
         Tips = "Only useful in the network enabled sandbox; use it to reach an isolated lab network or a customer VPN."
         Usage = "Install on demand and import a .ovpn profile in the OpenVPN GUI."
-        SampleCommands = @()
+        SampleCommands = @(
+            "dfirws-install.ps1 -OpenVPN"
+        )
         SampleFiles = @()
         Dependencies = @("online")
         Homepage = "https://openvpn.net/client/"
@@ -550,7 +552,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "WireGuard is a modern and efficient VPN protocol that provides secure and fast connections. It is designed to be simple to configure and use, making it a popular choice for both personal and enterprise VPN solutions."
     Tips = "Only useful in the network enabled sandbox for reaching a lab network or VPN endpoint."
     Usage = "Install on demand and import a tunnel configuration in the WireGuard GUI."
-    SampleCommands = @()
+    SampleCommands = @(
+        "dfirws-install.ps1 -WireGuard"
+    )
     SampleFiles = @()
     Dependencies = @("online")
     Homepage = "https://www.wireguard.com/install/"
@@ -583,7 +587,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "Tailscale is a modern VPN solution that allows you to create secure, private networks between your devices. It is designed to be easy to use and can be used for remote access, secure file sharing, and connecting devices across different networks."
     Tips = "Joins the sandbox to a tailnet for transferring evidence securely between machines; only works in the network enabled sandbox."
     Usage = "Install on demand and run 'tailscale up' in the network sandbox."
-    SampleCommands = @()
+    SampleCommands = @(
+        "tailscale up"
+        "tailscale status"
+    )
     SampleFiles = @()
     Dependencies = @("online")
     Homepage = "https://tailscale.com/download"
@@ -818,7 +825,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "Microsoft.etl2pcapng is a tool for converting ETL (Event Trace Log) files to PCAPNG format, allowing you to analyze network traffic captured in ETL files using tools like Wireshark."
     Tips = "Converts Windows network traces captured with 'netsh trace' or pktmon to PCAPNG for Wireshark. Export the capture as PCAP before opening it in NetworkMiner Free. Only the packet capture provider events are converted."
     Usage = "etl2pcapng trace.etl trace.pcapng"
-    SampleCommands = @()
+    SampleCommands = @(
+        "etl2pcapng trace.etl trace.pcapng"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/microsoft/etl2pcapng"

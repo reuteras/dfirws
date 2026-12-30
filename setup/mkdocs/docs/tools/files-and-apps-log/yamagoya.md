@@ -23,3 +23,6 @@ Memory analyser that scans running processes with YARA and Sigma rules. Use it o
 
 ## Usage
 YAMAGoya.exe --help
+
+## Sample Commands
+- `YAMAGoya.exe --help`

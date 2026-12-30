@@ -16,6 +16,8 @@
 
 **Tags:** reverse-engineering, android, decompiler, java, deobfuscation
 
+**Install in the sandbox:** `dfirws-install.ps1 -Jadx`
+
 Dex to Java decompiler
 
 ## Tips
@@ -23,3 +25,9 @@ Install on demand. jadx-gui decompiles APK and DEX to Java source with resource 
 
 ## Usage
 dfirws-install.ps1 -Jadx
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| jadx-gui (after `dfirws-install.ps1 -Jadx`) | `.apk`, `.dex` |

@@ -23,3 +23,9 @@ Decode QR codes from images found in phishing mails or screenshots, or encode te
 
 ## Usage
 qrtool decode image.png
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| qrtool (decode QR code) | `.png`, `.jpg`, `.jpeg`, `.bmp`, `.gif` |

@@ -23,3 +23,9 @@ Browse, search and export messages and attachments from MBOX mail archives (Thun
 
 ## Usage
 GUI: start from the desktop shortcut and open an MBOX file.
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| MBox Viewer | `.mbox`, `.eml` |

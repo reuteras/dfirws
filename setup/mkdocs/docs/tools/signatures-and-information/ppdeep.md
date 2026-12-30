@@ -14,6 +14,8 @@
 
 **Tags:** hashing, fuzzy-hashing, binary-diffing, library
 
+**Python:** 3.11
+
 Pure Python implementation of ssdeep fuzzy hashing.
 
 ## Tips

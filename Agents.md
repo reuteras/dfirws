@@ -98,6 +98,7 @@ dfirws/
 ├── tests/
 │   ├── changelog.Tests.ps1        # Pester tests for changelog.ps1 (runs in CI)
 │   ├── tool-files.Tests.ps1       # Pester tests for generated files (runs in CI)
+│   ├── tool-pages.Tests.ps1       # Checks that the tool pages match the definitions (runs in CI)
 │   └── validate-tool-metadata.Tests.ps1  # Pester tests for the metadata validator
 └── setup/mkdocs/                  # MkDocs site for tool documentation
 ```
@@ -184,9 +185,10 @@ Context menu fragments group verbs under
 `start_sandbox.ps1` when `WSDFIR_RIGHTCLICK` is `Yes`.
 
 Explorer shows at most 16 entries (verbs and groups together) in one registry
-cascade menu and silently drops the rest. Folder (`directory`) and all-files
-(`*`) verbs therefore get one top-level menu per `Group`
-(`Directory\shell\dfirws_folder_<Group>`, `*\shell\dfirws_all_<Group>`), and
+cascade menu and silently drops the rest. Folder (`directory`), all-files
+(`*`), `.exe` and `.dll` verbs therefore get one top-level menu per `Group`
+(`Directory\shell\dfirws_folder_<Group>`, `*\shell\dfirws_all_<Group>`,
+`.exe\shell\dfirws_<Group>`), and
 host verification (`Test-ContextMenuSize` in `scripts/lib/Verification.ps1`)
 fails when any merged menu, on-demand menus included, has more than 16 entries.
 
@@ -361,8 +363,12 @@ The `generate-tools-docs.py` script:
 - Reads all `tools_*.json` files from `downloads/dfirws/`
 - Groups tools by category
 - Generates per-category index tables (Tool, Source, Description, Tags, File Extensions)
-- Generates individual tool detail pages
-- Updates `zensical.toml` navigation
+- Generates individual tool detail pages, with example commands, right-click actions,
+  install command, dependencies and Python version
+
+Run `scripts/update-docs.ps1` after `downloadFiles.ps1` when a definition has changed.
+`tests/tool-pages.Tests.ps1` runs in CI and fails when a tool has no page, a page has no
+tool, or a page does not show the current texts, commands and right-click actions.
 
 ## Key Conventions
 

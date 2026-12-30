@@ -23,3 +23,9 @@ Visual PE editor with hex view, imports, resources, rich header and section tabl
 
 ## Usage
 GUI: start from the desktop shortcut and open a PE file.
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Binary analysis → PE-bear | all files |

@@ -23,9 +23,3 @@ The driver is downloaded to C:\downloads.
 
 ## Usage
 Use winpmem with compatible acquisition tools.
-
-## Sample Commands
-- `N/A`
-
-## Sample Files
-- N/A

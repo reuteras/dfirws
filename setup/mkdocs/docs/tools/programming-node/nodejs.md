@@ -1,6 +1,6 @@
 # NodeJS
 
-**Category:** Programming
+**Category:** Programming / Node
 
 **Homepage:** <https://nodejs.org/>
 
@@ -16,6 +16,8 @@
 
 **Tags:** javascript, nodejs
 
+**Install in the sandbox:** `dfirws-install.ps1 -Node`
+
 Node.js is a JavaScript runtime built on Chrome's V8 JavaScript engine.
 
 ## Tips
@@ -28,6 +30,3 @@ Node.js is used for building server-side applications, command-line tools, and f
 - `node -v`
 - `npm init -y`
 - `npm install express`
-
-## Sample Files
-- N/A

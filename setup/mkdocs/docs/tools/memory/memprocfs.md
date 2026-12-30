@@ -23,3 +23,13 @@ To fix the problem with python from Cutter you can run this in the terminal befo
 
 ## Usage
 MemProcFS.exe -device <memory image> -forensic 1
+
+## Sample Commands
+- `MemProcFS.exe -device memory.dmp`
+- `MemProcFS.exe -device memory.dmp -forensic 1`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| MemProcFS (mount as M:) (after `dfirws-install.ps1 -Dokany`) | `.vmem`, `.raw`, `.mem`, `.dmp` |

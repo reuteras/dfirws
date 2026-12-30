@@ -19,7 +19,7 @@
 PST Walker is a tool for analyzing PST files. The Lite and trial licenses may not be used for commercial purposes.
 
 ## Tips
-PST Walker is installed in .\mount\Tools\pstwalker.
+PST Walker is installed in C:\Tools\pstwalker.
 
 ## Usage
 PST Walker is a tool for analyzing PST files. It allows you to view and extract data from PST files.
@@ -27,5 +27,8 @@ PST Walker is a tool for analyzing PST files. It allows you to view and extract 
 ## Sample Commands
 - `PSTWalker.exe sample.pst`
 
-## Sample Files
-- N/A
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| pstwalker | `.pst` |

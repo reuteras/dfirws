@@ -15,6 +15,7 @@
 | [Visual Studio Code](visual-studio-code.md) | HTTP | Visual Studio Code is a source-code editor. | text-editor, code-editor, powershell | `.ps1`, `.py`, `.js`, `.ts`, `.json`, `.xml`, `.yaml`, `.md` |  |
 | [admonitions](admonitions.md) | GitHub Release | Obsidian admonitions plugin. | markdown, plugins |  | Full only |
 | [bytecode-viewer](bytecode-viewer.md) | GitHub Release | A Java 8+ Jar & Android APK Reverse Engineering Suite (Decompiler, Editor, Debugger & More) | reverse-engineering, java, decompiler, deobfuscation | `.class`, `.jar`, `.apk`, `.dex` |  |
+| [notebook-navigator](notebook-navigator.md) | GitHub Release | Obsidian plugin that replaces the file list with a two-pane view of folders, tags and notes with previews. | markdown, plugins |  | Full only |
 | [obsidian-calendar-plugin](obsidian-calendar-plugin.md) | GitHub Release | Obsidian calendar plugin. | markdown, plugins |  | Full only |
 | [obsidian-dataview](obsidian-dataview.md) | GitHub Release | Obsidian dataview plugin. | markdown, data-processing, plugins |  | Full only |
 | [obsidian-excalidraw-plugin](obsidian-excalidraw-plugin.md) | GitHub Release | Obsidian Excalidraw plugin. | markdown, plugins |  | Full only |

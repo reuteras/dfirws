@@ -16,6 +16,8 @@
 
 **Tags:** database, sqlite, cli
 
+**Python:** 3.13
+
 CLI for SQLite Databases with auto-completion and syntax highlighting.
 
 ## Tips
@@ -23,3 +25,7 @@ SQLite shell with auto completion and syntax highlighting. Use .tables to list t
 
 ## Usage
 litecli <database.sqlite>
+
+## Sample Commands
+- `litecli database.sqlite`
+- `litecli database.sqlite -e ".tables"`

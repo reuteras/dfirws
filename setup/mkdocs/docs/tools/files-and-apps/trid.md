@@ -17,7 +17,7 @@
 TrID is a file identifier utility. Free for personal and non-commercial use.
 
 ## Tips
-TrID is installed in .\mount\Tools\trid.
+TrID is installed in C:\Tools\trid.
 
 ## Usage
 TrID is a file identifier utility that can identify file types based on their binary signatures.
@@ -25,5 +25,8 @@ TrID is a file identifier utility that can identify file types based on their bi
 ## Sample Commands
 - `trid.exe sample_file.bin`
 
-## Sample Files
-- N/A
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Identify → TrID | all files |

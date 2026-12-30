@@ -22,4 +22,7 @@ Converts a DLL into EXE
 Converts a DLL to an EXE with a chosen export as entry point so it can be run or debugged standalone in x64dbg.
 
 ## Usage
-dll_to_exe <input.dll> <output.exe> [export name]
+dll_to_exe.exe <input.dll> <output.exe>
+
+## Sample Commands
+- `dll_to_exe.exe sample.dll sample.exe`

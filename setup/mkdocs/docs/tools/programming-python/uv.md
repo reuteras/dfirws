@@ -16,6 +16,8 @@
 
 **Tags:** python, cli
 
+**Needs:** python3
+
 uv is a fast Python package installer and manager. It can be used to create and manage virtual environments, install packages, and run Python scripts. It is designed to be a faster and more efficient alternative to pip and virtualenv.
 
 ## Tips
@@ -23,3 +25,7 @@ uv builds all Python tools in the Python sandbox and is available in the analysi
 
 ## Usage
 uv pip install <package>
+
+## Sample Commands
+- `uv --version`
+- `uv pip list`

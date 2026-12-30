@@ -23,3 +23,9 @@ Browse and query SQLite databases from browsers, apps and phones. Open read-only
 
 ## Usage
 GUI: start from the desktop shortcut and open a .sqlite or .db file.
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| DB Browser for SQLite (read-only) | `.db`, `.sqlite`, `.sqlite3` |

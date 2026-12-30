@@ -16,6 +16,8 @@
 
 **Tags:** visualization, graph, library
 
+**Python:** 3.11
+
 Python interface for creating Graphviz graphs and rendering them with the Graphviz tools.
 
 ## Tips

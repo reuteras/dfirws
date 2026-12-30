@@ -12,14 +12,14 @@
 
 **Profiles:** Full, Basic
 
-**File Extensions:** `.exe`, `.dll`, `.sys`
+**File Extensions:** `.exe`, `.dll`, `.sys`, `.scr`, `.ocx`, `.cpl`, `.com`
 
 **Tags:** windows, debugging, monitoring
 
 Sysinternals Suite is a collection of utilities for Windows.
 
 ## Tips
-Sysinternals Suite is installed in .\mount\Tools\sysinternals.
+Sysinternals Suite is installed in C:\Tools\sysinternals.
 
 ## Usage
 Sysinternals Suite is a collection of utilities for Windows. It includes tools for process management, file system analysis, network monitoring, and more.
@@ -103,5 +103,10 @@ Sysinternals Suite is a collection of utilities for Windows. It includes tools f
 - `WinObj64.exe`
 - `ZoomIt64.exe`
 
-## Sample Files
-- N/A
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Scan → Sigcheck (recursive signatures to CSV) | folders |
+| Details → Sigcheck (version and signature) | `.exe`, `.dll`, `.scr`, `.ocx`, `.cpl`, `.com` |
+| Sigcheck (version and signature) | `.sys` |

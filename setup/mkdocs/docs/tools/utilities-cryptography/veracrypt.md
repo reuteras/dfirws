@@ -16,6 +16,8 @@
 
 **Tags:** encryption, disk-forensics
 
+**Install in the sandbox:** `dfirws-install.ps1 -Veracrypt`
+
 VeraCrypt is a disk encryption tool.
 
 ## Tips
@@ -26,6 +28,3 @@ VeraCrypt enables encrypted containers and full-disk encryption.
 
 ## Sample Commands
 - `VeraCrypt.exe`
-
-## Sample Files
-- N/A

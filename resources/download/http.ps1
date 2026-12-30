@@ -129,6 +129,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".ps1", ".py", ".js", ".ts", ".json", ".xml", ".yaml", ".md")
+    ContextMenuSkipReason = "The selected editor is already registered for all files by start_sandbox.ps1."
     Tags = @("text-editor", "code-editor", "powershell")
     Notes = "Visual Studio Code is a source-code editor."
     Tips = "After installation, you can add more extensions via Visual Studio Code Marketplace."
@@ -1076,7 +1077,7 @@ $TOOL_DEFINITIONS += @{
         foreach ($extension in @(".exe", ".dll", ".scr", ".ocx", ".cpl", ".com")) {
             @{
                 Extension = $extension
-                Group     = "Signatures and resources"
+                Group     = "Details"
                 Name      = "Sigcheck (version and signature)"
                 Command   = (New-ExplorerCommand 'C:\Tools\sysinternals\sigcheck64.exe -accepteula -nobanner -r -a $args[0]')
             }
@@ -1089,7 +1090,7 @@ $TOOL_DEFINITIONS += @{
     )
     Tags = @("windows", "debugging", "monitoring")
     Notes = "Sysinternals Suite is a collection of utilities for Windows."
-    Tips = "Sysinternals Suite is installed in ${TOOLS}\sysinternals."
+    Tips = "Sysinternals Suite is installed in C:\Tools\sysinternals."
     Usage = "Sysinternals Suite is a collection of utilities for Windows. It includes tools for process management, file system analysis, network monitoring, and more."
     SampleCommands = @(
         "accesschk64.exe"
@@ -1245,7 +1246,7 @@ $TOOL_DEFINITIONS += @{
     )
     Tags = @("metadata", "file-analysis")
     Notes = "ExifTool is a platform-independent Perl library plus a command-line application for reading, writing and editing meta information in a wide variety of files."
-    Tips = "ExifTool is installed in ${TOOLS}\exiftool."
+    Tips = "ExifTool is installed in C:\Tools\exiftool."
     Usage = "exiftool <file>"
     SampleCommands = @(
         "exiftool image.jpg"
@@ -1287,6 +1288,16 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".sys")
+    ContextMenu = @(
+        foreach ($extension in @(".exe", ".dll", ".sys")) {
+            @{
+                Extension = $extension
+                Group     = "Open in"
+                Name      = "pestudio"
+                Command   = '"C:\Tools\pestudio\pestudio.exe" "%1"'
+            }
+        }
+    )
     Tags = @("pe-analysis", "malware-analysis", "static-analysis")
     Notes = "pestudio is a tool for analyzing PE files. The free basic edition is for malware analysis in a private context only."
     Tips = "After installation, you can use pestudio to analyze PE files."
@@ -1340,7 +1351,7 @@ $TOOL_DEFINITIONS += @{
     FileExtensions = @(".exe", ".dll", ".bin", ".hex")
     Tags = @("hex-editor", "binary-analysis")
     Notes = "HxD is a hex editor, disk editor, and memory editor for Windows."
-    Tips = "HxD is installed in ${env:ProgramFiles}\HxD."
+    Tips = "HxD is installed in C:\Program Files\HxD."
     Usage = "HxD is a hex editor, disk editor, and memory editor for Windows. It allows you to view and edit binary files, disks, and memory."
     SampleCommands = @(
         "HxD.exe file.bin"
@@ -1398,7 +1409,7 @@ $TOOL_DEFINITIONS += @{
     )
     Tags = @("file-analysis", "cli")
     Notes = "TrID is a file identifier utility. Free for personal and non-commercial use."
-    Tips = "TrID is installed in ${TOOLS}\trid."
+    Tips = "TrID is installed in C:\Tools\trid."
     Usage = "TrID is a file identifier utility that can identify file types based on their binary signatures."
     SampleCommands = @(
         "trid.exe sample_file.bin"
@@ -1442,6 +1453,16 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".elf", ".bin", ".sys")
+    ContextMenu = @(
+        foreach ($extension in @(".exe", ".dll", ".elf", ".bin", ".sys")) {
+            @{
+                Extension = $extension
+                Group     = "Open in"
+                Name      = "Malcat"
+                Command   = '"C:\Tools\malcat\bin\malcat.exe" "%1"'
+            }
+        }
+    )
     Tags = @("pe-analysis", "malware-analysis", "hex-editor", "disassembler")
     Notes = "Malcat is a malware analysis and reverse engineering tool. The free Lite edition may not be used in a commercial or professional context."
     Tips = "Beside these limitations (missing features), please not that the lite edition cannot be used in a professional environment."
@@ -1528,9 +1549,10 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".doc", ".xls", ".ppt", ".msg")
+    ContextMenuSkipReason = "Has no documented way to open a file from the command line."
     Tags = @("office", "ole", "data-extraction")
     Notes = "Full-featured MS OLE Structured Storage based file management tool."
-    Tips = "SSView is installed in ${TOOLS}\ssview."
+    Tips = "SSView is installed in C:\Tools\ssview."
     Usage = "This tool allows to completely manage any MS OLE Structured Storage based file. You can save and load streams, add, delete, rename and edit items and property sets. Embedded streams can be viewed as hexadecimal listing or text or interpreted as pictures, RTF or HTML."
     SampleCommands = @(
         "SSView.exe file.doc"
@@ -1583,7 +1605,7 @@ $TOOL_DEFINITIONS += @{
     )
     Tags = @("log-analysis", "event-log", "windows")
     Notes = "FullEventLogView is a tool for viewing Windows event logs."
-    Tips = "FullEventLogView is installed in ${TOOLS}\FullEventLogView."
+    Tips = "FullEventLogView is installed in C:\Tools\FullEventLogView."
     Usage = "FullEventLogView allows you to view and export Windows event logs from local and remote computers."
     SampleCommands = @(
         "FullEventLogView.exe"
@@ -1710,7 +1732,7 @@ $TOOL_DEFINITIONS += @{
     )
     Tags = @("email", "forensics")
     Notes = "PST Walker is a tool for analyzing PST files. The Lite and trial licenses may not be used for commercial purposes."
-    Tips = "PST Walker is installed in ${TOOLS}\pstwalker."
+    Tips = "PST Walker is installed in C:\Tools\pstwalker."
     Usage = "PST Walker is a tool for analyzing PST files. It allows you to view and extract data from PST files."
     SampleCommands = @(
         "PSTWalker.exe sample.pst"
@@ -1761,7 +1783,7 @@ $TOOL_DEFINITIONS += @{
     FileExtensions = @()
     Tags = @("reverse-engineering", "windows")
     Notes = "Win API Search is a tool for searching Windows API functions."
-    Tips = "Win API Search is installed in ${TOOLS}\WinApiSearch."
+    Tips = "Win API Search is installed in C:\Tools\WinApiSearch."
     Usage = "Win API Search allows you to search for Windows API functions and view their documentation."
     SampleCommands = @(
         "WinApiSearch.exe"
@@ -1892,9 +1914,18 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".eml", ".msg")
+    ContextMenu = @(
+        foreach ($extension in @(".eml", ".msg")) {
+            @{
+                Extension = $extension
+                Name      = "Mail Viewer"
+                Command   = '"C:\Tools\MailView\MailView.exe" "%1"'
+            }
+        }
+    )
     Tags = @("email", "forensics")
     Notes = "Mail Viewer is a tool for viewing email files and mailboxes. Free for private, educational and non-commercial use."
-    Tips = "Mail Viewer is installed in ${TOOLS}\MailView."
+    Tips = "Mail Viewer is installed in C:\Tools\MailView."
     Usage = "Use Mail Viewer to inspect emails and mail archives."
     SampleCommands = @(
         "MailView.exe"
@@ -1942,9 +1973,10 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".dmp", ".raw", ".vmem", ".img")
+    ContextMenuSkipReason = "The memory image and the platform are chosen in the program."
     Tags = @("memory-forensics", "gui")
     Notes = "Volatility Workbench is a GUI for the Volatility memory analysis framework."
-    Tips = "Volatility Workbench 3 is installed in ${TOOLS}\VolatilityWorkbench."
+    Tips = "Volatility Workbench 3 is installed in C:\Tools\VolatilityWorkbench."
     Usage = "Use Volatility Workbench to manage memory images and run Volatility plugins."
     SampleCommands = @(
         "VolatilityWorkbench.exe"
@@ -1989,9 +2021,10 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".dmp", ".raw", ".vmem", ".img")
+    ContextMenuSkipReason = "The memory image and the profile are chosen in the program."
     Tags = @("memory-forensics", "gui")
     Notes = "Volatility Workbench is a GUI for the Volatility memory analysis framework."
-    Tips = "Volatility Workbench 2.1 is installed in ${TOOLS}\VolatilityWorkbench2."
+    Tips = "Volatility Workbench 2.1 is installed in C:\Tools\VolatilityWorkbench2."
     Usage = "Use Volatility Workbench to manage memory images and run Volatility plugins."
     SampleCommands = @(
         "VolatilityWorkbench.exe"
@@ -2181,7 +2214,7 @@ $TOOL_DEFINITIONS += @{
     ContextMenuSkipReason = "Collection of separate utilities requiring a choice of operation."
     Tags = @("browser-forensics", "artifact-extraction")
     Notes = "NirSoft browser utilities for cache and history analysis."
-    Tips = "Tools are installed in ${TOOLS}\nirsoft."
+    Tips = "Tools are installed in C:\Tools\nirsoft."
     Usage = "Use these utilities to inspect browser artifacts."
     SampleCommands = @(
         "N/A"
@@ -2258,6 +2291,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".elf", ".bin", ".so", ".dylib")
+    ContextMenuSkipReason = "The installer registers its own file associations."
     Tags = @("reverse-engineering", "disassembler", "decompiler")
     Notes = "Binary Ninja is a reverse engineering platform. The free edition is licensed for non-commercial purposes only."
     Tips = "After installation, the shortcut is replaced with the installed application."
@@ -2549,6 +2583,11 @@ if ($status) {
     }
     Copy-Item ".\downloads\recbin.exe" "${TOOLS}\bin\recbin.exe"
 }
+# recbin.exe needs this library
+$status = Get-FileFromUri -uri "https://github.com/keydet89/Tools/raw/refs/heads/master/exe/p2x5124.dll" -FilePath ".\downloads\p2x5124.dll" -check "PE32"
+if ($status) {
+    Copy-Item ".\downloads\p2x5124.dll" "${TOOLS}\bin\p2x5124.dll" -Force
+}
 
 $TOOL_DEFINITIONS += @{
     Name = "recbin"
@@ -2574,12 +2613,14 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".bin")
+    ContextMenuSkipReason = 'INFO2 and $I files have no file extension of their own.'
     Tags = @("binary-analysis", "carving")
     Notes = "recbin parses Windows Recycle Bin files."
-    Tips = "recbin is installed in ${TOOLS}\bin."
+    Tips = "recbin is installed in C:\Tools\bin."
     Usage = "Use recbin to parse `$I` and INFO2 files."
     SampleCommands = @(
-        "recbin.exe -h"
+        "recbin.exe -f INFO2"
+        "recbin.exe -c -f `$IABC123.txt"
     )
     SampleFiles = @(
         "N/A"
@@ -2621,6 +2662,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll")
+    ContextMenuSkipReason = "A web page where the JSON result from capa is opened in the browser."
     Tags = @("malware-analysis", "visualization")
     Notes = "capa Explorer Web is a web UI for exploring capa results."
     Tips = "Open the HTML file in a browser."
@@ -2666,6 +2708,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".odt", ".ods", ".odp")
+    ContextMenuSkipReason = "The installer registers its own file associations."
     Tags = @("office", "viewer")
     Notes = "LibreOffice is a free and open-source office suite."
     Tips = "After installation, the shortcut is replaced with the installed application."
@@ -2768,7 +2811,7 @@ $TOOL_DEFINITIONS += @{
     )
     Tags = @("database", "sqlite", "cli")
     Notes = "SQLite command-line tools."
-    Tips = "Tools are installed in ${TOOLS}\sqlite."
+    Tips = "Tools are installed in C:\Tools\sqlite."
     Usage = "Use sqlite3 and companion tools to inspect SQLite databases."
     SampleCommands = @(
         "sqlite3 --help"
@@ -2829,7 +2872,7 @@ $TOOL_DEFINITIONS += @{
     )
     Tags = @("forensics", "carving", "data-extraction")
     Notes = "bulk_extractor extracts features such as email addresses and URLs from disk images."
-    Tips = "bulk_extractor is installed in ${TOOLS}\bulk_extractor."
+    Tips = "bulk_extractor is installed in C:\Tools\bulk_extractor."
     Usage = "Use bulk_extractor for bulk feature extraction from disk images and files."
     SampleCommands = @(
         "bulk_extractor64.exe -h"
@@ -2888,7 +2931,7 @@ $TOOL_DEFINITIONS += @{
     )
     Tags = @("malware-analysis", "entropy-analysis")
     Notes = "DensityScout calculates file entropy and density."
-    Tips = "DensityScout is installed in ${TOOLS}\bin."
+    Tips = "DensityScout is installed in C:\Tools\bin."
     Usage = "Use DensityScout to compute entropy-like metrics on files."
     SampleCommands = @(
         "densityscout -h"
@@ -2998,7 +3041,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "PolarProxy is a transparent TLS and SSL inspection proxy created for incident responders, malware analysts and security researchers."
     Tips = "Transparent TLS proxy that writes decrypted traffic as PCAP for Wireshark and NetworkMiner. Install its root CA in the client you are inspecting and use the network enabled sandbox when the client needs internet."
     Usage = "PolarProxy.exe -p 10443,80,443 -w C:\Users\WDAGUtilityAccount\Desktop\readwrite\decrypted.pcap"
-    SampleCommands = @()
+    SampleCommands = @(
+        "C:\Tools\PolarProxy\PolarProxy.exe -p 10443,80,443 -w decrypted.pcap"
+    )
     SampleFiles = @(
         "N/A"
     )
@@ -3037,7 +3082,7 @@ $TOOL_DEFINITIONS += @{
     FileExtensions = @()
     Tags = @("network-analysis", "security-testing", "osint")
     Notes = "Nmap is a network exploration and security auditing tool."
-    Tips = "Nmap is installed in ${TOOLS}\nmap."
+    Tips = "Nmap is installed in C:\Tools\nmap."
     Usage = "Use Nmap to scan hosts and services."
     SampleCommands = @(
         "nmap --help"
@@ -3088,7 +3133,7 @@ $TOOL_DEFINITIONS += @{
     ContextMenuSkipReason = "Assembler requires a deliberate build target."
     Tags = @("reverse-engineering", "cli")
     Notes = "FASM is a fast assembler for x86 and x86-64 architectures."
-    Tips = "FASM is installed in ${TOOLS}\fasm."
+    Tips = "FASM is installed in C:\Tools\fasm."
     Usage = "Use FASM to assemble x86/x64 source code."
     SampleCommands = @(
         "fasm.exe -h"
@@ -3165,9 +3210,10 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".csv", ".log")
+    ContextMenuSkipReason = "Needs both a Process Monitor CSV file and a packet capture."
     Tags = @("malware-analysis", "visualization", "dynamic-analysis")
     Notes = "ProcDOT is a visual malware analysis tool for process, file, and network activity."
-    Tips = "ProcDOT is installed in ${TOOLS}\procdot."
+    Tips = "ProcDOT is installed in C:\Tools\procdot."
     Usage = "Use ProcDOT to visualize procmon logs."
     SampleCommands = @(
         "procdot.exe"
@@ -3219,7 +3265,7 @@ $TOOL_DEFINITIONS += @{
     ContextMenuSkipReason = "Requires a lookup value such as an IP address."
     Tags = @("geolocation", "osint")
     Notes = "geolocus-cli is a geolocation lookup tool."
-    Tips = "geolocus-cli is installed in ${TOOLS}\bin."
+    Tips = "geolocus-cli is installed in C:\Tools\bin."
     Usage = "Use geolocus-cli for IP geolocation lookups."
     SampleCommands = @(
         "geolocus-cli.exe -h"
@@ -3363,7 +3409,7 @@ $TOOL_DEFINITIONS += @{
     ContextMenuSkipReason = "Shared runtime, driver or font dependency."
     Tags = @("java", "gui")
     Notes = "JavaFX SDK provides UI libraries for Java applications."
-    Tips = "JavaFX SDK is installed in ${TOOLS}\javafx-sdk."
+    Tips = "JavaFX SDK is installed in C:\Tools\javafx-sdk."
     Usage = "Use JavaFX SDK with Java development."
     SampleCommands = @(
         "N/A"
@@ -3417,7 +3463,7 @@ $TOOL_DEFINITIONS += @{
     )
     Tags = @("reverse-engineering", "android", "decompiler")
     Notes = "apktool is a tool for reverse engineering Android APK files."
-    Tips = "apktool is installed in ${TOOLS}\bin."
+    Tips = "apktool is installed in C:\Tools\bin."
     Usage = "Use apktool to decode and rebuild APK files."
     SampleCommands = @(
         "apktool.bat -h"
@@ -3464,7 +3510,7 @@ $TOOL_DEFINITIONS += @{
     ContextMenuSkipReason = "Do not execute selected evidence as a script."
     Tags = @("scripting", "web")
     Notes = "PHP is a scripting language widely used for web development."
-    Tips = "PHP is installed in ${TOOLS}\php."
+    Tips = "PHP is installed in C:\Tools\php."
     Usage = "Use PHP to run scripts and utilities."
     SampleCommands = @(
         "php -v"
@@ -3564,7 +3610,7 @@ $TOOL_DEFINITIONS += @{
     ContextMenuSkipReason = "Extension loaded inside WinDbg."
     Tags = @("debugging", "dotnet")
     Notes = "MEX is an extension for WinDbg."
-    Tips = "MEX is installed in ${TOOLS}\mex."
+    Tips = "MEX is installed in C:\Tools\mex."
     Usage = "Use MEX with WinDbg."
     SampleCommands = @(
         "N/A"
@@ -3611,7 +3657,7 @@ $TOOL_DEFINITIONS += @{
         foreach ($extension in @(".exe", ".dll", ".scr", ".ocx", ".cpl", ".com")) {
             @{
                 Extension = $extension
-                Group     = "Signatures and resources"
+                Group     = "Details"
                 Name      = "Resource Hacker (view resources)"
                 Command   = '"C:\Tools\ResourceHacker\ResourceHacker.exe" "%1"'
             }
@@ -3624,7 +3670,7 @@ $TOOL_DEFINITIONS += @{
     )
     Tags = @("pe-analysis", "reverse-engineering")
     Notes = "Resource Hacker is a tool for viewing and editing resources in Windows executables."
-    Tips = "Resource Hacker is installed in ${TOOLS}\ResourceHacker."
+    Tips = "Resource Hacker is installed in C:\Tools\ResourceHacker."
     Usage = "Use Resource Hacker to modify resources in PE files."
     SampleCommands = @(
         "ResourceHacker.exe -h"
@@ -3671,7 +3717,7 @@ $TOOL_DEFINITIONS += @{
     FileExtensions = @()
     Tags = @("cli", "incident-response")
     Notes = "Azure CLI is a command-line tool for managing Azure resources."
-    Tips = "Azure CLI is installed in ${TOOLS}\AzureCLI."
+    Tips = "Azure CLI is installed in C:\Tools\AzureCLI."
     Usage = "Use Azure CLI to manage Azure services."
     SampleCommands = @(
         "az.cmd -h"
@@ -3718,7 +3764,7 @@ $TOOL_DEFINITIONS += @{
     FileExtensions = @()
     Tags = @("android", "mobile-forensics", "debugging")
     Notes = "Android SDK Platform Tools include ADB and Fastboot for Android device management."
-    Tips = "Platform Tools are installed in ${TOOLS}\AndroidSDK."
+    Tips = "Platform Tools are installed in C:\Tools\AndroidSDK."
     Usage = "Use ADB to interact with Android devices."
     SampleCommands = @(
         "adb.exe -h"
@@ -3757,9 +3803,10 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".json", ".log")
+    ContextMenuSkipReason = "A server that receives the files from an agent."
     Tags = @("siem", "log-analysis", "search", "visualization")
     Notes = "Downloads Elasticsearch, Kibana, Logstash, Elastic Agent, and Beats."
-    Tips = "Packages are downloaded to ${SETUP_PATH}."
+    Tips = "Packages are downloaded to C:\downloads."
     Usage = "Use the downloaded zips to install ELK components."
     SampleCommands = @(
         "N/A"

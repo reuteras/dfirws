@@ -19,7 +19,7 @@
 FullEventLogView is a tool for viewing Windows event logs.
 
 ## Tips
-FullEventLogView is installed in .\mount\Tools\FullEventLogView.
+FullEventLogView is installed in C:\Tools\FullEventLogView.
 
 ## Usage
 FullEventLogView allows you to view and export Windows event logs from local and remote computers.
@@ -27,5 +27,8 @@ FullEventLogView allows you to view and export Windows event logs from local and
 ## Sample Commands
 - `FullEventLogView.exe`
 
-## Sample Files
-- N/A
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| FullEventLogView (open saved log) | `.evtx` |

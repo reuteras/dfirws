@@ -16,6 +16,8 @@
 
 **Tags:** forensics, data-processing, library
 
+**Python:** 3.11
+
 flow.record defines structured records that can be streamed to disk or piped between tools. It is the output format of dissect.target.
 
 ## Tips

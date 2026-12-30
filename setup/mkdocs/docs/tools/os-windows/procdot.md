@@ -19,13 +19,10 @@
 ProcDOT is a visual malware analysis tool for process, file, and network activity.
 
 ## Tips
-ProcDOT is installed in .\mount\Tools\procdot.
+ProcDOT is installed in C:\Tools\procdot.
 
 ## Usage
 Use ProcDOT to visualize procmon logs.
 
 ## Sample Commands
 - `procdot.exe`
-
-## Sample Files
-- N/A

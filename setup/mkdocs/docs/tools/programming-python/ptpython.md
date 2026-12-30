@@ -16,6 +16,8 @@
 
 **Tags:** python, scripting
 
+**Python:** 3.13
+
 Python REPL build on top of prompt_toolkit.
 
 ## Tips

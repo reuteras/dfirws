@@ -14,6 +14,8 @@
 
 **Tags:** filesystem, disk-forensics
 
+**Install in the sandbox:** `dfirws-install.ps1 -Dokany`
+
 User mode file system library for windows with FUSE Wrapper
 
 ## Tips

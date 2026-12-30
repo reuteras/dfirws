@@ -16,6 +16,8 @@
 
 **Tags:** windows, forensics, file-analysis
 
+**Python:** 3.11
+
 Windows Shortcut file (LNK) parser
 
 ## Tips
@@ -23,3 +25,9 @@ Prints target path, arguments, timestamps, machine ID and MAC address from LNK f
 
 ## Usage
 lnkparse <file.lnk>
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| lnkparse | `.lnk` |

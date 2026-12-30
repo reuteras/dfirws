@@ -16,6 +16,8 @@
 
 **Tags:** json, data-processing, library
 
+**Python:** 3.11
+
 Simple and fast JSON encoder and decoder for Python, used as a library by other tools.
 
 ## Tips

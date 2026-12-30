@@ -200,6 +200,12 @@ $BENIGN_SAMPLE_MAP = [ordered]@{
     ".mp3"                   = @("$SAMPLES\AUDIO\Sample\tone.mp3")
     ".ogg"                   = @("$SAMPLES\AUDIO\Sample\tone.ogg")
     ".wav"                   = @("$SAMPLES\AUDIO\Sample\tone.wav")
+    ".cart"                  = @("$SAMPLES\CART\Sample\sample.txt.cart")
+    ".encrypted"             = @("$SAMPLES\ENCRYPTED\Sample\partly-encrypted.docx.encrypted")
+    ".ipynb"                 = @("$SAMPLES\NOTEBOOK\Sample\sample.ipynb")
+    ".md"                    = @("$SAMPLES\MARKDOWN\Sample\slides.md")
+    ".obj"                   = @("$SAMPLES\OBJ\Sample\sample.obj")
+    ".lib"                   = @("$SAMPLES\OBJ\Sample\sample.lib")
     ".avi"                   = @("$SAMPLES\VIDEO\Sample\test.avi")
     ".mkv"                   = @("$SAMPLES\VIDEO\Sample\test.mkv")
     ".mov"                   = @("$SAMPLES\VIDEO\Sample\test.mov")
@@ -244,6 +250,19 @@ $VERB_SAMPLE_MAP = [ordered]@{
     # Defender's database is encrypted. An ordinary SQLite file gives exit code 0 and empty reports.
     "Defender (parse mpenginedb.db)" = @("$MUSEUM\WindowsDefenderMpengineDB\Win10\StolenSzechuan\mpenginedb.db")
     "Defender (folder containing mpenginedb.db)" = @("$MUSEUM\WindowsDefenderMpengineDB\Win10\StolenSzechuan")
+    # speakeasy cannot emulate .NET programs and binlex does not read the ARM
+    # sample for .elf.
+    "speakeasy*" = @("C:\Tools\bin\recbin.exe")
+    "binlex*" = @("$SAMPLES\NET\Benign-Hello\Hello.exe")
+    # Tools written in Go, and a tool that is packed with UPX.
+    "redress*" = @("C:\Tools\GoReSym\GoReSym.exe")
+    "GoReSym*" = @("C:\Tools\GoReSym\GoReSym.exe")
+    "go-size-analyzer*" = @("C:\Tools\GoReSym\GoReSym.exe")
+    "upx*" = @("C:\Tools\exeinfope\exeinfope.exe")
+    "HiddenWave*" = @("C:\git\HiddenWave\Demo.wav")
+    # No harmless program made with AutoIt or py2exe in the samples.
+    "autoit-ripper*" = @()
+    "unpy2exe*" = @()
 }
 
 # Verbs that are skipped instead of reported as a missing sample.
@@ -251,7 +270,7 @@ $NO_SAMPLE_VERBS = @($VERB_SAMPLE_MAP.Keys | Where-Object { @($VERB_SAMPLE_MAP[$
 
 # Programs that wait for the user (shells, TUIs). The test counts them as working when
 # they are still running after a few seconds, and closes them.
-$INTERACTIVE_VERBS = @("SQLite (open read-only)", "Dissect (open*", "fx (interactive JSON viewer)", "Toolong*", "VisiData*", "peepdf -i", "qpdf --json")
+$INTERACTIVE_VERBS = @("SQLite (open read-only)", "Dissect (open*", "fx (interactive JSON viewer)", "Toolong*", "VisiData*", "peepdf -i", "qpdf --json", "radare2*", "hacksguard*", "JupyterLab*")
 
 if ($Automated) {
     $SAMPLE_MAP = $BENIGN_SAMPLE_MAP
@@ -390,6 +409,9 @@ public static extern bool MiniDumpWriteDump(IntPtr hProcess, uint processId, Mic
         ".pps" = ".ppt"
         ".mdmp" = ".dmp"
         ".hdmp" = ".dmp"
+        ".locked" = ".encrypted"
+        ".enc" = ".encrypted"
+        ".markdown" = ".md"
     }
     if ($renamedSamples.ContainsKey($Extension)) {
         $source = Get-SampleFile $renamedSamples[$Extension]
@@ -493,15 +515,15 @@ function Get-MenuLeaf {
 
 function Get-MenuVerb {
     $roots = @()
-    $roots += Get-ChildItem -Path "HKLM:\Software\Classes\SystemFileAssociations" -ErrorAction SilentlyContinue |
-        ForEach-Object { [PSCustomObject]@{ Extension = $_.PSChildName; Key = "$($_.PSPath)\shell\dfirws\shell" } }
-    # The folder and all-files menus have one top-level menu per group
-    # (dfirws_folder_<group>, dfirws_all_<group>) and may have an ungrouped one.
+    # The folder, all-files, .exe and .dll menus have one top-level menu per group
+    # (dfirws_folder_<group>, dfirws_all_<group>, dfirws_<group>) and may have an ungrouped one.
+    $extensionMenus = @(Get-ChildItem -Path "HKLM:\Software\Classes\SystemFileAssociations" -ErrorAction SilentlyContinue |
+        ForEach-Object { @{ Extension = $_.PSChildName; Shell = "$($_.PSPath)\shell"; Prefix = "dfirws" } })
     $splitMenus = @(
         @{ Extension = "*"; Shell = "HKLM:\Software\Classes\*\shell"; Prefix = "dfirws_all" }
         @{ Extension = "directory"; Shell = "Registry::HKEY_CLASSES_ROOT\Directory\shell"; Prefix = "dfirws_folder" }
     )
-    foreach ($menu in $splitMenus) {
+    foreach ($menu in $extensionMenus + $splitMenus) {
         foreach ($key in Get-ChildItem -LiteralPath $menu.Shell -ErrorAction SilentlyContinue |
                 Where-Object { $_.PSChildName -eq $menu.Prefix -or $_.PSChildName -like "$($menu.Prefix)_*" }) {
             $label = [string](Get-ItemProperty -LiteralPath $key.PSPath -ErrorAction SilentlyContinue).MUIVerb
@@ -535,8 +557,8 @@ function Get-LargeMenu {
     param([int]$Limit = 16)
 
     $menus = @()
-    $menus += Get-ChildItem -Path "HKLM:\Software\Classes\SystemFileAssociations" -ErrorAction SilentlyContinue |
-        ForEach-Object { "$($_.PSPath)\shell\dfirws" }
+    $menus += Get-ChildItem -Path "HKLM:\Software\Classes\SystemFileAssociations\*\shell" -ErrorAction SilentlyContinue |
+        Where-Object PSChildName -like 'dfirws*' | ForEach-Object PSPath
     $menus += Get-ChildItem -LiteralPath "HKLM:\Software\Classes\*\shell" -ErrorAction SilentlyContinue |
         Where-Object PSChildName -like 'dfirws_all*' | ForEach-Object PSPath
     $menus += Get-ChildItem -LiteralPath "Registry::HKEY_CLASSES_ROOT\Directory\shell" -ErrorAction SilentlyContinue |

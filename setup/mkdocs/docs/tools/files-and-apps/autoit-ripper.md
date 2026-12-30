@@ -16,6 +16,8 @@
 
 **Tags:** malware-analysis, scripting, deobfuscation
 
+**Python:** 3.13
+
 Extract AutoIt scripts embedded in PE binaries.
 
 ## Tips
@@ -23,3 +25,12 @@ Extracts the AutoIt script and bundled resources from compiled AutoIt executable
 
 ## Usage
 autoit-ripper <compiled.exe> <output dir>
+
+## Sample Commands
+- `autoit-ripper sample.exe output`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Extract → autoit-ripper (AutoIt script to readwrite) | `.exe` |

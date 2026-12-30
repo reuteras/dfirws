@@ -25,6 +25,3 @@ RegShot is a registry compare utility made by Seabreg for Windows. It includes s
 ## Sample Commands
 - `RegShot-x64-ANSI.exe`
 - `RegShot-x64-Unicode.exe`
-
-## Sample Files
-- N/A

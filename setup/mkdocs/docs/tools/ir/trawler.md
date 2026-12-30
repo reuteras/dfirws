@@ -21,3 +21,8 @@ Trawler hunts persistence on a live system. In the sandbox point it at a mounted
 
 ## Usage
 Get-Help trawler ; trawler -scanoptions All
+
+## Sample Commands
+- `Get-Help trawler`
+- `trawler -scanoptions All`
+- `trawler -drivetarget E:`

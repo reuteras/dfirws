@@ -17,13 +17,10 @@
 Android SDK Platform Tools include ADB and Fastboot for Android device management.
 
 ## Tips
-Platform Tools are installed in .\mount\Tools\AndroidSDK.
+Platform Tools are installed in C:\Tools\AndroidSDK.
 
 ## Usage
 Use ADB to interact with Android devices.
 
 ## Sample Commands
 - `adb.exe -h`
-
-## Sample Files
-- N/A

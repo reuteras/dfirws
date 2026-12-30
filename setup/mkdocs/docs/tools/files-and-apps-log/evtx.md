@@ -16,6 +16,8 @@
 
 **Tags:** log-analysis, event-log, windows, library
 
+**Python:** 3.11
+
 python-evtx parses Windows event log (EVTX) files and includes scripts such as evtx_dump.py for dumping records as XML.
 
 ## Tips

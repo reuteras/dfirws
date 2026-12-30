@@ -14,6 +14,8 @@
 
 **Tags:** forensics, incident-response, acquisition, artifact-extraction, triage
 
+**Install in the sandbox:** `dfirws-install.ps1 -Kape`
+
 Kroll Artifact Parser and Extractor (KAPE) is an efficient and highly configurable triage program that will target essentially any device or storage location, find forensically useful artifacts, and parse them within a few minutes.
 
 ## Tips

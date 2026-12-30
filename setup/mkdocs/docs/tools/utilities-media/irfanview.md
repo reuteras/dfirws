@@ -23,3 +23,9 @@ Fast viewer for images extracted from disk images, PCAPs and thumbcaches; suppor
 
 ## Usage
 i_view64.exe <image file>
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| IrfanView | `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.tiff`, `.ico`, `.webp` |

@@ -14,6 +14,8 @@
 
 **Tags:** reverse-engineering, visualization, plugins
 
+**Needs:** Cutter
+
 A Cutter plugin to generate radare2 graphs.
 
 ## Tips

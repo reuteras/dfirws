@@ -27,5 +27,8 @@ pestudio is a tool for analyzing PE files. It provides detailed information abou
 ## Sample Commands
 - `pestudio.exe sample.exe`
 
-## Sample Files
-- N/A
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Open in → pestudio | `.exe`, `.dll`, `.sys` |

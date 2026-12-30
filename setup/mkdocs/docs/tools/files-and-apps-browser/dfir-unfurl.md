@@ -14,6 +14,8 @@
 
 **Tags:** osint, network, forensics, visualization
 
+**Python:** 3.11
+
 unfurl expands URLs into a graph of their components and decodes the data in them, such as timestamps, IDs and encoded parameters.
 
 ## Tips
@@ -21,3 +23,6 @@ Breaks URLs into their parts and decodes embedded timestamps, IDs and tracking d
 
 ## Usage
 unfurl '<url>'
+
+## Sample Commands
+- `unfurl.exe "https://www.google.com/search?q=test&ei=yTLGXeyKN_2y0PEP2smVuAg"`

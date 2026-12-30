@@ -16,6 +16,8 @@
 
 **Tags:** sigma, detection, siem, library
 
+**Python:** 3.11
+
 pySigma backend that converts Sigma rules to Splunk SPL queries.
 
 ## Tips

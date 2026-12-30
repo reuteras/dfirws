@@ -14,6 +14,8 @@
 
 **Tags:** cli, shell
 
+**Install in the sandbox:** `dfirws-install.ps1 -Git`
+
 A fork of Git containing Windows-specific patches.
 
 ## Tips
@@ -24,6 +26,3 @@ git clone <repository url>
 
 ## Sample Commands
 - `git clone https://github.com/reuteras/dfirws.git`
-
-## Sample Files
-- N/A

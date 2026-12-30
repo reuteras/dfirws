@@ -16,6 +16,10 @@
 
 **Tags:** geolocation, osint, visualization
 
+**Needs:** online
+
+**Install in the sandbox:** `dfirws-install.ps1 -GoogleEarth`
+
 Google Earth Pro is a tool for viewing satellite imagery, maps, and geographic information. It can be used for geolocation analysis, visualizing data, and exploring geographic features.
 
 ## Tips
@@ -23,3 +27,9 @@ Install on demand to plot coordinates from EXIF data or GeoIP results. Map image
 
 ## Usage
 dfirws-install.ps1 -GoogleEarth
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Google Earth Pro (after `dfirws-install.ps1 -GoogleEarth`) | `.kml`, `.kmz` |

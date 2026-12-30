@@ -23,3 +23,15 @@ Filter and reshape JSON on the command line. Use -r for raw strings, -c for comp
 
 ## Usage
 jq '.field' file.json
+
+## Sample Commands
+- `jq . file.json`
+- `jq -r ".items[].name" file.json`
+- `jq -c . file.json > file.jsonl`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| jq (pretty-print) | `.json`, `.ndjson`, `.jsonl` |
+| jq (list keys) | `.json`, `.ndjson`, `.jsonl` |

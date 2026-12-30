@@ -16,6 +16,8 @@
 
 **Tags:** office, ole, data-extraction
 
+**Python:** 3.11
+
 Python library for parsing and reading Microsoft OLE2 files (Compound File Binary Format), such as legacy Office documents and MSI files.
 
 ## Tips

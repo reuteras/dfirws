@@ -23,3 +23,9 @@ Inspect ELF headers, sections, symbols and entropy on Windows. Same family as De
 
 ## Usage
 GUI: start from the desktop shortcut and open an ELF file.
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| XELFViewer | `.elf`, `.so` |

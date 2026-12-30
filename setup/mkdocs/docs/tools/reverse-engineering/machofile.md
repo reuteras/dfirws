@@ -16,6 +16,8 @@
 
 **Tags:** macos, binary-analysis, reverse-engineering
 
+**Python:** 3.11
+
 machofile is a pure Python module to parse Mach-O binaries, with a CLI for headers, load commands, segments, dylibs, symbols, signatures and similarity hashes.
 
 ## Tips
@@ -26,3 +28,9 @@ machofile.py -a -f <file>
 
 ## Sample Commands
 - `machofile.py -a -f sample.macho`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| machofile.py -a | `.macho`, `.dylib` |

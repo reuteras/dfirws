@@ -16,6 +16,8 @@
 
 **Tags:** reverse-engineering, api-tracing, dynamic-analysis
 
+**Install in the sandbox:** `dfirws-install.ps1 -ApiMonitor`
+
 API Monitor is a tool for monitoring Windows API calls.
 
 ## Tips
@@ -26,6 +28,3 @@ Use API Monitor to trace API calls in processes.
 
 ## Sample Commands
 - `apimonitor-x64.exe`
-
-## Sample Files
-- N/A

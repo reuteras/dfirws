@@ -16,6 +16,10 @@
 
 **Tags:** malware-analysis, javascript, dynamic-analysis, deobfuscation
 
+**Needs:** nodejs
+
+**Install in the sandbox:** `dfirws-install.ps1 -Node`
+
 A tool for studying JavaScript malware.
 
 ## Tips
@@ -23,3 +27,13 @@ Emulates JScript and WScript malware and logs dropped files, URLs, shell command
 
 ## Usage
 box-js <sample.js> --prepended-code default --output-dir <dir>
+
+## Sample Commands
+- `box-js sample.js --output-dir output`
+- `box-js sample.js --prepended-code default --output-dir output`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| box-js (results to readwrite) | `.js` |

@@ -28,11 +28,15 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".evtx", ".reg")
+    ContextMenuSkipReason = "Runs a collection file that describes what to collect."
     Tags = @("forensics", "artifact-extraction", "triage")
     Notes = "Artemis is a tool for extracting and analyzing Windows artifacts. It can be used for triage and forensic analysis of Windows systems, allowing investigators to quickly gather information about the system and its activity."
     Tips = "Collects and parses Windows and macOS artifacts (MFT, registry, event logs, prefetch, shimcache and more) using TOML collection files or JavaScript. Output is JSON or JSONL; use the examples in the repository as templates."
     Usage = "artemis.exe -t <collection.toml> or artemis.exe -j <script.js>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "artemis.exe -t collection.toml"
+        "artemis.exe -j script.js"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://puffycid.github.io/artemis-api"
@@ -75,7 +79,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "godap is a tool for analyzing Active Directory LDAP data."
     Tips = "Interactive LDAP and Active Directory browser in the terminal with search, ACL and Kerberos support. Use it from the network sandbox against a lab domain controller or from a domain joined host."
     Usage = "godap <domain controller> -u <user> -p <password>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "godap 192.0.2.10 -u user@example.com -p password"
+    )
     SampleFiles = @()
     Dependencies = @("online")
     Homepage = "https://github.com/Macmod/godap"
@@ -112,6 +118,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".dmp", ".exe", ".dll")
+    ContextMenuSkipReason = "Watches running processes."
     Tags = @("malware-analysis", "cobalt-strike", "memory-forensics")
     Notes = "Detect and respond to Cobalt Strike beacons using ETW."
     Tips = "Uses ETW to spot Cobalt Strike beacon behaviour on a live system. In dfirws it is only useful when you detonate a sample inside the sandbox itself."
@@ -152,6 +159,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll")
+    ContextMenuSkipReason = "Has no documented way to open a file from the command line."
     Tags = @("malware-analysis", "pe-analysis", "detection")
     Notes = "Advanced static analysis tool. The free version is for personal and research use only."
     Tips = "4n4lDetector is a powerful static analysis tool focused on Microsoft Windows executables, libraries, drivers, and memory dumps, while its integrated modules can analyze virtually any file type with reliable performance and accurate detection.
@@ -221,7 +229,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "ALEAPP is a tool for parsing and analyzing Android logs, events, and protobuf files. It can be used to extract artifacts from Android devices and analyze them in a structured way."
     Tips = "Accepts tar, zip or extracted folders from Android devices. aleapp.exe opens the window when started without arguments (the aleappGUI shortcut); reports are HTML under the output folder. It unpacks itself to a temporary folder on every start, so it takes a few seconds to start, and it exits 1 when a run fails. Artifact support changes fast, so keep it updated."
     Usage = "aleapp.exe -t fs -i <extraction folder> -o <output dir>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "aleapp.exe -t zip -i android.zip -o output"
+        "aleapp.exe -t fs -i extracted -o output"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/abrignoni/ALEAPP"
@@ -284,7 +295,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "iLEAPP is a tool for parsing and analyzing iOS logs, events, and plists. It can be used to extract artifacts from iOS devices and analyze them in a structured way."
     Tips = "Works on iTunes backups, full file system extractions and sysdiagnose archives. ileapp.exe opens the window when started without arguments (the iLEAPPGUI shortcut). It unpacks itself to a temporary folder on every start, so it takes a few seconds to start, and it exits 1 when a run fails. Use --itunes_password for an encrypted iTunes backup, and pair with iShutdown for shutdown.log analysis."
     Usage = "ileapp.exe -t fs -i <extraction folder> -o <output dir>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "ileapp.exe -t zip -i ios.zip -o output"
+        "ileapp.exe -t fs -i extracted -o output"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/abrignoni/iLEAPP"
@@ -338,7 +352,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "RLEAPP parses returns from service providers, such as the data that Google, Meta, Apple, Snapchat and others hand over for a legal request, into a browsable HTML report and a LAVA file."
     Tips = "Point it at the folder or zip received from the provider and write the report to Desktop\readwrite. rleapp.exe opens the window when started without arguments (the RLEAPP (GUI) shortcut). It unpacks itself to a temporary folder on every start, so it takes a few seconds to start, and it exits 1 when a run fails. Batch LEAPP can run it over a folder of inputs."
     Usage = "rleapp.exe -t <fs|zip|tar|file> -i <input> -o <output dir>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "rleapp.exe -t zip -i return.zip -o output"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/abrignoni/RLEAPP"
@@ -392,7 +408,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "VLEAPP parses vehicle infotainment and telematics extractions into a browsable HTML report and a LAVA file."
     Tips = "Accepts folders, zip and tar extractions from vehicle systems and write the report to Desktop\readwrite. vleapp.exe opens the window when started without arguments (the VLEAPP (GUI) shortcut). It unpacks itself to a temporary folder on every start, so it takes a few seconds to start, and it exits 1 when a run fails. Batch LEAPP can run it over a folder of inputs."
     Usage = "vleapp.exe -t <fs|zip|tar|file> -i <input> -o <output dir>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "vleapp.exe -t zip -i vehicle.zip -o output"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/abrignoni/VLEAPP"
@@ -446,7 +464,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "DLEAPP triages desktop application artifacts, mainly Electron and Chromium based applications, into a browsable HTML report and a LAVA file."
     Tips = "Point it at a collected user profile or application folder and write the report to Desktop\readwrite. dleapp.exe opens the window when started without arguments (the DLEAPP (GUI) shortcut). It unpacks itself to a temporary folder on every start, so it takes a few seconds to start, and it exits 1 when a run fails. Batch LEAPP can run it over a folder of inputs."
     Usage = "dleapp.exe -t <fs|zip|tar|file> -i <input> -o <output dir>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "dleapp.exe -t zip -i collection.zip -o output"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/abrignoni/DLEAPP"
@@ -494,7 +514,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "Batch LEAPP finds every extraction archive and disk image under a folder and runs ALEAPP, iLEAPP, RLEAPP, VLEAPP or DLEAPP on each one. It writes one report folder per input, a SHA-256 manifest and a master index.html that links all reports."
     Tips = "Point the LEAPP tool field at C:\Tools\bin\aleapp.exe, ileapp.exe, rleapp.exe, vleapp.exe or dleapp.exe and the output folder at Desktop\readwrite. It refuses tools with gui in the name. Use --dry-run to see the commands first and -j to run several inputs in parallel."
     Usage = "batch-leapp.exe <input dir> <output dir> --leapp C:\Tools\bin\ileapp.exe"
-    SampleCommands = @()
+    SampleCommands = @(
+        "C:\Tools\batch-leapp\batch-leapp.exe extractions output --leapp C:\Tools\bin\ileapp.exe"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/abrignoni/batch-leapp"
@@ -533,6 +555,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".lava")
+    ContextMenuSkipReason = "The case is opened in the program."
     Tags = @("forensics", "mobile-forensics", "timeline", "viewer", "gui")
     Notes = "LAVA (LEAPP Artifact Viewer App) opens the _lava_data.lava file that ALEAPP, iLEAPP, RLEAPP, VLEAPP, DLEAPP and GLEAPP write next to their HTML report. It adds case-wide timelines, filtering, tagging and exports across one or more reports."
     Tips = "Install on demand with dfirws-install.ps1 -Lava. Run a LEAPP first with the report in Desktop\readwrite, then open the _lava_data.lava file from the report folder. Batch LEAPP links the .lava file of every report from its master index.html."
@@ -583,6 +606,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".E01", ".vhd", ".vhdx", ".vmdk", ".tar", ".zip")
+    ContextMenuSkipReason = "The case is created in the program."
     Tags = @("triage", "metadata", "hashing")
     Notes = "GLEAPP is a triage toolkit for large sets of images and video. It hashes and de-duplicates media, reads metadata, extracts video key frames, matches known-hash lists and opens a local review gallery with find-similar."
     Tips = "Accepts folders, extraction archives and disk images. Create cases under Desktop\readwrite since other folders in the sandbox are lost when it closes. Use the browser shortcut if the GLEAPP window fails to open, it does not need WebView2. No known-hash lists are included."
@@ -729,6 +753,7 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = "dfirws-install.ps1 -Autopsy"
     Verify = @()
     FileExtensions = @(".dd", ".raw", ".E01", ".img", ".vmdk")
+    ContextMenuSkipReason = "The image is added as a data source in a case."
     Tags = @("disk-forensics", "forensics", "gui", "artifact-extraction")
     Notes = "Autopsy is a digital forensics platform that allows users to analyze disk images and extract artifacts from them. It provides a graphical user interface for examining file systems, recovering deleted files, and analyzing network traffic."
     Tips = "Install on demand since it is large. Create the case in the readwrite folder so it survives closing the sandbox, and add modules from autopsy_addon_modules if you need them."
@@ -781,7 +806,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "fx is a terminal JSON viewer and processor."
     Tips = "Interactive JSON viewer: use the arrow keys to expand, / to search and JavaScript expressions to filter, for example fx data.json '.items.map(x => x.name)'."
     Usage = "fx file.json"
-    SampleCommands = @()
+    SampleCommands = @(
+        "fx file.json"
+        "fx file.json .field"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://fx.wtf"
@@ -818,11 +846,23 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".dmp", ".bin")
+    ContextMenu = @(
+        foreach ($extension in @(".exe", ".dll", ".bin", ".dmp")) {
+            @{
+                Extension = $extension
+                Group     = "Code and behavior"
+                Name      = "CobaltStrikeScan (beacon configuration)"
+                Command   = (New-ExplorerCommand 'C:\Tools\bin\CobaltStrikeScan.exe -f $args[0]')
+            }
+        }
+    )
     Tags = @("malware-analysis", "cobalt-strike", "detection")
     Notes = "Scan files or process memory for CobaltStrike beacons and parse their configuration"
     Tips = "Scans files and process memory for Cobalt Strike beacons and prints the parsed configuration. Use -p for a live process or -d for a directory of samples; 1768.py is the Python alternative."
     Usage = "CobaltStrikeScan.exe -f <file or memory dump>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "CobaltStrikeScan.exe -f sample.bin"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/Apr4h/CobaltStrikeScan"
@@ -912,12 +952,14 @@ $TOOL_DEFINITIONS += @{
             Expect = "PE32"
         }
     )
-    FileExtensions = @(".exe", ".dll")
+    FileExtensions = @()
     Tags = @("malware-analysis", "pe-analysis")
     Notes = "Automated decoding of encrypted text without knowing the key or ciphers used"
     Tips = "Tries many decoders and ciphers automatically and stops when readable output appears. Use -t to raise the timeout for deeper searches; chepy and CyberChef are the manual alternatives."
-    Usage = "ares '<encoded text>'"
-    SampleCommands = @()
+    Usage = "ares --text <encoded text>"
+    SampleCommands = @(
+        "ares --text aGVsbG8gd29ybGQ="
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/bee-san/Ares"
@@ -953,6 +995,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".pcap", ".pcapng", ".zng")
+    ContextMenuSkipReason = "The capture is loaded into a pool in the program."
     Tags = @("network-analysis", "pcap")
     Notes = "Zui is a tool for analyzing network traffic. It can read pcap and zng files and provides a powerful query language for analyzing the data."
     Tips = "Install on demand. Loads PCAP (through Zeek), JSON and CSV and lets you query with the Zed language. Good for a first overview of a large capture."
@@ -1061,7 +1104,11 @@ $TOOL_DEFINITIONS += @{
     Notes = "ffmpeg is a free and open-source multimedia framework for processing video and audio files. It can be used to convert between different formats, extract audio from video files, and perform various other multimedia processing tasks."
     Tips = "Convert media or extract audio and frames from video evidence (ffmpeg -i in.mp4 -vf fps=1 frame%04d.png). ffprobe prints container and stream metadata. Convert a recording to WAV to open it in Audacity. A spectrogram can show edits, silence and hidden signals."
     Usage = "ffmpeg -i input.mp4 output.wav"
-    SampleCommands = @()
+    SampleCommands = @(
+        "ffprobe recording.mp4"
+        "ffmpeg -i recording.mp4 recording.wav"
+        "ffmpeg -i video.mp4 -vf fps=1 frame-%04d.png"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/BtbN/FFmpeg-Builds"
@@ -1133,7 +1180,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "Speech to text that runs offline. Uses the models selected with WHISPER_MODELS in dfirws-config.ps1."
     Tips = "The transcript is a lead, not evidence. Whisper can miss speech and add words that were never said, so listen to the important parts. Models are in C:\Tools\whisper-models. Names with kb- are trained for Swedish by the National Library of Sweden."
     Usage = "Invoke-Transcription.ps1 sv <file> (or en, auto, or another language code)"
-    SampleCommands = @()
+    SampleCommands = @(
+        "Invoke-Transcription.ps1 sv recording.m4a"
+        "Invoke-Transcription.ps1 auto recording.m4a"
+    )
     SampleFiles = @()
     Dependencies = @("ffmpeg")
     Homepage = "https://github.com/ggml-org/whisper.cpp"
@@ -1174,7 +1224,11 @@ $TOOL_DEFINITIONS += @{
     Notes = "ripgrep is a fast, modern, and user-friendly command-line search tool."
     Tips = "Very fast recursive search that skips binaries and gitignored paths by default. Use -a to search binaries, -z for compressed files, --hidden to include hidden files and -l to list matching files only."
     Usage = "rg -i '<pattern>' <dir>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "rg -i password C:\case"
+        "rg -l --hidden 192.0.2.10 C:\case"
+        "rg -a -o `"https?://[^ ]+`" memory.dmp"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/BurntSushi/ripgrep"
@@ -1219,11 +1273,23 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".elf", ".bin")
+    ContextMenu = @(
+        foreach ($extension in @(".exe", ".dll", ".elf")) {
+            @{
+                Extension = $extension
+                Group     = "Details"
+                Name      = "binlex (code traits to readwrite)"
+                Command   = (New-ExplorerCommand 'C:\Tools\bin\binlex.exe -i $args[0] -o binlex-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).json')
+            }
+        }
+    )
     Tags = @("malware-analysis", "binary-analysis", "binary-diffing")
     Notes = "binlex is a binary genetic traits lexer for malware analysis. Version 2 also installs the helpers blelfsym, blhash, blimage, blmachosym, blpdb, blrizin and blyara."
     Tips = "Extracts genetic traits (byte and instruction patterns) from PE and ELF code for similarity analysis. Compare traits between samples to cluster a malware family or write YARA rules."
     Usage = "binlex -i <file> -o traits.json"
-    SampleCommands = @()
+    SampleCommands = @(
+        "binlex.exe -i sample.exe -o traits.json"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/c3rb3ru5d3d53c/binlex"
@@ -1321,7 +1387,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "Recaf is a modern Java bytecode editor."
     Tips = "Modern Java bytecode editor and decompiler. Open a JAR or class file and switch the decompiler in the configuration if one fails on obfuscated code."
     Usage = "recaf.bat"
-    SampleCommands = @()
+    SampleCommands = @(
+        "recaf.bat"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://recaf.coley.software"
@@ -1360,6 +1428,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".db", ".sqlite", ".sqlite3", ".sql")
+    ContextMenuSkipReason = "Needs a database connection, which is created in the program."
     Tags = @("database", "gui")
     Notes = "DBeaver is a database management tool."
     Tips = "Install on demand for querying SQLite, H2 and other databases with a full GUI. Open evidence databases read-only and work on copies."
@@ -1401,11 +1470,33 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".obj", ".lib")
+    ContextMenu = @(
+        foreach ($extension in @(".exe", ".dll", ".obj", ".lib")) {
+            @{
+                Extension = $extension
+                Group     = "Details"
+                Name      = "dumpbin (headers)"
+                Command   = (New-ExplorerCommand 'C:\Tools\dumpbin\dumpbin.exe /headers $args[0]')
+            }
+        }
+        foreach ($extension in @(".exe", ".dll", ".obj", ".lib")) {
+            @{
+                Extension = $extension
+                Group     = "Details"
+                Name      = "dumpbin (imports and exports)"
+                Command   = (New-ExplorerCommand 'C:\Tools\dumpbin\dumpbin.exe /imports /exports $args[0]')
+            }
+        }
+    )
     Tags = @("pe-analysis", "reverse-engineering")
     Notes = "Microsoft COFF Binary File Dumper: Extract from Visual Studio MSVC Tools"
     Tips = "Microsoft's PE dumper from the MSVC tools: /dependents and /imports for DLL imports, /exports for exports, /disasm for a quick disassembly and /rawdata for section bytes."
     Usage = "dumpbin.exe /headers /imports <file.exe>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "dumpbin.exe /headers sample.exe"
+        "dumpbin.exe /imports sample.exe"
+        "dumpbin.exe /exports sample.dll"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://learn.microsoft.com/en-us/cpp/build/reference/dumpbin-options"
@@ -1509,7 +1600,7 @@ $TOOL_DEFINITIONS += @{
         foreach ($extension in @(".exe", ".dll", ".scr", ".com")) {
             @{
                 Extension = $extension
-                Group     = "Managed code"
+                Group     = "Code and behavior"
                 Name      = "dnSpy (.NET)"
                 Command   = "`"C:\Tools\dnSpy64\dnSpy.exe`" `"%1`""
                 Icon      = "C:\Tools\dnSpy64\dnSpy.exe"
@@ -1662,7 +1753,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "Zstandard is a fast lossless compression algorithm."
     Tips = "Decompress Zstandard archives, used by some EDR exports and package formats. 'zstd -l' lists archive information and -T0 uses all cores."
     Usage = "zstd -d file.zst"
-    SampleCommands = @()
+    SampleCommands = @(
+        "zstd -d file.zst"
+        "zstd -l file.zst"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "http://www.zstd.net"
@@ -1706,6 +1800,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".bin", ".txt", ".json", ".hex", ".vbe", ".jse")
+    ContextMenuSkipReason = "A web page where the file is opened in the browser."
     Tags = @("data-processing", "encoding", "decoding", "deobfuscation", "encryption", "hashing")
     Notes = "CyberChef is a web app for data processing and analysis. It provides a wide range of operations for encoding, decoding, encrypting, decrypting, and analyzing data."
     Tips = "Runs fully offline in the browser. Use the Magic operation to guess encodings and save recipes as URLs for repeatability. Microsoft Script Decoder decodes VBE and JSE scripts. chepy offers the same operations from the command line."
@@ -1781,11 +1876,25 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".elf")
+    ContextMenu = @(
+        foreach ($extension in @(".exe", ".elf")) {
+            @{
+                Extension = $extension
+                Group     = "Code and behavior"
+                Name      = "redress (summary)"
+                Command   = (New-ExplorerCommand 'C:\Tools\redress\redress.exe info $args[0]')
+            }
+        }
+    )
     Tags = @("reverse-engineering", "golang")
     Notes = "Redress - A tool for analyzing stripped Go binaries."
     Tips = "Recovers package, type and source file information from stripped Go binaries. Use 'Redress.exe packages' and 'Redress.exe types' when Ghidra shows no symbols; GoReSym is the alternative."
     Usage = "Redress.exe info <go binary>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "Redress.exe info sample.exe"
+        "Redress.exe packages --std sample.exe"
+        "Redress.exe source sample.exe"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/goretk/redress"
@@ -1820,13 +1929,23 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\h2database\META-INF\MANIFEST.MF"
+            Expect = "text"
+        }
+    )
     FileExtensions = @(".h2.db")
+    ContextMenuSkipReason = "Needs a database URL and a user name."
     Tags = @("database", "java")
     Notes = "H2 Database is an open source Java SQL database."
     Tips = "Opens H2 database files found in Java applications. Start the console and connect with jdbc:h2:<path without .mv.db>; use DBeaver for a full GUI."
     Usage = "java -cp C:\Tools\h2database\* org.h2.tools.Console"
-    SampleCommands = @()
+    SampleCommands = @(
+        "java -cp C:\Tools\h2database\* org.h2.tools.Console"
+        "java -cp C:\Tools\h2database\* org.h2.tools.Shell -url jdbc:h2:C:/case/database -user sa -sql `"SHOW TABLES`""
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://h2database.com"
@@ -1876,7 +1995,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "Carve file metadata from NTFS index (`$I30) attributes"
     Tips = "Select an NTFS partition image. For a whole disk use the CLI and supply the partition offset with -o."
     Usage = "INDXRipper.exe ntfs.001 output.csv"
-    SampleCommands = @()
+    SampleCommands = @(
+        "INDXRipper.exe image.dd output.csv"
+        "INDXRipper.exe -o 2048 -f bodyfile image.dd output.bodyfile"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/harelsegev/INDXRipper"
@@ -1913,11 +2035,14 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".dll", ".exe")
+    ContextMenuSkipReason = "The result runs the DLL when it is started, so convert it from the terminal."
     Tags = @("pe-analysis", "conversion")
     Notes = "Converts a DLL into EXE"
     Tips = "Converts a DLL to an EXE with a chosen export as entry point so it can be run or debugged standalone in x64dbg."
-    Usage = "dll_to_exe <input.dll> <output.exe> [export name]"
-    SampleCommands = @()
+    Usage = "dll_to_exe.exe <input.dll> <output.exe>"
+    SampleCommands = @(
+        "dll_to_exe.exe sample.dll sample.exe"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://hshrzd.wordpress.com/2016/07/21/how-to-turn-a-dll-into-a-standalone-exe/"
@@ -1959,7 +2084,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "Scans running processes. Recognizes and dumps a variety of in-memory implants"
     Tips = "Scans all running processes with PE-sieve to find hollowed, injected or patched code and dumps it. Use it in the sandbox after detonating a sample; /dir sets the dump folder and /imp reconstructs imports."
     Usage = "hollows_hunter.exe /pid <pid> (or /loop to scan continuously)"
-    SampleCommands = @()
+    SampleCommands = @(
+        "hollows_hunter.exe"
+        "hollows_hunter.exe /pid 1234"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/hasherezade/hollows_hunter/wiki"
@@ -2050,7 +2178,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "Scans a given process. Recognizes and dumps a variety of potentially malicious implants (replaced/injected PEs, shellcodes, hooks, in-memory patches)."
     Tips = "Scans one process for injected or hollowed modules, hooks and shellcode and dumps them. Add /imp to reconstruct imports, /shellc to include shellcode scanning and /data to scan data sections."
     Usage = "pe-sieve.exe /pid <pid>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "pe-sieve.exe /pid 1234"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://hshrzd.wordpress.com/pe-sieve/"
@@ -2344,6 +2474,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".evtx", ".csv", ".json")
+    ContextMenuSkipReason = "The logs and the enrichment are chosen in the program."
     Tags = @("log-analysis", "event-log")
     Notes = "Convert a variety of log formats to CSV while enriching detected IPs with Geolocation, ASN, DNS, WhoIs, Shodan InternetDB and Threat Indicator matches."
     Tips = "Converts many log formats to CSV and enriches IPs with GeoIP, ASN, DNS, WhoIs and threat intel. Only downloaded with -LogBoost; the enrichment databases come from the enrichment data set. DNS, WhoIs and Shodan InternetDB lookups need the network sandbox."
@@ -2403,7 +2534,11 @@ $TOOL_DEFINITIONS += @{
     Notes = "jq is a powerful command-line JSON processor that allows you to parse, filter, and manipulate JSON data with ease. It supports a wide range of operations, including selecting specific fields, transforming data, and performing complex queries. With its simple syntax and extensive functionality, jq is an essential tool for anyone working with JSON data in the command line."
     Tips = "Filter and reshape JSON on the command line. Use -r for raw strings, -c for compact output and 'jq keys' to explore; gron is handy when you do not know the structure."
     Usage = "jq '.field' file.json"
-    SampleCommands = @()
+    SampleCommands = @(
+        "jq . file.json"
+        "jq -r `".items[].name`" file.json"
+        "jq -c . file.json > file.jsonl"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://jqlang.org"
@@ -2622,11 +2757,14 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe")
+    ContextMenuSkipReason = "Runs the program."
     Tags = @("reverse-engineering", "api-tracing", "golang")
     Notes = "A command line Windows API tracing tool for Golang binaries."
     Tips = "Traces Windows API calls made by a Go binary at runtime. Run untrusted samples only inside the sandbox and review the output for network and file activity."
     Usage = "gftrace <go binary> [arguments]"
-    SampleCommands = @()
+    SampleCommands = @(
+        "gftrace sample.exe"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/leandrofroes/gftrace"
@@ -2669,7 +2807,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "Attack Graph Visualizer and Explorer (Active Directory) ...Who's *really* Domain Admin?"
     Tips = "Collect from a domain joined host or the network sandbox, then run analyze in the sandbox to open the attack graph UI in a browser. Excluded from the Basic profile."
     Usage = "adalanche.exe collect activedirectory --domain <domain> ; adalanche.exe analyze"
-    SampleCommands = @()
+    SampleCommands = @(
+        "adalanche.exe analyze --datapath C:\Users\WDAGUtilityAccount\Desktop\readwrite\data"
+        "adalanche.exe collect activedirectory --domain example.com"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://www.netsection.com"
@@ -2771,7 +2912,11 @@ $TOOL_DEFINITIONS += @{
     Notes = "capa rules for identifying capabilities in binaries."
     Tips = "Identifies capabilities mapped to ATT&CK and MBC in PE, ELF, .NET, shellcode and sandbox reports. Use -vv for evidence, -j for JSON and the capa Explorer extension in Ghidra to navigate to the matches."
     Usage = "capa.exe <file>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "capa.exe sample.exe"
+        "capa.exe -v sample.exe"
+        "capa.exe -j sample.exe > capa.json"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://mandiant.github.io/capa/"
@@ -3012,6 +3157,7 @@ $TOOL_DEFINITIONS += @{
         }
         @{
             Extension = ".dll"
+            Group     = "Extract"
             Name      = "FLOSS (strings, saved to readwrite)"
             Command   = (New-ExplorerCommand 'C:\Tools\floss\floss.exe $args[0] | Tee-Object -FilePath C:\Users\WDAGUtilityAccount\Desktop\readwrite\floss-$(Get-Date -Format yyyyMMdd-HHmmss).txt')
         }
@@ -3020,7 +3166,11 @@ $TOOL_DEFINITIONS += @{
     Notes = "Flare-Floss is a tool for extracting strings from malware samples."
     Tips = "Extracts static, stack, tight and decoded strings from malware. Use --only decoded to focus on obfuscated strings, -j for JSON and --no static to skip plain strings."
     Usage = "floss.exe <file>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "floss.exe sample.exe"
+        "floss.exe --no static -- sample.exe"
+        "floss.exe -j sample.exe > floss.json"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/mandiant/flare-floss"
@@ -3062,7 +3212,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "FakeNet-NG - Next Generation Dynamic Network Analysis Tool"
     Tips = "Simulates DNS, HTTP, SMTP and other services so malware detonated in the sandbox sees responses. Run as administrator and review the generated PCAP and logs afterwards."
     Usage = "fakenet.exe"
-    SampleCommands = @()
+    SampleCommands = @(
+        "fakenet.exe"
+        "fakenet.exe -l fakenet.log"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/mandiant/flare-fakenet-ng"
@@ -3099,11 +3252,23 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".elf")
+    ContextMenu = @(
+        foreach ($extension in @(".exe", ".elf")) {
+            @{
+                Extension = $extension
+                Group     = "Code and behavior"
+                Name      = "GoReSym (symbols to readwrite)"
+                Command   = (New-ExplorerCommand 'C:\Tools\GoReSym\GoReSym.exe -t -d -p $args[0] | Out-File goresym-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).json')
+            }
+        }
+    )
     Tags = @("reverse-engineering", "golang")
     Notes = "Go symbol recovery tool."
     Tips = "Recovers Go function names, types, file paths and build info from stripped binaries. Import the JSON into Ghidra with the bundled script or into IDA."
     Usage = "GoReSym.exe -t -d -p <go binary> > symbols.json"
-    SampleCommands = @()
+    SampleCommands = @(
+        "GoReSym.exe -t -d -p sample.exe > symbols.json"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/mandiant/GoReSym"
@@ -3149,7 +3314,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "Tool for inspecting MaxMind GeoIP2 databases."
     Tips = "Looks up IPs in the MaxMind databases from the enrichment data set and prints JSON. Several IPs and databases can be given at once."
     Usage = "mmdbinspect -db C:\enrichment\maxmind\GeoLite2-City.mmdb 8.8.8.8"
-    SampleCommands = @()
+    SampleCommands = @(
+        "mmdbinspect -db C:\enrichment\maxmind\GeoLite2-City.mmdb 8.8.8.8"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/maxmind/mmdbinspect"
@@ -3186,6 +3353,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".elf", ".so")
+    ContextMenuSkipReason = "Has no documented way to open a file from the command line."
     Tags = @("reverse-engineering", "elf-analysis", "linux")
     Notes = "Multiplatform CLI and GUI tool to show information about ELF files."
     Tips = "Shows ELF headers, sections, symbols and a capability score for Linux binaries. XELFViewer is the alternative."
@@ -3242,7 +3410,7 @@ $TOOL_DEFINITIONS += @{
         foreach ($extension in @(".exe", ".dll", ".scr", ".ocx", ".cpl", ".com")) {
             @{
                 Extension = $extension
-                Group     = "Headers and imports"
+                Group     = "Details"
                 Name      = "readpe (headers)"
                 Command   = (New-ExplorerCommand 'C:\Tools\pev\readpe.exe $args[0]')
             }
@@ -3257,7 +3425,11 @@ $TOOL_DEFINITIONS += @{
     Notes = "The PE file analysis toolkit"
     Tips = "The pev toolkit: readpe for headers, pescan for suspicious indicators, pehash for hashes and imphash, pestr for strings, pedis for disassembly and pesec for security features."
     Usage = "readpe <file.exe>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "readpe.exe sample.exe"
+        "readpe.exe --imports sample.exe"
+        "pescan.exe -v sample.exe"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/mentebinaria/readpe"
@@ -3341,7 +3513,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "A forensics tool to convert the data in the Windows srum (System Resource Usage Monitor) database to an xlsx spreadsheet."
     Tips = "Converts SRUM to Excel with per application network usage, energy and push notification data. Provide the SOFTWARE hive to resolve names and use the dirty file option for an unclean ESE database. The first run must be the wizard (srum_dump.exe without arguments), which writes srum_dump_config.json to the output folder; -o only works with a folder that holds that file."
     Usage = "srum_dump.exe (wizard), then srum_dump.exe -i SRUDB.dat -o <folder from the wizard run> -f xls -r <SOFTWARE hive> -q"
-    SampleCommands = @()
+    SampleCommands = @(
+        "srum_dump.exe"
+        "srum_dump.exe -h"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/MarkBaggett/srum-dump"
@@ -3386,7 +3561,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "A super fast CLI tool to decode and encode JWTs built in Rust"
     Tips = "Decode and verify JSON Web Tokens found in logs or captures. Use --json for machine readable output and 'jwt encode' to build test tokens."
     Usage = "jwt decode <token>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "jwt decode <token>"
+        "jwt decode --json <token>"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/mike-engel/jwt-cli"
@@ -3436,7 +3614,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "Commandline tool for running SQL queries against JSON, CSV, Excel, Parquet, and more."
     Tips = "Run SQL directly against CSV, JSON, Excel and Parquet files without a database. Combine files by referring to them as {0}, {1} and use -p for a pretty table."
     Usage = "dsq file.csv 'SELECT * FROM {} LIMIT 10'"
-    SampleCommands = @()
+    SampleCommands = @(
+        "dsq file.csv `"SELECT * FROM {} LIMIT 10`""
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/multiprocessio/dsq"
@@ -3473,11 +3653,14 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".doc", ".docx", ".xls", ".xlsx", ".pdf", ".jpg", ".png")
+    ContextMenuSkipReason = "Analyzes a folder, not a file."
     Tags = @("metadata", "file-analysis")
     Notes = "A tool to use novel locations to extract metadata from Office documents."
     Tips = "Extracts metadata from Office documents from places normal tools miss (embedded objects, revisions, template references). Compare with exiftool output."
-    Usage = "MetadataPlus.exe -f <document>"
-    SampleCommands = @()
+    Usage = "MetadataPlus.exe -i=<folder with documents>"
+    SampleCommands = @(
+        "MetadataPlus.exe -i=C:\case\documents"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/nccgroup/MetadataPlus"
@@ -3511,6 +3694,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".bin")
+    ContextMenuSkipReason = "Scans a folder. The YARA menu entries scan a single file."
     Tags = @("malware-analysis", "ioc-scanner", "yara", "detection")
     Notes = "Loki-RS is a high-performance, multi-threaded YARA and IOC scanner, the Rust successor of Loki."
     Tips = "Install on demand. Scans files and processes with the YARA Forge core rules and IOCs bundled in C:\Program Files\loki\signatures. Use --folder to scan a mounted image or folder and --no-procs to skip the sandbox processes. It writes a log, JSONL and HTML report to the current folder, so start it in Desktop\readwrite."
@@ -3666,6 +3850,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".evtx", ".json", ".csv")
+    ContextMenuSkipReason = "The files are added to a case in the program."
     Tags = @("incident-response", "ai", "tui", "timeline", "sigma", "log-analysis")
     Notes = "IRMind is a terminal assistant for incident investigations. It ingests local evidence into a case with a timeline and entity graph, runs local Sigma rules, loads forensic skills and keeps a signed chain of custody of every step. It is pre-1.0 evaluation software."
     Tips = "Run irmind demo for an offline walkthrough without a model or API key. Ingesting evidence, searching the timeline, Sigma rules and verifying cases work offline. Asking a model needs the network sandbox and an API key, or a local model through the OpenAI-compatible module. Keep the IRMind version that created a case, since case formats change between minor versions."
@@ -3736,7 +3921,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "Browser forensics tool for Google Chrome (and other Chromium-based browsers)."
     Tips = "Parses Chromium history, downloads, cookies, cache, autofill and more into XLSX, SQLite or JSONL. hindsight_gui starts a local web interface. See forensic-webhistory for Firefox and IE."
     Usage = "hindsight.exe -i <Chrome profile folder> -o report -l hindsight.log --temp_dir `${env:TEMP}\hindsight"
-    SampleCommands = @()
+    SampleCommands = @(
+        "hindsight.exe -i `"C:\case\Chrome\Default`" -o report -f xlsx"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://dfir.blog/hindsight/"
@@ -3784,7 +3971,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "A Fast (and safe) parser for the Windows XML Event Log (EVTX) format"
     Tips = "Fast EVTX to XML or JSON converter. Use -o jsonl with --no-indent for bulk processing with jq, and -t for multi threading on large files."
     Usage = "evtx_dump.exe -o jsonl <file.evtx> > out.jsonl"
-    SampleCommands = @()
+    SampleCommands = @(
+        "evtx_dump.exe -o jsonl System.evtx > System.jsonl"
+        "evtx_dump.exe System.evtx"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/omerbenamram/evtx"
@@ -3907,7 +4097,11 @@ $TOOL_DEFINITIONS += @{
     Notes = "qpdf: A content-preserving PDF document transformer"
     Tips = "Use --qdf --object-streams=disable to rewrite a PDF into a readable form before inspecting objects and --decrypt to remove owner passwords. qpdf never executes PDF content, so it is safe on malicious files."
     Usage = "qpdf is a command-line tool and C++ library that performs content-preserving transformations on PDF files. It supports linearization, encryption, and numerous other features. It can also be used for splitting and merging files, creating PDF files (but you have to supply all the content yourself), and inspecting files for study or analysis. qpdf does not render PDFs or perform text extraction, and it does not contain higher-level interfaces for working with page contents. It is a low-level tool for working with the structure of PDF files and can be a valuable tool for anyone who wants to do programmatic or command-line-based manipulation of PDF files."
-    SampleCommands = @()
+    SampleCommands = @(
+        "qpdf.exe --check document.pdf"
+        "qpdf.exe --password=secret --decrypt encrypted.pdf decrypted.pdf"
+        "qpdf.exe --qdf --object-streams=disable document.pdf readable.pdf"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://qpdf.sourceforge.io/"
@@ -3937,6 +4131,7 @@ $TOOL_DEFINITIONS += @{
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".etl")
+    ContextMenuSkipReason = "Records and filters events on a running system."
     Tags = @("windows", "monitoring")
     Notes = "Adversary tradecraft detection, protection, and hunting"
     Tips = "Install on demand with dfirws-install.ps1 -Fibratus. Captures kernel events (process, file, registry, network) on the sandbox itself with YARA and rule based detections; use it to observe a detonated sample."
@@ -3982,11 +4177,25 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".elf", ".bin", ".so", ".mach-o")
+    ContextMenu = @(
+        foreach ($extension in @(".exe", ".dll", ".elf", ".so")) {
+            @{
+                Extension = $extension
+                Group     = "Open in"
+                Name      = "radare2 (analyze and open shell)"
+                Command   = (New-ExplorerCommand 'C:\Tools\radare2\bin\radare2.exe -A $args[0]')
+            }
+        }
+    )
     Tags = @("reverse-engineering", "disassembler", "debugging")
     Notes = "UNIX-like reverse engineering framework and command-line toolset"
     Tips = "Type ? for help. Common commands: aaa (analyse), afl (list functions), pdf @ main (disassemble), s (seek), V (visual mode), pdc (pseudo code), iz (strings)."
     Usage = "radare2 -A <file>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "radare2 -A sample.exe"
+        "rabin2 -I sample.exe"
+        "rabin2 -zz sample.exe"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://www.radare.org"
@@ -4061,6 +4270,16 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".elf", ".bin", ".so")
+    ContextMenu = @(
+        foreach ($extension in @(".exe", ".dll", ".elf", ".bin", ".so")) {
+            @{
+                Extension = $extension
+                Group     = "Open in"
+                Name      = "Iaito"
+                Command   = '"C:\Tools\iaito\iaito.exe" "%1"'
+            }
+        }
+    )
     Tags = @("reverse-engineering", "disassembler", "gui")
     Notes = "iaito is the official graphical interface for radare2, a libre reverse engineering framework."
     Tips = "Official radare2 GUI with graph views and the decompiler. Use it when you prefer clicking over the radare2 command line; Cutter is the Rizin based alternative."
@@ -4207,7 +4426,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "Cutter is a Qt and C++ GUI powered by Rizin that provides an intuitive interface for reverse engineering and analyzing binaries across multiple platforms."
     Tips = "Rizin based GUI with decompiler, graph view and plugin support (radare2-deep-graph, cutterref, cutter-jupyter). Excluded from the Basic profile."
     Usage = "GUI: start from the desktop shortcut and open a binary."
-    SampleCommands = @()
+    SampleCommands = @(
+        "cutter.exe sample.exe"
+        "rizin -A sample.exe"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://cutter.re"
@@ -4283,7 +4505,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "Strawberry Perl is a Perl distribution for Windows that includes a complete Perl environment."
     Tips = "Perl runtime for Perl based tools and older forensic parsers. exiftool has its own bundled runtime and does not need it."
     Usage = "perl script.pl"
-    SampleCommands = @()
+    SampleCommands = @(
+        "perl script.pl"
+        "perl -ne `"print if /pattern/`" file.txt"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://strawberryperl.com"
@@ -4338,7 +4563,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "Search Index Database Reporter"
     Tips = "Reports on the Windows Search index (files, emails, activity history) from Windows.edb or the newer SQLite based Windows.db. Copy the database from the image first."
     Usage = "sidr <folder containing Windows.edb or Windows.db> -o <output dir>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "sidr C:\case\search -f csv -o output"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/strozfriedberg/sidr"
@@ -4366,7 +4593,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = "dfirws-install.ps1 -Jadx"
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Program Files\jadx\bin\jadx.bat"
+            Expect = "text"
+        }
+    )
     FileExtensions = @(".apk", ".dex", ".jar", ".class", ".zip")
     # Added to the right-click menu by dfirws-install.ps1 -Jadx.
     ContextMenu = @(
@@ -4608,7 +4841,12 @@ $TOOL_DEFINITIONS += @{
     Notes = "The Sleuth Kit® (TSK) is a library and collection of command line digital forensics tools that allow you to investigate volume and file system data. The library can be incorporated into larger digital forensics tools and the command line tools can be directly used to find evidence."
     Tips = "Command line file system tools: mmls for partitions, fls for listing files, icat to extract by inode, tsk_recover for bulk recovery, blkls for unallocated space and mactime for timelines."
     Usage = "mmls image.E01 ; fls -o <sector offset> -r image.E01"
-    SampleCommands = @()
+    SampleCommands = @(
+        "mmls.exe image.dd"
+        "fls.exe -o 2048 -r image.dd"
+        "icat.exe -o 2048 image.dd 0 > MFT"
+        "tsk_recover.exe -o 2048 -e image.dd output"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "http://www.sleuthkit.org/sleuthkit/"
@@ -4687,6 +4925,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll")
+    ContextMenuSkipReason = "Has no documented way to open a file from the command line."
     Tags = @("malware-analysis", "pe-analysis", "deobfuscation")
     Notes = "A GUI and CLI tool for removing bloat from executables"
     Tips = "Removes junk padding that malware uses to exceed sandbox and upload size limits so the file can be scanned and shared. Keep the original for hashing."
@@ -4787,7 +5026,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "gron makes JSON greppable by transforming it into discrete assignments that can be easily searched and filtered using standard command-line tools."
     Tips = "Turns JSON into greppable assignments. Pipe the matching lines back through 'gron --ungron' to rebuild JSON from the selection."
     Usage = "gron file.json | rg <term>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "gron file.json | rg name"
+        "gron file.json | rg name | gron --ungron"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/tomnomnom/gron"
@@ -4840,7 +5082,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "MemProcFS is an easy and convenient way of viewing physical memory as files in a virtual file system."
     Tips = "To fix the problem with python from Cutter you can run this in the terminal before running MemProcFS: `$env:PATH = (`$env:PATH -split ';' | Where-Object {`$_ -notlike '*cutter*'}) -join ';'"
     Usage = "MemProcFS.exe -device <memory image> -forensic 1"
-    SampleCommands = @()
+    SampleCommands = @(
+        "MemProcFS.exe -device memory.dmp"
+        "MemProcFS.exe -device memory.dmp -forensic 1"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/ufrisk/MemProcFS"
@@ -4877,11 +5122,33 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".elf")
+    ContextMenu = @(
+        foreach ($extension in @(".exe", ".dll", ".elf")) {
+            @{
+                Extension = $extension
+                Group     = "Extract"
+                Name      = "upx (unpack to readwrite)"
+                Command   = (New-ExplorerCommand 'C:\Tools\upx\upx.exe -d $args[0] -o upx-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff).bin')
+            }
+        }
+        foreach ($extension in @(".exe", ".dll", ".elf")) {
+            @{
+                Extension = $extension
+                Group     = "Details"
+                Name      = "upx (list packing)"
+                Command   = (New-ExplorerCommand 'C:\Tools\upx\upx.exe -l $args[0]')
+            }
+        }
+    )
     Tags = @("packer-detection", "pe-analysis", "compression")
     Notes = "UPX is a free, portable, extendable, high-performance executable packer."
     Tips = "Unpacks UPX packed samples. If it fails the sample uses a modified UPX header; fix the header in PE-bear or dump the unpacked image from memory instead."
     Usage = "upx -d packed.exe -o unpacked.exe"
-    SampleCommands = @()
+    SampleCommands = @(
+        "upx -l packed.exe"
+        "upx -t packed.exe"
+        "upx -d packed.exe -o unpacked.exe"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://upx.github.io"
@@ -4920,11 +5187,16 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".json", ".csv")
+    ContextMenuSkipReason = "Collects from a running system or an image with a configuration."
     Tags = @("incident-response", "forensics", "endpoint-detection")
     Notes = "Velociraptor is an advanced digital forensic and incident response tool that enhances your visibility into your endpoints."
     Tips = "Excluded from the Basic profile. Use 'velociraptor.exe gui' for a local instance, or run artifacts offline against a directory with 'velociraptor.exe artifacts collect' and the offline collector."
     Usage = "velociraptor.exe gui"
-    SampleCommands = @()
+    SampleCommands = @(
+        "velociraptor.exe gui"
+        "velociraptor.exe artifacts list"
+        "velociraptor.exe artifacts collect Windows.System.Pslist"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://docs.velociraptor.app/"
@@ -4965,7 +5237,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "Why is this running?"
     Tips = "Explains why a process is running by walking parent processes, services and scheduled tasks. Use it on the sandbox after detonating a sample."
     Usage = "witr <pid>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "witr.exe --pid 1234"
+        "witr.exe --port 443"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/pranshuparmar/witr"
@@ -5015,7 +5290,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "jq for binary formats - tool, language and decoders for working with binary and text formats"
     Tips = "jq for binary formats: decodes PE, ELF, PCAP, ZIP, PNG, MP4 and many more into a queryable tree. Use -d <format> to force a decoder and jq expressions to extract fields."
     Usage = "fq d file.bin"
-    SampleCommands = @()
+    SampleCommands = @(
+        "fq d file.mp4"
+        "fq -d pcap . capture.pcap"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/wader/fq"
@@ -5051,6 +5329,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".db", ".sqlite", ".sqlite3")
+    ContextMenuSkipReason = "Has no documented way to open a file from the command line."
     Tags = @("database", "sqlite", "forensics")
     Notes = "FQLite - SQLite Forensic Toolkit. FQLite is a tool to find and restore deleted records in SQlite databases. It therefore examines the database for entries marked as deleted."
     Tips = "Install on demand. Recovers deleted records from SQLite databases, WAL and journal files. Open evidence copies, not originals."
@@ -5170,7 +5449,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "Rapidly Search and Hunt through Windows Forensic Artefacts"
     Tips = "Fast Sigma based hunting in EVTX plus search and dump commands for other artifacts (MFT, SRUM, shimcache). Use the mappings shipped with chainsaw and add chainsaw-rules for more coverage."
     Usage = "chainsaw hunt <evtx dir> -s <sigma rules dir> --mapping <mapping.yml>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "chainsaw.exe hunt evtx -s C:\git\sigma\rules\windows --mapping C:\Tools\chainsaw\mappings\sigma-event-logs-all.yml"
+        "chainsaw.exe search -t `"Event.System.EventID: =4624`" evtx"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/WithSecureLabs/chainsaw"
@@ -5232,7 +5514,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "YARA is a tool for identifying and classifying malware."
     Tips = "Scan files with YARA rules; -s prints matching strings and -m the metadata. Compile large rule sets with yarac for reuse. yara-x is the newer engine with the same rule syntax."
     Usage = "yara -r rules.yar <file or dir>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "yara.exe -s rules.yar sample.exe"
+        "yara.exe -r rules.yar C:\case"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://virustotal.github.io/yara/"
@@ -5286,7 +5571,11 @@ $TOOL_DEFINITIONS += @{
     Notes = "yara-x is a faster and more flexible version of YARA."
     Tips = "Use yr compile to validate rules and save a compiled ruleset. Use yr scan for matching."
     Usage = "yr scan rules.yar <file or dir>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "yr.exe scan rules.yar sample.exe"
+        "yr.exe scan -r rules.yar C:\case"
+        "yr.exe check rules.yar"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://virustotal.github.io/yara-x/"
@@ -5336,7 +5625,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "yq is a portable command-line YAML, JSON, XML, CSV, TOML and properties processor."
     Tips = "jq style processing for YAML, JSON, XML, CSV and TOML. Use -o json to convert YAML to JSON and -p xml to read XML, for example exported event logs."
     Usage = "yq '.key' file.yaml"
-    SampleCommands = @()
+    SampleCommands = @(
+        "yq.exe `".key`" file.yaml"
+        "yq.exe -o json file.yaml"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://mikefarah.gitbook.io/yq/"
@@ -5370,6 +5662,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll")
+    ContextMenuSkipReason = "Runs the program."
     Tags = @("reverse-engineering", "debugging", "dynamic-analysis")
     Notes = "An open-source user mode debugger for Windows. Optimized for reverse engineering and malware analysis."
     Tips = "Install on demand. User mode debugger for x86 and x64; unpack samples by breaking on VirtualAlloc and VirtualProtect and dump the result with the Scylla plugin."
@@ -5432,7 +5725,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "Hayabusa (隼) is a sigma-based threat hunting and fast forensics timeline generator for Windows event logs."
     Tips = "Sigma based EVTX hunting and timelining. Run update-rules from the network sandbox, then dfir-timeline (-t csv or json); analyse the output with takajo or Timeline Explorer."
     Usage = "hayabusa.exe dfir-timeline -d <evtx dir> -o timeline.csv"
-    SampleCommands = @()
+    SampleCommands = @(
+        "hayabusa.exe dfir-timeline -d evtx -w -o timeline.csv"
+        "hayabusa.exe logon-summary -d evtx"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/Yamato-Security/hayabusa"
@@ -5484,8 +5780,10 @@ $TOOL_DEFINITIONS += @{
     Tags = @("log-analysis", "timeline")
     Notes = "Takajō (鷹匠) is a Hayabusa results analyzer."
     Tips = "Post processes hayabusa JSONL output: automagic runs every analyser, or use timeline-logon, timeline-suspicious-processes, list-domains and extract-vt individually. Run it from C:\Tools\takajo, otherwise it does not start."
-    Usage = "takajo.exe automagic -t <hayabusa jsonl> -o <output dir>"
-    SampleCommands = @()
+    Usage = "cd C:\Tools\takajo; .\takajo.exe automagic -t <hayabusa jsonl> -o <output dir>"
+    SampleCommands = @(
+        "cd C:\Tools\takajo; .\takajo.exe automagic -t C:\case\timeline.jsonl -o C:\case\takajo"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://yamato-security.github.io/takajo/"
@@ -5690,11 +5988,14 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".yar", ".yara")
+    ContextMenuSkipReason = "Watches a running system."
     Tags = @("yara", "detection-rules")
     Notes = "Yet Another Memory Analyzer for malware detection and Guarding Operations with YARA and SIGMA"
     Tips = "Memory analyser that scans running processes with YARA and Sigma rules. Use it on the sandbox after detonation or on a live host. Excluded from the Basic profile."
     Usage = "YAMAGoya.exe --help"
-    SampleCommands = @()
+    SampleCommands = @(
+        "YAMAGoya.exe --help"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/JPCERTCC/YAMAGoya"
@@ -5775,11 +6076,24 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll")
+    ContextMenu = @(
+        foreach ($extension in @(".exe", ".dll")) {
+            @{
+                Extension = $extension
+                Group     = "Code and behavior"
+                Name      = "go-size-analyzer (packages)"
+                Command   = (New-ExplorerCommand 'C:\Tools\bin\gsa.exe $args[0]')
+            }
+        }
+    )
     Tags = @("golang", "binary-analysis")
     Notes = "go-size-analyzer (gsa) is a tool to analyze the size of Go binaries."
     Tips = "Shows which packages make up a Go binary. Use --web for an interactive treemap to spot third party libraries a malware sample embeds."
     Usage = "gsa <go binary>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "gsa.exe sample.exe"
+        "gsa.exe -f json -o sizes.json sample.exe"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/Zxilly/go-size-analyzer"
@@ -5820,7 +6134,7 @@ $TOOL_DEFINITIONS += @{
         foreach ($extension in @(".exe", ".dll", ".scr", ".com")) {
             @{
                 Extension = $extension
-                Group     = "Managed code"
+                Group     = "Code and behavior"
                 Name      = "ILSpy (.NET)"
                 Command   = "`"C:\Tools\ILSpy\ILSpy.exe`" `"%1`""
                 Icon      = "C:\Tools\ILSpy\ILSpy.exe"
@@ -5868,6 +6182,7 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".log", ".txt")
+    ContextMenuSkipReason = "The log profile is chosen in the program."
     Tags = @("log-analysis", "viewer")
     Notes = "ULogViewer displays and filters logs using a selected log profile."
     Tips = "Views and filters many log types (Windows event logs, Android logcat, iOS logs via libimobiledevice, Azure, Apache) with built in profiles. Add a custom profile for new formats."
@@ -5920,7 +6235,7 @@ $TOOL_DEFINITIONS += @{
         foreach ($extension in @(".exe", ".dll", ".scr", ".ocx", ".cpl", ".com")) {
             @{
                 Extension = $extension
-                Group     = "Headers and imports"
+                Group     = "Details"
                 Name      = "Dependencies (import viewer)"
                 Command   = '"C:\Tools\Dependencies\DependenciesGui.exe" "%1"'
             }
@@ -5930,7 +6245,10 @@ $TOOL_DEFINITIONS += @{
     Notes = "Dependencies is a tool to view dependencies of Windows binaries."
     Tips = "Modern Dependency Walker replacement showing DLL imports, API sets and delay loads. Use -chain from the command line to list the full dependency tree and spot missing or hijackable DLLs."
     Usage = "DependenciesGui.exe <file> or Dependencies.exe -imports <file>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "C:\Tools\Dependencies\Dependencies.exe -imports sample.exe"
+        "C:\Tools\Dependencies\Dependencies.exe -json -modules sample.exe"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/lucasg/Dependencies"
@@ -6235,6 +6553,16 @@ $TOOL_DEFINITIONS += @{
         }
     )
     FileExtensions = @(".exe", ".dll", ".sys", ".elf", ".so", ".dylib")
+    ContextMenu = @(
+        foreach ($extension in @(".exe", ".dll", ".sys", ".elf", ".so", ".dylib")) {
+            @{
+                Extension = $extension
+                Group     = "Open in"
+                Name      = "hacksguard (overview in terminal)"
+                Command   = (New-ExplorerCommand 'C:\Tools\bin\hacksguard.exe $args[0]')
+            }
+        }
+    )
     Tags = @("pe-analysis", "yara", "triage", "static-analysis", "malware-analysis")
     Notes = "hacksguard is a fast, multi-threaded terminal UI for static malware triage. It parses PE, ELF and Mach-O headers and sections, calculates entropy, imphash and Rich header data, extracts strings and Authenticode certificates, runs YARA rules and combines it all into a heuristic risk score."
     Tips = "Run it in Windows Terminal for the best TUI rendering. Use --json <file> for headless output that can be fed to other tools or a SIEM. Point --yara at the signature-base or your own rule directory to add signature matches to the score."
@@ -6524,7 +6852,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "Reconstructs the OneDrive folder tree from local sync artifacts."
     Tips = "Import a collected SyncEngineDatabase.db in the GUI or use --SYNC_ENGINE in the CLI. Export to a writable case folder."
     Usage = "OneDriveExplorer.exe --SYNC_ENGINE <SyncEngineDatabase.db> --csv --json --output-dir <case folder>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "OneDriveExplorer.exe --SYNC_ENGINE SyncEngineDatabase.db --csv --output-dir output"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/Beercow/OneDriveExplorer"
@@ -6566,7 +6896,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "Extracts collected VMware ESXi logs and produces per-log CSVs and a timeline."
     Tips = "Give it a directory of collected ESXi bundles and a separate writable output directory. Set -l to put the run log in the case directory."
     Usage = "QELP.exe <input folder> <output folder> -l <log file>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "QELP.exe input output"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/strozfriedberg/QELP"

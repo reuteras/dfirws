@@ -23,3 +23,13 @@ Select an NTFS partition image. For a whole disk use the CLI and supply the part
 
 ## Usage
 INDXRipper.exe ntfs.001 output.csv
+
+## Sample Commands
+- `INDXRipper.exe image.dd output.csv`
+- `INDXRipper.exe -o 2048 -f bodyfile image.dd output.bodyfile`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| INDXRipper (NTFS partition to CSV) | `.dd`, `.raw`, `.img`, `.001` |

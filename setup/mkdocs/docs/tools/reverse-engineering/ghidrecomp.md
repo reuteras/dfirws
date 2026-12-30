@@ -16,6 +16,8 @@
 
 **Tags:** reverse-engineering, decompiler
 
+**Python:** 3.11
+
 Python Command-Line Ghidra Decomplier.
 
 ## Tips

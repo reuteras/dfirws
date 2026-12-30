@@ -14,6 +14,8 @@
 
 **Tags:** golang, runtime
 
+**Install in the sandbox:** `dfirws-install.ps1 -GoLang`
+
 Go programming language.
 
 ## Tips
@@ -21,6 +23,3 @@ Install the Go toolchain on demand when you need to build or run Go source in th
 
 ## Usage
 dfirws-install.ps1 -GoLang
-
-## Sample Files
-- N/A

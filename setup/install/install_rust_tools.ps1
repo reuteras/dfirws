@@ -268,7 +268,11 @@ $TOOL_DEFINITIONS += @{
     Notes = "The dfir-toolkit is a collection of command-line tools for digital forensics and incident response (DFIR) tasks. It includes various utilities for analyzing log files, registry hives, prefetch files and other artifacts commonly encountered in DFIR investigations."
     Tips = "A family of small tools: evtx2bodyfile, lnk2bodyfile, pf2bodyfile, evtxanalyze, evtxscan, regdump, cleanhive, pol_export, ipgrep, ts2date, zip2bodyfile. Chain the bodyfile outputs into mactime2 for a unified timeline."
     Usage = "evtx2bodyfile <EVTX file> > evtx.bodyfile (see each tool's --help)"
-    SampleCommands = @()
+    SampleCommands = @(
+        "evtx2bodyfile.exe System.evtx > evtx.bodyfile"
+        "evtxls.exe System.evtx"
+        "mactime2.exe -b evtx.bodyfile -d > timeline.csv"
+    )
     SampleFiles = @()
     Dependencies = @("msys2")
     Homepage = "https://codeberg.org/dfir-dd/dfir-toolkit"
@@ -310,7 +314,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "The usnjrnl tool is a command-line utility for parsing Windows UsnJrnl files. It allows you to extract and analyze information from the USN Journal, which is a feature of the NTFS file system that tracks changes to files and directories. This tool can be useful for forensic investigations and understanding file system activity."
     Tips = "Export the J stream of the UsnJrnl from the image first (icat from Sleuthkit or MFTECmd can do it). The output includes the reason flags; filter on FILE_CREATE and RENAME_NEW_NAME to spot tool staging and cleanup."
     Usage = "usnjrnl_dump <UsnJrnl J stream> > usn.jsonl"
-    SampleCommands = @()
+    SampleCommands = @(
+        "usnjrnl_dump.exe UsnJrnl-J.bin > usn.txt"
+    )
     SampleFiles = @()
     Dependencies = @("msys2")
     Homepage = "https://www.github.com/janstarke/usnjrnl"

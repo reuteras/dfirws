@@ -3,6 +3,7 @@
 | Tool | Source | Description | Tags | File Extensions | Profiles |
 | --- | --- | --- | --- | --- | --- |
 | [BeautifulSoup4](beautifulsoup4.md) | Python | Beautiful Soup parses HTML and XML documents and makes it easy to extract data from them. | web, parsing, data-extraction, library | `.html`, `.htm`, `.xml` |  |
+| [Pygments](pygments.md) | Python | Pygments colors source code. The command pygmentize shows a file with colors in the terminal or saves it as HTML. | code-editor, python, cli |  |  |
 | [Python 3.11](python-3-11.md) | Installer | Python is a programming language that lets you work quickly and integrate systems more effectively. | python, runtime | `.py` |  |
 | [aiodns](aiodns.md) | Python | Asynchronous DNS resolver for Python asyncio, used as a library by other tools. | network, dns, library |  |  |
 | [aiohttp](aiohttp.md) | Python | Asynchronous HTTP client and server framework for Python asyncio, used as a library by other tools. | network, http, library |  |  |

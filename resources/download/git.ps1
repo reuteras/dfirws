@@ -348,11 +348,23 @@ $TOOL_DEFINITIONS += @{
     Notes = "OfficeMalScanner can scan old office documents."
     Tips = "Use 'info' to dump VBA macros from legacy .doc and .xls files and 'scan brute debug' to find shellcode, encrypted PE files and embedded OLE objects. For OOXML files (docx, xlsm) use olevba or oledump instead."
     Usage = "OfficeMalScanner.exe <file> scan brute"
-    SampleCommands = @()
+    SampleCommands = @(
+        "C:\Tools\OfficeMalScanner\OfficeMalScanner.exe sample.doc scan brute"
+        "C:\Tools\OfficeMalScanner\OfficeMalScanner.exe sample.doc info"
+    )
     SampleFiles = @(
         "N/A"
     )
     Dependencies = @()
+    ContextMenu = @(
+        foreach ($extension in @(".doc", ".ppt", ".xls")) {
+            @{
+                Extension = $extension
+                Name      = "OfficeMalScanner (shellcode and embedded files)"
+                Command   = (New-ExplorerCommand 'Set-Location (New-Item -ItemType Directory -Path officemalscanner-$(Get-Date -Format yyyyMMdd-HHmmss-fffffff) -ErrorAction Stop) && C:\Tools\OfficeMalScanner\OfficeMalScanner.exe $args[0] scan brute')
+            }
+        }
+    )
     Tags = @("office", "vba", "malware-analysis")
     FileExtensions = @(".doc", ".ppt", ".xls")
     PythonVersion = ""
@@ -415,7 +427,13 @@ $TOOL_DEFINITIONS += @{
     Category = "Files and apps\Log"
     Shortcuts = @()
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\git\APT-Hunter\APT-Hunter.py"
+            Expect = "text"
+        }
+    )
     FileExtensions = @(".evtx")
     ContextMenu = @(
         @{
@@ -473,13 +491,21 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\bin\bmc-tools.py"
+            Expect = "text"
+        }
+    )
     FileExtensions = @()
     Tags = @("forensics", "network", "windows")
     Notes = "RDP Bitmap Cache parser"
     Tips = "Parse RDP bitmap cache files from Users\<user>\AppData\Local\Microsoft\Terminal Server Client\Cache. The -b option writes a collage; feed the individual tiles into RdpCacheStitcher to reconstruct what was seen on screen."
     Usage = "bmc-tools.py -s <bcache or cache file or folder> -d <output dir> -b"
-    SampleCommands = @()
+    SampleCommands = @(
+        "bmc-tools.py -s Cache0000.bin -d output -b"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/ANSSI-FR/bmc-tools"
@@ -545,7 +571,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Program Files\idr\bin\Idr.exe"
+            Expect = "PE32"
+        }
+    )
     FileExtensions = @()
     Tags = @("reverse-engineering", "decompiler")
     Notes = "Interactive Delphi Reconstructor"
@@ -595,7 +627,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\Tools\exeinfope\exeinfope.exe"
+            Expect = "PE32"
+        }
+    )
     FileExtensions = @(".exe")
     ContextMenu = @(
         @{
@@ -653,7 +691,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\git\Python-dsstore\main.py"
+            Expect = "text"
+        }
+    )
     FileExtensions = @(".DS_Store")
     ContextMenu = @(
         @{
@@ -666,7 +710,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "A library for parsing .DS_Store files and extracting file names"
     Tips = "Lists the file names recorded in macOS .DS_Store files, which often reveal directory contents on web servers or in archives created on a Mac."
     Usage = "python C:\git\Python-dsstore\main.py <.DS_Store file>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "python C:\git\Python-dsstore\main.py .DS_Store"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/gehaxelt/Python-dsstore"
@@ -731,13 +777,21 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "dhparser.exe"
+            Expect = "PE32"
+        }
+    )
     FileExtensions = @()
     Tags = @("windows", "malware-detection", "forensics")
     Notes = "A parser of Windows Defender's DetectionHistory forensic artifact, containing substantial info about quarantined files and executables."
     Tips = "DetectionHistory files live under ProgramData\Microsoft\Windows Defender\Scans\History\Service\DetectionHistory. Use -d for a whole directory and -o to write JSON. maldump extracts the quarantined files themselves."
-    Usage = "dhparser -f <DetectionHistory file>"
-    SampleCommands = @()
+    Usage = "dhparser -f <DetectionHistory file> -o <output>"
+    SampleCommands = @(
+        "dhparser -f DetectionHistoryFile -o output"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/jklepsercyber/defender-detectionhistory-parser"
@@ -760,7 +814,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\git\mpenginedb_parser\mpenginedb_parser.py"
+            Expect = "text"
+        }
+    )
     FileExtensions = @(".db")
     ContextMenu = @(
         @{
@@ -779,7 +839,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "Forensic parser for Microsoft Defender's MpEngineDb (mpenginedb.db). The database is SQLite with every page RC4 encrypted, so normal SQLite tools can't open it. The parser decrypts it, replays the WAL, carves deleted rows and writes a timeline. The project is new (first commits in November 2026)."
     Tips = "Collect mpenginedb.db together with its -wal file from C:\ProgramData\Microsoft\Windows Defender\Scans, or the newest changes are missing. Write the output folder to Desktop\readwrite. Python standard library only. defender-detectionhistory-parser covers a different Defender artifact."
     Usage = "python C:\git\mpenginedb_parser\mpenginedb_parser.py -f <mpenginedb.db or folder> -o <output folder>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "python C:\git\mpenginedb_parser\mpenginedb_parser.py -f mpenginedb.db -o output"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/Protokol-7/mpenginedb_parser"
@@ -802,13 +864,23 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "trawler.ps1"
+            Expect = "text"
+        }
+    )
     FileExtensions = @()
     Tags = @("windows", "malware-analysis", "threat-hunting")
     Notes = "PowerShell script helping Incident Responders discover potential adversary persistence mechanisms."
     Tips = "Trawler hunts persistence on a live system. In the sandbox point it at a mounted image or a KAPE collection with -drivetarget and the hive parameters to review persistence offline; PyrsistenceSniper is the Python alternative."
     Usage = "Get-Help trawler ; trawler -scanoptions All"
-    SampleCommands = @()
+    SampleCommands = @(
+        "Get-Help trawler"
+        "trawler -scanoptions All"
+        "trawler -drivetarget E:"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/joeavanzato/Trawler"
@@ -831,14 +903,22 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "ToolAnalysisResultSheet.ps1"
+            Expect = "text"
+        }
+    )
     FileExtensions = @(".evtx")
     ContextMenuSkipReason = "Reference material, rules or samples used by other tools."
     Tags = @("forensics", "documentation", "security-testing")
     Notes = "This repository summarizes the results of examining logs recorded in Windows upon execution of the 49 tools which are likely to be used by the attacker that has infiltrated a network."
     Tips = "Reference material from JPCERT describing the event log, registry and file system traces left by 49 common attacker tools (PsExec, mimikatz, wmic and others). Use it to know which artifacts to look for when a tool is suspected."
     Usage = "ToolAnalysisResultSheet.ps1"
-    SampleCommands = @()
+    SampleCommands = @(
+        "ToolAnalysisResultSheet.ps1"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/JPCERTCC/ToolAnalysisResultSheet"
@@ -875,13 +955,22 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\git\iShutdown\iShutdown_detect.py"
+            Expect = "text"
+        }
+    )
     FileExtensions = @()
     Tags = @("mobile-forensics", "forensics")
     Notes = "iShutdown scripts: extracts, analyzes, and parses Shutdown.log forensic artifact from iOS Sysdiagnose archives"
     Tips = "Looks for Pegasus style anomalies in the iOS shutdown.log. Run iShutdown_parse.py to extract the log from a sysdiagnose archive and iShutdown_stats.py for reboot statistics."
     Usage = "python C:\git\iShutdown\iShutdown_detect.py <sysdiagnose archive>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "python C:\git\iShutdown\iShutdown_detect.py sysdiagnose.tar.gz"
+        "python C:\git\iShutdown\iShutdown_parse.py -e sysdiagnose.tar.gz -o output"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/KasperskyLab/iShutdown"
@@ -904,7 +993,13 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\git\EmailAnalyzer\email-analyzer.py"
+            Expect = "text"
+        }
+    )
     FileExtensions = @(".eml")
     ContextMenu = @(
         @{
@@ -917,7 +1012,9 @@ $TOOL_DEFINITIONS += @{
     Notes = "With EmailAnalyzer you can analyze your suspicious emails. You can extract headers, links, and hashes from the .eml file and you can generate reports."
     Tips = "Extracts headers, links, attachments and hashes from EML files and can write an HTML report with -o. Pair it with emldump.py from the Didier Stevens suite for deeper MIME inspection."
     Usage = "python C:\git\EmailAnalyzer\email-analyzer.py -f <file.eml> -H -d -l -a"
-    SampleCommands = @()
+    SampleCommands = @(
+        "python C:\git\EmailAnalyzer\email-analyzer.py -f mail.eml -H -d -l -a"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/keraattin/EmailAnalyzer"
@@ -961,14 +1058,22 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\git\PowerDecode\GUI.ps1"
+            Expect = "text"
+        }
+    )
     FileExtensions = @(".ps1")
     ContextMenuSkipReason = "Runs parts of the script to deobfuscate it."
     Tags = @("powershell", "deobfuscation", "malware-analysis")
     Notes = "PowerDecode is a PowerShell-based tool that allows to deobfuscate PowerShell scripts obfuscated across multiple layers. The tool performs code dynamic analysis, extracting malware hosting URLs and checking http response.It can also detect if the malware attempts to inject shellcode into memory."
     Tips = "Deobfuscates layered PowerShell and extracts URLs and shellcode. Run it in the offline sandbox so URL checks fail safely, or in the network sandbox if you want live HTTP responses; deobshell is the AST based alternative."
     Usage = ".\GUI.ps1 (run from C:\git\PowerDecode)"
-    SampleCommands = @()
+    SampleCommands = @(
+        "cd C:\git\PowerDecode; .\GUI.ps1"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/Malandrone/PowerDecode"
@@ -993,13 +1098,21 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\git\gootloader\GootLoaderAutoJsDecode.py"
+            Expect = "text"
+        }
+    )
     FileExtensions = @()
     Tags = @("malware-analysis", "deobfuscation")
     Notes = "Collection of scripts used to deobfuscate GOOTLOADER malware samples."
     Tips = "The scripts are specific to Gootloader JavaScript loader generations; pick the decoder matching the sample version and follow the README for the extraction workflow."
     Usage = "python C:\git\gootloader\<decoder script>.py <sample.js>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "python C:\git\gootloader\GootLoaderAutoJsDecode.py sample.js"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/mandiant/gootloader"
@@ -1025,13 +1138,23 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\git\ese-analyst\ese2csv.exe"
+            Expect = "PE32"
+        }
+    )
     FileExtensions = @(".dat")
+    ContextMenuSkipReason = "A .dat file is usually a registry hive. Choose the tables or a plugin for an ESE database in the terminal."
     Tags = @("forensics", "windows", "database", "csv")
     Notes = "This is a set of tools for doing forensics analysis on Microsoft ESE databases."
     Tips = "Parses ESE databases such as SRUM (SRUDB.dat), Windows Search (Windows.edb) and WebCacheV01.dat to CSV. Copy the database out of the image first, because ESE files must be writable and may need a repair with esentutl."
-    Usage = "GUI: start ese2csv from the desktop shortcut and open an ESE database."
-    SampleCommands = @()
+    Usage = "C:\git\ese-analyst\ese2csv.exe -p srudb_plugin -o <output folder> <SRUDB.dat>"
+    SampleCommands = @(
+        "C:\git\ese-analyst\ese2csv.exe --list-tables SRUDB.dat"
+        "C:\git\ese-analyst\ese2csv.exe -p srudb_plugin -o output SRUDB.dat"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/MarkBaggett/ese-analyst"
@@ -1075,13 +1198,21 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\git\malware-bazaar-advanced-search\search.py"
+            Expect = "text"
+        }
+    )
     FileExtensions = @()
     Tags = @("malware-analysis", "threat-intelligence")
     Notes = "Script to chain search parameters for MalwareBazaar"
     Tips = "Needs the network sandbox and an abuse.ch auth key. Chains tags, signatures, file types and dates into a single MalwareBazaar query; the malwarebazaar package offers a simpler CLI."
     Usage = "python C:\git\malware-bazaar-advanced-search\search.py -h"
-    SampleCommands = @()
+    SampleCommands = @(
+        "python C:\git\malware-bazaar-advanced-search\search.py -h"
+    )
     SampleFiles = @()
     Dependencies = @("online")
     Homepage = "https://github.com/montysecurity/malware-bazaar-advanced-search"
@@ -1168,13 +1299,21 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\venv\default\Scripts\scare.ps1"
+            Expect = "text"
+        }
+    )
     FileExtensions = @()
     Tags = @("reverse-engineering", "emulation", "scripting")
     Notes = "A multi-arch assembly REPL and emulator for your command line."
     Tips = "Interactive assembly REPL with emulation for x86, x64, ARM and other architectures. Ideal for testing shellcode snippets; type /help inside the REPL for the command list."
     Usage = "scare.ps1 -a x64"
-    SampleCommands = @()
+    SampleCommands = @(
+        "scare.ps1 -a x64"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/netspooky/scare"
@@ -1197,13 +1336,21 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\git\dotnetfile\tools\dotnetfile_dump.py"
+            Expect = "text"
+        }
+    )
     FileExtensions = @()
     Tags = @("pe-analysis", "dotnet")
     Notes = "dotnetfile is a Common Language Runtime (CLR) header parser library for Windows .NET files built in Python. The CLR header is present in every Windows .NET assembly beside the Portable Executable (PE) header. It stores a plethora of metadata information for the managed part of the file."
     Tips = "Dumps CLR header metadata, streams and metadata tables from .NET assemblies without loading them. Use it to compare against dnSpy or ILSpy when a file refuses to decompile."
     Usage = "python C:\git\dotnetfile\tools\dotnetfile_dump.py -f <assembly.exe>"
-    SampleCommands = @()
+    SampleCommands = @(
+        "python C:\git\dotnetfile\tools\dotnetfile_dump.py -f sample.exe"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/pan-unit42/dotnetfile"
@@ -1356,13 +1503,21 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\git\Shadow-Pulse\Ransomlist.csv"
+            Expect = "text"
+        }
+    )
     FileExtensions = @()
     Tags = @("threat-intelligence", "ioc")
     Notes = "Information about ransomware groups (Ransomware Analysis Notes)"
     Tips = "Ransomware group analysis notes with TTPs, tooling and IOCs. Useful reference when attributing an incident to a known group."
     Usage = "Browse C:\git\Shadow-Pulse."
-    SampleCommands = @()
+    SampleCommands = @(
+        "EZViewer.exe C:\git\Shadow-pulse\Ransomlist.csv"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/StrangerealIntel/Shadow-Pulse"
@@ -1385,13 +1540,21 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\git\PowerSponse\PowerSponse.psd1"
+            Expect = "text"
+        }
+    )
     FileExtensions = @()
     Tags = @("incident-response", "powershell")
     Notes = "PowerSponse is a PowerShell module focused on targeted containment and remediation during incident response."
     Tips = "Containment and remediation module for remote Windows hosts. It needs network access to the targets, so run it from the network sandbox or from the target environment."
     Usage = "Import-Module C:\git\PowerSponse\PowerSponse.psd1 ; Get-Help Invoke-PowerSponse"
-    SampleCommands = @()
+    SampleCommands = @(
+        "Import-Module C:\git\PowerSponse\PowerSponse.psd1; Get-Help Invoke-PowerSponse"
+    )
     SampleFiles = @()
     Dependencies = @("online")
     Homepage = "https://github.com/swisscom/PowerSponse"
@@ -1414,13 +1577,30 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
-    FileExtensions = @(".waw")
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\git\HiddenWave\ExWave.py"
+            Expect = "text"
+        }
+    )
+    FileExtensions = @(".wav")
+    ContextMenu = @(
+        foreach ($extension in @(".wav")) {
+            @{
+                Extension = $extension
+                Name      = "HiddenWave (extract hidden message)"
+                Command   = (New-ExplorerCommand 'C:\venv\default\Scripts\python.exe C:\git\HiddenWave\ExWave.py -f $args[0]')
+            }
+        }
+    )
     Tags = @("steganography", "audio", "ctf")
     Notes = "Hide Your Secret Message in any Wave Audio File."
-    Tips = "Hides or extracts messages in WAV files. Try ExHiddenWave.py on suspicious audio in CTF style cases; stego-lsb covers the same for PNG and WAV via LSB."
-    Usage = "python C:\git\HiddenWave\HiddenWave.py -h"
-    SampleCommands = @()
+    Tips = "Hides or extracts messages in WAV files. Try ExWave.py on suspicious audio in CTF style cases; stego-lsb covers the same for PNG and WAV via LSB."
+    Usage = "python C:\git\HiddenWave\ExWave.py -f <audio.wav>"
+    SampleCommands = @(
+        "python C:\git\HiddenWave\ExWave.py -f audio.wav"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/techchipnet/HiddenWave"
@@ -1443,14 +1623,22 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\git\deobshell\main.py"
+            Expect = "text"
+        }
+    )
     FileExtensions = @(".ps1")
     ContextMenuSkipReason = "Takes several steps on the command line."
     Tags = @("powershell", "deobfuscation", "malware-analysis")
     Notes = "Powershell script deobfuscation using AST in Python."
     Tips = "Rebuilds obfuscated PowerShell from its AST. Use it after PowerDecode when a script relies on string concatenation and format operators; output goes to stdout so redirect it to a file."
     Usage = "DeobShell is PoC to deobfuscate Powershell using Abstract Syntax Tree (AST) manipulation in Python. The AST is extracted using a Powershell script by calling System.Management.Automation.Language.Parser and writing relevant nodes to an XML file."
-    SampleCommands = @()
+    SampleCommands = @(
+        "cd C:\git\deobshell; python main.py -h"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/thewhiteninja/deobshell"
@@ -1600,13 +1788,22 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\git\PatchaPalooza\PatchaPalooza.py"
+            Expect = "text"
+        }
+    )
     FileExtensions = @()
     Tags = @("vulnerability", "windows", "binary-diffing")
     Notes = "A comprehensive tool that provides an insightful analysis of Microsoft's monthly security updates."
     Tips = "Analyses Microsoft security updates by month or CVE. Works offline against the data in C:\git\MSRC, or fetches live data when run in the network sandbox."
     Usage = "python C:\git\PatchaPalooza\PatchaPalooza.py --help"
-    SampleCommands = @()
+    SampleCommands = @(
+        "cd C:\git\PatchaPalooza; python PatchaPalooza.py --month Nov --year 2026"
+        "cd C:\git\PatchaPalooza; python PatchaPalooza.py --detail CVE-2026-0001"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/reuteras/PatchaPalooza"
@@ -1694,13 +1891,23 @@ $TOOL_DEFINITIONS += @{
         }
     )
     InstallVerifyCommand = ""
-    Verify = @()
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\git\MasterParser\MasterParser.ps1"
+            Expect = "text"
+        }
+    )
     FileExtensions = @(".log")
+    ContextMenuSkipReason = "Reads the logs in its own folder."
     Tags = @("log-analysis", "linux", "security-testing")
     Notes = "MasterParser is a powerful DFIR tool designed for analyzing and parsing Linux logs"
     Tips = "Parses Linux auth, secure, syslog, journal and other logs into CSV and shows a menu of investigation options. Copy the log files out of the Linux image first."
     Usage = ".\MasterParser.ps1 -o Menu (run from C:\git\MasterParser)"
-    SampleCommands = @()
+    SampleCommands = @(
+        "cd C:\git\MasterParser; .\MasterParser.ps1 -o Menu"
+        "cd C:\git\MasterParser; .\MasterParser.ps1 -o Start"
+    )
     SampleFiles = @()
     Dependencies = @()
     Homepage = "https://github.com/securityjoes/MasterParser"

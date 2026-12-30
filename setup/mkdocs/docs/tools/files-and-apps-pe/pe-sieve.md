@@ -23,3 +23,6 @@ Scans one process for injected or hollowed modules, hooks and shellcode and dump
 
 ## Usage
 pe-sieve.exe /pid <pid>
+
+## Sample Commands
+- `pe-sieve.exe /pid 1234`

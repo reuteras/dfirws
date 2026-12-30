@@ -16,6 +16,10 @@
 
 **Tags:** geolocation, network, maxmind, library
 
+**Needs:** enrichment
+
+**Python:** 3.11
+
 Python client for MaxMind GeoIP2 and GeoLite2 databases, used with the local MaxMind databases in the enrichment folder.
 
 ## Tips

@@ -16,6 +16,8 @@
 
 **Tags:** log-analysis, event-log
 
+**Install in the sandbox:** `dfirws-install.ps1 -LogBoost`
+
 Convert a variety of log formats to CSV while enriching detected IPs with Geolocation, ASN, DNS, WhoIs, Shodan InternetDB and Threat Indicator matches.
 
 ## Tips

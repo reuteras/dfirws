@@ -16,6 +16,10 @@
 
 **Tags:** browser, network
 
+**Needs:** online
+
+**Install in the sandbox:** `dfirws-install.ps1 -Tor`
+
 Tor Browser is a privacy-focused web browser based on Firefox.
 
 ## Tips
@@ -26,6 +30,3 @@ Tor Browser routes traffic through the Tor network for privacy.
 
 ## Sample Commands
 - `firefox.exe`
-
-## Sample Files
-- N/A

@@ -10,11 +10,13 @@
 
 **Source:** Python
 
-**Profiles:** Full, Basic
+**Profiles:** Full (not included in Basic profile)
 
 **File Extensions:** `.exe`, `.dll`, `.bin`
 
 **Tags:** malware-analysis, deobfuscation, data-extraction, scripting
+
+**Python:** 3.11
 
 The Binary Refinery is a collection of Python scripts that implement transformations of binary data such as compression and encryption. We will often refer to it simply by refinery, which is also the name of the corresponding package.
 
@@ -23,3 +25,8 @@ A pipeline of small units (binref -h lists them): carve, xor, aes, zl, pemeta, v
 
 ## Usage
 emit sample.bin | xor 0x41 | dump out.bin
+
+## Sample Commands
+- `emit sample.bin | xor 0x41 | dump out.bin`
+- `emit sample.bin | xtp url`
+- `binref -h`

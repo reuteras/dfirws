@@ -23,3 +23,7 @@ Scans all running processes with PE-sieve to find hollowed, injected or patched 
 
 ## Usage
 hollows_hunter.exe /pid <pid> (or /loop to scan continuously)
+
+## Sample Commands
+- `hollows_hunter.exe`
+- `hollows_hunter.exe /pid 1234`

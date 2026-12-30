@@ -16,6 +16,8 @@
 
 **Tags:** browser, web
 
+**Install in the sandbox:** `dfirws-install.ps1 -Firefox`
+
 Firefox is a fast and secure web browser that can be used to browse the internet, view websites, and manage bookmarks and passwords.
 
 ## Tips

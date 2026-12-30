@@ -23,3 +23,7 @@ Perl runtime for Perl based tools and older forensic parsers. exiftool has its o
 
 ## Usage
 perl script.pl
+
+## Sample Commands
+- `perl script.pl`
+- `perl -ne "print if /pattern/" file.txt`

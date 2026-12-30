@@ -14,6 +14,8 @@
 
 **Tags:** python, library
 
+**Python:** 3.11
+
 Python library that reads key-value pairs from a .env file into environment variables.
 
 ## Tips

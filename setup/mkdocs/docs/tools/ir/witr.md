@@ -21,3 +21,7 @@ Explains why a process is running by walking parent processes, services and sche
 
 ## Usage
 witr <pid>
+
+## Sample Commands
+- `witr.exe --pid 1234`
+- `witr.exe --port 443`

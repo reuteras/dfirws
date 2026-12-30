@@ -14,6 +14,8 @@
 
 **Tags:** network, http, library
 
+**Python:** 3.11
+
 Asynchronous HTTP client and server framework for Python asyncio, used as a library by other tools.
 
 ## Tips

@@ -17,13 +17,10 @@
 Azure CLI is a command-line tool for managing Azure resources.
 
 ## Tips
-Azure CLI is installed in .\mount\Tools\AzureCLI.
+Azure CLI is installed in C:\Tools\AzureCLI.
 
 ## Usage
 Use Azure CLI to manage Azure services.
 
 ## Sample Commands
 - `az.cmd -h`
-
-## Sample Files
-- N/A

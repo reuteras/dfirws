@@ -14,6 +14,8 @@
 
 **Tags:** hashing, file-analysis
 
+**Python:** 3.13
+
 The Modern Hash Identification System.
 
 ## Tips
@@ -21,3 +23,7 @@ Identifies hash types and suggests hashcat and John modes. Use -f for a file of 
 
 ## Usage
 nth -t '<hash>'
+
+## Sample Commands
+- `nth -t 5f4dcc3b5aa765d61d8327deb882cf99`
+- `nth -f hashes.txt`

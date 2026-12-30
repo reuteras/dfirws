@@ -16,6 +16,8 @@
 
 **Tags:** pdf, viewer
 
+**Install in the sandbox:** `dfirws-install.ps1 -FoxitReader`
+
 Foxit PDF Reader is a lightweight and fast PDF viewer that can be used to open and view PDF files. It is an alternative to Adobe Acrobat Reader and offers features such as annotation, form filling, and digital signatures.
 
 ## Tips
@@ -23,3 +25,9 @@ Install on demand for reading PDF reports and documentation. Do not open suspici
 
 ## Usage
 dfirws-install.ps1 -FoxitReader
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Foxit PDF Reader (after `dfirws-install.ps1 -FoxitReader`) | `.pdf` |

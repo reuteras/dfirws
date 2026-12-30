@@ -12,9 +12,11 @@
 
 **Profiles:** Full, Basic
 
-**File Extensions:** `.dmp`
+**File Extensions:** `.dmp`, `.mdmp`, `.hdmp`
 
 **Tags:** memory-forensics, windows
+
+**Python:** 3.13
 
 Python library to parse Windows minidump file format.
 
@@ -23,3 +25,9 @@ Parses Windows minidump files and lists modules, threads and memory regions. Use
 
 ## Usage
 minidump <file.dmp>
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| minidump (system, modules and threads) | `.dmp`, `.mdmp`, `.hdmp` |

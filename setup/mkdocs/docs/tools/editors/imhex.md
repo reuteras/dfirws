@@ -23,3 +23,9 @@ Hex editor with a pattern language for parsing structures, data inspector, entro
 
 ## Usage
 GUI: start from the desktop shortcut and open a file.
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| View → ImHex (hex editor) | all files |

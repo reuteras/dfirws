@@ -14,6 +14,8 @@
 
 **Tags:** rust, runtime
 
+**Install in the sandbox:** `dfirws-install.ps1 -Rust`
+
 Rust programming language.
 
 ## Tips
@@ -21,6 +23,3 @@ Install Rust on demand for building Rust projects inside the sandbox. Tools buil
 
 ## Usage
 dfirws-install.ps1 -Rust
-
-## Sample Files
-- N/A

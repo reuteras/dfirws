@@ -16,6 +16,8 @@
 
 **Tags:** markdown, office, documentation
 
+**Needs:** nodejs
+
 A CLI interface for Marp and Marpit based converters. Markdown presentations.
 
 ## Tips
@@ -23,3 +25,9 @@ Converts Markdown to slide decks (HTML, PDF, PPTX) for presenting findings. Use 
 
 ## Usage
 marp slides.md -o slides.pdf
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Marp (slides as HTML to readwrite) | `.md`, `.markdown` |

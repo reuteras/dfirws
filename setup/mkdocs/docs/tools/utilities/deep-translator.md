@@ -14,6 +14,10 @@
 
 **Tags:** data-processing, library
 
+**Needs:** online
+
+**Python:** 3.11
+
 A flexible free and unlimited python tool to translate between different languages in a simple way using multiple translators
 
 ## Tips

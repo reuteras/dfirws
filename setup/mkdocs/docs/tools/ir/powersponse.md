@@ -14,6 +14,8 @@
 
 **Tags:** incident-response, powershell
 
+**Needs:** online
+
 PowerSponse is a PowerShell module focused on targeted containment and remediation during incident response.
 
 ## Tips
@@ -21,3 +23,6 @@ Containment and remediation module for remote Windows hosts. It needs network ac
 
 ## Usage
 Import-Module C:\git\PowerSponse\PowerSponse.psd1 ; Get-Help Invoke-PowerSponse
+
+## Sample Commands
+- `Import-Module C:\git\PowerSponse\PowerSponse.psd1; Get-Help Invoke-PowerSponse`

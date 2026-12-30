@@ -16,6 +16,8 @@
 
 **Tags:** parsing, data-processing, library
 
+**Python:** 3.11
+
 Python library for reading and writing TOML files while keeping their formatting.
 
 ## Tips

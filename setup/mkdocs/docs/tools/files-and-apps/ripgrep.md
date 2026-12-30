@@ -21,3 +21,8 @@ Very fast recursive search that skips binaries and gitignored paths by default. 
 
 ## Usage
 rg -i '<pattern>' <dir>
+
+## Sample Commands
+- `rg -i password C:\case`
+- `rg -l --hidden 192.0.2.10 C:\case`
+- `rg -a -o "https?://[^ ]+" memory.dmp`

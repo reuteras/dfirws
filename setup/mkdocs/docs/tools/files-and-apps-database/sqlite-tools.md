@@ -19,7 +19,7 @@
 SQLite command-line tools.
 
 ## Tips
-Tools are installed in .\mount\Tools\sqlite.
+Tools are installed in C:\Tools\sqlite.
 
 ## Usage
 Use sqlite3 and companion tools to inspect SQLite databases.
@@ -27,5 +27,10 @@ Use sqlite3 and companion tools to inspect SQLite databases.
 ## Sample Commands
 - `sqlite3 --help`
 
-## Sample Files
-- N/A
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| SQLite (list tables) | `.db`, `.sqlite`, `.sqlite3` |
+| SQLite (show schema) | `.db`, `.sqlite`, `.sqlite3` |
+| SQLite (open read-only) | `.db`, `.sqlite`, `.sqlite3` |

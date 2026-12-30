@@ -12,9 +12,11 @@
 
 **Profiles:** Full, Basic
 
-**File Extensions:** `.doc`, `.docx`, `.xls`, `.xlsx`, `.ppt`, `.pptx`
+**File Extensions:** `.doc`, `.docx`, `.xls`, `.xlsx`, `.ppt`, `.pptx`, `.docm`, `.xlsm`, `.pptm`, `.ppsx`, `.ppsm`, `.pps`
 
 **Tags:** office, encryption, decryption
+
+**Python:** 3.11
 
 Python tool and library for decrypting and encrypting MS Office files using a password or other keys
 
@@ -23,3 +25,13 @@ Decrypts password protected Office files (including the default VelvetSweatshop 
 
 ## Usage
 msoffcrypto-tool -p <password> encrypted.docx decrypted.docx
+
+## Sample Commands
+- `msoffcrypto-tool --test document.docx`
+- `msoffcrypto-tool -p password encrypted.docx decrypted.docx`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| msoffcrypto (check encryption) | `.doc`, `.docx`, `.docm`, `.xls`, `.xlsx`, `.xlsm`, `.ppt`, `.pptx`, `.pptm`, `.ppsx`, `.ppsm`, `.pps` |

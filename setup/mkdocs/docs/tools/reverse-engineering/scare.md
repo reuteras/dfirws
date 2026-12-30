@@ -21,3 +21,6 @@ Interactive assembly REPL with emulation for x86, x64, ARM and other architectur
 
 ## Usage
 scare.ps1 -a x64
+
+## Sample Commands
+- `scare.ps1 -a x64`

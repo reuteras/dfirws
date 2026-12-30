@@ -16,6 +16,8 @@
 
 **Tags:** office, library
 
+**Python:** 3.13
+
 Python library for creating Excel .xlsx files.
 
 ## Tips

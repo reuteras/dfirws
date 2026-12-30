@@ -16,6 +16,8 @@
 
 **Tags:** office, data-extraction
 
+**Python:** 3.13
+
 Python library for reading data from legacy Excel .xls spreadsheets.
 
 ## Tips

@@ -14,6 +14,8 @@
 
 **Tags:** terminal, shell
 
+**Install in the sandbox:** `dfirws-install.ps1 -CMDer`
+
 Cmder is a console emulator for Windows.
 
 ## Tips

@@ -16,6 +16,8 @@
 
 **Tags:** reverse-engineering, dynamic-analysis
 
+**Python:** 3.11
+
 Frida CLI tools.
 
 ## Tips

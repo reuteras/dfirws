@@ -14,6 +14,8 @@
 
 **Tags:** network, scripting, library
 
+**Python:** 3.11
+
 Python implementation of the SSH2 protocol for SSH and SFTP clients and servers.
 
 ## Tips

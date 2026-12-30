@@ -23,3 +23,9 @@ Bundles several Java decompilers (Procyon, CFR, FernFlower) plus APK and DEX sup
 
 ## Usage
 Start from the desktop shortcut (bcv.bat).
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| bytecode-viewer (open bytecode) | `.class`, `.jar`, `.apk`, `.dex` |

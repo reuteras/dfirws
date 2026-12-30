@@ -19,13 +19,7 @@
 Downloads Elasticsearch, Kibana, Logstash, Elastic Agent, and Beats.
 
 ## Tips
-Packages are downloaded to .\downloads.
+Packages are downloaded to C:\downloads.
 
 ## Usage
 Use the downloaded zips to install ELK components.
-
-## Sample Commands
-- `N/A`
-
-## Sample Files
-- N/A

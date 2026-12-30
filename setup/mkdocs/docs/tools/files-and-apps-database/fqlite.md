@@ -16,6 +16,8 @@
 
 **Tags:** database, sqlite, forensics
 
+**Install in the sandbox:** `dfirws-install.ps1 -FQLite`
+
 FQLite - SQLite Forensic Toolkit. FQLite is a tool to find and restore deleted records in SQlite databases. It therefore examines the database for entries marked as deleted.
 
 ## Tips

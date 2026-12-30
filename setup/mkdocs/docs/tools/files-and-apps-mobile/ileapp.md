@@ -23,3 +23,13 @@ Works on iTunes backups, full file system extractions and sysdiagnose archives. 
 
 ## Usage
 ileapp.exe -t fs -i <extraction folder> -o <output dir>
+
+## Sample Commands
+- `ileapp.exe -t zip -i ios.zip -o output`
+- `ileapp.exe -t fs -i extracted -o output`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Mobile forensics → iLEAPP (iOS filesystem) | folders |

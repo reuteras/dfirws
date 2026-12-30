@@ -23,3 +23,11 @@ Use lessmsi-gui to browse tables and streams or 'lessmsi l -t Property' to list 
 
 ## Usage
 lessmsi x <file.msi> <output dir>\
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| lessmsi (list files) | `.msi` |
+| lessmsi (extract to readwrite) | `.msi` |
+| lessmsi-gui | `.msi` |

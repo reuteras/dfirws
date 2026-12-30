@@ -12,7 +12,7 @@
 
 **Profiles:** Full, Basic
 
-**File Extensions:** `.exe`, `.dll`
+**File Extensions:** `.exe`, `.dll`, `.scr`, `.com`
 
 **Tags:** dotnet, decompiler, reverse-engineering
 
@@ -23,3 +23,9 @@ ILSpy is a .NET assembly browser and decompiler.
 
 ## Usage
 GUI: start from the desktop shortcut and open a .NET assembly.
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Code and behavior → ILSpy (.NET) | `.exe`, `.dll`, `.scr`, `.com` |

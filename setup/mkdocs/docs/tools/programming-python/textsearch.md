@@ -14,6 +14,8 @@
 
 **Tags:** data-processing, search, library
 
+**Python:** 3.11
+
 Python library for fast multi-keyword search in text, used as a library by other tools.
 
 ## Tips

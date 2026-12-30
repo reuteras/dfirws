@@ -12,8 +12,6 @@
 
 **Profiles:** Full, Basic
 
-**File Extensions:** `.exe`, `.dll`
-
 **Tags:** malware-analysis, pe-analysis
 
 Automated decoding of encrypted text without knowing the key or ciphers used
@@ -22,4 +20,7 @@ Automated decoding of encrypted text without knowing the key or ciphers used
 Tries many decoders and ciphers automatically and stops when readable output appears. Use -t to raise the timeout for deeper searches; chepy and CyberChef are the manual alternatives.
 
 ## Usage
-ares '<encoded text>'
+ares --text <encoded text>
+
+## Sample Commands
+- `ares --text aGVsbG8gd29ybGQ=`

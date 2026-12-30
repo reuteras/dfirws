@@ -16,10 +16,15 @@
 
 **Tags:** database, sqlite, tui
 
+**Python:** 3.11
+
 sqlit is a terminal user interface for browsing and querying SQLite and other SQL databases.
 
 ## Tips
 Terminal UI for browsing SQLite tables and running queries. A lightweight alternative to DB Browser for SQLite.
 
 ## Usage
-sqlit <database.sqlite>
+sqlit sqlite:///<path to database>
+
+## Sample Commands
+- `sqlit sqlite:///C:/case/database.sqlite`

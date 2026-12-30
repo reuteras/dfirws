@@ -23,3 +23,9 @@ Use the spectrogram view to find hidden data in audio (CTF steganography) and to
 
 ## Usage
 GUI: start from the desktop shortcut and open an audio file.
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Audacity (open audio) | `.wav`, `.mp3`, `.flac`, `.ogg`, `.aiff` |

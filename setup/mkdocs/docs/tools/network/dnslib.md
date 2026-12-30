@@ -14,6 +14,8 @@
 
 **Tags:** network, dns, library
 
+**Python:** 3.11
+
 Python library for encoding and decoding DNS wire-format packets.
 
 ## Tips

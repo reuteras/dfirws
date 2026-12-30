@@ -42,8 +42,8 @@ function Get-OrdinalSorted {
 function ConvertTo-ContextMenuRegLines {
     # Builds the lines of a .reg file from context menu entries (objects with
     # Extension, Group, Name, Command and Icon). Verbs are grouped in one submenu
-    # per extension under SystemFileAssociations. Folder ("directory") and
-    # all-files ("*") verbs get one top-level menu per group, see below.
+    # per extension under SystemFileAssociations. Folder ("directory"),
+    # all-files ("*"), .exe and .dll verbs get one top-level menu per group, see below.
     param (
         [AllowEmptyCollection()]
         [array]$Entries,
@@ -60,7 +60,8 @@ function ConvertTo-ContextMenuRegLines {
     # registry cascade menu and drops the rest without warning. The folder and
     # all-files menus collect verbs from every source, so each of their groups
     # gets its own top-level menu ("dfirws - Folder: Inventory") instead of a
-    # submenu. Per-extension menus are small and keep their groups nested.
+    # submenu. The same goes for the groups of .exe and .dll, which many tools
+    # handle. Other per-extension menus are small and keep their groups nested.
     $menuItems = @(foreach ($entry in @($Entries)) {
         $nestedGroup = $entry.Group
         if ($entry.Extension -in "directory", "*") {
@@ -79,7 +80,15 @@ function ConvertTo-ContextMenuRegLines {
         } else {
             $menuKey = "HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\$($entry.Extension)\shell\dfirws"
             $suffix = $entry.Extension.Substring(1).ToUpperInvariant()
-            $menuLabel = if ($suffix -in "EXE", "DLL") { "dfirws - PE ($suffix)" } else { "dfirws - $suffix" }
+            $menuLabel = "dfirws - $suffix"
+            if ($suffix -in "EXE", "DLL") {
+                $menuLabel = "dfirws - PE ($suffix)"
+                if ($entry.Group) {
+                    $menuKey += "_" + $entry.Group.Replace(" ", "_")
+                    $menuLabel += ": " + $entry.Group
+                    $nestedGroup = ""
+                }
+            }
         }
         [PSCustomObject]@{
             Key     = $menuKey

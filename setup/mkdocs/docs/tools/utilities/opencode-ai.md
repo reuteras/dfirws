@@ -16,6 +16,8 @@
 
 **Tags:** ai, automation, mcp
 
+**Needs:** nodejs
+
 AI coding agent for the terminal with MCP server support. Configured with MCP servers for Ghidra (GhidrAssistMCP), radare2 (r2mcp), and regipy.
 
 ## Tips

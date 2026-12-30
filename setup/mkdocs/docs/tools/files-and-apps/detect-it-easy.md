@@ -23,3 +23,9 @@ Identifies file type, compiler, linker, packer and protector. Use the GUI (die.e
 
 ## Usage
 diec <file>
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Identify → Detect It Easy | all files |

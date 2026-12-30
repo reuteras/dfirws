@@ -16,6 +16,8 @@
 
 **Tags:** pe-analysis, elf-analysis, binary-analysis, library
 
+**Python:** 3.11
+
 LIEF parses, modifies and rebuilds PE, ELF and Mach-O executables from Python.
 
 ## Tips

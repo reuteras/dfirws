@@ -19,13 +19,7 @@
 NirSoft browser utilities for cache and history analysis.
 
 ## Tips
-Tools are installed in .\mount\Tools\nirsoft.
+Tools are installed in C:\Tools\nirsoft.
 
 ## Usage
 Use these utilities to inspect browser artifacts.
-
-## Sample Commands
-- `N/A`
-
-## Sample Files
-- N/A

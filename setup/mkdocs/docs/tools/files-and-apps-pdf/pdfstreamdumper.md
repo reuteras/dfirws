@@ -16,6 +16,8 @@
 
 **Tags:** pdf, malware-analysis, javascript
 
+**Install in the sandbox:** `dfirws-install.ps1 -PDFStreamDumper`
+
 PDFStreamDumper is a tool for inspecting PDF files.
 
 ## Tips
@@ -27,5 +29,8 @@ PDFStreamDumper helps analyze PDF structure and embedded streams.
 ## Sample Commands
 - `PDFStreamDumper.exe`
 
-## Sample Files
-- N/A
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| PDFStreamDumper (extract objects) (after `dfirws-install.ps1 -PDFStreamDumper`) | `.pdf` |

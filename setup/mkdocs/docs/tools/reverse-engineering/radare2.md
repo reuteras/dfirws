@@ -23,3 +23,14 @@ Type ? for help. Common commands: aaa (analyse), afl (list functions), pdf @ mai
 
 ## Usage
 radare2 -A <file>
+
+## Sample Commands
+- `radare2 -A sample.exe`
+- `rabin2 -I sample.exe`
+- `rabin2 -zz sample.exe`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Open in → radare2 (analyze and open shell) | `.exe`, `.dll`, `.elf`, `.so` |

@@ -14,6 +14,8 @@
 
 **Tags:** metadata, forensics, decoding
 
+**Python:** 3.13
+
 time-decode decodes and encodes timestamps in many formats found in forensic artifacts, such as FILETIME, Unix epoch, Mac absolute time and Chrome time.
 
 ## Tips
@@ -21,3 +23,7 @@ Converts timestamps between formats (Unix, Windows FILETIME, WebKit, Cocoa, OLE,
 
 ## Usage
 time-decode --guess <value>
+
+## Sample Commands
+- `time-decode --guess 133801632000000000`
+- `time-decode --guess 1735689600`

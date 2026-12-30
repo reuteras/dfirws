@@ -19,7 +19,7 @@
 apktool is a tool for reverse engineering Android APK files.
 
 ## Tips
-apktool is installed in .\mount\Tools\bin.
+apktool is installed in C:\Tools\bin.
 
 ## Usage
 Use apktool to decode and rebuild APK files.
@@ -27,5 +27,8 @@ Use apktool to decode and rebuild APK files.
 ## Sample Commands
 - `apktool.bat -h`
 
-## Sample Files
-- N/A
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Apktool (decode to readwrite) | `.apk` |

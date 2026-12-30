@@ -23,3 +23,13 @@ Accepts tar, zip or extracted folders from Android devices. aleapp.exe opens the
 
 ## Usage
 aleapp.exe -t fs -i <extraction folder> -o <output dir>
+
+## Sample Commands
+- `aleapp.exe -t zip -i android.zip -o output`
+- `aleapp.exe -t fs -i extracted -o output`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Mobile forensics → aLEAPP (Android filesystem) | folders |

@@ -16,6 +16,8 @@
 
 **Tags:** steganography, audio
 
+**Python:** 3.11
+
 stego-lsb hides and extracts data in the least significant bits of BMP and PNG images, WAV files and byte sequences, and can extract LSB data for steganalysis.
 
 ## Tips
@@ -23,3 +25,7 @@ Hides and recovers data in the least significant bits of PNG and WAV files. Try 
 
 ## Usage
 stegolsb steglsb -r -i stego.png -o out.bin -n 1
+
+## Sample Commands
+- `stegolsb steglsb -r -i stego.png -o out.bin -n 1`
+- `stegolsb wavsteg -r -i stego.wav -o out.txt -n 1 -b 1000`

@@ -21,3 +21,6 @@ Only downloaded when you run downloadFiles.ps1 -VisualStudioBuildTools. Needed f
 
 ## Usage
 dfirws-install.ps1 -VisualStudioBuildTools
+
+## Sample Commands
+- `dfirws-install.ps1 -VisualStudioBuildTools`

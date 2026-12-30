@@ -27,6 +27,3 @@ python script.py
 ## Sample Commands
 - `python3`
 - `python3 script.py`
-
-## Sample Files
-- N/A

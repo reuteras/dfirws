@@ -21,3 +21,7 @@ Collect from a domain joined host or the network sandbox, then run analyze in th
 
 ## Usage
 adalanche.exe collect activedirectory --domain <domain> ; adalanche.exe analyze
+
+## Sample Commands
+- `adalanche.exe analyze --datapath C:\Users\WDAGUtilityAccount\Desktop\readwrite\data`
+- `adalanche.exe collect activedirectory --domain example.com`

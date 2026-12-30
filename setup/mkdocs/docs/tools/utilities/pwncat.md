@@ -14,6 +14,8 @@
 
 **Tags:** exploitation, security-testing
 
+**Python:** 3.13
+
 Netcat on steroids with Firewall, IDS/IPS evasion, bind and reverse shell and port forwarding magic - and its fully scriptable with Python (PSE).
 
 ## Tips
@@ -21,3 +23,7 @@ Netcat replacement with port forwarding, bind and reverse shells and Python scri
 
 ## Usage
 pwncat.py -l 4444
+
+## Sample Commands
+- `pwncat.py -l 4444`
+- `pwncat.py 192.0.2.10 80`

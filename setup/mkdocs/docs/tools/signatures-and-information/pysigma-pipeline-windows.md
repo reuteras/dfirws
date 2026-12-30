@@ -16,6 +16,8 @@
 
 **Tags:** sigma, detection, windows, library
 
+**Python:** 3.11
+
 pySigma processing pipeline that maps generic Sigma rules to Windows event log channels and fields.
 
 ## Tips

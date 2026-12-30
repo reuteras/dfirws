@@ -16,6 +16,8 @@
 
 **Tags:** python, data-processing
 
+**Python:** 3.11
+
 JupyterLab computational environment
 
 ## Tips
@@ -23,3 +25,9 @@ Start from the desktop shortcut. Notebooks from jupyter-collection and the dfirw
 
 ## Usage
 jupyter lab --notebook-dir <folder>
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| JupyterLab (open notebook) | `.ipynb` |

@@ -14,6 +14,8 @@
 
 **Tags:** terminal, library
 
+**Python:** 3.11
+
 Python library for ANSI colour formatting of terminal output.
 
 ## Tips

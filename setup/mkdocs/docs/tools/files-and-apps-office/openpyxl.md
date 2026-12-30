@@ -16,6 +16,8 @@
 
 **Tags:** office, data-extraction, library
 
+**Python:** 3.11
+
 Python library for reading and writing Excel .xlsx and .xlsm files.
 
 ## Tips

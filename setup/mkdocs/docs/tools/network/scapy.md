@@ -16,6 +16,8 @@
 
 **Tags:** network-analysis, pcap, security-testing
 
+**Python:** 3.13
+
 Scapy is an interactive packet manipulation tool and library for reading, dissecting, crafting and writing network packets and pcap files.
 
 ## Tips
@@ -23,3 +25,6 @@ Craft, send and dissect packets in Python. rdpcap('file.pcap') loads a capture f
 
 ## Usage
 scapy
+
+## Sample Commands
+- `scapy`

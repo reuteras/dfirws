@@ -14,6 +14,8 @@
 
 **Tags:** windows, network-analysis, network
 
+**Needs:** online
+
 godap is a tool for analyzing Active Directory LDAP data.
 
 ## Tips
@@ -21,3 +23,6 @@ Interactive LDAP and Active Directory browser in the terminal with search, ACL a
 
 ## Usage
 godap <domain controller> -u <user> -p <password>
+
+## Sample Commands
+- `godap 192.0.2.10 -u user@example.com -p password`

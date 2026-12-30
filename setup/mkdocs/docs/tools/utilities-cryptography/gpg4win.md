@@ -12,9 +12,11 @@
 
 **Profiles:** Full, Basic
 
-**File Extensions:** `.gpg`, `.asc`, `.pgp`
+**File Extensions:** `.gpg`, `.asc`, `.pgp`, `.sig`
 
 **Tags:** encryption, cryptography
+
+**Install in the sandbox:** `dfirws-install.ps1 -Gpg4win`
 
 Gpg4win provides GnuPG and related tools for Windows.
 
@@ -27,5 +29,8 @@ Gpg4win includes GPG, Kleopatra, and other tools for encryption and signing.
 ## Sample Commands
 - `gpg --version`
 
-## Sample Files
-- N/A
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Kleopatra (decrypt/verify) (after `dfirws-install.ps1 -Gpg4win`) | `.gpg`, `.asc`, `.pgp`, `.sig` |

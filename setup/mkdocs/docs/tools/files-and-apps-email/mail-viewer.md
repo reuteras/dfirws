@@ -19,7 +19,7 @@
 Mail Viewer is a tool for viewing email files and mailboxes. Free for private, educational and non-commercial use.
 
 ## Tips
-Mail Viewer is installed in .\mount\Tools\MailView.
+Mail Viewer is installed in C:\Tools\MailView.
 
 ## Usage
 Use Mail Viewer to inspect emails and mail archives.
@@ -27,5 +27,8 @@ Use Mail Viewer to inspect emails and mail archives.
 ## Sample Commands
 - `MailView.exe`
 
-## Sample Files
-- N/A
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Mail Viewer | `.eml`, `.msg` |

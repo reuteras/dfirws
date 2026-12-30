@@ -10,11 +10,13 @@
 
 **Source:** Python
 
-**Profiles:** Full, Basic
+**Profiles:** Full (not included in Basic profile)
 
 **File Extensions:** `.json`
 
 **Tags:** python, data-processing, tui
+
+**Python:** 3.11
 
 Jupyter in the terminal.
 
@@ -23,3 +25,6 @@ Jupyter notebooks in the terminal. Open or create .ipynb files and run cells wit
 
 ## Usage
 jpterm
+
+## Sample Commands
+- `jpterm`

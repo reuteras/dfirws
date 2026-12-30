@@ -23,3 +23,7 @@ Scan files with YARA rules; -s prints matching strings and -m the metadata. Comp
 
 ## Usage
 yara -r rules.yar <file or dir>
+
+## Sample Commands
+- `yara.exe -s rules.yar sample.exe`
+- `yara.exe -r rules.yar C:\case`

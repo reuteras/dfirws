@@ -14,6 +14,8 @@
 
 **Tags:** file-analysis, ai
 
+**Python:** 3.11
+
 A tool to determine the content type of a file with deep learning.
 
 ## Tips
@@ -21,3 +23,14 @@ Deep learning file type identification that works on renamed or partial files. U
 
 ## Usage
 magika <file or dir>
+
+## Sample Commands
+- `magika sample.bin`
+- `magika -r folder`
+- `magika --json sample.bin`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Identify → Magika | all files |

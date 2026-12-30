@@ -23,3 +23,9 @@ Views Outlook MSG files including attachments and headers without Outlook. Use e
 
 ## Usage
 java -jar C:\Tools\lib\msgviewer.jar
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| msgviewer | `.msg` |

@@ -29,3 +29,9 @@ pqsee.exe analyze <capture.pcap or Zeek log folder> <output folder> --summary
 - `pqsee.exe analyze capture.pcap --live --tui --extended`
 - `pqsee.exe analyze <zeek-log-dir> adoption-report --summary`
 - `pqsee.exe capture capture.pcap --output zeek-logs`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| PQSee (post-quantum crypto, CSV to readwrite) | `.pcap`, `.pcapng` |

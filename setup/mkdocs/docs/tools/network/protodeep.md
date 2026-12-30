@@ -16,6 +16,8 @@
 
 **Tags:** parsing, reverse-engineering
 
+**Python:** 3.11
+
 A tool to help reversing protobuf.
 
 ## Tips

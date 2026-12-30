@@ -23,3 +23,14 @@ Sigma based EVTX hunting and timelining. Run update-rules from the network sandb
 
 ## Usage
 hayabusa.exe dfir-timeline -d <evtx dir> -o timeline.csv
+
+## Sample Commands
+- `hayabusa.exe dfir-timeline -d evtx -w -o timeline.csv`
+- `hayabusa.exe logon-summary -d evtx`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Event logs → Hayabusa (recursive EVTX timeline to CSV) | folders |
+| hayabusa dfir-timeline (to readwrite) | `.evtx` |

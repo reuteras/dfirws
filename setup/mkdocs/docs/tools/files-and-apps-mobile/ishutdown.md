@@ -21,3 +21,7 @@ Looks for Pegasus style anomalies in the iOS shutdown.log. Run iShutdown_parse.p
 
 ## Usage
 python C:\git\iShutdown\iShutdown_detect.py <sysdiagnose archive>
+
+## Sample Commands
+- `python C:\git\iShutdown\iShutdown_detect.py sysdiagnose.tar.gz`
+- `python C:\git\iShutdown\iShutdown_parse.py -e sysdiagnose.tar.gz -o output`

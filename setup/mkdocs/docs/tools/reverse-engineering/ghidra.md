@@ -14,6 +14,8 @@
 
 **Tags:** reverse-engineering, disassembler, decompiler, gui
 
+**Needs:** corretto25
+
 Ghidra is a software reverse engineering (SRE) framework developed by NSA's Research Directorate.
 
 ## Tips
@@ -24,6 +26,3 @@ Ghidra is used for analyzing compiled code on a variety of platforms including W
 
 ## Sample Commands
 - `ghidraRun.bat`
-
-## Sample Files
-- N/A

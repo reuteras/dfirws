@@ -14,6 +14,8 @@
 
 **Tags:** binary-analysis, data-processing, library
 
+**Python:** 3.11
+
 Python library for converting between Python values and C style bit field structures.
 
 ## Tips

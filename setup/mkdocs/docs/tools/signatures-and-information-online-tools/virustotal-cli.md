@@ -14,6 +14,8 @@
 
 **Tags:** malware-analysis, threat-intelligence, ioc-scanner
 
+**Needs:** online
+
 VirusTotal CLI is a command-line tool for interacting with VirusTotal, allowing you to analyze files and URLs for malware and other threats.
 
 ## Tips

@@ -375,17 +375,17 @@ Describe "Grouped Explorer actions" {
     It "merges groups across sources and on-demand installs without grouping short menus" {
         $root = Initialize-ToolFilesWorkDir
         $defs = @(@{ Name = 'first'; ContextMenu = @(
-            @{ Extension = '.exe'; Group = 'Managed code'; Name = 'A'; Command = 'a "%1"'; Icon = 'a.exe' }
-            @{ Extension = '.exe'; Group = 'Managed code'; Name = 'B'; Command = 'b "%1"' }
-            @{ Extension = '.exe'; Name = 'Direct'; Command = 'direct "%1"' }
-            @{ Extension = '.exe'; Group = 'Managed code'; Name = 'C'; Command = 'c "%1"'; RequiresInstall = 'Viewer' }
-            @{ Extension = '.exe'; Group = 'Hidden'; Name = 'D'; Command = 'd "%1"'; RequiresInstall = 'Viewer' }
+            @{ Extension = '.pcap'; Group = 'Managed code'; Name = 'A'; Command = 'a "%1"'; Icon = 'a.exe' }
+            @{ Extension = '.pcap'; Group = 'Managed code'; Name = 'B'; Command = 'b "%1"' }
+            @{ Extension = '.pcap'; Name = 'Direct'; Command = 'direct "%1"' }
+            @{ Extension = '.pcap'; Group = 'Managed code'; Name = 'C'; Command = 'c "%1"'; RequiresInstall = 'Viewer' }
+            @{ Extension = '.pcap'; Group = 'Hidden'; Name = 'D'; Command = 'd "%1"'; RequiresInstall = 'Viewer' }
         ) })
         $reg = Get-GeneratedContextMenuReg -Root $root -ToolDefinitions $defs
-        $key = 'HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.exe\shell\dfirws\shell'
+        $key = 'HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\.pcap\shell\dfirws\shell'
         $group = "$key\group-Managed_code"
         @($reg | Where-Object { $_ -eq "[$group]" }).Count | Should -Be 1
-        $reg | Should -Contain '"MUIVerb"="dfirws - PE (EXE)"'
+        $reg | Should -Contain '"MUIVerb"="dfirws - PCAP"'
         $reg | Should -Contain '"MUIVerb"="Managed code"'
         $reg | Should -Contain "[$group\shell\A\command]"
         $reg | Should -Contain '"Icon"="a.exe"'
@@ -397,12 +397,26 @@ Describe "Grouped Explorer actions" {
         $optional | Should -Contain "[$group\shell\C\command]"
         $optional | Should -Contain "[$key\group-Hidden\shell\D\command]"
         $other = @(@{ Name = 'second'; ContextMenu = @(
-            @{ Extension = '.exe'; Group = 'Managed code'; Name = 'E'; Command = 'e "%1"' }
+            @{ Extension = '.pcap'; Group = 'Managed code'; Name = 'E'; Command = 'e "%1"' }
         ) })
         $second = Get-GeneratedContextMenuReg -Root $root -ToolDefinitions $other -Source 'second'
         $second | Should -Contain "[$group\shell\E\command]"
         $json = Get-Content "$root/downloads/dfirws/tools_second.json" -Raw | ConvertFrom-Json
         $json.Tools[0].ContextMenu[0].Group | Should -Be 'Managed code'
+    }
+
+    It "gives each group of <Extension> its own top-level menu" -ForEach @(@{ Extension = '.exe' }, @{ Extension = '.dll' }) {
+        $root = Initialize-ToolFilesWorkDir
+        $defs = @(@{ Name = 'first'; ContextMenu = @(
+            @{ Extension = $Extension; Group = 'Open in'; Name = 'A'; Command = 'a "%1"' }
+            @{ Extension = $Extension; Name = 'Direct'; Command = 'direct "%1"' }
+        ) })
+        $reg = Get-GeneratedContextMenuReg -Root $root -ToolDefinitions $defs
+        $key = "HKEY_LOCAL_MACHINE\Software\Classes\SystemFileAssociations\$Extension\shell\dfirws"
+        $reg | Should -Contain "[${key}_Open_in\shell\A\command]"
+        $reg | Should -Contain "[$key\shell\Direct\command]"
+        $reg | Should -Contain "`"MUIVerb`"=`"dfirws - PE ($($Extension.Substring(1).ToUpper())): Open in`""
+        ($reg -join ' ') | Should -Not -Match 'group-'
     }
 
     It "omits invalid registry paths and groups belonging to excluded tools" {

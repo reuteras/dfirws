@@ -14,6 +14,8 @@
 
 **Tags:** terminal, shell
 
+**Install in the sandbox:** `dfirws-install.ps1 -OhMyPosh`
+
 Oh My Posh is a customizable prompt for PowerShell and other shells. It allows you to create beautiful and functional command-line prompts with themes and customizations.
 
 ## Tips

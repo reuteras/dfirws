@@ -14,6 +14,8 @@
 
 **Tags:** visualization, graph, library
 
+**Python:** 3.11
+
 Python library for creating, analysing and manipulating graphs and networks.
 
 ## Tips

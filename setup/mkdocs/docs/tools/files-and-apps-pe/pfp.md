@@ -16,6 +16,8 @@
 
 **Tags:** binary-analysis, file-analysis, library
 
+**Python:** 3.11
+
 pfp is a Python interpreter for 010 Editor binary templates, so templates can be used to parse files from Python.
 
 ## Tips

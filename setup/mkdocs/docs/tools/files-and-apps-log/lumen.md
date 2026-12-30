@@ -10,11 +10,13 @@
 
 **Source:** npm
 
-**Profiles:** Full, Basic
+**Profiles:** Full (not included in Basic profile)
 
 **File Extensions:** `.evtx`
 
 **Tags:** log-analysis, event-log, forensics, visualization
+
+**Needs:** nodejs
 
 Your Browser-based EVTX Companion.
 
@@ -23,3 +25,6 @@ Browser based EVTX viewer for quick visual review and filtering of a few logs. U
 
 ## Usage
 Start from the desktop shortcut (lumen.ps1) and open EVTX files in the browser.
+
+## Sample Commands
+- `lumen.ps1`

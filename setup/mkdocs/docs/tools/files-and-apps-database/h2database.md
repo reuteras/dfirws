@@ -22,4 +22,8 @@ H2 Database is an open source Java SQL database.
 Opens H2 database files found in Java applications. Start the console and connect with jdbc:h2:<path without .mv.db>; use DBeaver for a full GUI.
 
 ## Usage
-java -jar C:\Tools\h2\bin\h2*.jar
+java -cp C:\Tools\h2database\* org.h2.tools.Console
+
+## Sample Commands
+- `java -cp C:\Tools\h2database\* org.h2.tools.Console`
+- `java -cp C:\Tools\h2database\* org.h2.tools.Shell -url jdbc:h2:C:/case/database -user sa -sql "SHOW TABLES"`

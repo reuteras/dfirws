@@ -14,6 +14,8 @@
 
 **Tags:** network, dns, library
 
+**Python:** 3.11
+
 Asynchronous DNS resolver for Python asyncio, used as a library by other tools.
 
 ## Tips

@@ -16,6 +16,8 @@
 
 **Tags:** reverse-engineering, disassembler, decompiler
 
+**Needs:** Ghidra
+
 Binary Type Inference Ghidra Plugin
 
 ## Tips

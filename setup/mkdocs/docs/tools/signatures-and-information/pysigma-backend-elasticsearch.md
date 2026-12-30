@@ -16,6 +16,8 @@
 
 **Tags:** sigma, detection, log-analysis, search, library
 
+**Python:** 3.11
+
 pySigma backend that converts Sigma rules to Elasticsearch Lucene, ES|QL and EQL queries.
 
 ## Tips

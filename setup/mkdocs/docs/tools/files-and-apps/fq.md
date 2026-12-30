@@ -12,7 +12,7 @@
 
 **Profiles:** Full, Basic
 
-**File Extensions:** `.pcap`, `.pcapng`, `.mp4`, `.mp3`, `.flac`, `.zip`, `.tar`, `.gif`, `.png`
+**File Extensions:** `.pcap`, `.pcapng`, `.mp4`, `.mp3`, `.flac`, `.zip`, `.tar`, `.gif`, `.png`, `.m4a`, `.m4v`, `.webm`, `.3gp`, `.aac`, `.opus`
 
 **Tags:** data-processing, binary-analysis, file-analysis
 
@@ -23,3 +23,13 @@ jq for binary formats: decodes PE, ELF, PCAP, ZIP, PNG, MP4 and many more into a
 
 ## Usage
 fq d file.bin
+
+## Sample Commands
+- `fq d file.mp4`
+- `fq -d pcap . capture.pcap`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| fq (decode binary structure) | `.pcap`, `.pcapng`, `.mp4`, `.mp3`, `.flac`, `.zip`, `.tar`, `.gif`, `.png`, `.m4a`, `.m4v`, `.webm`, `.3gp`, `.aac`, `.opus` |

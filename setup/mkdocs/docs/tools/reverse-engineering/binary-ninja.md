@@ -16,6 +16,8 @@
 
 **Tags:** reverse-engineering, disassembler, decompiler
 
+**Install in the sandbox:** `dfirws-install.ps1 -BinaryNinja`
+
 Binary Ninja is a reverse engineering platform. The free edition is licensed for non-commercial purposes only.
 
 ## Tips
@@ -26,6 +28,3 @@ Use Binary Ninja to analyze binaries.
 
 ## Sample Commands
 - `binaryninja.exe`
-
-## Sample Files
-- N/A

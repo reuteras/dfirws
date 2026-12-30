@@ -14,6 +14,8 @@
 
 **Tags:** java, parsing, library
 
+**Python:** 3.11
+
 Python library for reading and writing serialized Java objects, useful when analysing Java deserialization payloads.
 
 ## Tips

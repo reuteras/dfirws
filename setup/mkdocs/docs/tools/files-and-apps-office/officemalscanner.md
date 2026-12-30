@@ -24,5 +24,12 @@ Use 'info' to dump VBA macros from legacy .doc and .xls files and 'scan brute de
 ## Usage
 OfficeMalScanner.exe <file> scan brute
 
-## Sample Files
-- N/A
+## Sample Commands
+- `C:\Tools\OfficeMalScanner\OfficeMalScanner.exe sample.doc scan brute`
+- `C:\Tools\OfficeMalScanner\OfficeMalScanner.exe sample.doc info`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| OfficeMalScanner (shellcode and embedded files) | `.doc`, `.ppt`, `.xls` |

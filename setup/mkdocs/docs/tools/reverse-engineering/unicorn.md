@@ -14,6 +14,8 @@
 
 **Tags:** reverse-engineering, emulation, library
 
+**Python:** 3.11
+
 Python bindings for the Unicorn CPU emulator, used to emulate shellcode and code snippets for many architectures.
 
 ## Tips

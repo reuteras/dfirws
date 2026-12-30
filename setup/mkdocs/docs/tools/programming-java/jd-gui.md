@@ -23,3 +23,9 @@ Quick Java decompiler. For obfuscated or newer bytecode try Recaf or bytecode-vi
 
 ## Usage
 GUI: start from the desktop shortcut and open a JAR or class file.
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| jd-gui | `.jar`, `.class` |

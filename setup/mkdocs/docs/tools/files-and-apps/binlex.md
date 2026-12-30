@@ -23,3 +23,12 @@ Extracts genetic traits (byte and instruction patterns) from PE and ELF code for
 
 ## Usage
 binlex -i <file> -o traits.json
+
+## Sample Commands
+- `binlex.exe -i sample.exe -o traits.json`
+
+## Right-click Actions
+
+| Action | File types |
+| --- | --- |
+| Details → binlex (code traits to readwrite) | `.exe`, `.dll`, `.elf` |

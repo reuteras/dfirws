@@ -24,6 +24,14 @@ This changelog is for changes affecting the usage of the **dfirws** sandbox. Mos
 - `protodump` and `nvim` are found in PATH again, and the shortcuts for `email-analyzer.py` and `dotnetfile_dump.py` work.
 - Removed shortcuts to programs that are not installed: LogParser, es4forensics and pydisasm.
 - The environment report (`$WSDFIR_REPORT`) shows tips, all example commands, file types and right-click actions for each tool, and searches in them. It also shows whether a tool that is installed on demand is installed, lists the ones you can install, and leaves out tools that are not in your profile.
+- The right-click menus for `.exe` and `.dll` are split into **Details**, **Code and behavior**, **Extract** and **Open in**. Explorer shows at most 16 entries in one menu.
+- Right-click actions for more tools:
+  - Programs: binlex, CobaltStrikeScan, dumpbin, go-size-analyzer, GoReSym, hacksguard, Iaito, Malcat, pestudio, radare2, redress, speakeasy, unpy2exe, autoit-ripper and upx.
+  - Other files: CaRT (`.cart`), HiddenWave (`.wav`), JupyterLab (`.ipynb`), Mail Viewer (`.eml` and `.msg`), Marp (`.md`), OfficeMalScanner (`.doc`, `.ppt` and `.xls`) and White-Phoenix (`.encrypted`, `.locked` and `.enc`).
+- Every command line tool has example commands in **findtool** and the environment report, and wrong instructions for several tools are corrected, such as mkyara, MetadataPlus and CaRT.
+- `recbin` starts again. It lacked a library.
+- `bazaar`, `yaraify` and `shodan` lacked Python packages and did not start. They are now installed with them.
+- The [tool pages](https://reuteras.github.io/dfirws/tools/) are updated and show the right-click actions, the install command and what each tool needs.
 
 ## 2026-12-29
 

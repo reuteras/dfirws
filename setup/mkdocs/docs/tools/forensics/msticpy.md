@@ -16,6 +16,8 @@
 
 **Tags:** threat-intelligence, incident-response, python, library
 
+**Python:** 3.11
+
 MSTICPy is Microsoft's Python toolkit for security investigations and threat hunting in notebooks, with data queries, enrichment and visualisation.
 
 ## Tips

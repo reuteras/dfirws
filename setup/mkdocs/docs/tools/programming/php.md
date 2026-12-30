@@ -19,13 +19,10 @@
 PHP is a scripting language widely used for web development.
 
 ## Tips
-PHP is installed in .\mount\Tools\php.
+PHP is installed in C:\Tools\php.
 
 ## Usage
 Use PHP to run scripts and utilities.
 
 ## Sample Commands
 - `php -v`
-
-## Sample Files
-- N/A

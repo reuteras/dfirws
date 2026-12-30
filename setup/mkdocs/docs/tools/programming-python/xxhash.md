@@ -14,6 +14,8 @@
 
 **Tags:** hashing, library
 
+**Python:** 3.11
+
 Python bindings for the fast xxHash non-cryptographic hash algorithm.
 
 ## Tips

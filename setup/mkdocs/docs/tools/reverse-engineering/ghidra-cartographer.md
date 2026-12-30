@@ -16,6 +16,8 @@
 
 **Tags:** reverse-engineering, disassembler, visualization
 
+**Needs:** Ghidra
+
 Code Coverage Exploration Plugin for Ghidra.
 
 ## Tips

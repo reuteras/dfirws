@@ -16,6 +16,8 @@
 
 **Tags:** office, viewer
 
+**Install in the sandbox:** `dfirws-install.ps1 -LibreOffice`
+
 LibreOffice is a free and open-source office suite.
 
 ## Tips
@@ -26,6 +28,3 @@ LibreOffice provides Writer, Calc, Impress, and other office tools.
 
 ## Sample Commands
 - `soffice.exe`
-
-## Sample Files
-- N/A
