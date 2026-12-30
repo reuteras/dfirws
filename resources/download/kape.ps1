@@ -33,6 +33,13 @@ $TOOL_DEFINITIONS += @{
             Icon     = ""
             WorkDir  = "`${HOME}\Desktop"
         }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\IR\Kape (runs dfirws-install -Kape).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command dfirws-install.ps1 -Kape"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
     )
     InstallVerifyCommand = "dfirws-install.ps1 -Kape"
     Verify = @(

@@ -132,4 +132,43 @@ $TOOL_DEFINITIONS += @{
     PythonVersion = ""
 }
 
+$TOOL_DEFINITIONS += @{
+    Name = "OpenSSL"
+    Category = "Utilities\Cryptography"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Utilities\Cryptography\openssl.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command openssl help"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "openssl"
+            Expect = "PE32"
+        }
+    )
+    FileExtensions = @(".pem", ".crt", ".cer", ".der", ".p7b", ".pfx", ".p12")
+    ContextMenuSkipReason = "The command depends on the format and whether the file has a password."
+    Tags = @("cryptography", "encryption", "decryption", "cli")
+    Notes = "OpenSSL shows and converts certificates and keys, and calculates hashes and encrypts or decrypts files."
+    Tips = "Part of MSYS2. Add -inform DER for binary certificates. Show the signers of a PKCS#7 file with openssl pkcs7 -print_certs."
+    Usage = "openssl x509 -in <certificate> -noout -text"
+    SampleCommands = @(
+        "openssl x509 -in cert.pem -noout -text",
+        "openssl pkcs12 -info -in cert.pfx -nodes"
+    )
+    SampleFiles = @()
+    Dependencies = @("msys2")
+    PythonVersion = ""
+    Homepage = "https://openssl-library.org"
+    Vendor = "OpenSSL Project"
+    License = "Apache-2.0"
+    LicenseUrl = "https://github.com/openssl/openssl/blob/master/LICENSE.txt"
+}
+
 New-CreateToolFiles -ToolDefinitions $TOOL_DEFINITIONS -Source "msys2"

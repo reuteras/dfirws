@@ -899,7 +899,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Utilities\Cryptography\ares.lnk"
             Target   = "`${CLI_TOOL}"
-            Args     = ""
+            Args     = "`${CLI_TOOL_ARGS} -command ares --help"
             Icon     = ""
             WorkDir  = "`${HOME}\Desktop"
         }
@@ -1202,6 +1202,13 @@ $TOOL_DEFINITIONS += @{
             Icon     = ""
             WorkDir  = "`${HOME}\Desktop"
         }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Signatures and information\blyara.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command blyara -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
     )
     InstallVerifyCommand = ""
     Verify = @(
@@ -1234,7 +1241,15 @@ if (Test-ToolIncluded -ToolName "cmder") {
 $TOOL_DEFINITIONS += @{
     Name = "cmder"
     Category = "Utilities"
-    Shortcuts = @()
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Utilities\cmder (runs dfirws-install -Cmder).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command dfirws-install.ps1 -Cmder"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
     InstallVerifyCommand = "dfirws-install.ps1 -CMDer"
     Verify = @(
         @{
@@ -1676,7 +1691,7 @@ $TOOL_DEFINITIONS += @{
     Shortcuts = @(
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Utilities\Cryptography\CyberChef.lnk"
-            Target   = "`${CLI_TOOL}"
+            Target   = "`${TOOLS}\CyberChef\CyberChef.html"
             Args     = ""
             Icon     = ""
             WorkDir  = "`${HOME}\Desktop"
@@ -1799,9 +1814,9 @@ $TOOL_DEFINITIONS += @{
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Database\h2 database.lnk"
             Target   = "`${CLI_TOOL}"
-            Args     = ""
+            Args     = "`${CLI_TOOL_ARGS} -command java -cp `${TOOLS}\h2database\* org.h2.tools.Console"
             Icon     = ""
-            WorkDir  = "`${TOOLS}\h2database"
+            WorkDir  = "`${HOME}\Desktop"
         }
     )
     InstallVerifyCommand = ""
@@ -1810,7 +1825,7 @@ $TOOL_DEFINITIONS += @{
     Tags = @("database", "java")
     Notes = "H2 Database is an open source Java SQL database."
     Tips = "Opens H2 database files found in Java applications. Start the console and connect with jdbc:h2:<path without .mv.db>; use DBeaver for a full GUI."
-    Usage = "java -jar C:\Tools\h2\bin\h2*.jar"
+    Usage = "java -cp C:\Tools\h2database\* org.h2.tools.Console"
     SampleCommands = @()
     SampleFiles = @()
     Dependencies = @()
@@ -1880,7 +1895,15 @@ if ($status) {
 $TOOL_DEFINITIONS += @{
     Name = "dll_to_exe"
     Category = "Files and apps\PE"
-    Shortcuts = @()
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\PE\dll_to_exe.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command dll_to_exe.exe"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
     InstallVerifyCommand = ""
     Verify = @(
         @{
@@ -3190,7 +3213,22 @@ if ($status) {
 $TOOL_DEFINITIONS += @{
     Name = "readpe"
     Category = "Files and apps\PE"
-    Shortcuts = @()
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\PE\readpe - PE Utils.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command readpe.exe --help"
+            Icon     = ""
+            WorkDir  = "`${TOOLS}\pev"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\PE\pescan.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command pescan.exe --help"
+            Icon     = ""
+            WorkDir  = "`${TOOLS}\pev"
+        }
+    )
     InstallVerifyCommand = ""
     Verify = @(
         @{
@@ -3326,7 +3364,15 @@ if ($status) {
 $TOOL_DEFINITIONS += @{
     Name = "jwt-cli"
     Category = "Programming\Java"
-    Shortcuts = @()
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Programming\Java\jwt (JWT tool).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command jwt -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
     InstallVerifyCommand = ""
     Verify = @(
         @{
@@ -4127,6 +4173,13 @@ $TOOL_DEFINITIONS += @{
             Icon     = ""
             WorkDir  = ""
         }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Reverse Engineering\rizin.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command rizin -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
     )
     InstallVerifyCommand = ""
     Verify = @(
@@ -4207,7 +4260,15 @@ if (Test-ToolIncluded -ToolName "Strawberry Perl") {
 $TOOL_DEFINITIONS += @{
     Name = "Strawberry Perl"
     Category = "Programming"
-    Shortcuts = @()
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Programming\perl.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command perl -v"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
     InstallVerifyCommand = ""
     Verify = @(
         @{
@@ -4343,9 +4404,184 @@ $TOOL_DEFINITIONS += @{
     Category = "Files and apps\Disk"
     Shortcuts = @(
         @{
-            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\blkcalc (Calculates where data in the unallocated space image).lnk"
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\blkcalc (Calculates where data in the unallocated space image (from blkls) exists in the original image - sleuthkit).lnk"
             Target   = "`${CLI_TOOL}"
-            Args     = ""
+            Args     = "`${CLI_TOOL_ARGS} -command blkcalc.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\blkcat (Extracts the contents of a given data unit - sleuthkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command blkcat.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\blkls (Lists the details about data units and can extract the unallocated space of the file system - sleuthkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command blkls.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\blkstat (Displays the statistics about a given data unit in an easy to read format - sleuthkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command blkstat.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\fcat - sleuthkit.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command fcat.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\ffind (Finds allocated and unallocated file names that point to a given meta data structure - sleuthkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command ffind.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\fls (Lists allocated and deleted file names in a directory - sleuthkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command fls.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\fsstat (Shows file system details and statistics including layout, sizes, and labels - sleuthkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command fsstat.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\hfind (Uses a binary sort algorithm to lookup hashes in the NIST NSRL, Hashkeeper, and custom hash databases created by md5sum - sleuthkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command hfind.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\icat (Extracts the data units of a file, which is specified by its meta data address (instead of the file name) - sleuthkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command icat.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\ifind (Finds the meta data structure that has a given file name pointing to it or the meta data structure that points to a given data unit - sleuthkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command ifind.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\ils (Lists the meta data structures and their contents in a pipe delimited format - sleuthkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command ils.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\img_cat (This tool will show the raw contents of an image file - sleuthkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command img_cat.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\img_stat (tool will show the details of the image format - sleuthkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command img_stat.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\istat (Displays the statistics and details about a given meta data structure in an easy to read format - sleuthkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command istat.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\jcat (Display the contents of a specific journal block - sleuthkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command jcat.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\jls (List the entries in the file system journal - sleuthkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command jls.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\mmcat (Extracts the contents of a specific volume to STDOUT - sleuthkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command mmcat.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\mmls (Displays the layout of a disk, including the unallocated space - sleuthkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command mmls.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\mmstat (Display details about a volume system (typically only the type) - sleuthkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command mmstat.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\pstat - sleuthkit.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command pstat.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\tsk_comparedir (Compares a local directory hierarchy with the contents of raw device (or disk image) - sleuthkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command tsk_comparedir.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\tsk_gettimes (Extracts all of the temporal data from the image to make a timeline - sleuthkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command tsk_gettimes.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\tsk_imageinfo - sleuthkit.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command tsk_imageinfo.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\tsk_loaddb (Loads the metadata from an image into a SQLite database - sleuthkit).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command tsk_loaddb.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Disk\tsk_recover (Extracts the unallocated (or allocated) files from a disk image to a local directory) - sleuthkit.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command tsk_recover.exe -h"
             Icon     = ""
             WorkDir  = "`${HOME}\Desktop"
         }
@@ -4707,7 +4943,15 @@ if ($status) {
 $TOOL_DEFINITIONS += @{
     Name = "Witr"
     Category = "IR"
-    Shortcuts = @()
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\IR\witr (Why is this running).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command witr.exe --help"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
     InstallVerifyCommand = ""
     Verify = @(
         @{
@@ -4837,6 +5081,13 @@ $TOOL_DEFINITIONS += @{
             Args     = ""
             Icon     = ""
             WorkDir  = ""
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Reverse Engineering\ImHex.lnk"
+            Target   = "`${TOOLS}\imhex\imhex-gui.exe"
+            Args     = ""
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
         }
     )
     InstallVerifyCommand = ""

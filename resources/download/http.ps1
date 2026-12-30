@@ -2724,7 +2724,15 @@ $TOOL_DEFINITIONS += @{
     Vendor = "SQLite"
     License = "Public Domain"
     Category = "Files and apps\Database"
-    Shortcuts = @()
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Database\sqlite3_analyzer (Analyze the SQLite3 database file and report detailing size and storage efficiency).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command sqlite3_analyzer"
+            Icon     = "`${TOOLS}\sqlite\sqlite3.exe"
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
     InstallVerifyCommand = ""
     Verify = @(
         @{
@@ -3285,7 +3293,15 @@ $TOOL_DEFINITIONS += @{
     Vendor = "Rohitab"
     License = "Proprietary"
     Category = "OS\Windows"
-    Shortcuts = @()
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\OS\Windows\API Monitor (runs dfirws-install -ApiMonitor).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command dfirws-install.ps1 -ApiMonitor"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
     InstallVerifyCommand = "dfirws-install.ps1 -ApiMonitor"
     Verify = @(
         @{

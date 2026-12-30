@@ -100,6 +100,22 @@ function Test-GeneratedFiles {
             }
         } catch { New-VerificationResult -Check "Generated $source" -Status Failed -Detail "$_" }
     }
+    $archive = "$Directory/shortcuts.zip"
+    if (!(Test-Path -LiteralPath $archive)) {
+        New-VerificationResult -Check 'Desktop shortcuts' -Status Warning -Detail 'No shortcuts.zip, so the sandbox creates the shortcuts at startup'
+    } else {
+        try {
+            $expectedPaths = @(foreach ($source in $sources) {
+                $doc = Get-Content -Raw -LiteralPath "$Directory/tools_$source.json" | ConvertFrom-Json
+                (Get-ShortcutEntry -ToolDefinitions @($doc.Tools | Where-Object { $_.Name -notin $ExcludedTools }) -Terminal 'wt.exe').Path
+            }) | Sort-Object -Unique
+            Add-Type -AssemblyName System.IO.Compression.FileSystem
+            $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $archive).Path)
+            try { $paths = @($zip.Entries.FullName | Where-Object { $_ -like '*.lnk' } | ForEach-Object { $_.Replace('/', '\') }) } finally { $zip.Dispose() }
+            if (Compare-Object @($expectedPaths) $paths) { throw 'shortcuts.zip does not match the included tools' }
+            New-VerificationResult -Check 'Desktop shortcuts' -Status Passed -Detail "$($paths.Count) shortcuts"
+        } catch { New-VerificationResult -Check 'Desktop shortcuts' -Status Failed -Detail "$_" }
+    }
     foreach ($name in $remainingMenus.Keys) {
         New-VerificationResult -Check 'Generated menus' -Status Failed -Detail "Unexpected $name"
     }

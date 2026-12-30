@@ -266,8 +266,8 @@ if (Test-Path "C:\git\bmc-tools\bmc-tools.py") {
     Copy-Item "C:\git\bmc-tools\bmc-tools.py" "C:\Tools\bin\bmc-tools.py"
 }
 
-if (Test-Path "C:\git\dotnetfile\examples\dotnetfile_dump.py") {
-    Copy-Item "C:\git\dotnetfile\examples\dotnetfile_dump.py" "C:\Tools\bin\dotnetfile_dump.py"
+if (Test-Path "C:\git\dotnetfile\tools\dotnetfile_dump.py") {
+    Copy-Item "C:\git\dotnetfile\tools\dotnetfile_dump.py" "C:\Tools\bin\dotnetfile_dump.py"
 }
 
 foreach ($iShutdown in @("iShutdown_detect.py", "iShutdown_parse.py", "iShutdown_stats.py")) {
@@ -1146,7 +1146,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Utilities\Cryptography\chepy.lnk"
             Target   = "`${CLI_TOOL}"
-            Args     = ""
+            Args     = "`${CLI_TOOL_ARGS} -command chepy -h"
             Icon     = ""
             WorkDir  = "`${HOME}\Desktop"
         }
@@ -1632,7 +1632,15 @@ $TOOL_DEFINITIONS += @{
 $TOOL_DEFINITIONS += @{
     Name = "jupyterlab"
     Category = "Utilities"
-    Shortcuts = @()
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Utilities\jupyter notebook.lnk"
+            Target   = "`${HOME}\Documents\tools\utils\jupyter.bat"
+            Args     = ""
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
     InstallVerifyCommand = ""
     Verify = @(
         @{
@@ -2065,7 +2073,7 @@ $TOOL_DEFINITIONS += @{
         @{
             Lnk      = "`${HOME}\Desktop\dfirws\Utilities\Cryptography\name-that-hash (also available as nth).lnk"
             Target   = "`${CLI_TOOL}"
-            Args     = ""
+            Args     = "`${CLI_TOOL_ARGS} -command name-that-hash --help"
             Icon     = ""
             WorkDir  = "`${HOME}\Desktop"
         }
@@ -2180,6 +2188,13 @@ $TOOL_DEFINITIONS += @{
             Icon     = ""
             WorkDir  = "`${HOME}\Desktop"
         }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Office\rtfobj.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command rtfobj -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
     )
     InstallVerifyCommand = ""
     Verify = @(
@@ -2291,7 +2306,15 @@ $TOOL_DEFINITIONS += @{
 $TOOL_DEFINITIONS += @{
     Name = "pdfalyzer"
     Category = "Files and apps\PDF"
-    Shortcuts = @()
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\PDF\pdfalyze.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command pdfalyze -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".pdf")
@@ -2644,7 +2667,15 @@ $TOOL_DEFINITIONS += @{
 $TOOL_DEFINITIONS += @{
     Name = "stego-lsb"
     Category = "Utilities\CTF"
-    Shortcuts = @()
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Utilities\CTF\stegolsb.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command stegolsb --help"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".png", ".bmp", ".wav")
@@ -3026,7 +3057,15 @@ $TOOL_DEFINITIONS += @{
 $TOOL_DEFINITIONS += @{
     Name = "Aspose.Email-for-Python-via-Net"
     Category = "Files and apps\Email"
-    Shortcuts = @()
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\Email\pst-extract.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command pst-extract.py -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
     InstallVerifyCommand = ""
     Verify = @()
     FileExtensions = @(".msg", ".eml", ".pst", ".ost", ".mbox")
@@ -3124,6 +3163,132 @@ $TOOL_DEFINITIONS += @{
             Lnk      = "`${HOME}\Desktop\dfirws\Forensics\rdump.exe (dissect).lnk"
             Target   = "`${CLI_TOOL}"
             Args     = "`${CLI_TOOL_ARGS} -command rdump.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\asdf-dd.exe (dissect).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command asdf-dd.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\asdf-meta.exe (dissect).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command asdf-meta.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\asdf-repair.exe (dissect).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command asdf-repair.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\asdf-verify.exe (dissect).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command asdf-verify.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\dump-nskeyedarchiver.exe (dissect).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command dump-nskeyedarchiver.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\envelope-decrypt.exe (dissect).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command envelope-decrypt.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\parse-lnk.exe (dissect).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command parse-lnk.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\target-build-pluginlist.exe (dissect).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command target-build-pluginlist.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\target-dd.exe (dissect).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command target-dd.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\target-dump.exe (dissect).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command target-dump.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\target-fs.exe (dissect).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command target-fs.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\target-info.exe (dissect).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command target-info.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\target-mount.exe (dissect).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command target-mount.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\target-reg.exe (dissect).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command target-reg.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\thumbcache-extract-indexed.exe (dissect).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command thumbcache-extract-indexed.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\thumbcache-extract.exe (dissect).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command thumbcache-extract.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\vma-extract.exe (dissect).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command vma-extract.exe -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Forensics\rgeoip.exe (use rgeoip.ps1 if you have maxmind in enrichment- dissect).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command rgeoip.exe -h"
             Icon     = ""
             WorkDir  = "`${HOME}\Desktop"
         }
@@ -3306,7 +3471,7 @@ $TOOL_DEFINITIONS += @{
     ContextMenuSkipReason = "Library used from Python or by other tools."
     Tags = @("pe-analysis", "dotnet", "library")
     Notes = "dotnetfile from Palo Alto Networks Unit 42 parses the CLR header and metadata of .NET assemblies."
-    Tips = "Library for CLR header parsing of .NET assemblies. The git checkout under C:\git\dotnetfile has dotnetfile_dump.py for command line use."
+    Tips = "Library for CLR header parsing of .NET assemblies. The git checkout has C:\git\dotnetfile\tools\dotnetfile_dump.py for command line use."
     Usage = "import dotnetfile"
     SampleCommands = @()
     SampleFiles = @()
@@ -4874,6 +5039,120 @@ $TOOL_DEFINITIONS += @{
     Vendor = "WithSecureLabs"
     License = "GPL-3.0"
     LicenseUrl = "https://github.com/WithSecureLabs/Kanvas/blob/main/LICENSE"
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "evt2sigma"
+    Category = "Signatures and information"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Signatures and information\evt2sigma.ps1 (python package).lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command evt2sigma.ps1 -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\venv\evt2sigma\Scripts\evt2sigma.py"
+            Expect = "Python"
+        }
+    )
+    FileExtensions = @()
+    Tags = @("sigma", "detection-rules", "event-log", "cli")
+    Notes = "evt2sigma makes a first draft of a Sigma rule from a log entry."
+    Tips = "Save one log entry as text or XML and choose the service that matches the log, such as security or sysmon. The rule is a starting point: remove fields that only match your case, and test it with sigma check. Not included in the Basic profile."
+    Usage = "evt2sigma.ps1 -f <log entry> -p windows -s <service> -o rule.yml"
+    SampleCommands = @(
+        "evt2sigma.ps1 -f event.xml -p windows -s sysmon -o rule.yml"
+    )
+    SampleFiles = @()
+    Dependencies = @()
+    PythonVersion = $PYTHON_UPGRADED
+    Homepage = "https://github.com/Neo23x0/evt2sigma"
+    Vendor = "Florian Roth"
+    License = "LGPL-3.0"
+    LicenseUrl = "https://github.com/Neo23x0/evt2sigma/blob/master/LICENSE"
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "pe2pic"
+    Category = "Files and apps\PE"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Files and apps\PE\pe2pic.ps1.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command pe2pic.ps1 -h"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\venv\pe2pic\Scripts\pe2pic.py"
+            Expect = "Python"
+        }
+    )
+    FileExtensions = @(".exe", ".dll")
+    ContextMenuSkipReason = "Opens the picture and waits until the viewer is closed."
+    Tags = @("pe-analysis", "visualization", "static-analysis", "cli")
+    Notes = "pe2pic draws a PE file as a picture, where the colors show the sections and the bytes."
+    Tips = "Large areas of noise are often packed or encrypted data. --double shows the sections next to the bytes. The picture is also opened, and saved when the viewer is closed. The file is not run."
+    Usage = "pe2pic.ps1 --infile <file> --outfile <picture.png>"
+    SampleCommands = @(
+        "pe2pic.ps1 --double --infile sample.exe --outfile sample.png"
+    )
+    SampleFiles = @()
+    Dependencies = @()
+    PythonVersion = $PYTHON_DEFAULT
+    Homepage = "https://github.com/hasherezade/pe2pic"
+    Vendor = "hasherezade"
+    License = "No license stated"
+    LicenseUrl = "https://github.com/hasherezade/pe2pic"
+}
+
+$TOOL_DEFINITIONS += @{
+    Name = "Pygments"
+    Category = "Programming\Python"
+    Shortcuts = @(
+        @{
+            Lnk      = "`${HOME}\Desktop\dfirws\Programming\Python\pygmentize.lnk"
+            Target   = "`${CLI_TOOL}"
+            Args     = "`${CLI_TOOL_ARGS} -command pygmentize --help"
+            Icon     = ""
+            WorkDir  = "`${HOME}\Desktop"
+        }
+    )
+    InstallVerifyCommand = ""
+    Verify = @(
+        @{
+            Type = "command"
+            Name = "C:\venv\default\Scripts\pygmentize.exe"
+            Expect = "PE32"
+        }
+    )
+    FileExtensions = @()
+    Tags = @("code-editor", "python", "cli")
+    Notes = "Pygments colors source code. The command pygmentize shows a file with colors in the terminal or saves it as HTML."
+    Tips = "Use -g to guess the language when the extension is wrong or missing, and -f html -O full to make a page for a report."
+    Usage = "pygmentize <file>"
+    SampleCommands = @(
+        "pygmentize script.ps1",
+        "pygmentize -g sample.txt",
+        "pygmentize -f html -O full -o script.html script.ps1"
+    )
+    SampleFiles = @()
+    Dependencies = @()
+    PythonVersion = $PYTHON_DEFAULT
+    Homepage = "https://pygments.org"
+    Vendor = "Georg Brandl and contributors"
+    License = "BSD-2-Clause"
+    LicenseUrl = "https://github.com/pygments/pygments/blob/master/LICENSE"
 }
 
 New-CreateToolFiles -ToolDefinitions $TOOL_DEFINITIONS -Source "python"

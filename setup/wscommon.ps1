@@ -162,7 +162,7 @@ function Add-MultipleToUserPath {
 
     $path = [Environment]::GetEnvironmentVariable("PATH", [System.EnvironmentVariableTarget]::User)
     try {
-        [Environment]::SetEnvironmentVariable("PATH", "${path}" + "${dirs}", [EnvironmentVariableTarget]::User)
+        [Environment]::SetEnvironmentVariable("PATH", "${path}".TrimEnd(";") + ";${dirs}", [EnvironmentVariableTarget]::User)
         Write-Output "Added ${dirs} to PATH"
     }
     catch {
@@ -783,6 +783,7 @@ function Install-Apimonitor {
         Add-ToUserPath "${env:ProgramFiles(x86)}\rohitab.com\API Monitor"
         Add-shortcut -SourceLnk "${HOME}\Desktop\dfirws\OS\Windows\apimonitor-x86.lnk" -DestinationPath "${env:ProgramFiles(x86)}\rohitab.com\API Monitor\apimonitor-x86.exe"
         Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\OS\Windows\apimonitor-x64.lnk" -DestinationPath "${env:ProgramFiles(x86)}\rohitab.com\API Monitor\apimonitor-x64.exe"
+        Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\OS\Windows\API Monitor (runs dfirws-install -ApiMonitor).lnk"
         New-Item -ItemType File -Path "${env:ProgramFiles}\dfirws" -Name "installed-apimonitor.txt" | Out-Null
     } else {
         Write-Output "API Monitor is already installed"
@@ -1140,8 +1141,8 @@ function Install-Hashcat {
         Write-Output "Installing Hashcat"
         Copy-Item -Recurse "${TOOLS}\hashcat" "${env:ProgramFiles}" -Force
         Add-ToUserPath "${env:ProgramFiles}\hashcat"
-        Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Utilities\Crypto\hashcat.lnk" -DestinationPath "${POWERSHELL_EXE}" -WorkingDirectory "${env:ProgramFiles}\hashcat"
-        Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\Utilities\Crypto\hashcat (runs dfirws-install -Hashcat).lnk"
+        Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Utilities\Cryptography\hashcat.lnk" -DestinationPath "${POWERSHELL_EXE}" -WorkingDirectory "${env:ProgramFiles}\hashcat"
+        Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\Utilities\Cryptography\hashcat (runs dfirws-install -Hashcat).lnk"
         New-Item -ItemType File -Path "${env:ProgramFiles}\dfirws" -Name "installed-hashcat.txt" | Out-Null
     } else {
         Write-Output "Hashcat is already installed"
@@ -1343,6 +1344,7 @@ function Install-OhMyPosh {
         Start-Process -Wait "oh-my-posh.exe" -ArgumentList "font install ${SETUP_PATH}\${WSDFIR_FONT_NAME}.zip" | Out-Null
         Write-Output "Creating new shortcut"
         Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Utilities\Oh-My-Posh.lnk" -DestinationPath "${POWERSHELL_EXE}" -WorkingDirectory "${HOME}\Desktop" -Arguments "-NoExit -command oh-my-posh.exe --help"
+        Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\Utilities\Oh-My-Posh (runs dfirws-install -OhMyPosh).lnk"
         New-Item -ItemType File -Path "${env:ProgramFiles}\dfirws" -Name "installed-ohmyposh.txt" | Out-Null
     } else {
         Write-Output "OhMyPosh is already installed"
@@ -1473,8 +1475,8 @@ function Install-Veracrypt {
         Start-Process -Wait msiexec -ArgumentList "/i ${SETUP_PATH}\veracrypt.msi /qn /norestart ACCEPTLICENSE=YES"
         New-Item -ItemType File -Path "${env:ProgramFiles}\dfirws" -Name "installed-veracrypt.txt" | Out-Null
         Add-ToUserPath "${env:ProgramFiles}\VeraCrypt"
-        Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\Utilities\Crypto\veracrypt (runs dfirws-install -Veracrypt).lnk"
-        Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Utilities\Crypto\veracrypt.lnk" -DestinationPath "${env:ProgramFiles}\VeraCrypt\VeraCrypt.exe" -WorkingDirectory "${HOME}\Desktop" -Iconlocation "${env:ProgramFiles}\VeraCrypt\VeraCrypt.exe"
+        Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\Utilities\Cryptography\veracrypt (runs dfirws-install -Veracrypt).lnk"
+        Add-Shortcut -SourceLnk "${HOME}\Desktop\dfirws\Utilities\Cryptography\veracrypt.lnk" -DestinationPath "${env:ProgramFiles}\VeraCrypt\VeraCrypt.exe" -WorkingDirectory "${HOME}\Desktop" -Iconlocation "${env:ProgramFiles}\VeraCrypt\VeraCrypt.exe"
     } else {
         Write-Output "Veracrypt is already installed"
     }
@@ -1495,7 +1497,7 @@ function Install-VisualStudioBuildTool {
         Start-Process -Wait "${TOOLS}\VSLayout\vs_buildtools.exe" -ArgumentList "--noWeb --passive --norestart --force --add Microsoft.VisualStudio.Product.BuildTools --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add Microsoft.VisualStudio.Component.Windows10SDK.19041 --add Microsoft.VisualStudio.Component.TestTools.BuildTools --add Microsoft.VisualStudio.Component.VC.CMake.Project --add Microsoft.VisualStudio.Component.VC.CLI.Support --installPath C:\BuildTools"
         Copy-Item "${env:ProgramData}\Microsoft\Windows\Start Menu\Programs\Visual Studio 2019\Visual Studio Tools\Developer PowerShell for VS 2019.lnk" "${env:USERPROFILE}\Desktop"
         Copy-Item "${env:ProgramData}\Microsoft\Windows\Start Menu\Programs\Visual Studio 2019\Visual Studio Tools\Developer PowerShell for VS 2019.lnk" "${env:USERPROFILE}\Desktop\dfirws\Programming"
-        Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\Programming\Visual Studio Buildtools (runs dfirws-install -VisualStudioBuildTools).lnk"
+        Remove-InstallerShortcut -DesktopLnk "${HOME}\Desktop\dfirws\Development\Visual Studio Buildtools (runs dfirws-install -VisualStudioBuildTools).lnk"
         New-Item -ItemType File -Path "${env:ProgramFiles}\dfirws" -Name "installed-vsbuildtools.txt" | Out-Null
         Write-Output "Visual Studio Build Tools installed"
     } else {
